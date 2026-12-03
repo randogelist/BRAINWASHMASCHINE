@@ -1,6 +1,13 @@
 # BRAINWASHMASCHINE
 
-The native C migration starts with the frozen QFT kick. The default executable evaluates a seed or a stream of seeds and prints the radial drift and its derivative with respect to a common output phase. The slider inspector runs separately on request.
+A Windows-native explorer for mathematical operators built from scalar arithmetic. The current review presents five seeded critical-admission tests on a 1080 × 1080 canvas. **Reseed** draws a new instance and **Mark** saves the frame with its exact seed and controls. [Open the six-frame gallery](publications/seeded-admission-05/README.md) · [Operator equations and benchmark results](publications/seeded-admission-05/operators-and-benchmarks.md)
+
+To open the explorer from a checkout, run the following in PowerShell. The build uses native MinGW-w64 GCC and the AMD Windows HIP 7 runtime and COMGR 3 DLLs. The separate `run.cmd` command evaluates the frozen QFT kick on the CPU.
+
+```powershell
+.\build.cmd explorer
+.\run_explorer.cmd
+```
 
 | Directory | Owns | Build status |
 |---|---|---|
@@ -54,6 +61,17 @@ The atlas uses normalized transverse shears on the three-torus. Its zero-witness
 Windows supplies each new seed. The host expands it into operator coefficients with SplitMix64. Snapshot JSON stores all 16 hexadecimal digits, including leading zeroes, together with the operator revision, sliders, view and loop phase. Each B-Tier text includes the initial seed, the reseed history and the final state. A reseed does not count as a mark or a slider input. [SplitMix64 reference implementation](https://prng.di.unimi.it/splitmix64.c)
 
 Run `build.cmd control-bench --batch` to test 24 deterministic seed settings per candidate across three views and two depths. The first run had one frame over 2.50 ms. The final Schur kernel evaluates opposite screen coordinates together because its first operation squares the complex input. With this kernel, all 4,320 synchronized 1080 × 1080 frames finished within budget on the RX 9070 XT. The slowest took 2.1682 ms, including readback and host copy. Flipping only the high seed bit changed every tested frame, and restoring each seed reproduced the original pixels. The six marked frames were made with the v1 operators. Relay and Schur revision v2 use compensated products and sums when a strict boundary comparison is ambiguous in binary64. For deliberately constructed off-axis seeds, the correction distinguishes a positive slack of about $3\times2^{-106}$ from equality. All 4,320 frames met the same deadline in the v2 run, with a maximum of 2.3029 ms. [Seed timings and native-image checks](visual/benchmarks/seeded-batch-05-400fps)
+
+## Replay a published mark
+
+The six gallery images came from commit `c51ea076f43934262657ba4494cbd2564ad83822`. Add a detached checkout for that renderer, then pass the mark and the checkout to the current replay tool. The example uses the first Witness Relay mark. Each gallery entry links to its own JSON.
+
+```powershell
+git worktree add --detach ..\brainwash-reviewed c51ea076f43934262657ba4494cbd2564ad83822
+.\build.cmd replay ".\publications\seeded-admission-05\marks\witness_relay\mark-20261203T180734601Z-8C717A6D-4DAA-47D9-93EC-9BB1700C9230\snapshot.json" "..\brainwash-reviewed"
+```
+
+Replay renders one offscreen frame from the recorded physical inputs, view, time offsets and 64-bit seed. It compares all RGB pixels with the sibling `preview.png`. Exit code `0` means every pixel matched, `1` reports a pixel mismatch and `2` reports an input, revision or replay error. For a mark made with the current renderer revision, omit the second argument. [Marked frames and manifests](publications/seeded-admission-05/README.md)
 
 ## Revisit five dynamical systems
 
@@ -285,4 +303,4 @@ On the Ryzen 9 9950X3D and Radeon RX 9070 XT, the 512×512 grid at depth 16 took
 
 ## Migration baseline
 
-The full pre-migration catalogue is preserved on the local branch `archive/catalogue-before-native-c` at commit `bae1155`. This branch starts with an empty-tree commit followed by the four-directory layout.
+The native layout follows the pre-migration catalogue in Git history. Its original sources, launchers, assets and validation files remain available together at commit `bae1155a360ccbc059777c2c730166a926ff2073`. [Browse the historical catalogue](https://github.com/randogelist/BRAINWASHMASCHINE/tree/bae1155a360ccbc059777c2c730166a926ff2073)

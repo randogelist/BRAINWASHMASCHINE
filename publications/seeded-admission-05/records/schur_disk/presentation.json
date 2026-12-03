@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "session_id": "session-19128-134407948325528482-2",
+  "candidate": "schur_disk", "candidate_id": 33,
+  "batch_id": "session-19128-134407948325528482", "batch_index": 2, "batch_size": 5, "close_reason": "next",
+  "initial_seed": "1db21eda2663d018", "final_seed": "cde37078914e0206", "reseed_count": 2,
+  "opened_utc": "2026-12-03T18:07:43.3097492Z",
+  "first_slider_input_utc": "2026-12-03T18:07:44.4016063Z",
+  "last_slider_input_utc": "2026-12-03T18:08:55.0301956Z",
+  "closed_utc": "2026-12-03T18:08:57.9742752Z",
+  "slider_input_count": 10783,
+  "slider_span_ms": 70628.589300
+}

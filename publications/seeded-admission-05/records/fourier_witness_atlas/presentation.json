@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "session_id": "session-19128-134407948325528482-4",
+  "candidate": "fourier_witness_atlas", "candidate_id": 35,
+  "batch_id": "session-19128-134407948325528482", "batch_index": 4, "batch_size": 5, "close_reason": "next",
+  "initial_seed": "b08e5a58c1ff5ab6", "final_seed": "e8b5e79d239726f7", "reseed_count": 3,
+  "opened_utc": "2026-12-03T18:09:27.8958065Z",
+  "first_slider_input_utc": "2026-12-03T18:09:28.9301780Z",
+  "last_slider_input_utc": "2026-12-03T18:09:53.9568296Z",
+  "closed_utc": "2026-12-03T18:09:55.8944440Z",
+  "slider_input_count": 5923,
+  "slider_span_ms": 25026.651600
+}

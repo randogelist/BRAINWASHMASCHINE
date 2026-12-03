@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "session_id": "session-19128-134407948325528482-5",
+  "candidate": "sylvester_pulse", "candidate_id": 36,
+  "batch_id": "session-19128-134407948325528482", "batch_index": 5, "batch_size": 5, "close_reason": "finish",
+  "initial_seed": "8787b798264f48d4", "final_seed": "84b7e7e6d442da69", "reseed_count": 8,
+  "opened_utc": "2026-12-03T18:09:55.8947139Z",
+  "first_slider_input_utc": "2026-12-03T18:09:56.6607403Z",
+  "last_slider_input_utc": "2026-12-03T18:10:38.3006006Z",
+  "closed_utc": "2026-12-03T18:10:40.7028514Z",
+  "slider_input_count": 7766,
+  "slider_span_ms": 41639.860300
+}

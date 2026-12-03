@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "id": "mark-20261203T180856328Z-8D00BCE8-49FC-4D37-8FE4-D25B9FCF8D91",
+  "presentation_id": "session-19128-134407948325528482-2",
+  "captured_utc": "2026-12-03T18:08:56.328Z",
+  "candidate": "schur_disk", "candidate_id": 33, "operator_revision": "schur-disk-v1",
+  "seed": "f5ca059c47a30168",
+  "score_delta": 1, "source": "button", "sample_source": "painted",
+  "width": 1080, "height": 1080, "fullscreen": true,
+  "view": 0, "view_name": "schur_lifetime", "image": "preview.png",
+  "loop": {"frequency_hz": 0.27023220815719529, "radius": 0.88420592577332902, "angle_rad": -3.0301634949651453, "turn": 0.34217542091304876,
+           "time_re_offset": 0.5632283843993755, "time_im_offset": -0.68161125737442085, "paused": false, "running": true},
+  "sliders": {
+    "depth": {"value": 16, "unit": 0.99999999999999989, "physical": 16, "position": 1, "mode": "dyadic", "octave": 4, "zero_band": false, "band_left": 0, "band_right": 16},
+    "phase": {"value": -0.51168449480336808, "unit": 0.34464751958224549, "physical": -0.51168449480336808, "position": 0.34464751958224549, "mode": "dyadic", "octave": -1, "zero_band": false, "band_left": -3.1415926535897931, "band_right": 3.1415926535897931},
+    "dual_gain": {"value": 0.82049240619109221, "unit": 0.40731070496083549, "physical": 0.82049240619109221, "position": 0.40731070496083549, "mode": "dyadic", "octave": -1, "zero_band": false, "band_left": 0.14999999999999999, "band_right": 8},
+    "linear_gain": {"value": 0, "unit": 0, "physical": 0, "position": 0, "mode": "dyadic", "octave": 0, "zero_band": false, "band_left": 0, "band_right": 2},
+    "quadratic_gain": {"value": 1.7748243358599383, "unit": 0.94255874673629236, "physical": 1.7748243358599383, "position": 0.94255874673629236, "mode": "dyadic", "octave": 0, "zero_band": false, "band_left": 0, "band_right": 2},
+    "hue": {"value": 3.1415926535897931, "unit": 0.99999999999999989, "physical": 3.1415926535897931, "position": 1, "mode": "dyadic", "octave": 1, "zero_band": false, "band_left": -3.1415926535897931, "band_right": 3.1415926535897931},
+    "exposure": {"value": 1.4769932013858356, "unit": 0.82506527415143593, "physical": 1.4769932013858356, "position": 0.82506527415143593, "mode": "dyadic", "octave": 0, "zero_band": false, "band_left": 0.25, "band_right": 2},
+    "frequency": {"value": 0.27023220815719529, "unit": 0.59268929503916457, "physical": 0.27023220815719529, "position": 0.59268929503916457, "mode": "dyadic", "octave": -2, "zero_band": false, "band_left": -2, "band_right": 2},
+    "radius": {"value": 0.88420592577332902, "unit": 0.91122715404699739, "physical": 0.88420592577332902, "position": 0.91122715404699739, "mode": "dyadic", "octave": -1, "zero_band": false, "band_left": 0, "band_right": 1},
+    "angle": {"value": -3.0301634949651453, "unit": 0.0039164490861619029, "physical": -3.0301634949651453, "position": 0.0039164490861619029, "mode": "dyadic", "octave": 1, "zero_band": false, "band_left": -3.1415926535897931, "band_right": 3.1415926535897931}
+  }
+}

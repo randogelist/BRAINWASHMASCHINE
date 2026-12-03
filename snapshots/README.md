@@ -1,5 +1,7 @@
 # Candidate preference marks
 
+For seeded reviews, a mark's `seed` is a string of 16 hexadecimal digits. Together with `operator_revision`, the physical controls and the sampled loop offsets, it identifies the displayed realization. The gallery keeps published copies outside the live score directories. [Six marked realizations and their B-Tier records](../publications/seeded-admission-05/README.md)
+
 The runner stores each explicit **Mark** press under the active candidate's directory, named for its `candidate` field. For example, Forced Logistic uses `forced_logistic/`. Each candidate's preference score counts the completed marks in its own directory. Repeated marks of identical settings each contribute one. Opening the runner, moving a slider and running a benchmark contribute zero.
 
 Each `mark-<UTC timestamp>-<UUID>/` contains two files.

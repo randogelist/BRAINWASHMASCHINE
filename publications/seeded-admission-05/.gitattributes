@@ -1,0 +1,5 @@
+# Preserve the immutable review records byte for byte in the Git object store.
+marks/**/snapshot.json -text
+marks/**/preview.png binary
+records/**/presentation.json -text
+records/**/presentation.b-tier.txt -text

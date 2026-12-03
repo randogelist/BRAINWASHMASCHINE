@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "session_id": "session-19128-134407948325528482",
+  "candidate": "witness_relay", "candidate_id": 32,
+  "batch_id": "session-19128-134407948325528482", "batch_index": 1, "batch_size": 5, "close_reason": "next",
+  "initial_seed": "93758fef6232a07b", "final_seed": "3179f4aa7ff1fc06", "reseed_count": 9,
+  "opened_utc": "2026-12-03T18:07:12.6501290Z",
+  "first_slider_input_utc": "2026-12-03T18:07:15.2428556Z",
+  "last_slider_input_utc": "2026-12-03T18:07:37.5734047Z",
+  "closed_utc": "2026-12-03T18:07:43.3094646Z",
+  "slider_input_count": 3835,
+  "slider_span_ms": 22330.549100
+}
