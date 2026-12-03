@@ -9,3 +9,9 @@ Keep the evaluator in `logic/` independent of device, rendering and control stat
 Keep the chosen resolution, sample pattern and numerical precision fixed throughout a run. Exclude render quality and frame rate from slider and binding targets. Aim for 400 FPS (2.50 ms per completed frame). Report deadline misses at the selected settings. Preserve the requested model depth and arithmetic when optimizing.
 
 Use the algebraic kick and its analytic derivative directly. Keep numerical integration and quadrature out of the operator and control maps. Preserve exactly representable settings across navigation and mode changes. Document rounding when a mathematical result needs a finite representation.
+
+## Runner freezes
+
+A request to freeze the current runner authorizes publishing a new snapshot branch on `origin`. Assign the number automatically. Read local branch names and the current branch names from `git ls-remote --heads origin`. Among names matching `^freeze_([0-9]+)$`, take the highest decimal number and add one. Start at `freeze_01` and use at least two digits.
+
+Point the new branch at the verified runner commit. Push that single branch with a lease requiring its remote ref to be absent. If another freeze takes the number first, check the branch names again and allocate the next number. Verify the published commit ID against the local snapshot. Keep each published freeze at its original commit and continue development on the working branch.
