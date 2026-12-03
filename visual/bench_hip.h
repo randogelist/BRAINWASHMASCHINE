@@ -41,5 +41,8 @@ int render_gpu_live_timed(RenderGpu *gpu,unsigned width,unsigned height,
 /* Benchmark reference: solve every McMullen pixel independently. */
 int render_gpu_mcmullen_reference(RenderGpu *gpu,unsigned width,unsigned height,
                                   const QftVisualSettings *settings,uint32_t *rgb,QftGpuTiming *timing);
+/* Solve every pixel independently for candidates whose live kernels share antipodal orbits. */
+int render_gpu_candidate_reference(RenderGpu *gpu,unsigned width,unsigned height,
+                                   const QftVisualSettings *settings,uint32_t *rgb,QftGpuTiming *timing);
 void render_gpu_close(RenderGpu *gpu);
 #endif

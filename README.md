@@ -6,7 +6,7 @@ The native C migration starts with the frozen QFT kick. The default executable e
 |---|---|---|
 | `logic/` | Projective kick and derivative, root solvers, escape maps, gasket and elliptic operators, numerical tests | Active |
 | `sliders/` | Logarithmic octave selection, linear fine control and parameter bindings | Standalone Windows inspector and headless tests |
-| `visual/` | McMullen candidate review, preference marks, reference operators, traces and GPU timing | Optional Windows explorer and CPU / AMD HIP benchmark |
+| `visual/` | Candidate review, preference marks, reference operators, traces and GPU timing | Optional Windows explorer and CPU / AMD HIP benchmark |
 | `audio/` | Windowing samples and calculating their spectrum | Off |
 
 ## Logic boundary
@@ -37,15 +37,17 @@ Each row contains a rail and a switch. **Blue** spans the full normalized dyadic
 
 Click the rail to jump to a position. Dragging a thumb moves it one pixel per horizontal mouse pixel in both modes. Hold **Shift** when starting a drag for finer control. Each logical pixel then moves one part in 1,048,576 of the active range, the same as one **Left** or **Right** arrow press. Depth moves continuously on screen and rounds to a whole kick at the operator.
 
-## Mark the McMullen candidate
+## Mark the linked-twist candidate
 
-Open `run_explorer.cmd` for the McMullen pole map. The runner starts in docked fullscreen with a 1080 × 1080 native image on the left and ten sliders on the right on a 1920 × 1080 monitor. Click the image to cycle through **escape**, **exit sectors** and **orbit trap**. **Ctrl+Tab** toggles the edge-to-edge view. **F11** or **Esc** returns to the previous window. Use `run_explorer.cmd --windowed` to start at the 512 × 512 windowed size, or `--loop` to start with a nonzero complex-time radius.
+Open `run_explorer.cmd` for the linked-twist map. Each step slides points horizontally and vertically on a square with opposite edges joined. Click the image to cycle through **winding**, **stretching** and **returns**. The runner opens in docked fullscreen with a native 1080 × 1080 image and ten sliders on a 1920 × 1080 monitor. **Ctrl+Tab** toggles the edge-to-edge view. **F11** or **Esc** returns to the previous window. Use `--windowed` for a 512 × 512 image or `--loop` for a nonzero complex-time radius.
 
-Click **Mark** or press **M** when you like a result. Each press saves a PNG and the matching slider and loop settings. The number beside **Mark** is the number of completed snapshots for this candidate across sessions. Marking identical controls twice gives the candidate two votes. The upper seven rails control depth, phase, linear gain, quadratic gain, colour gain, hue and exposure. The bottom three control loop frequency, radius and angle. [Local snapshot registry](snapshots/README.md)
+Click **Mark** or press **M** when you like a result. Each press saves a PNG and the matching slider and loop settings. The count beside **Mark** is this candidate's total across sessions. Marking identical controls twice gives the candidate two votes. The first seven sliders control depth, phase, the horizontal and vertical shears, colour gain, hue and exposure. The bottom three control loop frequency, radius and angle. [Local snapshot registry](snapshots/README.md)
 
-The map is $F(z)=z^3+c/z^3$. Since $F(-z)=-F(z)$, opposite seeds have identical escape times and closest approaches to the unit circle. The GPU follows one orbit per opposite pair and computes the exit quadrant of the opposite terminal point separately. Every output pixel retains its own colour at the selected precision, grid and depth. [Map and slider bindings](logic/CANDIDATES_04_09.md#5--mcmullen-pole-map)
+On the period-two torus, let $f(t)=t(1-|t|)$ for $-1\leq t\leq 1$, extended periodically. One iteration gives $x'=x+A f(y)$ followed by $y'=y+B f(x')$, wrapping each coordinate modulo two. Each shear has determinant one, so their composition preserves area and can be reversed by subtracting the shears in reverse order. The neutral coefficients are $A=2.5$ and $B=-2.25$. The gain sliders and complex-time loop vary them independently. **Winding** follows net travel across the periodic square, **stretching** follows a horizontal unit tangent under the derivative, and **returns** colours each seed by its closest approach to its starting point after at least one step. [Operator](logic/qft_twist.h) · [Control coefficients](logic/qft_field.h)
 
-Run `build.cmd control-bench --candidate` to compare full RGB images with the original per-pixel renderer and time three views, two depths and three control presets. A pass requires all 864 warmed render-and-readback measurements to finish within 2.50 ms. Three consecutive 1080 × 1080 runs on the RX 9070 XT passed. Their slowest frame was 1.662 ms. Presentation through GDI and physical scanout follow the measured interval. [Run 1](visual/benchmarks/mcmullen-400fps/run-1.tsv) · [Run 2](visual/benchmarks/mcmullen-400fps/run-2.tsv) · [Run 3](visual/benchmarks/mcmullen-400fps/run-3.tsv)
+Run `build.cmd control-bench --candidate` to check the linked-twist image against an independent full-grid render and time all three views at depths 3 and 16. The GPU dispatch, synchronized readback and host copy together have a 2.50 ms budget for each of the 864 timed frames. On the RX 9070 XT, three of four 1080 × 1080 runs met every deadline. Run 3 recorded two overruns at 4.657 and 5.662 ms. The final run passed all 864 frames with a maximum of 2.121 ms. [All four runs](visual/benchmarks/linked-twist-400fps)
+
+The preceding candidate was the McMullen pole map. `build.cmd control-bench --mcmullen` reproduces its benchmark. Three consecutive 1080 × 1080 runs passed on the RX 9070 XT with a slowest frame of 1.662 ms. [McMullen operator](logic/CANDIDATES_04_09.md#5--mcmullen-pole-map) · [Benchmark runs](visual/benchmarks/mcmullen-400fps)
 
 The nine-operator dial and the earlier full explorer are available in [freeze_02](https://github.com/randogelist/BRAINWASHMASCHINE/tree/freeze_02).
 

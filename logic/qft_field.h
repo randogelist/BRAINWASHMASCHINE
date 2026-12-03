@@ -37,6 +37,10 @@ static inline QftFieldMap qft_field_map(unsigned id,double linear,double quadrat
         map.c=(QftHalleyComplex){.1875*b+.125*off_re,-2.5+.125*off_im};
         map.a=1.875+.125*l;
         break;
+    case QFT_BASE_LINKED_TWIST:
+        /* Signed strengths of the horizontal and vertical torus shears. */
+        map.c=(QftHalleyComplex){2.5+.625*l+.5*off_re,-2.25-.875*b-.625*off_im};
+        break;
     }
     return map;
 }

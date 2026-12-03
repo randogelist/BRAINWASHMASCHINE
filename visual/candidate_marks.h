@@ -14,7 +14,7 @@ typedef struct {
     double frequency,radius,angle,turn;
 } CandidateMark;
 
-CandidateMarks *candidate_marks_open(HWND notify);
+CandidateMarks *candidate_marks_open(HWND notify,unsigned candidate_id);
 int64_t candidate_marks_count(const CandidateMarks *store);
 int candidate_marks_enqueue(CandidateMarks *store,const CandidateMark *mark);
 void candidate_marks_close(CandidateMarks *store);

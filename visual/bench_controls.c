@@ -130,7 +130,7 @@ static PrimaryDisplay fullscreen_grid(int wide) {
 static int make_fullscreen_cases(QftVisualSettings defaults) {
     const unsigned depths[]={defaults.depth,QFT_CRITICAL_MAX_DEPTH};
     int n=0;
-    for (unsigned id=QFT_BASE_CRITICAL_DUAL;id<=QFT_BASE_CAYLEY;++id) {
+    for (unsigned id=QFT_BASE_CRITICAL_DUAL;id<=QFT_BASE_LINKED_TWIST;++id) {
         for (size_t d=0;d<sizeof depths/sizeof depths[0];++d) {
             Case *c=&cases[n++];
             c->baseline=defaults;
@@ -144,13 +144,13 @@ static int make_fullscreen_cases(QftVisualSettings defaults) {
     return n;
 }
 
-static int make_candidate_cases(QftVisualSettings defaults) {
+static int make_candidate_cases(QftVisualSettings defaults,unsigned model) {
     const unsigned depths[]={3,16};
     int n=0;
     for (unsigned view=0;view<VIEWS;view++) for (unsigned d=0;d<2;d++) for (int preset=0;preset<3;preset++) {
         Case *c=&cases[n++];
         c->settings=defaults;
-        c->settings.base_fractal=QFT_BASE_MCMULLEN;
+        c->settings.base_fractal=model;
         c->settings.depth=depths[d];c->settings.view=view;
         c->loop_radius=preset?.5:0.;
         if (preset==1) c->settings.time_re_offset=.5;
@@ -179,14 +179,25 @@ static void check_candidate_frames(RenderGpu *gpu,int n,size_t capacity) {
                 s.depth=grid%2?0:1;s.phase=0.;s.time_re_offset=-1.;
                 s.linear_gain=0.;s.quadratic_gain=1.;
             }
-            if (!render_gpu_live(gpu,w,h,&s,pixels) || !render_gpu_mcmullen_reference(gpu,w,h,&s,reference,NULL))
+            if (grid==1 && i==0 && s.base_fractal==QFT_BASE_LINKED_TWIST) {
+                /* An accepted API time outside the slider range. At the exact
+                   center these shears stretch beyond FP32 palette range. */
+                s.view=1;s.depth=16;s.time_re_offset=11.;s.time_im_offset=-16.4;
+            }
+            if (!render_gpu_live(gpu,w,h,&s,pixels) || !render_gpu_candidate_reference(gpu,w,h,&s,reference,NULL))
                 fail("pixel equivalence dispatch failed");
             if (memcmp(pixels,reference,count*sizeof *reference)) {
                 size_t k=0;
                 while (pixels[k]==reference[k]) ++k;
-                fprintf(stderr,"McMullen mismatch %ux%u pixel (%u,%u), case %d, depth %u, view %u: %06x != %06x\n",
-                        w,h,(unsigned)(k%w),(unsigned)(k/w),i,s.depth,s.view,pixels[k],reference[k]);
+                fprintf(stderr,"%s mismatch %ux%u pixel (%u,%u), case %d, depth %u, view %u: %06x != %06x\n",
+                        qft_model_info(s.base_fractal)->operator_tag,w,h,(unsigned)(k%w),(unsigned)(k/w),
+                        i,s.depth,s.view,pixels[k],reference[k]);
                 fail("candidate pixels differ from the full-grid reference");
+            }
+            if (!grid && s.depth==QFT_CRITICAL_MAX_DEPTH && cases[i].loop_radius==0.) {
+                size_t k=1;
+                while (k<count && pixels[k]==pixels[0]) ++k;
+                if (k==count) fail("a maximum-depth default view produced a uniform frame");
             }
         }
     }
@@ -205,7 +216,7 @@ static Frame measure(RenderGpu *gpu,const QftVisualSettings *s,int profile,int r
     LARGE_INTEGER a,b;
     QftGpuTiming stages;
     QueryPerformanceCounter(&a);
-    int ok=reference?render_gpu_mcmullen_reference(gpu,width,height,s,pixels,profile?&stages:NULL):
+    int ok=reference?render_gpu_candidate_reference(gpu,width,height,s,pixels,profile?&stages:NULL):
                      render_gpu_live_timed(gpu,width,height,s,pixels,profile?&stages:NULL);
     QueryPerformanceCounter(&b);
     if (!ok) fail("HIP frame did not complete");
@@ -299,7 +310,9 @@ static void report(const Case *c,int loop,int candidate) {
 int main(int argc,char **argv) {
     int loop=argc==2 && !strcmp(argv[1],"--loop");
     int candidates=argc==2 && !strcmp(argv[1],"--candidates");
-    int candidate=argc==2 && !strcmp(argv[1],"--candidate");
+    unsigned candidate=0;
+    if (argc==2 && !strcmp(argv[1],"--candidate")) candidate=QFT_BASE_LINKED_TWIST;
+    if (argc==2 && !strcmp(argv[1],"--mcmullen")) candidate=QFT_BASE_MCMULLEN;
     int cayley=argc==2 && !strcmp(argv[1],"--cayley");
     int wide=argc==2 && !strcmp(argv[1],"--fullscreen-wide");
     int fullscreen=wide || (argc==2 && !strcmp(argv[1],"--fullscreen"));
@@ -308,7 +321,7 @@ int main(int argc,char **argv) {
     if (argc==2 && !strcmp(argv[1],"--halley")) comparison_model=QFT_BASE_HALLEY;
     if (argc==2 && !strcmp(argv[1],"--sextic")) comparison_model=QFT_BASE_SEXTIC;
     if(argc!=1 && !loop && !comparison_model && !candidates && !candidate && !cayley && !fullscreen) {
-        fputs("Usage: qft_control_bench [--loop | --halley | --sextic | --forced | --candidates | --candidate | --cayley | --fullscreen | --fullscreen-wide]\n",stderr);return 2;
+        fputs("Usage: qft_control_bench [--loop | --halley | --sextic | --forced | --candidates | --candidate | --mcmullen | --cayley | --fullscreen | --fullscreen-wide]\n",stderr);return 2;
     }
     QftVisualSettings base={.base_fractal=QFT_BASE_CRITICAL_DUAL};
     for (int k=0;k<FIELD_KNOBS;++k) set_control(&base,k,knobs[k].value);
@@ -317,7 +330,7 @@ int main(int argc,char **argv) {
     PrimaryDisplay display={0};
     if (candidate || fullscreen) {
         display=fullscreen_grid(wide);
-        n=candidate?make_candidate_cases(base):make_fullscreen_cases(base);
+        n=candidate?make_candidate_cases(base,candidate):make_fullscreen_cases(base);
     } else if (candidates || cayley) {
         unsigned depths[]={base.depth,QFT_CRITICAL_MAX_DEPTH};
         unsigned first=cayley?QFT_BASE_CAYLEY:QFT_BASE_JULIA;
@@ -383,7 +396,8 @@ int main(int argc,char **argv) {
                 Stats measured=describe(&cases[i],TOTAL,TEST,0,RAW);
                 gate_misses+=measured.misses+RAW-measured.valid;
             }
-            puts("#baseline\tindependent full-grid McMullen GPU kernel at identical graphics and controls");
+            printf("#baseline\tindependent full-grid %s GPU evaluation at identical graphics and controls\n",
+                   qft_model_info(candidate)->operator_tag);
             puts("#pixel_equivalence\tall candidate cases matched packed RGB at native size, plus odd, rectangular and one-dimensional axis grids");
             puts("#criterion\tall 48 uninstrumented synchronized candidate frames in each case at or below 2.50 ms; every overrun counts");
             printf("#gate\t%s\n#gate_misses\t%d\n#gate_frames\t%d\n",gate_misses?"FAIL":"PASS",gate_misses,n*RAW);

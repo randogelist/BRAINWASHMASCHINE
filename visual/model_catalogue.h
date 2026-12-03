@@ -45,6 +45,10 @@ static inline const QftModelInfo *qft_model_info(unsigned id) {
             QFT_VIEW("cayley_tree","Cayley tree"),
             QFT_VIEW("cayley_words","Reduced words"),
             QFT_VIEW("cayley_mirrors","Inversion circles") }},
+        [QFT_BASE_LINKED_TWIST]={"linked_twist",{
+            QFT_VIEW("twist_winding","Linked twist winding"),
+            QFT_VIEW("twist_stretch","Linked twist stretching"),
+            QFT_VIEW("twist_return","Linked twist returns") }},
     };
     static const QftModelInfo archived={"forced_admission",{
         QFT_VIEW("forcing_demand","Forcing demand"),QFT_VIEW("forcing_phase_response","Forcing phase response"),

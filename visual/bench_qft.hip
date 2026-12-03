@@ -5,6 +5,7 @@
 #include "qft_escape.h"
 #include "qft_fold.h"
 #include "qft_cayley.h"
+#include "qft_twist.h"
 
 static __attribute__((device)) inline float decay(float x) {
     // exp(-x) from the GPU's native base-2 instruction; only the palette uses FP32.
@@ -298,6 +299,44 @@ static __attribute__((device)) inline Ink field_ink(QftFieldSample s,unsigned id
     return mix_ink(dark,sectors[s.label],.32f+.68f*proximity);
 }
 
+/* All three observables are even under (x,y) -> (-x,-y): winding changes
+   sign but the direction axis and its length do not. Use a display-space
+   logarithm only for the many decades of tangent length. */
+static __attribute__((device)) inline Ink twist_ink(QftTwistSample p,unsigned view,float gain) {
+    const Ink night={.034f,.055f,.102f},aqua={.14f,.81f,.78f};
+    const Ink coral={.98f,.39f,.32f},gold={1.f,.84f,.47f},violet={.46f,.40f,.84f};
+    if (!p.valid) return night;
+    float contrast=.7f+.3f*gain;
+    if (view==QFT_T_WINDING) {
+        float u=__builtin_fabsf((float)p.wind_x),v=__builtin_fabsf((float)p.wind_y);
+        float span=u+v,axis=u/(span+.0001f);
+        Ink family=p.wind_x*p.wind_y<0. ? mix_ink(coral,gold,axis) : mix_ink(violet,aqua,axis);
+        float level=6.f*span,edge=level-(float)(int)(level+.5f);
+        float ridge=1.f/(1.f+260.f*edge*edge);
+        return mix_ink(night,family,span/(span+.065f/contrast)*(.44f+.52f*ridge));
+    }
+    if (view==QFT_T_STRETCH) {
+        /* .5*log2(stretch2) is the doubling count of the tangent length. */
+        /* Bound the norm of either shear and its inverse by 1+|gain| <= 9.
+           Sixteen pairs keep the squared length within 9^(+/-64). Scaling
+           by 2^120 once covers both tails before the display conversion. */
+        double stretch=p.stretch2;
+        float exponent=0.f;
+        if (stretch>=0x1p120) {stretch*=0x1p-120;exponent=120.f;}
+        else if (stretch<0x1p-120) {stretch*=0x1p120;exponent=-120.f;}
+        float oct=.5f*(__builtin_amdgcn_logf((float)stretch)+exponent);
+        float m=__builtin_fabsf(oct);
+        float band=m-(float)(int)(m+.5f);
+        float ridge=1.f/(1.f+140.f*band*band);
+        Ink family=oct<0.f ? aqua : mix_ink(coral,gold,m/(m+3.f));
+        return mix_ink(night,family,.12f+.55f*m/(m+1.f/contrast)+.30f*ridge);
+    }
+    if (!p.return_step) return night;
+    float near=1.f/(1.f+(18.f+22.f*contrast)*(float)p.return2);
+    const Ink steps[]={aqua,coral,gold,violet};
+    return mix_ink(night,steps[(p.return_step-1u)&3u],.045f+.93f*near);
+}
+
 extern "C" __attribute__((global))
 void qft_render_field(unsigned width,unsigned height,unsigned depth,double cos_phase,double sin_phase,
                       QftFieldMap map,float gain,float hue_cos,float hue_sin,float exposure,
@@ -306,6 +345,13 @@ void qft_render_field(unsigned width,unsigned height,unsigned depth,double cos_p
     unsigned y=8*__builtin_amdgcn_workgroup_id_y()+__builtin_amdgcn_workitem_id_y();
     if (x>=width || y>=height) return;
     Pair seed=live_seed(x,y,width,height);
+    if (model==QFT_BASE_LINKED_TWIST) {
+        /* Full-raster reference evaluates both antipodes independently,
+           tracking every observable regardless of the selected projection. */
+        QftTwistSample p=qft_twist_observe(&map,seed.re,seed.im,(int)depth,cos_phase,sin_phase,QFT_T_ALL);
+        packed_rgb[y*width+x]=display_rgb(twist_ink(p,view,gain),hue_cos,hue_sin,exposure);
+        return;
+    }
     QftFieldSample s;
     if (model<=QFT_BASE_PHOENIX)
         s=qft_escape_evaluate(&map,model,seed.re,seed.im,(int)depth,cos_phase,sin_phase);
@@ -314,6 +360,25 @@ void qft_render_field(unsigned width,unsigned height,unsigned depth,double cos_p
     else
         s=qft_fold_evaluate(&map,model,seed.re,seed.im,(int)depth,cos_phase,sin_phase);
     packed_rgb[y*width+x]=display_rgb(field_ink(s,model,view,gain),hue_cos,hue_sin,exposure);
+}
+
+extern "C" __attribute__((global))
+void qft_render_twist(unsigned width,unsigned height,unsigned depth,double cos_phase,double sin_phase,
+                      QftFieldMap map,float gain,float hue_cos,float hue_sin,float exposure,
+                      unsigned view,unsigned *packed_rgb) {
+    unsigned x=16*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
+    unsigned y=4*__builtin_amdgcn_workgroup_id_y()+__builtin_amdgcn_workitem_id_y();
+    if (x>=width || y>=(height+1)/2) return;
+    unsigned index=y*width+x,opposite=width*height-1-index;
+    if (index>opposite) return;
+    Pair z=live_seed(x,y,width,height);
+    QftTwistSample p;
+    if (view==QFT_T_WINDING) p=qft_twist_observe(&map,z.re,z.im,(int)depth,cos_phase,sin_phase,QFT_T_WINDING);
+    else if (view==QFT_T_STRETCH) p=qft_twist_observe(&map,z.re,z.im,(int)depth,cos_phase,sin_phase,QFT_T_STRETCH);
+    else p=qft_twist_observe(&map,z.re,z.im,(int)depth,cos_phase,sin_phase,QFT_T_RETURN);
+    unsigned color=display_rgb(twist_ink(p,view,gain),hue_cos,hue_sin,exposure);
+    packed_rgb[index]=color;
+    if (index!=opposite) packed_rgb[opposite]=color;
 }
 
 /* McMullen is odd. Each work item evaluates one antipodal pair and writes

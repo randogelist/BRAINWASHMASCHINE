@@ -14,7 +14,7 @@
 enum { PREVIEW_READY = WM_APP + 31, PREVIEW_RESIZE = WM_APP + 32 };
 static const wchar_t preview_class[] = L"QftLivePreview";
 static const COLORREF background = RGB(27,30,35);
-const unsigned qft_preview_base_ids[] = {QFT_BASE_MCMULLEN};
+const unsigned qft_preview_base_ids[] = {QFT_BASE_LINKED_TWIST};
 const unsigned qft_preview_base_count = sizeof qft_preview_base_ids / sizeof qft_preview_base_ids[0];
 
 typedef struct {
@@ -235,7 +235,7 @@ static int same_controls(const QftVisualSettings *a, const QftVisualSettings *b)
 int64_t qft_preview_mark(HWND preview,const InspectorMark *controls) {
     Preview *p=(Preview *)GetWindowLongPtrW(preview,GWLP_USERDATA);
     if (!p) return -1;
-    if (!p->marks) p->marks=candidate_marks_open(GetParent(preview));
+    if (!p->marks) p->marks=candidate_marks_open(GetParent(preview),qft_preview_base_ids[0]);
     int64_t count=candidate_marks_count(p->marks);
     if (!controls || count<0) return count;
     CandidateMark m={.controls=*controls};

@@ -57,7 +57,7 @@ __declspec(dllimport) int hipMemcpyDtoHAsync(void *,void *,size_t,void *);
 
 struct RenderGpu {
     void *stream,*start,*finish,*module,*kernel,*live_kernel,*time_kernel,*forced_kernel,*halley_kernel,*sextic_kernel,*field_kernel;
-    void *mcmullen_kernel,*pixels,*staging,*copy_start,*copy_finish;
+    void *mcmullen_kernel,*twist_kernel,*pixels,*staging,*copy_start,*copy_finish;
     int copy_events_tried,copy_recorded;
     unsigned width,height;
     size_t pending;
@@ -149,7 +149,8 @@ static int prepare_kernel(RenderGpu *g,const char *arch) {
            ok(hipModuleGetFunction(&g->halley_kernel,g->module,"qft_render_halley"),"hipModuleGetFunction(halley)") &&
            ok(hipModuleGetFunction(&g->sextic_kernel,g->module,"qft_render_sextic"),"hipModuleGetFunction(sextic)") &&
            ok(hipModuleGetFunction(&g->field_kernel,g->module,"qft_render_field"),"hipModuleGetFunction(field)") &&
-           ok(hipModuleGetFunction(&g->mcmullen_kernel,g->module,"qft_render_mcmullen"),"hipModuleGetFunction(mcmullen)");
+           ok(hipModuleGetFunction(&g->mcmullen_kernel,g->module,"qft_render_mcmullen"),"hipModuleGetFunction(mcmullen)") &&
+           ok(hipModuleGetFunction(&g->twist_kernel,g->module,"qft_render_twist"),"hipModuleGetFunction(twist)");
 }
 
 RenderGpu *render_gpu_open(void) {
@@ -192,12 +193,16 @@ int render_gpu_resize(RenderGpu *g,unsigned w,unsigned h) {
     return 1;
 }
 
+static int uses_antipodal_pairs(const RenderGpu *g,const void *kernel) {
+    return kernel==g->mcmullen_kernel || kernel==g->twist_kernel;
+}
+
 static int submit(RenderGpu *g,void *kernel,unsigned w,unsigned rows,size_t bytes,void **params,int time_copy) {
     g->dispatch_ms=NAN;
     g->copy_recorded=0;
     /* HIP dispatch events are attached directly to the kernel command. Their
        interval excludes readback and host synchronization. */
-    unsigned block_x=kernel==g->mcmullen_kernel?16:8,block_y=64/block_x;
+    unsigned block_x=uses_antipodal_pairs(g,kernel)?16:8,block_y=64/block_x;
     if (!ok(hipExtModuleLaunchKernel(kernel,(w+block_x-1)/block_x*block_x,(rows+block_y-1)/block_y*block_y,1,
                                      block_x,block_y,1,0,g->stream,params,NULL,g->start,g->finish,0),
             "hipExtModuleLaunchKernel")) return 0;
@@ -267,6 +272,9 @@ static int live_frame(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings
     case QFT_BASE_MCMULLEN:
         kernel=reference?g->field_kernel:g->mcmullen_kernel;
         break;
+    case QFT_BASE_LINKED_TWIST:
+        kernel=reference?g->field_kernel:g->twist_kernel;
+        break;
     case QFT_BASE_JULIA:
     case QFT_BASE_PHOENIX:
     case QFT_BASE_GASKET:
@@ -302,7 +310,7 @@ static int live_frame(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings
         sextic=qft_sextic_map_offset(s.linear_gain,s.quadratic_gain,s.time_re_offset,s.time_im_offset);
         map_params[5]=&sextic;
         arguments=map_params;
-    } else if (kernel==g->field_kernel || kernel==g->mcmullen_kernel) {
+    } else if (kernel==g->field_kernel || uses_antipodal_pairs(g,kernel)) {
         field=qft_field_map(s.base_fractal,s.linear_gain,s.quadratic_gain,s.time_re_offset,s.time_im_offset);
         map_params[5]=&field;
         map_params[12]=&s.base_fractal;
@@ -316,7 +324,7 @@ static int live_frame(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings
         }
         QueryPerformanceCounter(&before);
     }
-    unsigned rows=kernel==g->mcmullen_kernel?(h+1)/2:h;
+    unsigned rows=uses_antipodal_pairs(g,kernel)?(h+1)/2:h;
     if (!submit(g,kernel,w,rows,(size_t)w*h*sizeof *rgb,arguments,timing!=NULL)) return 0;
     if (timing) {
         QueryPerformanceCounter(&submitted);
@@ -333,6 +341,12 @@ int render_gpu_live_timed(RenderGpu *g,unsigned w,unsigned h,const QftVisualSett
 int render_gpu_mcmullen_reference(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings *settings,
                                   uint32_t *rgb,QftGpuTiming *timing) {
     return settings && settings->base_fractal==QFT_BASE_MCMULLEN && live_frame(g,w,h,settings,rgb,timing,1);
+}
+
+int render_gpu_candidate_reference(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings *settings,
+                                   uint32_t *rgb,QftGpuTiming *timing) {
+    if (!settings || (settings->base_fractal!=QFT_BASE_MCMULLEN && settings->base_fractal!=QFT_BASE_LINKED_TWIST)) return 0;
+    return live_frame(g,w,h,settings,rgb,timing,1);
 }
 
 int render_gpu_live(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings *settings,uint32_t *rgb) {

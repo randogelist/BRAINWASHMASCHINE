@@ -19,14 +19,17 @@ RenderGpu *render_gpu_open(void) {return &mock_gpu;}
 void render_gpu_close(RenderGpu *gpu) {(void)gpu;}
 int render_gpu_live(RenderGpu *gpu,unsigned w,unsigned h,const QftVisualSettings *s,uint32_t *rgb) {
     static const uint32_t colors[]={0x123456,0x88aa33,0x00eeff,0xd20071};
-    if (gpu!=&mock_gpu || w!=2 || h!=2 || s->base_fractal!=QFT_BASE_MCMULLEN || s->view!=2 ||
-        s->time_im_offset!=-.5 || WaitForSingleObject(render_gate,10000)!=WAIT_OBJECT_0) return 0;
+    if (gpu!=&mock_gpu || w!=2 || h!=2 || s->view!=2 || s->time_im_offset!=-.5 ||
+        WaitForSingleObject(render_gate,10000)!=WAIT_OBJECT_0) return 0;
     memcpy(rgb,colors,sizeof colors);
+    if (s->base_fractal==QFT_BASE_LINKED_TWIST) rgb[0]=0x1234ff;
+    else if (s->base_fractal!=QFT_BASE_MCMULLEN) return 0;
     return 1;
 }
 
-static void verify_png(IWICImagingFactory *factory) {
-    static const BYTE expected[]={0x56,0x34,0x12,0x33,0xaa,0x88,0xff,0xee,0x00,0x71,0x00,0xd2};
+static void verify_png(IWICImagingFactory *factory,unsigned candidate_id) {
+    BYTE expected[]={0x56,0x34,0x12,0x33,0xaa,0x88,0xff,0xee,0x00,0x71,0x00,0xd2};
+    if (candidate_id==QFT_BASE_LINKED_TWIST) expected[0]=0xff;
     BYTE pixels[sizeof expected];
     IWICBitmapDecoder *decoder=NULL;
     IWICBitmapFrameDecode *frame=NULL;
@@ -47,7 +50,7 @@ static void verify_png(IWICImagingFactory *factory) {
     IWICBitmapDecoder_Release(decoder);
 }
 
-static void verify_record(const wchar_t *dir) {
+static void verify_record(const wchar_t *dir,unsigned candidate_id) {
     FILE *f=fopen("snapshot.json","rb");
     char json[8192],id[128];
     check(f!=NULL,"open snapshot.json");
@@ -56,11 +59,41 @@ static void verify_record(const wchar_t *dir) {
     json[n]='\0';
     check(snprintf(id,sizeof id,"\"id\": \"%ls\"",dir)>0 && strstr(json,id) &&
           strstr(json,"\"captured_utc\": \"2026-03-04T05:06:07.008Z\"") &&
-          strstr(json,"\"candidate_id\": 5") && strstr(json,"\"score_delta\": 1") &&
+          strstr(json,"\"score_delta\": 1") &&
           strstr(json,"\"source\": \"key\"") && strstr(json,"\"view\": 2") &&
           strstr(json,"\"time_im_offset\": -0.5") && strstr(json,"\"depth\": {\"value\": 2.875") &&
           strstr(json,"\"physical\": 3") && strstr(json,"\"mode\": \"linear\"") &&
           strstr(json,"\"angle\": {"),"record identity, view, sample time and slider metadata");
+    if (candidate_id==QFT_BASE_MCMULLEN)
+        check(strstr(json,"\"candidate\": \"mcmullen\", \"candidate_id\": 5, \"operator_revision\": \"mcmullen-pole-v1\"") &&
+              strstr(json,"\"view_name\": \"mcmullen_orbit_trap\""),"McMullen operator and view");
+    else
+        check(strstr(json,"\"candidate\": \"linked_twist\", \"candidate_id\": 10, \"operator_revision\": \"linked-twist-v1\"") &&
+              strstr(json,"\"view_name\": \"twist_return\""),"Linked Twist operator and view");
+}
+
+static void verify_folder(IWICImagingFactory *factory,const wchar_t *folder,unsigned candidate_id,int expected_count) {
+    check(SetCurrentDirectoryW(folder),"enter candidate folder");
+    WIN32_FIND_DATAW entry;
+    HANDLE find=FindFirstFileW(L"mark-*",&entry);
+    check(find!=INVALID_HANDLE_VALUE,"enumerate published marks");
+    wchar_t names[3][MAX_PATH];
+    int records=0;
+    do {
+        check((entry.dwFileAttributes&FILE_ATTRIBUTE_DIRECTORY) && !(entry.dwFileAttributes&FILE_ATTRIBUTE_REPARSE_POINT) &&
+              records<3,"published mark directory");
+        wcscpy(names[records++],entry.cFileName);
+    } while (FindNextFileW(find,&entry));
+    check(GetLastError()==ERROR_NO_MORE_FILES && records==expected_count,"candidate folder contains every expected mark");
+    FindClose(find);
+    for (int i=0;i<records;++i) {
+        check(SetCurrentDirectoryW(names[i]),"enter published directory");
+        verify_png(factory,candidate_id);
+        verify_record(names[i],candidate_id);
+        check(DeleteFileW(L"preview.png") && DeleteFileW(L"snapshot.json") && SetCurrentDirectoryW(L"..") &&
+              RemoveDirectoryW(names[i]),"clean verified record");
+    }
+    check(SetCurrentDirectoryW(L"..") && RemoveDirectoryW(folder),"clean candidate folder");
 }
 
 int main(void) {
@@ -72,8 +105,11 @@ int main(void) {
     int total=swprintf(root,MAX_PATH,L"%lsqft-mark-test-%ls",temp,guid);
     check(total>0 && total<MAX_PATH && CreateDirectoryW(root,NULL) &&
           SetEnvironmentVariableW(L"QFT_SNAPSHOT_DIR",root) && SetCurrentDirectoryW(root),"isolate test registry");
-    CandidateMarks *a=candidate_marks_open(NULL),*b=candidate_marks_open(NULL);
-    check(a && b && candidate_marks_count(a)==0 && candidate_marks_count(b)==0,"empty on open");
+    CandidateMarks *a=candidate_marks_open(NULL,QFT_BASE_MCMULLEN),*b=candidate_marks_open(NULL,QFT_BASE_MCMULLEN);
+    CandidateMarks *twist=candidate_marks_open(NULL,QFT_BASE_LINKED_TWIST);
+    check(a && b && twist && candidate_marks_count(a)==0 && candidate_marks_count(b)==0 && candidate_marks_count(twist)==0,
+          "both candidates empty on open");
+    check(candidate_marks_open(NULL,0)==NULL && candidate_marks_open(NULL,65535)==NULL,"unregistered candidates rejected");
     render_gate=CreateEventW(NULL,TRUE,FALSE,NULL);
     check(render_gate!=NULL,"render gate");
     CandidateMark m={.captured={.wYear=2026,.wMonth=3,.wDay=4,.wHour=5,.wMinute=6,.wSecond=7,.wMilliseconds=8},
@@ -81,48 +117,38 @@ int main(void) {
         .controls={.source="key",.rails={[DEPTH]={.value=2.875,.physical=3,.mode=1}}}};
     check(candidate_marks_enqueue(a,&m) && candidate_marks_enqueue(b,&m) && candidate_marks_enqueue(a,&m),
           "two concurrent stores accept three identical marks");
+    check(!candidate_marks_enqueue(twist,&m),"McMullen mark excluded from Linked Twist registry");
+    m.settings.base_fractal=QFT_BASE_LINKED_TWIST;
+    check(!candidate_marks_enqueue(a,&m) && candidate_marks_enqueue(twist,&m),"Linked Twist mark confined to its own registry");
     m.controls.rails[DEPTH].value=99;
     m.settings.view=1;
-    check(candidate_marks_count(a)==0 && SetEvent(render_gate),"pending work excluded from count");
+    check(candidate_marks_count(a)==0 && candidate_marks_count(twist)==0 && SetEvent(render_gate),"pending work excluded from count");
     candidate_marks_close(a);
     candidate_marks_close(b);
+    candidate_marks_close(twist);
     CloseHandle(render_gate);
 
-    CandidateMarks *reopened=candidate_marks_open(NULL);
+    CandidateMarks *reopened=candidate_marks_open(NULL,QFT_BASE_MCMULLEN);
+    twist=candidate_marks_open(NULL,QFT_BASE_LINKED_TWIST);
+    check(twist && candidate_marks_count(twist)==1,"reopened Linked Twist counts its own mark");
+    candidate_marks_close(twist);
     check(reopened && candidate_marks_count(reopened)==3,"close drained both queues, reopen counts duplicates");
     check(SetCurrentDirectoryW(L"mcmullen") && CreateDirectoryW(L"mark-incomplete",NULL),"incomplete mark fixture");
     FILE *partial=_wfopen(L"mark-incomplete\\snapshot.json",L"wb");
     check(partial && fclose(partial)==0 && candidate_marks_count(reopened)==3,"metadata alone does not count");
     candidate_marks_close(reopened);
-    check(DeleteFileW(L"mark-incomplete\\snapshot.json") && RemoveDirectoryW(L"mark-incomplete"),"remove incomplete fixture");
+    check(DeleteFileW(L"mark-incomplete\\snapshot.json") && RemoveDirectoryW(L"mark-incomplete") && SetCurrentDirectoryW(root),
+          "remove incomplete fixture");
 
     IWICImagingFactory *factory=NULL;
     check(SUCCEEDED(CoInitializeEx(NULL,COINIT_MULTITHREADED)) &&
           SUCCEEDED(CoCreateInstance(&CLSID_WICImagingFactory,NULL,CLSCTX_INPROC_SERVER,&IID_IWICImagingFactory,
                     (void **)&factory)),"initialize Windows image decoder");
-    WIN32_FIND_DATAW entry;
-    HANDLE find=FindFirstFileW(L"mark-*",&entry);
-    check(find!=INVALID_HANDLE_VALUE,"enumerate published marks");
-    wchar_t names[3][MAX_PATH];
-    int records=0;
-    do {
-        check((entry.dwFileAttributes&FILE_ATTRIBUTE_DIRECTORY) && !(entry.dwFileAttributes&FILE_ATTRIBUTE_REPARSE_POINT) &&
-              records<3,"published mark directory");
-        wcscpy(names[records++],entry.cFileName);
-    } while (FindNextFileW(find,&entry));
-    check(GetLastError()==ERROR_NO_MORE_FILES && records==3,"three separate marks");
-    FindClose(find);
-    for (int i=0;i<records;++i) {
-        check(SetCurrentDirectoryW(names[i]),"enter published directory");
-        verify_png(factory);
-        verify_record(names[i]);
-        check(DeleteFileW(L"preview.png") && DeleteFileW(L"snapshot.json") && SetCurrentDirectoryW(L"..") &&
-              RemoveDirectoryW(names[i]),"clean verified record");
-    }
+    verify_folder(factory,L"mcmullen",QFT_BASE_MCMULLEN,3);
+    verify_folder(factory,L"linked_twist",QFT_BASE_LINKED_TWIST,1);
     IWICImagingFactory_Release(factory);
     CoUninitialize();
-    check(SetCurrentDirectoryW(root) && RemoveDirectoryW(L"mcmullen") && SetCurrentDirectoryW(temp) &&
-          RemoveDirectoryW(root),"clean isolated registry");
-    puts("PASS candidate marks: duplicates, concurrent queues, PNG pixels, metadata and reopened count");
+    check(SetCurrentDirectoryW(temp) && RemoveDirectoryW(root),"clean isolated registry");
+    puts("PASS candidate marks: independent candidate scores, duplicate marks, concurrent queues, PNG pixels and metadata");
     return 0;
 }

@@ -1,6 +1,6 @@
 # Candidate preference marks
 
-The runner stores each explicit **Mark** press as one directory under `mcmullen/`. The number of completed marks is the candidate's preference score. Repeated marks of identical settings each contribute one. Opening the runner, moving a slider and running a benchmark contribute zero.
+The runner stores each explicit **Mark** press under the active candidate's directory. Linked Twist uses `linked_twist/` and McMullen uses `mcmullen/`. Each candidate's preference score counts the completed marks in its own directory. Repeated marks of identical settings each contribute one. Opening the runner, moving a slider and running a benchmark contribute zero.
 
 Each `mark-<UTC timestamp>-<UUID>/` contains two files.
 
@@ -11,4 +11,4 @@ The mark uses the last painted frame when its operator, view, viewport and trans
 
 Completed directories are ordinary local files that can be reviewed and committed to GitHub together later. Each runner instance uses a unique mark ID. For an isolated trial, set `QFT_SNAPSHOT_DIR` to a separate directory before starting the runner. The same candidate subdirectory is used beneath it.
 
-Run `build.cmd mark-test` to check repeated marks, concurrent saves, PNG pixels, slider metadata and the count after reopening. The test uses its own temporary registry.
+Run `build.cmd mark-test` to check candidate-specific scores after reopening, repeated marks, concurrent saves, PNG pixels and slider metadata. The test uses its own temporary registry.

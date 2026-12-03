@@ -17,6 +17,7 @@ typedef struct MarkJob {
 
 struct CandidateMarks {
     HWND notify;
+    unsigned candidate_id;
     SRWLOCK lock;
     CONDITION_VARIABLE work;
     HANDLE writer;
@@ -36,12 +37,23 @@ static int ensure_directory(const wchar_t *path) {
     return attrs!=INVALID_FILE_ATTRIBUTES && (attrs&FILE_ATTRIBUTE_DIRECTORY)!=0;
 }
 
-CandidateMarks *candidate_marks_open(HWND notify) {
+static const char *const operator_revisions[]={
+    [QFT_BASE_MCMULLEN]="mcmullen-pole-v1",
+    [QFT_BASE_LINKED_TWIST]="linked-twist-v1"
+};
+
+CandidateMarks *candidate_marks_open(HWND notify,unsigned candidate_id) {
+    if (candidate_id>=sizeof operator_revisions/sizeof operator_revisions[0] || !operator_revisions[candidate_id])
+        return NULL;
+    wchar_t folder[64];
+    if (!MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,qft_model_info(candidate_id)->operator_tag,-1,folder,64))
+        return NULL;
     CandidateMarks *s=calloc(1,sizeof *s);
     if (!s) return NULL;
     DWORD n=GetEnvironmentVariableW(L"QFT_SNAPSHOT_DIR",s->root,PATH_CAP);
     if (!n) wcscpy(s->root,L"snapshots");
-    if (n>=PATH_CAP || !join(s->folder,s->root,L"mcmullen")) {free(s);return NULL;}
+    if (n>=PATH_CAP || !join(s->folder,s->root,folder)) {free(s);return NULL;}
+    s->candidate_id=candidate_id;
     s->notify=notify;
     InitializeSRWLock(&s->lock);
     InitializeConditionVariable(&s->work);
@@ -121,8 +133,8 @@ static int write_record(const wchar_t *path,const char *id,const CandidateMark *
     fprintf(f,"{\n  \"schema_version\": 1,\n  \"id\": \"%s\",\n",id);
     fprintf(f,"  \"captured_utc\": \"%04u-%02u-%02uT%02u:%02u:%02u.%03uZ\",\n",
             t->wYear,t->wMonth,t->wDay,t->wHour,t->wMinute,t->wSecond,t->wMilliseconds);
-    fprintf(f,"  \"candidate\": \"%s\", \"candidate_id\": %u, \"operator_revision\": \"mcmullen-pole-v1\",\n",
-            model->operator_tag,s->base_fractal);
+    fprintf(f,"  \"candidate\": \"%s\", \"candidate_id\": %u, \"operator_revision\": \"%s\",\n",
+            model->operator_tag,s->base_fractal,operator_revisions[s->base_fractal]);
     fprintf(f,"  \"score_delta\": 1, \"source\": \"%s\", \"sample_source\": \"%s\",\n",
             !strcmp(m->controls.source,"key")?"key":"button",m->from_paint?"painted":"at_press");
     fprintf(f,"  \"width\": %u, \"height\": %u, \"fullscreen\": %s,\n",m->width,m->height,json_bool(m->fullscreen));
@@ -205,7 +217,7 @@ static DWORD WINAPI write_jobs(void *context) {
 }
 
 int candidate_marks_enqueue(CandidateMarks *s,const CandidateMark *mark) {
-    if (!s || mark->settings.base_fractal!=QFT_BASE_MCMULLEN || mark->settings.view>2) return 0;
+    if (!s || !mark || mark->settings.base_fractal!=s->candidate_id || mark->settings.view>2) return 0;
     MarkJob *job=malloc(sizeof *job);
     if (!job) return 0;
     job->mark=*mark;
