@@ -1,6 +1,0 @@
-FRAKTALFAKTUR_RENDERER 1
-id qft_sub_lyapunov_budget
-title 488 / QFT-SUB / finite Lyapunov budget
-description Conditional finite QFT subcriticality diagnostic; time-evolvable Adaptive/Echo; does not imply global PDE regularity
-family qft_phaseflow
-generation 48

@@ -1,6 +1,0 @@
-FRAKTALFAKTUR_RENDERER 1
-id qft_qg_bloch_polar_defect
-title 468 / QFT-QG / Bloch polar defect
-description Population imbalance of the normalized Jacobian channel qubit relative to the identity-map north pole; finite-map CPU double diagnostic
-family qft_phaseflow
-generation 27

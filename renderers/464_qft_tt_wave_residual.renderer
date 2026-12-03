@@ -1,6 +1,0 @@
-FRAKTALFAKTUR_RENDERER 1
-id qft_tt_wave_residual
-title 464 / QFT-GR / TT wave residual
-description Second finite difference of radially resolved spin-2 shear; massless-wave-inspired sequence residual; CPU double
-family qft_phaseflow
-generation 23

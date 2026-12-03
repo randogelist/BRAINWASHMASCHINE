@@ -1,6 +1,0 @@
-FRAKTALFAKTUR_RENDERER 1
-id qft_qg_nonabelian_curvature
-title 482 / QFT-QG / Non-Abelian commutator
-description Successive SU2 Bloch commutator orientation and magnitude; finite-map algebra, no physical GR/QM identity
-family qft_phaseflow
-generation 41

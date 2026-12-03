@@ -1,6 +1,0 @@
-FRAKTALFAKTUR_RENDERER 1
-id qft_qg_clock_holonomy
-title 474 / QFT-QG / relative clock holonomy
-description Relative unit-phase holonomy between the spin-2 Jacobian channel and squared finite-step direction, shifted by identity
-family qft_phaseflow
-generation 33

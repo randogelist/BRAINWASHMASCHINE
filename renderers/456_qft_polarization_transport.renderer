@@ -1,6 +1,0 @@
-FRAKTALFAKTUR_RENDERER 1
-id qft_polarization_transport
-title 456 / QFT-GR / polarization transport
-description Stepwise complex coherence of successive spin-2 shear states; CPU double; linearized-gravity-inspired diagnostic
-family qft_phaseflow
-generation 15

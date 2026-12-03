@@ -1,6 +1,0 @@
-FRAKTALFAKTUR_RENDERER 1
-id qft_sub_orbit_energy_decay
-title 494 / QFT-SUB / orbit increment decay
-description Conditional finite QFT subcriticality diagnostic; time-evolvable Adaptive/Echo; does not imply global PDE regularity
-family qft_phaseflow
-generation 54

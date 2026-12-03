@@ -1,6 +1,0 @@
-entry,label,colors,max_color_fraction,unresolved,escaped,converged,pole,cutoff
-357,"357 / A_DAGGER Cusp Halley",46,0.194172,0,1,63999,0,0
-358,"358 / A_DAGGER Cusp Chebyshev",361,0.183969,0,443,63557,0,0
-359,"359 / A_DAGGER Discriminant Lift",431,0.0458438,0,102,63898,0,0
-360,"360 / A_DAGGER Reciprocal Cusp",139,0.0754375,0,0,64000,0,0
-361,"361 / A_DAGGER Inertial Cusp",88,0.131094,0,2,63998,0,0

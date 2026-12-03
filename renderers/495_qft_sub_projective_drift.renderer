@@ -1,6 +1,0 @@
-FRAKTALFAKTUR_RENDERER 1
-id qft_sub_projective_drift
-title 495 / QFT-SUB / projective drift gate
-description Conditional finite QFT subcriticality diagnostic; time-evolvable Adaptive/Echo; does not imply global PDE regularity
-family qft_phaseflow
-generation 55

@@ -1,6 +1,0 @@
-FRAKTALFAKTUR_RENDERER 1
-id qft_poles
-title 443 / QFT / pole proximity
-description Paired adaptive/echo finite field; admitted D3D11 compute with CPU double fallback; no trajectories
-family qft_phaseflow
-generation 2

@@ -1,6 +1,0 @@
-FRAKTALFAKTUR_RENDERER 1
-id qft_qg_fubini_study_speed
-title 469 / QFT-QG / Fubini-Study speed
-description Mean consecutive-state CP1 infidelity 1 minus overlap fidelity along accepted finite-map time steps; CPU double diagnostic
-family qft_phaseflow
-generation 28

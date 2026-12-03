@@ -1,6 +1,0 @@
-FRAKTALFAKTUR_RENDERER 1
-id qft_winding
-title 447 / QFT / orbital winding
-description Paired adaptive/echo finite-map diagnostics; CPU double precision; native prerender and sound controls; no trajectories
-family qft_phaseflow
-generation 6

@@ -1,6 +1,0 @@
-FRAKTALFAKTUR_RENDERER 1
-id qft_covariant_helicity_drift
-title 463 / QFT-GR / covariant helicity drift
-description First finite difference of spin-2 metric shear after radial-frame resolution; discrete transport diagnostic; CPU double
-family qft_phaseflow
-generation 22

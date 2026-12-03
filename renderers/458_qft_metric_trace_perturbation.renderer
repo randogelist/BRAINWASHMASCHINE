@@ -1,6 +1,0 @@
-FRAKTALFAKTUR_RENDERER 1
-id qft_metric_trace_perturbation
-title 458 / QFT-GR / metric trace perturbation
-description Normalized trace of J^T J minus the identity metric; finite-map scalar diagnostic; CPU double
-family qft_phaseflow
-generation 17

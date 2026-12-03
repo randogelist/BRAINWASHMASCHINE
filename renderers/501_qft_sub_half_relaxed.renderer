@@ -1,6 +1,0 @@
-FRAKTALFAKTUR_RENDERER 1
-id qft_sub_half_relaxed
-title 502 / QFT-SUB II / Half-relaxed stability
-description Time-evolved accepted-step finite-map diagnostic; no global PDE regularity or QM-GR theorem
-family qft_phaseflow
-generation 61

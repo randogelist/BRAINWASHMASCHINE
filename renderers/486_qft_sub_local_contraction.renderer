@@ -1,6 +1,0 @@
-FRAKTALFAKTUR_RENDERER 1
-id qft_sub_local_contraction
-title 486 / QFT-SUB / local contraction margin
-description Conditional finite QFT subcriticality diagnostic; time-evolvable Adaptive/Echo; does not imply global PDE regularity
-family qft_phaseflow
-generation 46

@@ -1,6 +1,0 @@
-FRAKTALFAKTUR_RENDERER 1
-id qft_graviton_shear
-title 452 / QFT-GR / spin-2 graviton shear
-description Linearized-gravity-inspired spin-2 Wirtinger shear of the finite QFT map; CPU double; no physical graviton claim
-family qft_phaseflow
-generation 11

@@ -1,6 +1,0 @@
-FRAKTALFAKTUR_RENDERER 1
-id qft_sub_echo_small_gain
-title 492 / QFT-SUB / echo coupled small gain
-description Conditional finite QFT subcriticality diagnostic; time-evolvable Adaptive/Echo; does not imply global PDE regularity
-family qft_phaseflow
-generation 52

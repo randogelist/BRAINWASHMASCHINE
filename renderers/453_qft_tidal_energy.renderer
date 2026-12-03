@@ -1,6 +1,0 @@
-FRAKTALFAKTUR_RENDERER 1
-id qft_tidal_energy
-title 453 / QFT-GR / tidal energy proxy
-description Bounded squared spin-2 shear averaged along the finite QFT map; CPU double; linearized-gravity-inspired diagnostic
-family qft_phaseflow
-generation 12

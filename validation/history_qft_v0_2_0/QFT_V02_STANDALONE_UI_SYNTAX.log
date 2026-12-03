@@ -1,7 +1,0 @@
-STANDALONE_QFT_NATIVE_HEADER=PASS
-COMPILER=x86_64-w64-mingw32-g++-posix GCC 14-posix
-FLAGS=-std=c++17 -fsyntax-only
-SOURCE=single include src/qft_native.hpp; main(){return 0;}
-EXIT_CODE=0
-COMPILER_DIAGNOSTIC_BYTES=0
-RUNTIME=NOT_EXECUTED

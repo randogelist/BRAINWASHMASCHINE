@@ -1,6 +1,0 @@
-FRAKTALFAKTUR_RENDERER 1
-id qft_sub_half_step_defect
-title 506 / QFT-SUB II / Half-kick consistency
-description Time-evolved accepted-step finite-map diagnostic; no global PDE regularity or QM-GR theorem
-family qft_phaseflow
-generation 65

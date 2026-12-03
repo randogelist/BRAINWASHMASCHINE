@@ -1,6 +1,0 @@
-FRAKTALFAKTUR_RENDERER 1
-id qft_qg_pancharatnam_transport
-title 470 / QFT-QG / Pancharatnam transport
-description Phase transport from normalized overlaps of consecutive Jacobian-channel qubits, shifted to vanish on constant states; CPU double
-family qft_phaseflow
-generation 29

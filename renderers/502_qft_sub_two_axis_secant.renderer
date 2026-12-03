@@ -1,6 +1,0 @@
-FRAKTALFAKTUR_RENDERER 1
-id qft_sub_two_axis_secant
-title 503 / QFT-SUB II / Two-axis finite secants
-description Time-evolved accepted-step finite-map diagnostic; no global PDE regularity or QM-GR theorem
-family qft_phaseflow
-generation 62

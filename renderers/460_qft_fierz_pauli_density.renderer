@@ -1,6 +1,0 @@
-FRAKTALFAKTUR_RENDERER 1
-id qft_fierz_pauli_density
-title 460 / QFT-GR / Fierz-Pauli density
-description Planar normalized quadratic combination of trace and STF metric perturbations; algebraic diagnostic only; CPU double
-family qft_phaseflow
-generation 19

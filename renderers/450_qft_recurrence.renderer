@@ -1,6 +1,0 @@
-FRAKTALFAKTUR_RENDERER 1
-id qft_recurrence
-title 450 / QFT / four-kick recurrence
-description Paired adaptive/echo finite-map diagnostics; CPU double precision; native prerender and sound controls; no trajectories
-family qft_phaseflow
-generation 9

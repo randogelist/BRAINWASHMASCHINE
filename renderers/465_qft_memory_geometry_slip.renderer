@@ -1,6 +1,0 @@
-FRAKTALFAKTUR_RENDERER 1
-id qft_memory_geometry_slip
-title 465 / QFT-GR / memory-geometry slip
-description Difference between radial and native memory spin frames weighted by local metric shear; CPU double
-family qft_phaseflow
-generation 24
