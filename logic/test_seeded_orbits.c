@@ -122,7 +122,30 @@ static void boundaries(void) {
     check(a.admitted==0 && a.word==1u && a.switches==1,"cone orbit reenters after first failure");
 }
 
+/* Let x=1-2^-53, t=2^-26, b=2^-79 and y=t-b. In exact arithmetic
+   1-x²-y²=2tb-2^-106-b²=3*2^-106-2^-158. Choosing y=t gives
+   -2^-106 instead. These values resolve opposite sides of the same circle. */
+static void critical_cancellation(void) {
+    double x=0x1.fffffffffffffp-1;
+    const double y[2]={0x1.fffffffffffffp-27,0x1p-26};
+    const long double gap[2]={3.L*0x1p-106L-0x1p-158L,-0x1p-106L};
+    for(unsigned k=0;k<2;++k) {
+        QftSeededOrbitsMap m={0};
+        m.op.relay[0]=(QftRelayDisk){0,0,1,1,0,0,0};
+        m.op.relay[1].x=4.; m.op.relay[2].x=5.;
+        QftSeededOrbitSample a=qft_seeded_relay(&m,x,y[k],1);
+        check(a.admitted==(k==0) && a.slack==(double)gap[k],"off-axis analytic relay gap and admission");
+        m=(QftSeededOrbitsMap){0};
+        /* z=0 with R=1,a=0,h=(x,y) has lift (x+i y,1). */
+        m.op.schur[0]=(QftSchurStage){1.,0.,x,y[k],0.,0.};
+        a=qft_seeded_schur(&m,0.,0.,1);
+        check(a.admitted==(k==0) && a.slack==(double)(gap[k]/(2.L-gap[k])),
+              "off-axis analytic Schur gap and admission");
+    }
+}
+
 int main(void) {
+    critical_cancellation();
     boundaries();
     unsigned comps=0;
     double worst[3]={0};

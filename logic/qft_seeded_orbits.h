@@ -98,6 +98,39 @@ static inline QftSeededOrbitsMap qft_seeded_orbits_map(unsigned variant,uint64_t
 }
 #endif
 
+/* This branch resolves cancellations close to a strict boundary. Each
+   product and its fused residual form an exact pair for the normal-range
+   coordinates used here. Error-free TwoSum accumulates the nine signed
+   terms into a nonoverlapping expansion, ordered by magnitude. */
+#if defined(__HIP_DEVICE_COMPILE__)
+static __attribute__((device,noinline))
+#else
+static inline
+#endif
+double qft_so_critical_gap(double constant,double pr,double pi,double nr,double ni) {
+    double a=pr*pr,b=pi*pi,c=nr*nr,d=ni*ni;
+    double terms[9]={constant,a,__builtin_fma(pr,pr,-a),b,__builtin_fma(pi,pi,-b),
+                     -c,-__builtin_fma(nr,nr,-c),-d,-__builtin_fma(ni,ni,-d)};
+    double parts[9];
+    unsigned count=0;
+    for(unsigned j=0;j<9;++j) {
+        double term=terms[j];
+        if(term==0.) continue;
+        unsigned written=0;
+        for(unsigned i=0;i<count;++i) {
+            double prior=parts[i],sum=term+prior,bpart=sum-term;
+            double low=(term-(sum-bpart))+(prior-bpart);
+            if(low!=0.) parts[written++]=low;
+            term=sum;
+        }
+        if(term!=0.) parts[written++]=term;
+        count=written;
+    }
+    double gap=0.;
+    for(unsigned i=0;i<count;++i) gap+=parts[i];
+    return gap;
+}
+
 /* A strict open union admits the first positive disk in array order; its
    similarity advances the seed. Return the union slack, the exact ternary
    word and its reversed-address readout. Equality alone admits no witness. */
@@ -112,6 +145,7 @@ QFT_SO_INLINE QftSeededOrbitSample qft_seeded_relay(const QftSeededOrbitsMap *m,
             const QftRelayDisk *a=m->op.relay+j;
             double dx=x-a->x,dy=y-a->y;
             double gap=__builtin_fma(-dx,dx,__builtin_fma(-dy,dy,a->r2));
+            if(QFT_SO_ABS(gap)<=0x1p-48*a->r2) gap=qft_so_critical_gap(a->r2,0.,0.,dx,dy);
             if(!j || gap>slack) slack=gap;
             if(branch==3 && gap>0.) branch=j;
         }
@@ -136,7 +170,7 @@ QFT_SO_INLINE QftSeededOrbitSample qft_seeded_relay(const QftSeededOrbitsMap *m,
 QFT_SO_INLINE QftSeededOrbitSample qft_seeded_schur(const QftSeededOrbitsMap *m,
                                                      double x,double y,unsigned depth) {
     QftSeededOrbitSample r={0};
-    double ur=x,ui=y,vr=1.,vi=0.,nn=x*x+y*y,dd=1.;
+    double ur=x,ui=y,vr=1.,vi=0.,nn=x*x+y*y,dd=1.,gap=0.;
     for(unsigned n=0;n<depth && n<16u;++n) {
         const QftSchurStage *a=m->op.schur+(n&3u);
         double wr=__builtin_fma(ur,ur,-ui*ui),wi=2.*(ur*ui);
@@ -146,7 +180,9 @@ QFT_SO_INLINE QftSeededOrbitSample qft_seeded_schur(const QftSeededOrbitsMap *m,
         vr=__builtin_fma(a->cr,wr,__builtin_fma(-a->ci,wi,zr));
         vi=__builtin_fma(a->ci,wr,__builtin_fma(a->cr,wi,zi));
         nn=__builtin_fma(ur,ur,ui*ui); dd=__builtin_fma(vr,vr,vi*vi);
-        if(nn>=dd) break;
+        gap=dd-nn;
+        if(QFT_SO_ABS(gap)<=0x1p-48*(dd+nn)) gap=qft_so_critical_gap(0.,vr,vi,ur,ui);
+        if(gap<=0.) break;
         ++r.admitted;
         if((n&3u)==3u || dd<0x1p-64 || dd>0x1p64) {
             /* Choose s from the squared denominator. Since the proposal
@@ -158,11 +194,11 @@ QFT_SO_INLINE QftSeededOrbitSample qft_seeded_schur(const QftSeededOrbitsMap *m,
             bits=((3070ull-(bits>>52))/2ull)<<52;
             __builtin_memcpy(&scale,&bits,sizeof scale);
             ur*=scale; ui*=scale; vr*=scale; vi*=scale;
-            nn*=scale*scale; dd*=scale*scale;
+            nn*=scale*scale; dd*=scale*scale; gap*=scale*scale;
         }
     }
     double inverse=1./(nn+dd);
-    if(depth) r.slack=(dd-nn)*inverse;
+    if(depth) r.slack=gap*inverse;
     r.x=2.*__builtin_fma(ur,vr,ui*vi)*inverse;
     r.y=2.*__builtin_fma(ui,vr,-ur*vi)*inverse;
     return r;
