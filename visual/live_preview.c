@@ -30,6 +30,7 @@ typedef struct {
     PreviewAction pending,display;
     PreviewAction last_paint;
     CandidateMarks *marks;
+    ReviewSession *review;
     uint64_t next_action,next_request,started_request,last_painted_id;
     LARGE_INTEGER frequency;
     QftTimeLoop loop;
@@ -229,16 +230,62 @@ static int same_controls(const QftVisualSettings *a, const QftVisualSettings *b)
            a->hue==b->hue && a->exposure==b->exposure && a->shear_reversal==b->shear_reversal;
 }
 
+static ReviewState review_state(Preview *p) {
+    LARGE_INTEGER now;
+    AcquireSRWLockShared(&p->lock);
+    QueryPerformanceCounter(&now);
+    QftTimePoint point=qft_time_loop_sample(&p->loop,now.QuadPart);
+    ReviewState state={.visual=p->pending.settings,.frequency_hz=p->loop.frequency_hz,
+        .radius=p->loop.radius,.angle_rad=p->loop.angle_rad,.turn=point.turn,
+        .paused=p->loop.paused,.running=qft_time_loop_running(&p->loop),
+        .width=p->width,.height=p->height,.fullscreen=p->fullscreen};
+    state.visual.time_re_offset=point.re_offset;
+    state.visual.time_im_offset=point.im_offset;
+    state.visual.root_sheet_swap=point.root_sheet_swap;
+    ReleaseSRWLockShared(&p->lock);
+    qft_inspector_read_rails(state.rails);
+    state.has_rails=1;
+    return state;
+}
+
+static void review_mark_saved(void *context,const char *id) {
+    review_session_mark((ReviewSession *)context,id);
+}
+
+void qft_preview_begin_review(HWND preview,ReviewSession *review) {
+    Preview *p=(Preview *)GetWindowLongPtrW(preview,GWLP_USERDATA);
+    if(!p) return;
+    p->review=review;
+    if(p->marks) candidate_marks_set_observer(p->marks,review_mark_saved,review);
+    ReviewState initial=review_state(p);
+    review_session_present(review,&initial);
+}
+
+void qft_preview_capture_review(HWND preview) {
+    Preview *p=(Preview *)GetWindowLongPtrW(preview,GWLP_USERDATA);
+    if(p && p->review) {
+        ReviewState current=review_state(p);
+        review_session_update(p->review,&current);
+    }
+}
+
 /* Sample the last presented orbit when it still agrees with the UI. A mark
    made directly after a slider/view edit captures the new parameters and
    press-time phase, even if the corresponding render is still queued. */
 int64_t qft_preview_mark(HWND preview,const InspectorMark *controls) {
     Preview *p=(Preview *)GetWindowLongPtrW(preview,GWLP_USERDATA);
     if (!p) return -1;
-    if (!p->marks) p->marks=candidate_marks_open(GetParent(preview),qft_preview_base_ids[0]);
+    if (!p->marks) {
+        p->marks=candidate_marks_open(GetParent(preview),qft_preview_base_ids[0]);
+        if(p->marks && p->review) candidate_marks_set_observer(p->marks,review_mark_saved,p->review);
+    }
     int64_t count=candidate_marks_count(p->marks);
     if (!controls || count<0) return count;
     CandidateMark m={.controls=*controls};
+    if(p->review) {
+        snprintf(m.presentation_id,sizeof m.presentation_id,"%s",p->review->id);
+        qft_preview_capture_review(preview);
+    }
     GetSystemTime(&m.captured);
     AcquireSRWLockShared(&p->lock);
     if (!p->has_settings || p->stopping) {

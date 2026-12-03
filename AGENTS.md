@@ -10,6 +10,14 @@ Keep the sample pattern and numerical precision fixed. Use 512 × 512 in the win
 
 Use the algebraic kick and its analytic derivative directly. Keep numerical integration and quadrature out of the operator and control maps. Preserve exactly representable settings across navigation and mode changes. Document rounding when a mathematical result needs a finite representation.
 
+## Live candidate reviews
+
+During an active Codex review, choose one fractal structure per presentation. Reduce its operator to native scalar arithmetic and verify the full-resolution image and the 2.50 ms synchronized frame budget. Open the candidate fullscreen on Desktop 2 as soon as it is ready.
+
+For a Codex-led launch, set `QFT_REVIEW_PROMPT=0` for the renderer child and follow that particular process and presentation ID until the renderer closes. At close, read its B-Tier text and ask the user for their subjective impression and next instruction in chat. Report the first-to-last slider interval when available. Wait for their direction before starting the next presentation. Keep this workflow attached to the active Codex conversation. Independent launches use the native post-close question.
+
+Keep the presentation ID and candidate revision with every saved mark. The B-Tier text records presentation state, its own marks, and slider input timing. Keep personal feedback and review data local until the user requests publication.
+
 ## Runner freezes
 
 A request to freeze the current runner authorizes publishing a new snapshot branch on `origin`. Assign the number automatically. Read local branch names and the current branch names from `git ls-remote --heads origin`. Among names matching `^freeze_([0-9]+)$`, take the highest decimal number and add one. Start at `freeze_01` and use at least two digits.

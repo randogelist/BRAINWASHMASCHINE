@@ -21,6 +21,7 @@ typedef struct {
     const char *source;
     InspectorMarkRail rails[KNOBS];
 } InspectorMark;
+void qft_inspector_read_rails(InspectorMarkRail output[KNOBS]);
 enum { INSPECTOR_MARK_RESULT = WM_APP + 45 };
 /* NULL reads the confirmed count. A non-NULL mark queues one record and returns
    the count already confirmed, or a negative value on failure. After writing,
@@ -35,6 +36,8 @@ typedef struct {
     const unsigned *base_ids;
     unsigned base_count;
     int (*select_base)(HWND child,unsigned id);
+    void (*ready)(HWND child);
+    void (*closing)(HWND child);
 } InspectorCanvas;
 
 int qft_inspector_run(HINSTANCE instance,int show,const wchar_t *title,const InspectorCanvas *canvas);

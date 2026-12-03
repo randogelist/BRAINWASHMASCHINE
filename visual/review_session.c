@@ -1,0 +1,268 @@
+#define WIN32_LEAN_AND_MEAN
+#include "review_session.h"
+#include "model_catalogue.h"
+#include <io.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <wchar.h>
+
+enum { PATH_CAP=32768, UTC_CAP=32 };
+
+static uint64_t file_ticks(FILETIME t) {
+    return ((uint64_t)t.dwHighDateTime<<32)|t.dwLowDateTime;
+}
+
+static uint64_t utc_now(void) {
+    FILETIME now;
+    GetSystemTimePreciseAsFileTime(&now);
+    return file_ticks(now);
+}
+
+static int ensure_directory(const wchar_t *path) {
+    if (CreateDirectoryW(path,NULL)) return 1;
+    if (GetLastError()!=ERROR_ALREADY_EXISTS) return 0;
+    DWORD attrs=GetFileAttributesW(path);
+    return attrs!=INVALID_FILE_ATTRIBUTES && (attrs&FILE_ATTRIBUTE_DIRECTORY)!=0;
+}
+
+static int publish(const wchar_t *temporary,const wchar_t *path,int replace) {
+    DWORD flags=MOVEFILE_WRITE_THROUGH|(replace?MOVEFILE_REPLACE_EXISTING:0);
+    for (unsigned attempt=0;;++attempt) {
+        if (MoveFileExW(temporary,path,flags)) return 1;
+        DWORD error=GetLastError();
+        if (attempt==4 || (error!=ERROR_SHARING_VIOLATION && error!=ERROR_LOCK_VIOLATION)) return 0;
+        Sleep(5u<<attempt);
+    }
+}
+
+int review_session_open(ReviewSession *s,unsigned candidate_id) {
+    static LONG opened;
+    if (!s) return 0;
+    *s=(ReviewSession){0};
+    s->candidate_id=candidate_id;
+    LARGE_INTEGER before,after;
+    FILETIME born,end,kernel,user;
+    if (!GetProcessTimes(GetCurrentProcess(),&born,&end,&kernel,&user) ||
+        !QueryPerformanceFrequency(&s->frequency) || !QueryPerformanceCounter(&before)) return 0;
+    s->opened_utc=utc_now();
+    if (!QueryPerformanceCounter(&after)) return 0;
+    s->origin.QuadPart=before.QuadPart+(after.QuadPart-before.QuadPart)/2;
+    LONG serial=InterlockedIncrement(&opened);
+    int id_length=snprintf(s->id,sizeof s->id,"session-%lu-%llu",(unsigned long)GetCurrentProcessId(),
+                           (unsigned long long)file_ticks(born));
+    if (id_length<0 || (size_t)id_length>=sizeof s->id) return 0;
+    if (serial>1) snprintf(s->id+id_length,sizeof s->id-(size_t)id_length,"-%ld",(long)serial);
+
+    wchar_t root[PATH_CAP];
+    DWORD n=GetEnvironmentVariableW(L"QFT_REVIEW_DIR",root,PATH_CAP);
+    if (n>=PATH_CAP) return 0;
+    if (!n) wcscpy(root,L"reviews");
+    n=GetFullPathNameW(root,PATH_CAP,s->path,NULL);
+    if (!n || n>=PATH_CAP) return 0;
+    const char *tag=qft_model_info(candidate_id)->operator_tag;
+    if (!ensure_directory(s->path)) return 0;
+    int used=swprintf(s->path+n,PATH_CAP-n,L"\\%hs",tag);
+    if (used<=0 || (size_t)used>=PATH_CAP-n || !ensure_directory(s->path)) return 0;
+    n+=(DWORD)used;
+    wmemcpy(s->tier_path,s->path,n);
+    int tier_len=swprintf(s->tier_path+n,PATH_CAP-n,L"\\%hs.b-tier.txt",s->id);
+    if (tier_len<=0 || (size_t)tier_len+5>=PATH_CAP-n) return 0;
+    used=swprintf(s->path+n,PATH_CAP-n,L"\\%hs.json",s->id);
+    if (used<=0 || (size_t)used+5>=PATH_CAP-n) return 0;
+    s->ready=1;
+    return 1;
+}
+
+void review_session_input(ReviewSession *s,LARGE_INTEGER entered) {
+    if (!s || !s->origin.QuadPart || entered.QuadPart<s->origin.QuadPart) return;
+    AcquireSRWLockExclusive(&s->state_lock);
+    if (!s->closed_utc) {
+        if (!s->input_count || entered.QuadPart<s->first_input.QuadPart) s->first_input=entered;
+        if (!s->input_count || entered.QuadPart>s->last_input.QuadPart) s->last_input=entered;
+        ++s->input_count;
+    }
+    ReleaseSRWLockExclusive(&s->state_lock);
+}
+
+double review_session_span_ms(const ReviewSession *s) {
+    if (!s || !s->input_count) return 0.;
+    return 1000.*(double)(s->last_input.QuadPart-s->first_input.QuadPart)/(double)s->frequency.QuadPart;
+}
+
+void review_session_end(ReviewSession *s) {
+    if (!s || !s->opened_utc) return;
+    AcquireSRWLockExclusive(&s->state_lock);
+    if (!s->closed_utc) s->closed_utc=utc_now();
+    ReleaseSRWLockExclusive(&s->state_lock);
+}
+
+/* A single QPC/UTC correlation is shared by all inputs. Elapsed time therefore
+   keeps its meaning across wall-clock corrections during a review. */
+static uint64_t input_utc(const ReviewSession *s,LARGE_INTEGER tick) {
+    uint64_t elapsed=(uint64_t)(tick.QuadPart-s->origin.QuadPart);
+    uint64_t hz=(uint64_t)s->frequency.QuadPart;
+    return s->opened_utc+(elapsed/hz)*10000000+(elapsed%hz)*10000000/hz;
+}
+
+static int format_utc(char text[UTC_CAP],uint64_t utc) {
+    const FILETIME ft={(DWORD)utc,(DWORD)(utc>>32)};
+    SYSTEMTIME t;
+    if (!FileTimeToSystemTime(&ft,&t)) return 0;
+    int len=snprintf(text,UTC_CAP,"\"%04u-%02u-%02uT%02u:%02u:%02u.%07luZ\"",
+                     t.wYear,t.wMonth,t.wDay,t.wHour,t.wMinute,t.wSecond,(unsigned long)(utc%10000000));
+    return len>0 && len<UTC_CAP;
+}
+
+static void write_state(FILE *f,const char *label,const ReviewState *v,int present,unsigned candidate) {
+    static const char *const names[KNOBS]={"depth","phase","dual_gain","linear_gain","quadratic_gain",
+        "hue","exposure","frequency","radius","angle","shear_reversal"};
+    fprintf(f,"\n[%s]\n",label);
+    if (!present) {fputs("available=false\n",f);return;}
+    const QftVisualSettings *p=&v->visual;
+    const char *view=p->view<3?qft_model_info(candidate)->views[p->view].tag:"unknown";
+    fprintf(f,"width=%u\nheight=%u\nfullscreen=%d\nview=%u\nview_name=%s\n"
+            "depth=%u\nphase=%.17g\nlinear_gain=%.17g\nquadratic_gain=%.17g\ndual_gain=%.17g\n"
+            "hue=%.17g\nexposure=%.17g\nshear_reversal=%.17g\nfrequency_hz=%.17g\nradius=%.17g\nangle_rad=%.17g\n"
+            "turn=%.17g\ntime_re_offset=%.17g\ntime_im_offset=%.17g\nroot_sheet_swap=%u\npaused=%d\nrunning=%d\n",
+            v->width,v->height,v->fullscreen,p->view,view,p->depth,p->phase,p->linear_gain,p->quadratic_gain,
+            p->dual_gain,p->hue,p->exposure,p->shear_reversal,v->frequency_hz,v->radius,v->angle_rad,
+            v->turn,p->time_re_offset,p->time_im_offset,p->root_sheet_swap,v->paused,v->running);
+    if (v->has_rails) {
+        int n=candidate==QFT_BASE_LINKED_TWIST?KNOBS:TIME_ANGLE+1;
+        for (int i=0;i<n;++i) {
+            const InspectorMarkRail *r=&v->rails[i];
+            fprintf(f,"rail.%s.value=%.17g\nrail.%s.unit=%.17g\nrail.%s.physical=%.17g\nrail.%s.position=%.17g\n"
+                    "rail.%s.mode=%s\nrail.%s.octave=%d\nrail.%s.band_left=%.17g\nrail.%s.band_right=%.17g\nrail.%s.zero_band=%d\n",
+                    names[i],r->value,names[i],r->unit,names[i],r->physical,names[i],r->position,names[i],
+                    r->mode?"linear":"dyadic",names[i],r->octave,names[i],r->band_left,names[i],r->band_right,names[i],r->zero_band);
+        }
+    }
+}
+
+/* The writer lock serializes publication, while input and per-frame state
+   copies use only the short-lived state lock. No UI lock spans disk I/O. */
+static int write_tier(ReviewSession *s,int final) {
+    char start[UTC_CAP],end[UTC_CAP]="null",first[UTC_CAP]="null",last[UTC_CAP]="null",span[64]="null";
+    if (!format_utc(start,s->opened_utc)) return 0;
+    AcquireSRWLockShared(&s->state_lock);
+    ReviewState initial=s->initial,current=s->current;
+    int presented=s->presented;
+    uint64_t count=s->input_count,closed=s->closed_utc;
+    LARGE_INTEGER a=s->first_input,b=s->last_input;
+    double ms=review_session_span_ms(s);
+    ReleaseSRWLockShared(&s->state_lock);
+    if (closed && !format_utc(end,closed)) return 0;
+    if (count) {
+        if (!format_utc(first,input_utc(s,a)) || !format_utc(last,input_utc(s,b))) return 0;
+        snprintf(span,sizeof span,"%.6f",ms);
+    }
+    wchar_t pending[PATH_CAP];
+    if (swprintf(pending,PATH_CAP,L"%ls.tmp",s->tier_path)<=0) return 0;
+    FILE *f=_wfopen(pending,L"wbx");
+    if (!f) return 0;
+    const char *revision=qft_candidate_revision(s->candidate_id);
+    fprintf(f,"b-Tier presentation\nschema_version=1\nstatus=%s\npresentation_id=%s\ncandidate=%s\n"
+            "candidate_id=%u\noperator_revision=%s\nopened_utc=%s\nfirst_slider_input_utc=%s\nlast_slider_input_utc=%s\n"
+            "closed_utc=%s\nslider_input_count=%llu\nslider_span_ms=%s\n",
+            final?"closed":closed?"closing":"open",s->id,qft_model_info(s->candidate_id)->operator_tag,s->candidate_id,
+            revision?revision:"unknown",start,first,last,end,(unsigned long long)count,span);
+    if (s->candidate_id==QFT_BASE_LINKED_TWIST)
+        fputs("operator_source=logic/qft_twist.h\noperator=Horizontal shear A*f(y)*(1-2*lambda*abs(y)), then vertical shear B*f(x), on the period-two torus. f(t)=t*(1-abs(t)).\n",f);
+    else if (s->candidate_id==QFT_BASE_MCMULLEN)
+        fputs("operator_source=logic/qft_escape.h\noperator=McMullen pole map z -> z^3 + c/z^3.\n",f);
+    write_state(f,"initial",&initial,presented,s->candidate_id);
+    write_state(f,final?"final":"latest",&current,presented,s->candidate_id);
+    fprintf(f,"\n[marks]\ncount=%zu\n",s->mark_count);
+    for (size_t i=0;i<s->mark_count;++i) fprintf(f,"mark=%s\n",s->marks[i]);
+    int ok=!ferror(f) && fflush(f)==0 && _commit(_fileno(f))==0;
+    if (fclose(f)!=0) ok=0;
+    if (ok) ok=publish(pending,s->tier_path,s->tier_written);
+    if (!ok) {DeleteFileW(pending);return 0;}
+    s->tier_written=1;
+    return 1;
+}
+
+int review_session_present(ReviewSession *s,const ReviewState *state) {
+    if (!s || !s->ready || !state) return 0;
+    AcquireSRWLockExclusive(&s->writer_lock);
+    AcquireSRWLockExclusive(&s->state_lock);
+    if (!s->presented && !s->closed_utc) {
+        s->initial=*state;s->current=*state;s->presented=1;
+    }
+    int present=s->presented && !s->closed_utc;
+    ReleaseSRWLockExclusive(&s->state_lock);
+    int ok=present && (s->tier_written || write_tier(s,0));
+    ReleaseSRWLockExclusive(&s->writer_lock);
+    return ok;
+}
+
+void review_session_update(ReviewSession *s,const ReviewState *state) {
+    if (!s || !state) return;
+    AcquireSRWLockExclusive(&s->state_lock);
+    if (s->presented && !s->closed_utc) s->current=*state;
+    ReleaseSRWLockExclusive(&s->state_lock);
+}
+
+int review_session_mark(ReviewSession *s,const char *mark_id) {
+    if (!s || !s->ready || !mark_id) return 0;
+    size_t len=strlen(mark_id);
+    if (len<=5 || len>=sizeof *s->marks || strncmp(mark_id,"mark-",5) ||
+        strspn(mark_id,"-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz")!=len) return 0;
+    AcquireSRWLockExclusive(&s->writer_lock);
+    int ok=0;
+    if (!s->saved) {
+        size_t i=0;
+        while (i<s->mark_count && strcmp(s->marks[i],mark_id)) ++i;
+        if (i==s->mark_capacity) {
+            size_t cap=i?2*i:8;
+            if (cap<=i || cap>SIZE_MAX/sizeof *s->marks) goto done;
+            void *marks=realloc(s->marks,cap*sizeof *s->marks);
+            if (!marks) goto done;
+            s->marks=marks;s->mark_capacity=cap;
+        }
+        if (i==s->mark_count) {
+            memcpy(s->marks[i],mark_id,len+1);
+            ++s->mark_count;
+        }
+        ok=!s->presented || write_tier(s,0);
+    }
+done:
+    ReleaseSRWLockExclusive(&s->writer_lock);
+    return ok;
+}
+
+int review_session_close(ReviewSession *s) {
+    if (!s || !s->ready) return 0;
+    if (s->saved) return 1;
+    review_session_end(s);
+    /* The explorer drains its mark writer before final publication. */
+    if (!write_tier(s,1)) return 0;
+    char start[UTC_CAP],end[UTC_CAP],first[UTC_CAP]="null",last[UTC_CAP]="null",span[64]="null";
+    if (!format_utc(start,s->opened_utc) || !format_utc(end,s->closed_utc)) return 0;
+    if (s->input_count) {
+        if (!format_utc(first,input_utc(s,s->first_input)) || !format_utc(last,input_utc(s,s->last_input))) return 0;
+        snprintf(span,sizeof span,"%.6f",review_session_span_ms(s));
+    }
+    char json[1024];
+    int len=snprintf(json,sizeof json,
+        "{\n  \"schema_version\": 1,\n  \"session_id\": \"%s\",\n  \"candidate\": \"%s\", \"candidate_id\": %u,\n"
+        "  \"opened_utc\": %s,\n  \"first_slider_input_utc\": %s,\n  \"last_slider_input_utc\": %s,\n"
+        "  \"closed_utc\": %s,\n  \"slider_input_count\": %llu,\n  \"slider_span_ms\": %s\n}\n",
+        s->id,qft_model_info(s->candidate_id)->operator_tag,s->candidate_id,start,first,last,end,
+        (unsigned long long)s->input_count,span);
+    if (len<=0 || (size_t)len>=sizeof json) return 0;
+    wchar_t pending[PATH_CAP];
+    if (swprintf(pending,PATH_CAP,L"%ls.tmp",s->path)<=0) return 0;
+    HANDLE file=CreateFileW(pending,GENERIC_WRITE,0,NULL,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,NULL);
+    if (file==INVALID_HANDLE_VALUE) return 0;
+    DWORD written=0;
+    int ok=WriteFile(file,json,(DWORD)len,&written,NULL) && written==(DWORD)len && FlushFileBuffers(file);
+    if (!CloseHandle(file)) ok=0;
+    if (ok) ok=publish(pending,s->path,0);
+    if (!ok) {DeleteFileW(pending);return 0;}
+    free(s->marks);
+    s->marks=NULL;s->mark_capacity=0;
+    s->saved=1;
+    return 1;
+}

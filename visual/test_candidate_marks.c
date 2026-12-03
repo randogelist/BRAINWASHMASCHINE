@@ -11,6 +11,15 @@ static void check(int ok,const char *label) {
     if (!ok) {fprintf(stderr,"FAIL: %s\n",label);exit(1);}
 }
 
+typedef struct { const char *folder; int count; } Observed;
+static void observed_mark(void *context,const char *mark_id) {
+    Observed *o=context;
+    char file[180];
+    check(snprintf(file,sizeof file,"%s/%s/snapshot.json",o->folder,mark_id)>0 &&
+          GetFileAttributesA(file)!=INVALID_FILE_ATTRIBUTES,"observer receives the published mark ID");
+    ++o->count;
+}
+
 /* Hold the real writers until all identical marks have entered their queues. */
 struct RenderGpu { int unused; };
 static struct RenderGpu mock_gpu;
@@ -59,7 +68,7 @@ static void verify_record(const wchar_t *dir,unsigned candidate_id) {
     json[n]='\0';
     check(snprintf(id,sizeof id,"\"id\": \"%ls\"",dir)>0 && strstr(json,id) &&
           strstr(json,"\"captured_utc\": \"2026-03-04T05:06:07.008Z\"") &&
-          strstr(json,"\"score_delta\": 1") &&
+          strstr(json,"\"score_delta\": 1") && strstr(json,"\"presentation_id\": \"session-test-") &&
           strstr(json,"\"source\": \"key\"") && strstr(json,"\"view\": 2") &&
           strstr(json,"\"time_im_offset\": -0.5") && strstr(json,"\"depth\": {\"value\": 2.875") &&
           strstr(json,"\"physical\": 3") && strstr(json,"\"mode\": \"linear\"") &&
@@ -110,6 +119,9 @@ int main(void) {
           SetEnvironmentVariableW(L"QFT_SNAPSHOT_DIR",root) && SetCurrentDirectoryW(root),"isolate test registry");
     CandidateMarks *a=candidate_marks_open(NULL,QFT_BASE_MCMULLEN),*b=candidate_marks_open(NULL,QFT_BASE_MCMULLEN);
     CandidateMarks *twist=candidate_marks_open(NULL,QFT_BASE_LINKED_TWIST);
+    Observed oa={.folder="mcmullen"},ob={.folder="mcmullen"},ot={.folder="linked_twist"};
+    candidate_marks_set_observer(a,observed_mark,&oa);candidate_marks_set_observer(b,observed_mark,&ob);
+    candidate_marks_set_observer(twist,observed_mark,&ot);
     check(a && b && twist && candidate_marks_count(a)==0 && candidate_marks_count(b)==0 && candidate_marks_count(twist)==0,
           "both candidates empty on open");
     check(candidate_marks_open(NULL,0)==NULL && candidate_marks_open(NULL,65535)==NULL,"unregistered candidates rejected");
@@ -118,19 +130,25 @@ int main(void) {
     CandidateMark m={.captured={.wYear=2026,.wMonth=3,.wDay=4,.wHour=5,.wMinute=6,.wSecond=7,.wMilliseconds=8},
         .width=2,.height=2,.settings={.depth=3,.view=2,.base_fractal=QFT_BASE_MCMULLEN,.time_im_offset=-.5},
         .controls={.source="key",.rails={[DEPTH]={.value=2.875,.physical=3,.mode=1}}}};
+    check(!candidate_marks_enqueue(a,&m),"missing presentation rejected");
+    strcpy(m.presentation_id,"session-test-1");
     check(candidate_marks_enqueue(a,&m) && candidate_marks_enqueue(b,&m) && candidate_marks_enqueue(a,&m),
           "two concurrent stores accept three identical marks");
     check(!candidate_marks_enqueue(twist,&m),"McMullen mark excluded from Linked Twist registry");
     m.settings.base_fractal=QFT_BASE_LINKED_TWIST;
+    strcpy(m.presentation_id,"session-test-2");
     m.settings.shear_reversal=.625;
     m.controls.rails[SHEAR_REVERSAL]=(InspectorMarkRail){.value=.625,.unit=.75,.physical=.625};
     check(!candidate_marks_enqueue(a,&m) && candidate_marks_enqueue(twist,&m),"Linked Twist mark confined to its own registry");
+    m.width=0;
+    check(candidate_marks_enqueue(twist,&m),"queued render failure fixture");
     m.controls.rails[DEPTH].value=99;
     m.settings.view=1;
     check(candidate_marks_count(a)==0 && candidate_marks_count(twist)==0 && SetEvent(render_gate),"pending work excluded from count");
     candidate_marks_close(a);
     candidate_marks_close(b);
     candidate_marks_close(twist);
+    check(oa.count==2 && ob.count==1 && ot.count==1,"observers enumerate only successful commits from their own queues");
     CloseHandle(render_gate);
 
     CandidateMarks *reopened=candidate_marks_open(NULL,QFT_BASE_MCMULLEN);

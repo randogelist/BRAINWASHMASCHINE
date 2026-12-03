@@ -106,14 +106,11 @@ static void show_mark_count(int failed,int notify) {
         SetTimer(main_window,MARK_NOTICE_TIMER,1800,NULL);
     }
 }
-static void submit_mark(const char *source) {
-    InspectorMark mark={0};
-    QueryPerformanceCounter(&mark.entered);
-    mark.source=source;
+void qft_inspector_read_rails(InspectorMarkRail output[KNOBS]) {
     for(int row=0;row<rows;++row) {
         int i=order[row];
         const InspectorRail *r=&rails[i];
-        InspectorMarkRail *m=&mark.rails[i];
+        InspectorMarkRail *m=&output[i];
         m->value=r->regime.value;
         m->mode=r->regime.mode;
         m->octave=r->regime.octave;
@@ -123,6 +120,12 @@ static void submit_mark(const char *source) {
         m->physical=inspector_physical_value(r);
         inspector_bounds(r,&m->band_left,&m->band_right);
     }
+}
+static void submit_mark(const char *source) {
+    InspectorMark mark={0};
+    QueryPerformanceCounter(&mark.entered);
+    mark.source=source;
+    qft_inspector_read_rails(mark.rails);
     if(marking.submit(canvas_window,&mark)<0) show_mark_count(1,1);
 }
 static void hide_mark_notice(void) {
@@ -584,6 +587,7 @@ static LRESULT CALLBACK procedure(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
         edit_position(i,position,scroll_gesture);return 0;
     }
     case WM_DESTROY:
+        if(canvas && canvas->closing) canvas->closing(canvas_window);
         if(dial_font) {DeleteObject(dial_font);dial_font=NULL;}
         PostQuitMessage(0);return 0;
     }
@@ -640,6 +644,7 @@ int qft_inspector_run_marking(HINSTANCE inst,int show,const wchar_t *title,const
     ShowWindow(w,show); SetForegroundWindow(w); SetFocus(controls[DEPTH][TRACK]);
     if(start_fullscreen && !IsIconic(w)) set_fullscreen(1);
     UpdateWindow(w);
+    if(canvas && canvas->ready) canvas->ready(canvas_window);
     MSG m;
     while(GetMessageW(&m,NULL,0,0)>0) {
         if(m.message==WM_KEYDOWN && (m.hwnd==w || IsChild(w,m.hwnd)) &&

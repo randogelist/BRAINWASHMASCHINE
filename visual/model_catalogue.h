@@ -6,6 +6,14 @@
 typedef struct { const char *tag; const wchar_t *title; } QftViewInfo;
 typedef struct { const char *operator_tag; QftViewInfo views[3]; } QftModelInfo;
 
+static inline const char *qft_candidate_revision(unsigned candidate_id) {
+    static const char *const revisions[]={
+        [QFT_BASE_MCMULLEN]="mcmullen-pole-v1",
+        [QFT_BASE_LINKED_TWIST]="linked-twist-v2"
+    };
+    return candidate_id<sizeof revisions/sizeof revisions[0]?revisions[candidate_id]:NULL;
+}
+
 #define QFT_VIEW(tag,caption) {tag,L"QFT explorer \u00b7 " L##caption}
 static inline const QftModelInfo *qft_model_info(unsigned id) {
     static const QftModelInfo models[]={

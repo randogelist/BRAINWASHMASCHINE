@@ -4,8 +4,40 @@
 #include "../sliders/inspector.h"
 #include "live_preview.h"
 #include "model_catalogue.h"
+#include "review_feedback.h"
+#include "review_session.h"
+
+static ReviewSession review;
+static int ready,presented;
+static unsigned starting_view;
+
+static void begin_presentation(HWND preview) {
+    if(!ready || presented) return;
+    presented=1;
+    review_session_open(&review,qft_preview_base_ids[0]);
+    if(review.id[0]) qft_preview_begin_review(preview,&review);
+}
+
+static void preview_ready(HWND preview) {
+    if(starting_view) qft_preview_select_view(preview,starting_view);
+    ready=1;
+    if(IsWindowVisible(GetParent(preview)) && !IsIconic(GetParent(preview))) begin_presentation(preview);
+}
+
+static void preview_visible(HWND preview,int visible) {
+    qft_preview_visible(preview,visible);
+    if(visible) begin_presentation(preview);
+}
+
+static void preview_closing(HWND preview) {
+    if(presented) {
+        qft_preview_capture_review(preview);
+        review_session_end(&review);
+    }
+}
 
 static void apply_controls(HWND preview,const double values[KNOBS],const InspectorEdit *edit) {
+    if(edit && presented) review_session_input(&review,edit->entered);
     QftVisualSettings state={
         .depth=(unsigned)values[DEPTH],
         .phase=values[PHASE],
@@ -43,6 +75,11 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show
         const wchar_t *arg=command;
         if(length>=2 && arg[0]==L'"' && arg[length-1]==L'"') {++arg;length-=2;}
         if(length==6 && !wcsncmp(arg,L"--loop",length)) knobs[TIME_RADIUS].value=.5;
+        if(length==wcslen(L"--return-islands") && !wcsncmp(arg,L"--return-islands",length)) {
+            starting_view=2;
+            knobs[DEPTH].value=16.;
+            knobs[SHEAR_REVERSAL].value=.75;
+        }
         if(length==12 && !wcsncmp(arg,L"--fullscreen",length)) start_fullscreen=1;
         if(length==10 && !wcsncmp(arg,L"--windowed",length)) start_fullscreen=0;
         command+=token;
@@ -54,9 +91,15 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show
     }
     const InspectorCanvas canvas={
         .create=qft_preview_create,.update=apply_controls,
-        .transport=qft_preview_transport,.visible=qft_preview_visible,
-        .base_ids=qft_preview_base_ids,.base_count=qft_preview_base_count,.select_base=qft_preview_select_base
+        .transport=qft_preview_transport,.visible=preview_visible,
+        .base_ids=qft_preview_base_ids,.base_count=qft_preview_base_count,.select_base=qft_preview_select_base,
+        .ready=preview_ready,.closing=preview_closing
     };
-    return qft_inspector_run_marking(instance,show,qft_model_info(qft_preview_base_ids[0])->views[0].title,&canvas,
-                                     start_fullscreen,qft_preview_fullscreen,qft_preview_mark);
+    int status=qft_inspector_run_marking(instance,show,qft_model_info(qft_preview_base_ids[0])->views[0].title,&canvas,
+                                         start_fullscreen,qft_preview_fullscreen,qft_preview_mark);
+    if(presented && !status) {
+        int saved=review_session_close(&review);
+        qft_review_feedback(instance,L"Linked Twist",saved?review.path:NULL);
+    }
+    return status;
 }

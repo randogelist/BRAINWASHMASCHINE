@@ -13,4 +13,6 @@ The mark uses the last painted frame when its operator, view, viewport and trans
 
 Completed directories are ordinary local files that can be reviewed and committed to GitHub together later. Each runner instance uses a unique mark ID. For an isolated trial, set `QFT_SNAPSHOT_DIR` to a separate directory before starting the runner. The same candidate subdirectory is used beneath it.
 
+New marks record their renderer run in `presentation_id`. The presentation's B-tier manifest lists the IDs of marks successfully saved during that run. Older mark records retain their original format.
+
 Run `build.cmd mark-test` to check candidate-specific scores after reopening, repeated marks, concurrent saves, PNG pixels and slider metadata. The test uses its own temporary registry.

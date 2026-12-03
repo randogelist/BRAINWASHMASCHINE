@@ -12,6 +12,8 @@
 enum { PATH_CAP=32768 };
 typedef struct MarkJob {
     CandidateMark mark;
+    CandidateMarkSaved saved;
+    void *context;
     struct MarkJob *next;
 } MarkJob;
 
@@ -22,6 +24,8 @@ struct CandidateMarks {
     CONDITION_VARIABLE work;
     HANDLE writer;
     int closing;
+    CandidateMarkSaved saved;
+    void *context;
     MarkJob *head,*tail;
     wchar_t root[PATH_CAP],folder[PATH_CAP];
 };
@@ -37,14 +41,8 @@ static int ensure_directory(const wchar_t *path) {
     return attrs!=INVALID_FILE_ATTRIBUTES && (attrs&FILE_ATTRIBUTE_DIRECTORY)!=0;
 }
 
-static const char *const operator_revisions[]={
-    [QFT_BASE_MCMULLEN]="mcmullen-pole-v1",
-    [QFT_BASE_LINKED_TWIST]="linked-twist-v2"
-};
-
 CandidateMarks *candidate_marks_open(HWND notify,unsigned candidate_id) {
-    if (candidate_id>=sizeof operator_revisions/sizeof operator_revisions[0] || !operator_revisions[candidate_id])
-        return NULL;
+    if (!qft_candidate_revision(candidate_id)) return NULL;
     wchar_t folder[64];
     if (!MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,qft_model_info(candidate_id)->operator_tag,-1,folder,64))
         return NULL;
@@ -58,6 +56,14 @@ CandidateMarks *candidate_marks_open(HWND notify,unsigned candidate_id) {
     InitializeSRWLock(&s->lock);
     InitializeConditionVariable(&s->work);
     return s;
+}
+
+void candidate_marks_set_observer(CandidateMarks *s,CandidateMarkSaved saved,void *context) {
+    if (!s) return;
+    AcquireSRWLockExclusive(&s->lock);
+    s->saved=saved;
+    s->context=context;
+    ReleaseSRWLockExclusive(&s->lock);
 }
 
 int64_t candidate_marks_count(const CandidateMarks *s) {
@@ -131,10 +137,11 @@ static int write_record(const wchar_t *path,const char *id,const CandidateMark *
     const QftModelInfo *model=qft_model_info(s->base_fractal);
     const SYSTEMTIME *t=&m->captured;
     fprintf(f,"{\n  \"schema_version\": 1,\n  \"id\": \"%s\",\n",id);
+    fprintf(f,"  \"presentation_id\": \"%s\",\n",m->presentation_id);
     fprintf(f,"  \"captured_utc\": \"%04u-%02u-%02uT%02u:%02u:%02u.%03uZ\",\n",
             t->wYear,t->wMonth,t->wDay,t->wHour,t->wMinute,t->wSecond,t->wMilliseconds);
     fprintf(f,"  \"candidate\": \"%s\", \"candidate_id\": %u, \"operator_revision\": \"%s\",\n",
-            model->operator_tag,s->base_fractal,operator_revisions[s->base_fractal]);
+            model->operator_tag,s->base_fractal,qft_candidate_revision(s->base_fractal));
     fprintf(f,"  \"score_delta\": 1, \"source\": \"%s\", \"sample_source\": \"%s\",\n",
             !strcmp(m->controls.source,"key")?"key":"button",m->from_paint?"painted":"at_press");
     fprintf(f,"  \"width\": %u, \"height\": %u, \"fullscreen\": %s,\n",m->width,m->height,json_bool(m->fullscreen));
@@ -158,7 +165,7 @@ static int write_record(const wchar_t *path,const char *id,const CandidateMark *
 
 /* Commit the metadata and the PNG together. Only the final directory name
    counts as a mark. Independent explorer processes can write concurrently. */
-static int save_mark(const CandidateMarks *store,const CandidateMark *m,IWICImagingFactory *factory,RenderGpu *gpu) {
+static int save_mark(const CandidateMarks *store,const CandidateMark *m,IWICImagingFactory *factory,RenderGpu *gpu,char id[96]) {
     if (!gpu || !factory || !m->width || !m->height || m->width>UINT_MAX/3 ||
         (uint64_t)m->width*m->height>UINT_MAX/2u) return 0;
     GUID uid;
@@ -173,9 +180,8 @@ static int save_mark(const CandidateMarks *store,const CandidateMark *m,IWICImag
     if (!join(staging,store->folder,pending) || !join(final,store->folder,stamp) ||
         !join(png,staging,L"preview.png") || !join(json,staging,L"snapshot.json")) return 0;
     if (!ensure_directory(store->root) || !ensure_directory(store->folder) || !CreateDirectoryW(staging,NULL)) return 0;
-    char id[96];
     uint32_t *pixels=malloc((size_t)m->width*m->height*sizeof *pixels);
-    int ok=WideCharToMultiByte(CP_UTF8,0,stamp,-1,id,sizeof id,NULL,NULL)>0 && pixels &&
+    int ok=WideCharToMultiByte(CP_UTF8,0,stamp,-1,id,96,NULL,NULL)>0 && pixels &&
            render_gpu_live(gpu,m->width,m->height,&m->settings,pixels) &&
            write_png(factory,png,pixels,m->width,m->height) && write_record(json,id,m) &&
            MoveFileExW(staging,final,MOVEFILE_WRITE_THROUGH);
@@ -206,7 +212,9 @@ static DWORD WINAPI write_jobs(void *context) {
         if (!factory && SUCCEEDED(com))
             CoCreateInstance(&CLSID_WICImagingFactory,NULL,CLSCTX_INPROC_SERVER,&IID_IWICImagingFactory,(void **)&factory);
         if (!gpu) gpu=render_gpu_open();
-        int ok=save_mark(s,&job->mark,factory,gpu);
+        char id[96];
+        int ok=save_mark(s,&job->mark,factory,gpu,id);
+        if (ok && job->saved) job->saved(job->context,id);
         if (!ok) {render_gpu_close(gpu);gpu=NULL;}
         free(job);
         PostMessageW(s->notify,INSPECTOR_MARK_RESULT,(WPARAM)ok,0);
@@ -219,6 +227,9 @@ static DWORD WINAPI write_jobs(void *context) {
 
 int candidate_marks_enqueue(CandidateMarks *s,const CandidateMark *mark) {
     if (!s || !mark || mark->settings.base_fractal!=s->candidate_id || mark->settings.view>2) return 0;
+    const char *id=mark->presentation_id;
+    if (!id[0] || !memchr(id,'\0',sizeof mark->presentation_id) ||
+        id[strspn(id,"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_.")]) return 0;
     MarkJob *job=malloc(sizeof *job);
     if (!job) return 0;
     job->mark=*mark;
@@ -228,6 +239,8 @@ int candidate_marks_enqueue(CandidateMarks *s,const CandidateMark *mark) {
     if (!s->writer && !s->closing) s->writer=CreateThread(NULL,0,write_jobs,s,0,NULL);
     int ok=s->writer && !s->closing;
     if (ok) {
+        job->saved=s->saved;
+        job->context=s->context;
         if (s->tail) s->tail->next=job;
         else s->head=job;
         s->tail=job;

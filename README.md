@@ -51,6 +51,16 @@ The preceding candidate was the McMullen pole map. `build.cmd control-bench --mc
 
 The nine-operator dial and the earlier full explorer are available in [freeze_02](https://github.com/randogelist/BRAINWASHMASCHINE/tree/freeze_02).
 
+### Presentation records
+
+Each visible launch writes a B-Tier text file in `reviews/<candidate>/`. The presentation ID ties together the initial and closing states, the fractal revision, and the IDs of marks saved in that run. Each new mark carries the same presentation ID in its JSON. Pressing Mark still adds exactly one preference point.
+
+On close, a sibling JSON records the window close time, first and last slider inputs, and the interval between them. The interval includes pauses between inputs and excludes the time before the first and after the last. One input has a span of zero. With no inputs the span is absent. Switching views, watching animation and taking a mark do not count as slider edits.
+
+When Codex presents the renderer, it follows the session through close and asks for your impression in chat. An independent launch opens a native feedback window after the renderer closes. A saved reply goes beside that session's text record. `QFT_REVIEW_DIR` selects a separate review directory and `QFT_REVIEW_PROMPT=0` suppresses the native question for a chat handoff or an unattended test. Session timing works with GPU tracing disabled. Run `build.cmd review-test` to check recording and feedback behaviour.
+
+To revisit the return-island presentation, use `run_explorer.cmd --return-islands`. It opens the returns view at depth 16 with shear reversal set to 0.75. The horizontal shear changes sign at $|y|=2/3$.
+
 ### Trace real edits
 
 The explorer writes one local TSV file per session in `build/`. Each slider input records its row, gesture, editing mode, previous and new normalized values, and previous and new effective operator or palette values. Each row includes the active base-fractal number. The session also records view changes. Request IDs link edits to GPU completion and the first GDI paint. A rounded depth adjustment or a mode switch can produce an input without a frame. A drag can replace intermediate requests before the worker picks them up. Set `QFT_PREVIEW_METRICS=0` before launching to disable the trace and the extra GPU timing events.
