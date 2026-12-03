@@ -1,5 +1,12 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
+if /i "%~1"=="replay" (
+    if "%~2"=="" goto replay_usage
+    if not "%~4"=="" goto replay_usage
+    set "qft_replay_mark=%~f2"
+    set "qft_replay_src=%~dp0."
+    if not "%~3"=="" set "qft_replay_src=%~f3"
+)
 pushd "%~dp0" || exit /b 1
 set "qft_cc=%FRAKTAL_CC%"
 if not defined qft_cc if exist "C:\msys64\ucrt64\bin\gcc.exe" set "qft_cc=C:\msys64\ucrt64\bin\gcc.exe"
@@ -18,6 +25,7 @@ if /i "%~1"=="review-test" goto review_test
 if /i "%~1"=="batch-review-test" goto batch_review_test
 if /i "%~1"=="viewport-test" goto viewport_test
 if /i "%~1"=="control-bench" goto control_benchmark
+if /i "%~1"=="replay" goto replay
 if /i "%~1"=="trace-report" goto trace_report
 if /i "%~1"=="bench" goto benchmark
 if /i "%~1"=="test" goto test
@@ -166,6 +174,23 @@ if errorlevel 1 exit /b 1
 if errorlevel 1 exit /b 1
 build\qft_render_bench.exe %2
 exit /b %errorlevel%
+:replay
+if not exist "%SystemRoot%\System32\amdhip64_7.dll" goto missing_hip
+if not exist "%SystemRoot%\System32\amd_comgr_3.dll" goto missing_hip
+if not exist "%qft_replay_mark%" (
+    echo The snapshot JSON file could not be found. 1>&2
+    exit /b 2
+)
+if not exist "%qft_replay_src%\visual\bench_hip.c" goto replay_usage
+"%qft_cc%" %qft_flags% -municode -I"%qft_replay_src%\visual" visual\replay_mark.c "%qft_replay_src%\visual\bench_hip.c" "%qft_replay_src%\visual\bench_hip_compile.c" "%SystemRoot%\System32\amdhip64_7.dll" "%SystemRoot%\System32\amd_comgr_3.dll" -lwindowscodecs -lole32 -luuid -o build\qft_replay.exe
+if errorlevel 1 exit /b 1
+set "qft_replay_bin=%CD%\build\qft_replay.exe"
+pushd "%qft_replay_src%" || exit /b 1
+"%qft_replay_bin%" "%qft_replay_mark%"
+exit /b %errorlevel%
+:replay_usage
+echo Usage: build.cmd replay "path\to\snapshot.json" ["path\to\reviewed-source-checkout"] 1>&2
+exit /b 2
 :missing_hip
 echo The GPU targets require the AMD Windows HIP 7 runtime and COMGR 3 compiler DLLs. 1>&2
 exit /b 1
