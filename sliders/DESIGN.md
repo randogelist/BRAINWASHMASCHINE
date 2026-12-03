@@ -51,6 +51,9 @@ The inspector keeps a continuous cursor in native units and its selected band. F
 | Output phase | Signed radians from $-\pi$ to $+\pi$ | Zero phase sits at the centre of the normalized overview. The two native endpoints describe the same rotation. |
 | Kick depth | Integers from 0 to 16 | The cursor moves continuously. Its operator value rounds to the nearest whole kick, with ties rounded upward. |
 | Dual colour gain, hue and exposure | Existing display-only ranges | Optional appearance controls. They affect presentation and use the same domain and mode rules. |
+| Loop frequency | −2 to +2 cycles per second | Zero holds the point. Crossing zero reverses the traversal continuously. |
+| Loop radius | 0 to 1 in normalized kick-duration units | Zero selects the original real step. |
+| Loop angle | −π to +π radians | Moves the starting point around the complex-time circle. The endpoints have the same orientation. |
 
 For a future binding, apply the gesture to the source slider first, then map its physical position to the bound targets as one edit. Finite control bounds remain authoritative. If a band contains just one allowed value, show that value. The testable chart uses $s=1$; a control specifying another unit scale supplies its own conversion at the boundary.
 

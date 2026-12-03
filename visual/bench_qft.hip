@@ -48,3 +48,87 @@ void qft_render_band(unsigned width,unsigned height,unsigned first_row,unsigned 
     packed_rgb[index]=drift_rgb;
     packed_rgb[index+1]=dual_rgb;
 }
+
+typedef struct { float r,g,b; } Ink;
+
+static __attribute__((device)) inline Ink mix_ink(Ink a,Ink b,float t) {
+    return (Ink){a.r+t*(b.r-a.r),a.g+t*(b.g-a.g),a.b+t*(b.b-a.b)};
+}
+
+static __attribute__((device)) inline unsigned live_palette(QftCriticalResponse p,float gain,
+                                   float hue_cos,float hue_sin,float exposure,unsigned view) {
+    float drift=(float)p.drift;
+    double absolute_dual=__builtin_fabs(p.dual);
+    // At this magnitude the display response already rounds to one in FP32.
+    float response=(float)(absolute_dual>1.e20 ? 1.e20 : absolute_dual)*gain;
+    float magnitude=__builtin_fabsf(drift);
+    float relief=magnitude/(.22f+magnitude),strength=response/(.65f+response);
+    float z=48.f*drift,zero=1.f/(1.f+z*z);
+    Ink paper={.027f,.043f,.07f}, light={.96f,.97f,.88f}, color;
+    if (view==0) {
+        // Separate drift signs with cold sea green and warm amber. The dual
+        // modulates illumination without moving the radial zero contour.
+        Ink slope=drift<0.f ? (Ink){.08f,.64f,.64f} : (Ink){.98f,.48f,.19f};
+        color=mix_ink(paper,slope,relief*(.67f+.33f*strength));
+        color=mix_ink(color,light,zero*(.60f+.30f*strength));
+    } else if (view==1) {
+        // Opposed colors encode the sign of the fixed-seed phase derivative.
+        Ink sign=p.dual<0. ? (Ink){.40f,.54f,1.f} : (Ink){.99f,.32f,.48f};
+        color=mix_ink(paper,sign,strength);
+        color=mix_ink(color,light,.53f*strength*strength*strength);
+    } else {
+        // Constant intervals of signed radial drift. A separate, stronger
+        // zero isoline remains visible even where the phase derivative vanishes.
+        float level=8.f*magnitude;
+        float distance=level-(float)(int)(level+.5f);
+        float narrow=20.f*distance;
+        float line=1.f/(1.f+narrow*narrow);
+        Ink ground=drift<0.f ? (Ink){.045f,.19f,.20f} : (Ink){.20f,.115f,.17f};
+        Ink contour=p.dual<0. ? (Ink){.28f,.84f,.81f} : (Ink){.97f,.65f,.35f};
+        color=mix_ink(paper,ground,.25f+.75f*relief);
+        color=mix_ink(color,contour,line*(.36f+.57f*strength));
+        color=mix_ink(color,light,zero*(.80f+.16f*strength));
+    }
+    // Rotate RGB around its neutral axis. Exact neutrals survive every hue.
+    float mean=(color.r+color.g+color.b)/3.f;
+    unsigned red=channel(exposure*(mean+hue_cos*(color.r-mean)+hue_sin*(color.b-color.g)));
+    unsigned green=channel(exposure*(mean+hue_cos*(color.g-mean)+hue_sin*(color.r-color.b)));
+    unsigned blue=channel(exposure*(mean+hue_cos*(color.b-mean)+hue_sin*(color.g-color.r)));
+    return (red<<16)|(green<<8)|blue;
+}
+
+extern "C" __attribute__((global))
+void qft_render_live(unsigned width,unsigned height,unsigned depth,double cos_phase,double sin_phase,
+                     double linear,double quadratic,float dual_gain,float hue_cos,float hue_sin,
+                     float exposure,unsigned view,unsigned *packed_rgb) {
+    unsigned x=8*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
+    unsigned y=8*__builtin_amdgcn_workgroup_id_y()+__builtin_amdgcn_workitem_id_y();
+    if (x>=width || y>=height) return;
+    Orbit o=initial_orbit(6.*((x+.5)/width-.5),6.*((y+.5)/height-.5));
+    Pair rotation={cos_phase,sin_phase};
+    unsigned color=0;
+    for (unsigned step=0;step<=depth;++step) {
+        Lift h=orbit_lift(o,linear,quadratic);
+        if (!valid_lift(h)) break;
+        if (step==depth) {
+            QftCriticalResponse p=orbit_response(o,h);
+            if (p.valid) color=live_palette(p,dual_gain,hue_cos,hue_sin,exposure,view);
+            break;
+        }
+        o=advance_orbit(h,rotation);
+    }
+    packed_rgb[y*width+x]=color;
+}
+
+extern "C" __attribute__((global))
+void qft_render_time(unsigned width,unsigned height,unsigned depth,double cos_phase,double sin_phase,
+                     double linear,double quadratic,float dual_gain,float hue_cos,float hue_sin,
+                     float exposure,unsigned view,unsigned *packed_rgb,double tau_re,double tau_im) {
+    unsigned x=8*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
+    unsigned y=8*__builtin_amdgcn_workgroup_id_y()+__builtin_amdgcn_workitem_id_y();
+    if (x>=width || y>=height) return;
+    Orbit o=initial_orbit(6.*((x+.5)/width-.5),6.*((y+.5)/height-.5));
+    QftCriticalResponse p=orbit_time_evaluate(o,(int)depth,(Pair){cos_phase,sin_phase},
+                                              linear,quadratic,(Pair){tau_re,tau_im});
+    packed_rgb[y*width+x]=p.valid ? live_palette(p,dual_gain,hue_cos,hue_sin,exposure,view) : 0u;
+}

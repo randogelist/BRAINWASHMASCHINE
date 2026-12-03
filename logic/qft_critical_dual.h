@@ -16,4 +16,9 @@ QftCriticalResponse qft_critical_evaluate(double seed_re, double seed_im,
                                            int depth, double phase,
                                            double linear, double quadratic);
 
+/* Absolute complex duration, held fixed through all kicks and the terminal
+   lift. The dual differentiates phase at fixed seed, duration and gains. */
+QftCriticalResponse qft_critical_evaluate_time(double seed_re,double seed_im,int depth,double phase,
+                                               double linear,double quadratic,double tau_re,double tau_im);
+
 #endif

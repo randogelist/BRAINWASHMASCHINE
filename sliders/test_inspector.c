@@ -98,7 +98,10 @@ static void check_zero_band(int knob) {
         inspector_bounds(&rail, &a, &b);
         assert(a == left && b == right && rail.regime.value == expected);
     }
-    assert(inspector_step(&rail, 1) && rail.regime.value == 2.0 && !rail.zero_band);
+    if (knobs[knob].hi >= 2.0)
+        assert(inspector_step(&rail, 1) && rail.regime.value == 2.0 && !rail.zero_band);
+    else
+        assert(!inspector_step(&rail, 1) && rail.regime.value == knobs[knob].hi);
     check_restore(&rail);
 }
 
@@ -128,6 +131,6 @@ int main(void) {
         assert(inspector_physical_value(&rail) == kick_count[i]);
         check_restore(&rail);
     }
-    puts("All seven rails resolve adjacent ticks in both modes; depth output, zero bands and snapshot round trips passed.");
+    puts("All rails resolve adjacent ticks in both modes; depth output, zero bands and snapshot round trips passed.");
     return 0;
 }

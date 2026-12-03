@@ -6,7 +6,7 @@ The native C migration starts with the frozen QFT kick. The default executable e
 |---|---|---|
 | `logic/` | Projective kick, radial drift, analytic phase derivative, input validation and numerical tests | Active |
 | `sliders/` | Logarithmic octave selection, linear fine control and parameter bindings | Standalone Windows inspector and headless tests |
-| `visual/` | Offscreen drift and derivative colours, CPU and AMD HIP render benchmark | Explicit benchmark only |
+| `visual/` | Drift, phase response and contours computed from the QFT orbit | Optional Windows explorer and CPU / AMD HIP benchmark |
 | `audio/` | Windowing samples and calculating their spectrum | Off |
 
 ## Logic boundary
@@ -15,7 +15,7 @@ The controls use one normalized coordinate per parameter. Dyadic mode explores o
 
 A call to `qft_critical_evaluate` takes the complex seed as two doubles, the number of kicks, the common phase in radians, and the linear and quadratic kick gains. It returns the signed drift, its phase derivative at fixed seed, and a validity flag. A pole can be represented in the reciprocal chart. A vanishing homogeneous pair has no projective direction and yields an invalid result.
 
-The same six inputs give the same response regardless of any device, clock, palette or control state. A future slider or audio mapping can supply parameter values at this boundary. A future visual can consume the returned numbers. The gain that changes the kick belongs to logic. The gain that scales the brightness of its derivative belongs to visual. [Mathematical derivation](logic/QFT_CRITICAL_DUAL_RESPONSE.md)
+The same six inputs give the same response regardless of any device, clock, palette or control state. The visual explorer supplies the operator parameters from its sliders and colours the returned drift and derivative. Linear and quadratic gain change the kick. Dual colour gain scales the displayed derivative. [Mathematical derivation](logic/QFT_CRITICAL_DUAL_RESPONSE.md)
 
 ## Run on Windows
 
@@ -35,7 +35,39 @@ Open `run_sliders.cmd` to launch the native Windows panel. The launcher builds i
 
 Each row contains a rail and a switch. **Blue** spans the full normalized dyadic range `[0,1)`. **Red** expands the selected octave for linear editing. The thumb shows the position within the active range. Switching preserves the parameter value. At physical zero, red opens a band around zero.
 
-Click the rail to jump to a position. Drag the thumb for slower adjustment. On every row, dragging horizontally by one track width moves one eighth of the active range. Hold **Shift** when starting a drag for finer control. Each logical pixel then moves one part in 1,048,576 of the active range, the same as one **Left** or **Right** arrow press. Depth moves continuously on screen and rounds to a whole kick at the operator.
+Click the rail to jump to a position. Dragging a thumb moves it one pixel per horizontal mouse pixel in both modes. Hold **Shift** when starting a drag for finer control. Each logical pixel then moves one part in 1,048,576 of the active range, the same as one **Left** or **Right** arrow press. Depth moves continuously on screen and rounds to a whole kick at the operator.
+
+## Explore the visual response
+
+Open `run_explorer.cmd` to see the image beside the sliders. The first run builds the native application. To rebuild after source changes, run `build.cmd explorer`. The explorer uses the installed AMD HIP 7 runtime and COMGR compiler.
+
+Click the image to cycle through three views of the same seeds and parameter values. **Contours** traces levels of radial drift and emphasizes its zero crossing. **Drift** shows the sign and magnitude of the radial change. **Phase response** shows how that drift changes with output phase for a fixed seed. The title identifies the view.
+
+The upper seven rows control kick depth, output phase, linear kick gain, quadratic kick gain, dual colour gain, hue and exposure. Changes render on a worker thread. Every image uses the same 512 × 512 cell centres over the seed square from −3 to +3 on each axis. Resizing the window scales the completed image.
+
+The lower three rows control **frequency**, **radius** and **angle** in that order. Open `run_explorer.cmd --loop` for an eight-second traversal of a radius-0.5 circle centred at complex time 1. The ordinary launcher starts with zero radius. Positive frequency runs counterclockwise, negative frequency reverses the traversal, and angle changes the starting point. Press **Space** with a rail or the picture focused to pause or resume. Press **Home** with the picture focused to return to the selected starting angle. The static or paused explorer renders on edit. [Complex-time operator plan](logic/COMPLEX_TIME_LOOPS.md)
+
+### Trace real edits
+
+The explorer writes one local TSV file per session in `build/`. Each slider input records its row, gesture, editing mode, previous and new normalized values, and previous and new effective operator or palette values. The session also records view changes. Request IDs link edits to GPU completion and the first GDI paint. A rounded depth adjustment or a mode switch can produce an input without a frame. A drag can replace intermediate requests before the worker picks them up. Set `QFT_PREVIEW_METRICS=0` before launching to disable the trace and the extra GPU timing events.
+
+Run the session report for the most recently updated recording, or pass a specific TSV filename after `trace-report`. It groups timings and misses by control, gesture and view. Input-to-paint starts in the application's edit handler and ends after the first GDI paint and flush. Desktop composition and physical display scanout follow that measurement.
+
+```bat
+build.cmd trace-report
+```
+
+### Isolate a slider's cost
+
+```bat
+build.cmd control-bench > build\control-sweep.tsv
+```
+
+The sweep changes one slider at a time through the same encoder as the UI. It alternates each setting with the catalogue defaults in the same view. All 90 cases use 512 × 512 seeds. Each case has 48 warmed pairs for the full render time and 24 further pairs for the individual stages. Submission, waiting and the final host memory copy occupy successive CPU intervals. GPU dispatch and readback occur during that host work. The timing target is 2.50 ms.
+
+On the RX 9070 XT, the contour view rose from 0.75 ms at depth 3 to 2.37 ms at depth 16. The GPU kernel grew from 0.52 to 2.12 ms in the profiled samples. Across all three views, depth 16 missed 6 of 144 render deadlines in the reference run. Depths 0, 3 and 8 each met all 144. With depth fixed at 3, the largest absolute paired median change from any of the other six field controls was 0.015 ms. Invalid device event spans are omitted from their individual stage statistics. The sweep records the valid sample count. [Reference sweep](visual/benchmarks/rx9070xt-controls.tsv)
+
+Run `build.cmd control-bench --loop` to compare a frozen step with four quarter turns of a radius-0.5 circle across all three views. In the depth-3 reference run the twelve nonzero-radius cases had median render-and-readback times of 0.81–0.82 ms. All 576 frames met the deadline. The live trace records clock samples separately from slider gestures, with cumulative rendered, painted, missed and skipped counts. Set `QFT_PREVIEW_CLOCK_TRACE=all` to capture every animation tick. [Complex-time reference sweep](visual/benchmarks/rx9070xt-time-loop.tsv)
 
 ## Batch arithmetic
 

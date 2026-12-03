@@ -107,6 +107,47 @@ QFT_ORBIT_INLINE QftCriticalResponse orbit_response(Orbit o, Lift h) {
     return (QftCriticalResponse){radius - 1, dual, QFT_FINITE(dual) != 0};
 }
 
+/* N=UV+tau*(L*V^2-B*U^2)/2, D=V^2-tau*UV. The seed chart and
+   tau stay fixed while differentiating along the common output phase. */
+QFT_ORBIT_INLINE Lift orbit_time_lift(Orbit o,double linear,double quadratic,Pair tau) {
+    Pair x=o.x,square=product(x,x),tx=product(tau,x);
+    Pair drive,n_slope,d_slope;
+    Lift h;
+    if (o.inverted) {
+        drive=(Pair){.5*(linear*square.re-quadratic),.5*linear*square.im};
+        h.d=(Pair){square.re-tx.re,square.im-tx.im};
+        n_slope=(Pair){1.+linear*tx.re,linear*tx.im};
+        d_slope=(Pair){2.*x.re-tau.re,2.*x.im-tau.im};
+    } else {
+        drive=(Pair){.5*(linear-quadratic*square.re),-.5*quadratic*square.im};
+        h.d=(Pair){1.-tx.re,-tx.im};
+        n_slope=(Pair){1.-quadratic*tx.re,-quadratic*tx.im};
+        d_slope=(Pair){-tau.re,-tau.im};
+    }
+    Pair kick=product(tau,drive);
+    h.n=(Pair){x.re+kick.re,x.im+kick.im};
+    h.dn=product(n_slope,o.dx);
+    h.dd=product(d_slope,o.dx);
+    h.norm=dot(h.n,h.n)+dot(h.d,h.d);
+    return h;
+}
+
+QFT_ORBIT_INLINE QftCriticalResponse orbit_time_evaluate(Orbit o,int depth,Pair rotation,
+                                                         double linear,double quadratic,Pair tau) {
+    if (tau.re==0. && tau.im==0.) {
+        /* (N,D)=V*(U,V): rotation preserves magnitude. The uncancelled
+           normalized lift has radius |V|^2, including its limit at infinity. */
+        double mag2=dot(o.x,o.x);
+        return (QftCriticalResponse){-(o.inverted?1.:mag2)/(1.+mag2),0.,1};
+    }
+    for (int step=0;;++step) {
+        Lift h=orbit_time_lift(o,linear,quadratic,tau);
+        if (!valid_lift(h)) return (QftCriticalResponse){0.,0.,0};
+        if (step==depth) return orbit_response(o,h);
+        o=advance_orbit(h,rotation);
+    }
+}
+
 #undef QFT_ABS
 #undef QFT_FINITE
 #undef QFT_ORBIT_INLINE

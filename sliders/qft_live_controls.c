@@ -9,7 +9,10 @@ Knob knobs[KNOBS] = {
     {2, "Depth n", 0, 16, 3}, {23, "Output phase (rad)", -PI, PI, 0},
     {8, "Dual gain", .15, 8, 1}, {19, "Linear kick gain", 0, 2, 1},
     {20, "Quadratic kick gain", 0, 2, 1}, {13, "Hue rotation (rad)", -PI, PI, 0},
-    {100, "Image exposure", .25, 2, 1}
+    {100, "Image exposure", .25, 2, 1},
+    {101, "Loop frequency (Hz)", -2, 2, .125},
+    {102, "Loop radius", 0, 1, 0},
+    {103, "Loop angle (rad)", -PI, PI, 0}
 };
 Binding bindings[KNOBS];
 

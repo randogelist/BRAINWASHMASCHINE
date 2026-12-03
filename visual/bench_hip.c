@@ -1,12 +1,14 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <limits.h>
+#include <math.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "bench_hip.h"
 #include "bench_hip_compile.h"
+#include "../logic/qft_critical_dual.h"
 
 /* Windows x64 projection of the public, versioned hipDeviceProp_tR0600
    record (ROCm HIP/include/hip/hip_runtime_api.h). Only fields used below
@@ -39,6 +41,7 @@ __declspec(dllimport) int hipStreamCreateWithFlags(void **,unsigned);
 __declspec(dllimport) int hipStreamDestroy(void *);
 __declspec(dllimport) int hipStreamSynchronize(void *);
 __declspec(dllimport) int hipEventCreate(void **);
+__declspec(dllimport) int hipEventRecord(void *,void *);
 __declspec(dllimport) int hipEventDestroy(void *);
 __declspec(dllimport) int hipEventElapsedTime(float *,void *,void *);
 __declspec(dllimport) int hipMalloc(void **,size_t);
@@ -50,18 +53,38 @@ __declspec(dllimport) int hipExtModuleLaunchKernel(void *,unsigned,unsigned,unsi
 __declspec(dllimport) int hipMemcpyDtoHAsync(void *,void *,size_t,void *);
 
 struct RenderGpu {
-    void *stream,*start,*finish,*module,*kernel;
-    void *pixels,*staging;
+    void *stream,*start,*finish,*module,*kernel,*live_kernel,*time_kernel;
+    void *pixels,*staging,*copy_start,*copy_finish;
+    int copy_events_tried,copy_recorded;
     unsigned width,height;
     size_t pending;
     char name[530];
-    double compile_ms, module_load_ms, dispatch_ms;
+    double compile_ms, module_load_ms, dispatch_ms, ms_per_tick;
 };
 
 static int ok(int status,const char *op) {
     if (!status) return 1;
     fprintf(stderr,"%s: %s (%d)\n",op,hipGetErrorString(status),status);
     return 0;
+}
+
+/* Timers are optional. A missing pair or a driver timing error must not
+   prevent a completed image from reaching its consumer. */
+static void create_event_pair(void **start,void **finish) {
+    void *a=NULL,*b=NULL;
+    if (!hipEventCreate(&a) && !hipEventCreate(&b)) {
+        *start=a; *finish=b;
+    } else {
+        if (b) hipEventDestroy(b);
+        if (a) hipEventDestroy(a);
+    }
+}
+
+static double event_span(void *start,void *finish) {
+    float elapsed;
+    if (!start || !finish || hipEventElapsedTime(&elapsed,start,finish) ||
+        !isfinite(elapsed) || elapsed<0.f) return NAN;
+    return elapsed;
 }
 
 static int choose_device(RenderGpu *g,HipProperties *selected) {
@@ -102,6 +125,7 @@ static int prepare_kernel(RenderGpu *g,const char *arch) {
     if (!source) return 0;
     LARGE_INTEGER hz, before, after;
     QueryPerformanceFrequency(&hz);
+    g->ms_per_tick=1000./hz.QuadPart;
     void *elf=NULL;
     QueryPerformanceCounter(&before);
     int compiled=qft_compile_amdgpu("bench_qft.hip",source,source_size,arch,&elf,&elf_size);
@@ -115,7 +139,9 @@ static int prepare_kernel(RenderGpu *g,const char *arch) {
     g->module_load_ms=1000.*(after.QuadPart-before.QuadPart)/hz.QuadPart;
     free(elf);
     return ok(loaded,"hipModuleLoadData") &&
-           ok(hipModuleGetFunction(&g->kernel,g->module,"qft_render_band"),"hipModuleGetFunction");
+           ok(hipModuleGetFunction(&g->kernel,g->module,"qft_render_band"),"hipModuleGetFunction(band)") &&
+           ok(hipModuleGetFunction(&g->live_kernel,g->module,"qft_render_live"),"hipModuleGetFunction(live)") &&
+           ok(hipModuleGetFunction(&g->time_kernel,g->module,"qft_render_time"),"hipModuleGetFunction(time)");
 }
 
 RenderGpu *render_gpu_open(void) {
@@ -123,10 +149,9 @@ RenderGpu *render_gpu_open(void) {
     HipProperties selected={0};
     if (!g) return NULL;
     if (choose_device(g,&selected) && prepare_kernel(g,selected.arch) &&
-        ok(hipStreamCreateWithFlags(&g->stream,1),"hipStreamCreateWithFlags") &&
-        ok(hipEventCreate(&g->start),"hipEventCreate(start)") &&
-        ok(hipEventCreate(&g->finish),"hipEventCreate(finish)")) {
-        g->dispatch_ms=-1.;
+        ok(hipStreamCreateWithFlags(&g->stream,1),"hipStreamCreateWithFlags")) {
+        create_event_pair(&g->start,&g->finish);
+        g->dispatch_ms=NAN;
         return g;
     }
     render_gpu_close(g);
@@ -159,42 +184,99 @@ int render_gpu_resize(RenderGpu *g,unsigned w,unsigned h) {
     return 1;
 }
 
+static int submit(RenderGpu *g,void *kernel,unsigned w,unsigned rows,size_t bytes,void **params,int time_copy) {
+    g->dispatch_ms=NAN;
+    g->copy_recorded=0;
+    /* HIP dispatch events are attached directly to the kernel command. Their
+       interval excludes readback and host synchronization. */
+    if (!ok(hipExtModuleLaunchKernel(kernel,(w+7)/8*8,(rows+7)/8*8,1,
+                                     8,8,1,0,g->stream,params,NULL,g->start,g->finish,0),
+            "hipExtModuleLaunchKernel")) return 0;
+    int started=time_copy && g->copy_start && !hipEventRecord(g->copy_start,g->stream);
+    if (!ok(hipMemcpyDtoHAsync(g->staging,g->pixels,bytes,g->stream),"hipMemcpyDtoHAsync")) {
+        hipStreamSynchronize(g->stream);
+        return 0;
+    }
+    g->copy_recorded=started && !hipEventRecord(g->copy_finish,g->stream);
+    g->pending=bytes;
+    return 1;
+}
+
 int render_gpu_submit(RenderGpu *g,unsigned w,unsigned h,unsigned first,unsigned rows,
                       unsigned depth,double cos_phase,double sin_phase) {
     if (g->pending || w!=g->width || h!=g->height ||
         first>=h || !rows || rows>h-first) return 0;
     size_t bytes=(size_t)w*rows*2*sizeof(uint32_t);
     void *params[]={&w,&h,&first,&rows,&depth,&cos_phase,&sin_phase,&g->pixels};
-    g->dispatch_ms=-1.;
-    /* HIP dispatch events are attached directly to the kernel command. Their
-       interval excludes readback and host synchronization. */
-    if (!ok(hipExtModuleLaunchKernel(g->kernel,(w+7)/8*8,(rows+7)/8*8,1,
-                                     8,8,1,0,g->stream,params,NULL,g->start,g->finish,0),
-            "hipExtModuleLaunchKernel") ||
-        !ok(hipMemcpyDtoHAsync(g->staging,g->pixels,bytes,g->stream),"hipMemcpyDtoHAsync")) {
-        hipStreamSynchronize(g->stream);
-        return 0;
+    return submit(g,g->kernel,w,rows,bytes,params,0);
+}
+
+static int complete(RenderGpu *g,uint32_t *output,QftGpuTiming *timing) {
+    if (!output || !g->pending) return 0;
+    LARGE_INTEGER before,ready,copied;
+    if (timing) QueryPerformanceCounter(&before);
+    if (!ok(hipStreamSynchronize(g->stream),"hipStreamSynchronize")) return 0;
+    if (timing) QueryPerformanceCounter(&ready);
+    memcpy(output,g->staging,g->pending);
+    if (timing) QueryPerformanceCounter(&copied);
+    g->pending=0;
+    g->dispatch_ms=event_span(g->start,g->finish);
+    if (timing) {
+        timing->dispatch_ms=g->dispatch_ms;
+        timing->readback_span_ms=g->copy_recorded ? event_span(g->copy_start,g->copy_finish) : NAN;
+        timing->wait_ms=(ready.QuadPart-before.QuadPart)*g->ms_per_tick;
+        timing->host_copy_ms=(copied.QuadPart-ready.QuadPart)*g->ms_per_tick;
     }
-    g->pending=bytes;
     return 1;
 }
 
 int render_gpu_read(RenderGpu *g,uint32_t *output) {
-    if (!output || !g->pending) return 0;
-    if (!ok(hipStreamSynchronize(g->stream),"hipStreamSynchronize")) return 0;
-    memcpy(output,g->staging,g->pending);
-    g->pending=0;
-    float elapsed;
-    if (!ok(hipEventElapsedTime(&elapsed,g->start,g->finish),"hipEventElapsedTime"))
-        return 0;
-    g->dispatch_ms=elapsed;
-    return 1;
+    return complete(g,output,NULL);
+}
+
+int render_gpu_live_timed(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings *settings,
+                          uint32_t *rgb,QftGpuTiming *timing) {
+    if (!g || !settings || !rgb) return 0;
+    QftVisualSettings s=*settings;
+    if (s.depth>QFT_CRITICAL_MAX_DEPTH || s.view>2 || !isfinite(s.phase) || !isfinite(s.hue) ||
+        !isfinite(s.time_re_offset) || !isfinite(s.time_im_offset) ||
+        !(s.linear_gain>=0. && s.linear_gain<=2. && s.quadratic_gain>=0. && s.quadratic_gain<=2. &&
+          s.dual_gain>=0. && s.dual_gain<=8. && s.exposure>=0. && s.exposure<=2.)) return 0;
+    if (!render_gpu_resize(g,w,h)) return 0;
+    double cos_phase=cos(s.phase),sin_phase=sin(s.phase);
+    float hue_cos=(float)cos(s.hue),hue_sin=(float)(sin(s.hue)*0.57735026918962576451);
+    float dual_gain=(float)s.dual_gain,exposure=(float)s.exposure;
+    double tau_re=1.+s.time_re_offset;
+    void *kernel=(tau_re==1. && s.time_im_offset==0.) ? g->live_kernel : g->time_kernel;
+    /* The original kernel consumes only the prefix through g->pixels. */
+    void *params[]={&w,&h,&s.depth,&cos_phase,&sin_phase,&s.linear_gain,&s.quadratic_gain,
+                    &dual_gain,&hue_cos,&hue_sin,&exposure,&s.view,&g->pixels,&tau_re,&s.time_im_offset};
+    LARGE_INTEGER before,submitted;
+    if (timing) {
+        if (!g->copy_events_tried) {
+            create_event_pair(&g->copy_start,&g->copy_finish);
+            g->copy_events_tried=1;
+        }
+        QueryPerformanceCounter(&before);
+    }
+    if (!submit(g,kernel,w,h,(size_t)w*h*sizeof *rgb,params,timing!=NULL)) return 0;
+    if (timing) {
+        QueryPerformanceCounter(&submitted);
+        timing->submit_ms=(submitted.QuadPart-before.QuadPart)*g->ms_per_tick;
+    }
+    return complete(g,rgb,timing);
+}
+
+int render_gpu_live(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings *settings,uint32_t *rgb) {
+    return render_gpu_live_timed(g,w,h,settings,rgb,NULL);
 }
 
 void render_gpu_close(RenderGpu *g) {
     if (!g) return;
     if (g->stream) hipStreamSynchronize(g->stream);
     release_buffers(g);
+    if (g->copy_finish) hipEventDestroy(g->copy_finish);
+    if (g->copy_start) hipEventDestroy(g->copy_start);
     if (g->finish) hipEventDestroy(g->finish);
     if (g->start) hipEventDestroy(g->start);
     if (g->stream) hipStreamDestroy(g->stream);

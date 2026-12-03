@@ -3,6 +3,20 @@
 #include <stdint.h>
 
 typedef struct RenderGpu RenderGpu;
+typedef struct {
+    unsigned depth;
+    double phase,linear_gain,quadratic_gain,dual_gain,hue,exposure;
+    unsigned view;
+    /* Complex offset from the original unit kick duration. */
+    double time_re_offset,time_im_offset;
+} QftVisualSettings;
+/* Exclusive host QPC intervals for queue submission, stream wait and staging
+   memcpy. HIP dispatch and copy-event spans overlap these host intervals.
+   The copy span includes driver scheduling between stream markers. An
+   unavailable or invalid device span is NAN; the frame is still usable. */
+typedef struct {
+    double submit_ms,wait_ms,host_copy_ms,dispatch_ms,readback_span_ms;
+} QftGpuTiming;
 RenderGpu *render_gpu_open(void);
 const char *render_gpu_name(RenderGpu *gpu);
 double render_gpu_compile_ms(RenderGpu *gpu);
@@ -14,5 +28,10 @@ int render_gpu_submit(RenderGpu *gpu,unsigned width,unsigned height,
                       double cos_phase,double sin_phase);
 /* Complete one submitted band and copy its interleaved uint32 RGB pairs. */
 int render_gpu_read(RenderGpu *gpu,uint32_t *output);
+/* Complete one top-down 0x00RRGGBB frame. Views: drift, phase response, contours. */
+int render_gpu_live(RenderGpu *gpu,unsigned width,unsigned height,
+                    const QftVisualSettings *settings,uint32_t *rgb);
+int render_gpu_live_timed(RenderGpu *gpu,unsigned width,unsigned height,
+                          const QftVisualSettings *settings,uint32_t *rgb,QftGpuTiming *timing);
 void render_gpu_close(RenderGpu *gpu);
 #endif

@@ -1,0 +1,28 @@
+#ifndef QFT_LIVE_PREVIEW_H
+#define QFT_LIVE_PREVIEW_H
+
+#include <windows.h>
+#include "bench_hip.h"
+#include "../sliders/inspector.h"
+
+enum { QFT_PREVIEW_ID = 2000, QFT_PREVIEW_SIZE = 512 };
+typedef struct {
+    uint64_t frames, deadline_misses, painted_frames;
+    double last_gpu_ms, last_input_to_paint_ms;
+    uint64_t clock_ticks,clock_frames,clock_painted_frames,clock_deadline_misses,clock_frames_skipped;
+} QftPreviewMetrics;
+typedef InspectorEdit QftPreviewEdit;
+
+/* Call on the window thread. The preview owns its view selection. */
+HWND qft_preview_create(HWND parent);
+void qft_preview_update(HWND preview, const QftVisualSettings *settings);
+void qft_preview_edit(HWND preview, const QftVisualSettings *settings, const QftPreviewEdit *edit);
+void qft_preview_select_view(HWND preview, unsigned view);
+void qft_preview_controls(HWND preview,const QftVisualSettings *settings,double frequency_hz,
+                          double radius,double angle_radians,const QftPreviewEdit *edit);
+/* Space toggles transport; Home restarts its phase while retaining the pause state. */
+void qft_preview_transport(HWND preview,int restart);
+void qft_preview_visible(HWND preview,int visible);
+int qft_preview_metrics(HWND preview, QftPreviewMetrics *metrics);
+
+#endif

@@ -8,9 +8,13 @@ for %%C in ("%qft_cc%") do if exist "%%~fC" set "PATH=%%~dpC;%PATH%"
 if not exist build mkdir build
 if not exist build exit /b 1
 set "qft_flags=-std=c17 -O2 -Wall -Wextra -Wpedantic -Werror"
+set "qft_ui=sliders\inspector.c sliders\inspector_paint.c sliders\inspector_model.c sliders\qft_regime.c sliders\qft_live_controls.c"
 if /i "%~1"=="render-bench" goto render_benchmark
 if /i "%~1"=="slider-test" goto slider_test
 if /i "%~1"=="sliders" goto sliders
+if /i "%~1"=="explorer" goto explorer
+if /i "%~1"=="control-bench" goto control_benchmark
+if /i "%~1"=="trace-report" goto trace_report
 if /i "%~1"=="bench" goto benchmark
 if /i "%~1"=="test" goto test
 "%qft_cc%" %qft_flags% logic\main.c logic\qft_critical_dual.c logic\qft_batch.c -o build\qft_logic.exe
@@ -19,6 +23,14 @@ exit /b %errorlevel%
 "%qft_cc%" %qft_flags% logic\test.c logic\qft_critical_dual.c logic\qft_batch.c -o build\qft_logic_test.exe
 if errorlevel 1 exit /b 1
 build\qft_logic_test.exe
+if errorlevel 1 exit /b 1
+"%qft_cc%" %qft_flags% logic\test_time_loop.c logic\qft_time_loop.c -o build\qft_time_loop_test.exe
+if errorlevel 1 exit /b 1
+build\qft_time_loop_test.exe
+if errorlevel 1 exit /b 1
+"%qft_cc%" %qft_flags% logic\test_time_kick.c logic\qft_critical_dual.c -o build\qft_time_kick_test.exe
+if errorlevel 1 exit /b 1
+build\qft_time_kick_test.exe
 exit /b %errorlevel%
 :benchmark
 if "%~2"=="" goto bench_build
@@ -51,7 +63,7 @@ if errorlevel 1 exit /b 1
 build\qft_render_bench.exe %2
 exit /b %errorlevel%
 :missing_hip
-echo The render benchmark requires the AMD Windows HIP 7 runtime and COMGR 3 compiler DLLs. 1>&2
+echo The GPU targets require the AMD Windows HIP 7 runtime and COMGR 3 compiler DLLs. 1>&2
 exit /b 1
 :slider_test
 "%qft_cc%" %qft_flags% sliders\test_regime.c sliders\qft_regime.c -o build\qft_slider_test.exe
@@ -63,5 +75,28 @@ if errorlevel 1 exit /b 1
 build\qft_inspector_test.exe
 exit /b %errorlevel%
 :sliders
-"%qft_cc%" %qft_flags% -municode -mwindows sliders\inspector.c sliders\inspector_paint.c sliders\inspector_model.c sliders\qft_regime.c sliders\qft_live_controls.c -lcomctl32 -lgdi32 -ldwmapi -o build\qft_sliders.exe
+"%qft_cc%" %qft_flags% -municode -mwindows sliders\inspector_main.c %qft_ui% -lcomctl32 -lgdi32 -ldwmapi -o build\qft_sliders.exe
+exit /b %errorlevel%
+:explorer
+if not exist "%SystemRoot%\System32\amdhip64_7.dll" goto missing_hip
+if not exist "%SystemRoot%\System32\amd_comgr_3.dll" goto missing_hip
+"%qft_cc%" %qft_flags% -municode -mwindows visual\explorer.c visual\live_preview.c visual\preview_trace.c visual\bench_hip.c visual\bench_hip_compile.c logic\qft_time_loop.c %qft_ui% "%SystemRoot%\System32\amdhip64_7.dll" "%SystemRoot%\System32\amd_comgr_3.dll" -lcomctl32 -lgdi32 -ldwmapi -o build\qft_explorer.exe
+exit /b %errorlevel%
+:control_benchmark
+if not exist "%SystemRoot%\System32\amdhip64_7.dll" goto missing_hip
+if not exist "%SystemRoot%\System32\amd_comgr_3.dll" goto missing_hip
+"%qft_cc%" %qft_flags% visual\bench_controls.c visual\bench_hip.c visual\bench_hip_compile.c sliders\inspector_model.c sliders\qft_live_controls.c sliders\qft_regime.c "%SystemRoot%\System32\amdhip64_7.dll" "%SystemRoot%\System32\amd_comgr_3.dll" -o build\qft_control_bench.exe
+if errorlevel 1 exit /b 1
+build\qft_control_bench.exe %2
+exit /b %errorlevel%
+:trace_report
+set "qft_trace_file=%~2"
+if not defined qft_trace_file for /f "delims=" %%F in ('dir /b /a:-d /o:-d "build\preview-*-*.tsv" 2^>nul') do if not defined qft_trace_file set "qft_trace_file=build\%%F"
+if not defined qft_trace_file (
+    echo No slider trace found. Open the explorer first or pass a session TSV file. 1>&2
+    exit /b 2
+)
+"%qft_cc%" %qft_flags% visual\report_trace.c -o build\qft_report_trace.exe
+if errorlevel 1 exit /b 1
+build\qft_report_trace.exe "%qft_trace_file%"
 exit /b %errorlevel%

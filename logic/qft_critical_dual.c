@@ -30,3 +30,16 @@ QftCriticalResponse qft_critical_evaluate(double seed_re, double seed_im,
 #endif
     }
 }
+
+#ifndef QFT_BENCH_PROFILE
+QftCriticalResponse qft_critical_evaluate_time(double seed_re,double seed_im,int depth,double phase,
+                                               double linear,double quadratic,double tau_re,double tau_im) {
+    if (tau_re==1. && tau_im==0.)
+        return qft_critical_evaluate(seed_re,seed_im,depth,phase,linear,quadratic);
+    if (!qft_parameters_valid(depth,phase,linear,quadratic) || !isfinite(tau_re) || !isfinite(tau_im))
+        return (QftCriticalResponse){0.,0.,0};
+    Orbit o=initial_orbit(seed_re,seed_im);
+    if (o.inverted<0) return (QftCriticalResponse){0.,0.,0};
+    return orbit_time_evaluate(o,depth,(Pair){cos(phase),sin(phase)},linear,quadratic,(Pair){tau_re,tau_im});
+}
+#endif

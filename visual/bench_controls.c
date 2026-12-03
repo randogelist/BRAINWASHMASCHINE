@@ -1,0 +1,244 @@
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "bench_hip.h"
+#include "../sliders/inspector_model.h"
+
+enum { SIDE=512, VIEWS=3, RAW=48, PROFILE=24, ROUNDS=RAW+PROFILE,
+       MAX_CASES=FIELD_KNOBS*5*VIEWS };
+enum { TOTAL, SUBMIT, WAIT, HOST_COPY, DISPATCH, READBACK, METRICS };
+typedef struct { double ms[METRICS]; } Frame;
+typedef struct {
+    int knob,tick;
+    double target,unit,physical;
+    double loop_radius,loop_turn;
+    QftVisualSettings settings;
+    Frame test[ROUNDS],base[ROUNDS];
+} Case;
+static Case cases[MAX_CASES];
+static uint32_t pixels[SIDE*SIDE];
+static const char *names[FIELD_KNOBS]={"depth","phase","dual_gain","linear_gain","quadratic_gain","hue","exposure"};
+static const char *views[VIEWS]={"drift","phase_response","contours"};
+static double ms_per_tick;
+static uint32_t rng=0x5ca1ab1eu;
+
+static void fail(const char *msg) {
+    fprintf(stderr,"control-bench: %s\n",msg);
+    exit(EXIT_FAILURE);
+}
+
+static void set_control(QftVisualSettings *s,int knob,double x) {
+    switch(knob) {
+    case DEPTH: s->depth=(unsigned)x; break;
+    case PHASE: s->phase=x; break;
+    case DUAL_GAIN: s->dual_gain=x; break;
+    case LINEAR_GAIN: s->linear_gain=x; break;
+    case QUADRATIC_GAIN: s->quadratic_gain=x; break;
+    case HUE: s->hue=x; break;
+    case EXPOSURE: s->exposure=x; break;
+    }
+}
+
+static int make_cases(QftVisualSettings base) {
+    const double pi=knobs[PHASE].hi;
+    const double targets[FIELD_KNOBS][5]={
+        {0,3,8,16}, {-pi,-pi*.5,0,pi*.5,pi}, {knobs[DUAL_GAIN].lo,1,2.5,knobs[DUAL_GAIN].hi},
+        {0,.5,1,2}, {0,.5,1,2}, {-pi,-pi*.5,0,pi*.5,pi}, {knobs[EXPOSURE].lo,.5,1,2}
+    };
+    const int count[FIELD_KNOBS]={4,5,4,4,4,5,4};
+    int n=0;
+    for (unsigned view=0;view<VIEWS;++view) for (int k=0;k<FIELD_KNOBS;++k) {
+        for (int i=0;i<count[k];++i) {
+            Case *c=&cases[n++];
+            InspectorRail rail;
+            QftRegime point;
+            c->knob=k;
+            c->target=targets[k][i];
+            if (!qft_regime_init(&point,c->target) || !inspector_restore(&rail,k,&point,0))
+                fail("invalid sweep target");
+            c->tick=(int)(inspector_position(&rail)*INSPECTOR_TICKS+.5);
+            inspector_init(&rail,k);
+            inspector_drag(&rail,(double)c->tick/INSPECTOR_TICKS);
+            c->unit=inspector_parameter_unit(&rail);
+            c->physical=inspector_physical_value(&rail);
+            c->settings=base;
+            c->settings.view=view;
+            set_control(&c->settings,k,c->physical);
+        }
+    }
+    return n;
+}
+
+static int make_loop_cases(QftVisualSettings base) {
+    /* Identity and the four cardinal samples of a radius-1/2 circle about 1+0i. */
+    const double offsets[][2]={{0,0},{.5,0},{0,.5},{-.5,0},{0,-.5}};
+    int n=0;
+    for(unsigned view=0;view<VIEWS;++view) for(int i=0;i<5;++i) {
+        Case *c=&cases[n++];
+        c->settings=base;
+        c->settings.view=view;
+        c->settings.time_re_offset=offsets[i][0];
+        c->settings.time_im_offset=offsets[i][1];
+        c->loop_radius=i?.5:0;
+        c->loop_turn=i?(i-1)*.25:0;
+    }
+    return n;
+}
+
+static void shuffle(unsigned *order,int n) {
+    for (int i=n-1;i>0;--i) {
+        rng^=rng<<13; rng^=rng>>17; rng^=rng<<5;
+        unsigned j=rng%(unsigned)(i+1),t=order[i];
+        order[i]=order[j];order[j]=t;
+    }
+}
+
+static Frame measure(RenderGpu *gpu,const QftVisualSettings *s,int profile) {
+    LARGE_INTEGER a,b;
+    QftGpuTiming stages;
+    QueryPerformanceCounter(&a);
+    int ok=render_gpu_live_timed(gpu,SIDE,SIDE,s,pixels,profile?&stages:NULL);
+    QueryPerformanceCounter(&b);
+    if (!ok) fail("HIP frame did not complete");
+    Frame result={{(b.QuadPart-a.QuadPart)*ms_per_tick}};
+    if (profile) {
+        result.ms[SUBMIT]=stages.submit_ms;
+        result.ms[WAIT]=stages.wait_ms;
+        result.ms[HOST_COPY]=stages.host_copy_ms;
+        result.ms[DISPATCH]=stages.dispatch_ms;
+        result.ms[READBACK]=stages.readback_span_ms;
+    }
+    return result;
+}
+
+static int compare(const void *p,const void *q) {
+    double a=*(const double*)p,b=*(const double*)q;
+    return (a>b)-(a<b);
+}
+typedef struct { double median,p95,lo,hi; int misses,valid; } Stats;
+enum { TEST, BASE, PAIRED };
+
+static Stats describe(const Case *c,int metric,int group,int first,int n) {
+    double x[RAW];
+    Stats s={0};
+    for (int i=0;i<n;++i) {
+        double t=c->test[first+i].ms[metric], b=c->base[first+i].ms[metric];
+        if (group!=BASE && (!isfinite(t) || t<0.)) continue;
+        if (group!=TEST && (!isfinite(b) || b<0.)) continue;
+        double value=group==TEST?t:group==BASE?b:t-b;
+        x[s.valid++]=value;
+        s.misses+=value>2.5;
+    }
+    n=s.valid;
+    if (!n) {
+        s.median=s.p95=s.lo=s.hi=NAN;
+        return s;
+    }
+    qsort(x,(size_t)n,sizeof *x,compare);
+    s.median=.5*(x[(n-1)/2]+x[n/2]);
+    s.p95=x[(95*n+99)/100-1];
+    /* Two-sided distribution-free interval for the median from binomial tails. */
+    double probability=1.0;
+    for (int i=0;i<n;++i) probability*=.5;
+    double tail=probability;
+    int k=0;
+    while (k<n/2-1) {
+        probability*=((double)n-k)/(k+1);
+        if (tail+probability>.025) break;
+        tail+=probability;
+        ++k;
+    }
+    s.lo=x[k];s.hi=x[n-1-k];
+    return s;
+}
+
+static void stage_time(double ms) {
+    putchar('\t');
+    if (isfinite(ms)) printf("%.6f",ms);
+}
+
+static void report(const Case *c,int loop) {
+    Stats test=describe(c,TOTAL,TEST,0,RAW),base=describe(c,TOTAL,BASE,0,RAW);
+    Stats diff=describe(c,TOTAL,PAIRED,0,RAW);
+    if(loop) printf("%s\t%.2f\t%.2f\t%.2f\t%.2f",views[c->settings.view],c->loop_radius,c->loop_turn,
+                    1+c->settings.time_re_offset,c->settings.time_im_offset);
+    else printf("%s\t%s\t%.17g\t%d\t%.17g\t%.17g",views[c->settings.view],names[c->knob],
+                c->target,c->tick,c->unit,c->physical);
+    printf("\t%u\t%d\t%.6f\t%.6f\t%d\t%.6f\t%.6f\t%d\t%.6f\t%.6f\t%.6f\t%d",
+           c->settings.depth,RAW,test.median,test.p95,test.misses,base.median,base.p95,base.misses,
+           diff.median,diff.lo,diff.hi,PROFILE);
+    for (int metric=TOTAL;metric<METRICS;++metric) {
+        Stats prof=describe(c,metric,TEST,RAW,PROFILE);
+        Stats paired=describe(c,metric,PAIRED,RAW,PROFILE);
+        stage_time(prof.median);
+        stage_time(prof.p95);
+        stage_time(paired.median);
+        if (metric==DISPATCH || metric==READBACK) {
+            Stats prof_base=describe(c,metric,BASE,RAW,PROFILE);
+            printf("\t%d\t%d\t%d",prof.valid,prof_base.valid,paired.valid);
+        }
+    }
+    putchar('\n');
+}
+
+int main(int argc,char **argv) {
+    int loop=argc==2 && !strcmp(argv[1],"--loop");
+    if(argc!=1 && !loop) {fputs("Usage: qft_control_bench [--loop]\n",stderr);return 2;}
+    QftVisualSettings base={0};
+    for (int k=0;k<FIELD_KNOBS;++k) set_control(&base,k,knobs[k].value);
+    int n=loop?make_loop_cases(base):make_cases(base);
+    unsigned order[MAX_CASES];
+    for (int i=0;i<n;++i) order[i]=(unsigned)i;
+    LARGE_INTEGER hz;
+    if (!QueryPerformanceFrequency(&hz)) fail("no performance counter");
+    ms_per_tick=1000./hz.QuadPart;
+    RenderGpu *gpu=render_gpu_open();
+    if (!gpu || !render_gpu_resize(gpu,SIDE,SIDE)) fail("GPU initialization failed");
+    /* Exercise every setting before collecting samples, including event creation. */
+    for (int i=0;i<n;++i) (void)measure(gpu,&cases[i].settings,i%2);
+    for (int r=0;r<ROUNDS;++r) {
+        shuffle(order,n);
+        int profile=r%3==2;
+        int slot=profile ? RAW+r/3 : 2*(r/3)+r%3;
+        for (int i=0;i<n;++i) {
+            unsigned id=order[i];
+            Case *c=&cases[id];
+            base.view=c->settings.view;
+            if ((slot+(int)id)%2) {
+                c->test[slot]=measure(gpu,&c->settings,profile);
+                c->base[slot]=measure(gpu,&base,profile);
+            } else {
+                c->base[slot]=measure(gpu,&base,profile);
+                c->test[slot]=measure(gpu,&c->settings,profile);
+            }
+        }
+    }
+    const char *cpu=getenv("PROCESSOR_IDENTIFIER");
+    printf("#gpu\t%s\n#cpu\t%s\n#logical_processors\t%lu\n#compiler\t%s\n#qpc_hz\t%lld\n",
+           render_gpu_name(gpu),cpu?cpu:"unknown",(unsigned long)GetActiveProcessorCount(ALL_PROCESSOR_GROUPS),
+           __VERSION__,(long long)hz.QuadPart);
+    printf("#grid\t%dx%d\n#deadline_ms\t2.5\n#encoder_ticks\t%d\n#shuffle_seed\t0x5ca1ab1e\n",SIDE,SIDE,INSPECTOR_TICKS);
+    if(loop) puts("#baseline\tfrozen time 1+0i, seven field defaults, paired within the same view");
+    else puts("#baseline\tseven field defaults at time 1+0i, paired within the same view");
+    if(loop) puts("#time_samples\tstatic identity and radius 0.5 at quarter turns; timings measure one frozen sample. Frequency controls traversal, in cycles per second.");
+    puts("#samples\t48 plain and 24 instrumented paired rounds per case, interleaved 2:1, balanced AB/BA");
+    puts("#times\tms; end-to-end includes synchronous GPU readback and host copy, excludes paint and UI input");
+    puts("#profile\tseparate rounds; host submit, wait and memcpy are disjoint, HIP dispatch and stream readback spans overlap host time");
+    puts("#device_validity\tnegative, nonfinite or unavailable event spans are omitted per metric; paired stage differences require both spans; empty numeric cells mean no valid samples");
+    puts("#paired\ttest minus adjacent baseline; plain CI is the pointwise binomial 95% interval for the median paired difference; no multiple-comparison adjustment");
+    fputs(loop?"view\tradius\tturn\ttau_re\ttau_im":"view\tcontrol\ttarget\tencoder_tick\tparameter_u\tphysical",stdout);
+    printf("\tdepth\tplain_pairs\tmedian_ms\tp95_ms\tmisses\tbase_median_ms\tbase_p95_ms\tbase_misses\tpaired_median_ms\tpaired_ci95_lo_ms\tpaired_ci95_hi_ms\tprofile_pairs");
+    const char *stage[METRICS]={"profile_frame","host_submit","host_wait","host_memcpy","hip_dispatch","hip_readback_span"};
+    for (int i=0;i<METRICS;++i) {
+        printf("\t%s_median_ms\t%s_p95_ms\t%s_paired_median_ms",stage[i],stage[i],stage[i]);
+        if (i==DISPATCH || i==READBACK)
+            printf("\t%s_valid\t%s_base_valid\t%s_paired_valid",stage[i],stage[i],stage[i]);
+    }
+    putchar('\n');
+    for (int i=0;i<n;++i) report(&cases[i],loop);
+    render_gpu_close(gpu);
+    return 0;
+}
