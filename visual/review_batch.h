@@ -21,4 +21,9 @@ static const QftReviewBatch qft_review_dynamics={5,{
     QFT_BASE_KICKED_SPIN,QFT_BASE_ECHO_LATTICE
 }};
 
+static const QftReviewBatch qft_review_seeded={5,{
+    QFT_BASE_WITNESS_RELAY,QFT_BASE_SCHUR_DISK,QFT_BASE_CONE_COCYCLE,
+    QFT_BASE_FOURIER_ATLAS,QFT_BASE_SYLVESTER_GATE
+}};
+
 #endif

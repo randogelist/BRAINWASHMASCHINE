@@ -10,6 +10,7 @@
 #include "review_batch.h"
 #include "../logic/qft_critical_dual.h"
 #include "../logic/qft_time_loop.h"
+#include "../logic/qft_seed.h"
 #include "../sliders/inspector_geometry.h"
 #include "../sliders/inspector_model.h"
 
@@ -24,7 +25,7 @@ typedef struct {
     double loop_radius,loop_turn;
     size_t neutral_reversal_changed;
     uint64_t rgb_signature;
-    size_t moving_changed;
+    size_t moving_changed,reseed_changed;
     QftTimeLoop clock;
     QftVisualSettings settings,baseline;
     Frame test[ROUNDS],base[ROUNDS];
@@ -138,7 +139,7 @@ static PrimaryDisplay fullscreen_grid(int wide) {
 static int make_fullscreen_cases(QftVisualSettings defaults) {
     const unsigned depths[]={defaults.depth,QFT_CRITICAL_MAX_DEPTH};
     int n=0;
-    for (unsigned id=QFT_BASE_CRITICAL_DUAL;id<=QFT_BASE_ECHO_LATTICE;++id) {
+    for (unsigned id=QFT_BASE_CRITICAL_DUAL;id<=QFT_BASE_SYLVESTER_GATE;++id) {
         for (size_t d=0;d<sizeof depths/sizeof depths[0];++d) {
             Case *c=&cases[n++];
             c->baseline=defaults;
@@ -158,7 +159,7 @@ static int qqrh_candidate(unsigned model) {
 
 static int moving_candidate(unsigned model) {
     return model==QFT_BASE_TALBOT || model==QFT_BASE_GGH_TORUS || qqrh_candidate(model) ||
-           (model>=QFT_BASE_CIRCLE_PACKING && model<=QFT_BASE_ECHO_LATTICE);
+           (model>=QFT_BASE_CIRCLE_PACKING && model<=QFT_BASE_SYLVESTER_GATE);
 }
 
 static int make_candidate_cases(Case *out,QftVisualSettings defaults,unsigned model,int batch_slot) {
@@ -171,6 +172,10 @@ static int make_candidate_cases(Case *out,QftVisualSettings defaults,unsigned mo
         c->settings=defaults;
         c->settings.base_fractal=model;
         c->settings.depth=depths[d];c->settings.view=view;
+        if (qft_base_is_seeded(model)) {
+            const uint64_t seeds[]={0,UINT64_MAX,UINT64_C(0x87ce35a91dd46f20)};
+            c->settings.seed=seeds[preset];
+        }
         if (moving_candidate(model)) {
             c->loop_radius=.5;
             if (model==QFT_BASE_TALBOT) {
@@ -307,6 +312,17 @@ static void check_candidate_frames(RenderGpu *gpu,int n,size_t capacity,PrimaryD
                 cases[i].rgb_signature=hash;
                 if (!render_gpu_live(gpu,w,h,&s,pixels) || memcmp(reference,pixels,count*sizeof *reference))
                     fail_frame(&s,i,"repeated frame differed at fixed controls");
+                if (qft_base_is_seeded(s.base_fractal)) {
+                    QftVisualSettings other=s;
+                    other.seed^=UINT64_C(1)<<63;
+                    if (!render_gpu_live(gpu,w,h,&other,pixels)) fail("render after reseed");
+                    size_t changes=0;
+                    for (size_t k=0;k<count;++k) changes+=pixels[k]!=reference[k];
+                    if (!changes) fail_frame(&s,i,"changing only the seed left the native image unchanged");
+                    cases[i].reseed_changed=changes;
+                    if (!render_gpu_live(gpu,w,h,&s,pixels) || memcmp(reference,pixels,count*sizeof *reference))
+                        fail_frame(&s,i,"restoring the seed failed to restore the image");
+                }
                 if (moving_candidate(s.base_fractal)) {
                     s=moving_settings(s,&cases[i].clock,1);
                     if (!render_gpu_live(gpu,w,h,&s,pixels)) fail("moving candidate frame failed");
@@ -340,6 +356,10 @@ static Frame measure(RenderGpu *gpu,const QftVisualSettings *s,int profile,int r
     QftVisualSettings moving;
     if (clock && (tick || s->base_fractal!=QFT_BASE_TALBOT)) {
         moving=moving_settings(*s,clock,tick);
+        if (qft_base_is_seeded(s->base_fractal) && tick>=9) {
+            uint64_t stream=s->seed+(uint64_t)(tick/9-1)*UINT64_C(0x9e3779b97f4a7c15);
+            moving.seed=qft_seed_next(&stream);
+        }
         s=&moving;
     }
     int ok=reference?render_gpu_candidate_reference(gpu,width,height,s,pixels,profile?&stages:NULL):
@@ -422,6 +442,7 @@ static void report(const Case *c,int loop,int candidate) {
         printf("\t%.17g\t%zu",c->settings.shear_reversal,c->neutral_reversal_changed);
     if (candidate>=QFT_BASE_PASCAL_CARRY) printf("\t%016llx",(unsigned long long)c->rgb_signature);
     if (moving_candidate(candidate)) printf("\t%zu",c->moving_changed);
+    if (qft_base_is_seeded(candidate)) printf("\t%016llx\t%zu",(unsigned long long)c->settings.seed,c->reseed_changed);
     printf("\t%u\t%d\t%.6f\t%.6f\t%d\t%.6f\t%.6f\t%d\t%.6f\t%.6f\t%.6f\t%d",
            c->settings.depth,RAW,test.median,test.p95,test.misses,base.median,base.p95,base.misses,
            diff.median,diff.lo,diff.hi,PROFILE);
@@ -445,7 +466,8 @@ int main(int argc,char **argv) {
     int loop=argc==2 && !strcmp(argv[1],"--loop");
     int candidates=argc==2 && !strcmp(argv[1],"--candidates");
     const QftReviewBatch *batch=NULL;
-    if (argc==2 && !strcmp(argv[1],"--batch")) batch=&qft_review_dynamics;
+    if (argc==2 && !strcmp(argv[1],"--batch")) batch=&qft_review_seeded;
+    if (argc==2 && !strcmp(argv[1],"--batch-04")) batch=&qft_review_dynamics;
     if (argc==2 && !strcmp(argv[1],"--batch-03")) batch=&qft_review_admission;
     if (argc==2 && !strcmp(argv[1],"--batch-02")) batch=&qft_review_structures;
     if (argc==2 && !strcmp(argv[1],"--batch-01")) batch=&qft_review_wedges;
@@ -465,7 +487,7 @@ int main(int argc,char **argv) {
     if (argc==2 && !strcmp(argv[1],"--halley")) comparison_model=QFT_BASE_HALLEY;
     if (argc==2 && !strcmp(argv[1],"--sextic")) comparison_model=QFT_BASE_SEXTIC;
     if(argc!=1 && !loop && !comparison_model && !candidates && !candidate && !cayley && !fullscreen) {
-        fputs("Usage: qft_control_bench [--loop | --halley | --sextic | --forced | --candidates | --candidate | --batch | --batch-03 | --batch-02 | --batch-01 | --ggh | --talbot | --logistic | --pascal | --linked-twist | --mcmullen | --cayley | --fullscreen | --fullscreen-wide]\n",stderr);return 2;
+        fputs("Usage: qft_control_bench [--loop | --halley | --sextic | --forced | --candidates | --candidate | --batch | --batch-04 | --batch-03 | --batch-02 | --batch-01 | --ggh | --talbot | --logistic | --pascal | --linked-twist | --mcmullen | --cayley | --fullscreen | --fullscreen-wide]\n",stderr);return 2;
     }
     QftVisualSettings base={.base_fractal=QFT_BASE_CRITICAL_DUAL};
     for (int k=0;k<FIELD_KNOBS;++k) set_control(&base,k,knobs[k].value);
@@ -602,6 +624,8 @@ int main(int argc,char **argv) {
     else if(fullscreen) puts("#time_samples\tstatic unit duration and the rightmost sample of a radius-0.5 circle");
     else if(sweep_time) puts("#time_samples\tstatic unit duration and radius 0.5 at quarter turns; timings measure one frozen sample. Frequency controls traversal, in cycles per second.");
     puts("#samples\t48 plain and 24 instrumented paired rounds per case, interleaved 2:1, balanced AB/BA");
+    if (qft_base_is_seeded(candidate))
+        puts("#seeds\tThree starting seeds, eight deterministic seed groups per preset. Every ninth round selects the next SplitMix64 seed. Each reference pair shares seed and clock. Flipping only the high seed bit changes the image; restoring it must reproduce every pixel.");
     puts("#times\tms; end-to-end includes synchronous GPU readback and host copy, excludes paint and UI input");
     puts("#profile\tseparate rounds; host submit, wait and memcpy are disjoint, HIP dispatch and stream readback spans overlap host time");
     if (candidate==QFT_BASE_GGH_TORUS)
@@ -614,6 +638,7 @@ int main(int argc,char **argv) {
     if (candidate==QFT_BASE_LINKED_TWIST) fputs("\tshear_reversal\tneutral_reversal_changed_pixels",stdout);
     if (candidate>=QFT_BASE_PASCAL_CARRY) fputs("\tnative_rgb_signature",stdout);
     if (moving_candidate(candidate)) fputs("\tfirst_tick_changed_pixels",stdout);
+    if (qft_base_is_seeded(candidate)) fputs("\tstarting_seed_hex\treseed_changed_pixels",stdout);
     printf("\tdepth\tplain_pairs\tmedian_ms\tp95_ms\tmisses\tbase_median_ms\tbase_p95_ms\tbase_misses\tpaired_median_ms\tpaired_ci95_lo_ms\tpaired_ci95_hi_ms\tprofile_pairs");
     const char *stage[METRICS]={"profile_frame","host_submit","host_wait","host_memcpy","hip_dispatch","hip_readback_span","host_prepare"};
     int metrics_end=candidate>=QFT_BASE_GGH_TORUS?METRICS:PREPARE;

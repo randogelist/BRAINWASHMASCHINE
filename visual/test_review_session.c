@@ -37,7 +37,8 @@ int main(void) {
         {QFT_BASE_LINKED_TWIST,3,"linked_twist","linked-twist-v2","logic/qft_twist.h","twist_winding",L"linked_twist"},
         {QFT_BASE_TALBOT,0,"talbot_diffraction","talbot-diffraction-v1","logic/qft_talbot.h","talbot_intensity",L"talbot_diffraction"},
         {QFT_BASE_GGH_TORUS,1,"ggh_torus","ggh-torus-v1","logic/qft_ggh.h","ggh_critical_density",L"ggh_torus"},
-        {QFT_BASE_QQRH_WEDGE,1,"qqrh_wedge","qqrh-wedge-v1","logic/qft_qqrh.h","qqrh_escape",L"qqrh_wedge"}
+        {QFT_BASE_QQRH_WEDGE,1,"qqrh_wedge","qqrh-wedge-v1","logic/qft_qqrh.h","qqrh_escape",L"qqrh_wedge"},
+        {QFT_BASE_WITNESS_RELAY,0,"witness_relay","witness-relay-v1","logic/qft_seeded_orbits.h","relay_margin",L"witness_relay"}
     };
     static ReviewSession sessions[sizeof cases/sizeof cases[0]];
     char text[20000];
@@ -71,6 +72,25 @@ int main(void) {
             state.running=1;state.turn=.25;state.visual.time_im_offset=.5;
             review_session_update(s,&state);
         }
+        if (candidate==QFT_BASE_WITNESS_RELAY) {
+            wchar_t pending[32768];
+            check(swprintf(pending,32768,L"%ls.tmp",s->tier_path)>0,"pending tier path");
+            HANDLE obstacle=CreateFileW(pending,GENERIC_WRITE,0,NULL,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,NULL);
+            check(obstacle!=INVALID_HANDLE_VALUE && CloseHandle(obstacle),"block reseed publication");
+            state.visual.seed=UINT64_MAX;
+            LARGE_INTEGER change={.QuadPart=40250};
+            check(!review_session_reseed(s,&state,change) && s->reseed_count==0 && s->current.visual.seed==0,
+                  "failed reseed rolls back current seed and history");
+            check(DeleteFileW(pending) && review_session_reseed(s,&state,change),"publish maximal seed");
+            state.visual.seed=UINT64_C(0x8000000000000001);
+            change.QuadPart=40500;
+            check(review_session_reseed(s,&state,change),"publish high-bit seed");
+            read_record(s->tier_path,text,sizeof text);
+            check(strstr(text,"seed=0000000000000000") && strstr(text,"seed=8000000000000001") &&
+                  strstr(text,"reseed_count=2\nreseed=ffffffffffffffff\nreseed_utc=\"2020-02-03T04:05:06.2500000Z\"\n"
+                              "reseed=8000000000000001\nreseed_utc=\"2020-02-03T04:05:06.5000000Z\""),
+                  "open audit preserves ordered 64-bit draws and their timestamps");
+        }
         if (cases[i].inputs) review_session_input(s,(LARGE_INTEGER){.QuadPart=40250});
         if (cases[i].inputs==3) {
             review_session_input(s,(LARGE_INTEGER){.QuadPart=41750});
@@ -101,6 +121,10 @@ int main(void) {
         }
         check(review_session_close(s) && review_session_close(s) && s->closed_utc==closed,"atomic idempotent close");
         read_record(s->path,text,sizeof text);
+        if (candidate==QFT_BASE_WITNESS_RELAY)
+            check(strstr(text,"\"initial_seed\": \"0000000000000000\"") &&
+                  strstr(text,"\"final_seed\": \"8000000000000001\"") &&
+                  strstr(text,"\"reseed_count\": 2"),"closed session JSON preserves both endpoint seeds");
         if(i<2) check(strstr(text,sessions[0].id) && strstr(text,"\"batch_size\": 5") &&
             strstr(text,i?"\"batch_index\": 2":"\"batch_index\": 1") &&
             strstr(text,i?"\"close_reason\": \"closed\"":"\"close_reason\": \"next\""),"batch membership and departure");

@@ -32,8 +32,10 @@ int main(void) {
         QFT_BASE_ADMISSION_ORBIT,QFT_BASE_ADMISSION_SHELL,
         QFT_BASE_KICKED_ROTOR,QFT_BASE_BLINKING_VORTEX,QFT_BASE_SCATTERING_WALK,
         QFT_BASE_KICKED_SPIN,QFT_BASE_ECHO_LATTICE,
+        QFT_BASE_WITNESS_RELAY,QFT_BASE_SCHUR_DISK,QFT_BASE_CONE_COCYCLE,
+        QFT_BASE_FOURIER_ATLAS,QFT_BASE_SYLVESTER_GATE,
         QFT_BASE_FORCED_ADMISSION,QFT_BASE_CRITICAL_DUAL};
-    QftVisualSettings settings={.depth=6,.phase=.25,.linear_gain=1.,.quadratic_gain=1.,
+    QftVisualSettings settings={.depth=6,.seed=UINT64_C(0xe005000000a0003b),.phase=.25,.linear_gain=1.,.quadratic_gain=1.,
                                 .dual_gain=1.,.exposure=1.};
     int ok=1;
     unsigned comparisons=0;

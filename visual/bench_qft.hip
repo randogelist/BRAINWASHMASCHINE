@@ -316,6 +316,8 @@ static __attribute__((device)) inline Ink field_ink(QftFieldSample s,unsigned id
 #include "dynamic_shear_device.h"
 #include "dynamic_wave_device.h"
 #include "dynamic_substitution_device.h"
+#include "seeded_orbits_device.h"
+#include "seeded_witness_device.h"
 
 /* Each family passes only its own operator arguments. The second tile shape
    checks a full independent grid traversal, including both ragged edges. */
@@ -338,7 +340,30 @@ QFT_DYNAMIC_RENDER(qft_render_dynamic_wave,QftDynamicWaveMap,qft_dynamic_wave_pi
 QFT_DYNAMIC_RENDER(qft_render_dynamic_wave_reference,QftDynamicWaveMap,qft_dynamic_wave_pixel,8)
 QFT_DYNAMIC_RENDER(qft_render_dynamic_substitution,QftDynamicSubstitutionMap,qft_dynamic_substitution_pixel,16)
 QFT_DYNAMIC_RENDER(qft_render_dynamic_substitution_reference,QftDynamicSubstitutionMap,qft_dynamic_substitution_pixel,8)
+QFT_DYNAMIC_RENDER(qft_render_seeded_orbits,QftSeededOrbitsMap,qft_seeded_orbits_pixel,16)
+QFT_DYNAMIC_RENDER(qft_render_seeded_orbits_reference,QftSeededOrbitsMap,qft_seeded_orbits_pixel,8)
+QFT_DYNAMIC_RENDER(qft_render_seeded_witness,QftSeededWitnessMap,qft_seeded_witness_pixel,16)
+QFT_DYNAMIC_RENDER(qft_render_seeded_witness_reference,QftSeededWitnessMap,qft_seeded_witness_pixel,8)
 #undef QFT_DYNAMIC_RENDER
+
+/* Every seeded Schur stage squares the input first. Opposite seeds thus
+   have the same first proposal, all later proposals and all three views. */
+extern "C" __attribute__((global))
+void qft_render_schur_pairs(unsigned w,unsigned h,unsigned depth,double cos_phase,double sin_phase,
+                            QftSeededOrbitsMap map,float gain,float hue_cos,float hue_sin,float exposure,
+                            unsigned view,unsigned *packed_rgb) {
+    (void)cos_phase;(void)sin_phase;
+    unsigned x=16*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
+    unsigned y=4*__builtin_amdgcn_workgroup_id_y()+__builtin_amdgcn_workitem_id_y();
+    if (x>=w || y>=(h+1)/2) return;
+    unsigned mx=w-1-x,my=h-1-y;
+    if (y==my && x>mx) return;
+    Pair z=live_seed(x,y,w,h);
+    Ink color=qft_seeded_orbits_pixel(&map,z.re,z.im,depth,view,gain);
+    unsigned rgb=display_rgb(color,hue_cos,hue_sin,exposure);
+    packed_rgb[y*w+x]=rgb;
+    if (x!=mx || y!=my) packed_rgb[my*w+mx]=rgb;
+}
 
 /* The rotor commutes with (q,p) -> (-q,-p). Its initial-momentum tangent
    and closest-return distance agree, while accumulated impulse changes sign. */

@@ -139,6 +139,7 @@ static void write_state(FILE *f,const char *label,const ReviewState *v,int prese
             v->width,v->height,v->fullscreen,p->view,view,p->depth,p->phase,p->linear_gain,p->quadratic_gain,
             p->dual_gain,p->hue,p->exposure);
     if (candidate==QFT_BASE_LINKED_TWIST) fprintf(f,"shear_reversal=%.17g\n",p->shear_reversal);
+    if (qft_base_is_seeded(candidate)) fprintf(f,"seed=%016llx\n",(unsigned long long)p->seed);
     fprintf(f,"frequency_hz=%.17g\nradius=%.17g\nangle_rad=%.17g\n"
             "turn=%.17g\ntime_re_offset=%.17g\ntime_im_offset=%.17g\nroot_sheet_swap=%u\npaused=%d\nrunning=%d\n",
             v->frequency_hz,v->radius,v->angle_rad,
@@ -190,7 +191,16 @@ static int write_tier(ReviewSession *s,int final) {
     write_state(f,final?"final":"latest",&current,presented,s->candidate_id);
     fprintf(f,"\n[marks]\ncount=%zu\n",s->mark_count);
     for (size_t i=0;i<s->mark_count;++i) fprintf(f,"mark=%s\n",s->marks[i]);
-    int ok=!ferror(f) && fflush(f)==0 && _commit(_fileno(f))==0;
+    int ok=1;
+    if (qft_base_is_seeded(s->candidate_id)) {
+        fprintf(f,"\n[reseeds]\nreseed_count=%zu\n",s->reseed_count);
+        for (size_t i=0;i<s->reseed_count;++i) {
+            char utc[UTC_CAP];
+            if (!format_utc(utc,input_utc(s,s->reseeds[i].entered))) {ok=0;break;}
+            fprintf(f,"reseed=%016llx\nreseed_utc=%s\n",(unsigned long long)s->reseeds[i].seed,utc);
+        }
+    }
+    ok=ok && !ferror(f) && fflush(f)==0 && _commit(_fileno(f))==0;
     if (fclose(f)!=0) ok=0;
     if (ok) ok=publish(pending,s->tier_path,s->tier_written);
     if (!ok) {DeleteFileW(pending);return 0;}
@@ -217,6 +227,34 @@ void review_session_update(ReviewSession *s,const ReviewState *state) {
     AcquireSRWLockExclusive(&s->state_lock);
     if (s->presented && !s->closed_utc) s->current=*state;
     ReleaseSRWLockExclusive(&s->state_lock);
+}
+
+int review_session_reseed(ReviewSession *s,const ReviewState *state,LARGE_INTEGER entered) {
+    if (!s || !state || !qft_base_is_seeded(s->candidate_id) || s->candidate_id!=state->visual.base_fractal) return 0;
+    AcquireSRWLockExclusive(&s->writer_lock);
+    int ok=0;
+    if (!s->presented || s->closed_utc || entered.QuadPart<s->origin.QuadPart) goto done;
+    if (s->reseed_count==s->reseed_capacity) {
+        size_t cap=s->reseed_capacity?2*s->reseed_capacity:8;
+        if (cap<=s->reseed_count || cap>SIZE_MAX/sizeof *s->reseeds) goto done;
+        void *events=realloc(s->reseeds,cap*sizeof *s->reseeds);
+        if (!events) goto done;
+        s->reseeds=events;s->reseed_capacity=cap;
+    }
+    AcquireSRWLockExclusive(&s->state_lock);
+    ReviewState previous=s->current;
+    s->current=*state;
+    ReleaseSRWLockExclusive(&s->state_lock);
+    s->reseeds[s->reseed_count].seed=state->visual.seed;
+    s->reseeds[s->reseed_count++].entered=entered;
+    ok=write_tier(s,0);
+    if (!ok) {
+        --s->reseed_count;
+        review_session_update(s,&previous);
+    }
+done:
+    ReleaseSRWLockExclusive(&s->writer_lock);
+    return ok;
 }
 
 int review_session_mark(ReviewSession *s,const char *mark_id) {
@@ -263,12 +301,16 @@ int review_session_close(ReviewSession *s) {
     if (s->batch_size) snprintf(batch,sizeof batch,
         "  \"batch_id\": \"%s\", \"batch_index\": %u, \"batch_size\": %u, \"close_reason\": \"%s\",\n",
         s->batch_id,s->batch_index,s->batch_size,s->close_reason);
-    char json[1024];
+    char seeds[160]="";
+    if (qft_base_is_seeded(s->candidate_id) && s->presented) snprintf(seeds,sizeof seeds,
+        "  \"initial_seed\": \"%016llx\", \"final_seed\": \"%016llx\", \"reseed_count\": %zu,\n",
+        (unsigned long long)s->initial.visual.seed,(unsigned long long)s->current.visual.seed,s->reseed_count);
+    char json[1280];
     int len=snprintf(json,sizeof json,
         "{\n  \"schema_version\": 1,\n  \"session_id\": \"%s\",\n  \"candidate\": \"%s\", \"candidate_id\": %u,\n"
-        "%s  \"opened_utc\": %s,\n  \"first_slider_input_utc\": %s,\n  \"last_slider_input_utc\": %s,\n"
+        "%s%s  \"opened_utc\": %s,\n  \"first_slider_input_utc\": %s,\n  \"last_slider_input_utc\": %s,\n"
         "  \"closed_utc\": %s,\n  \"slider_input_count\": %llu,\n  \"slider_span_ms\": %s\n}\n",
-        s->id,qft_model_info(s->candidate_id)->operator_tag,s->candidate_id,batch,start,first,last,end,
+        s->id,qft_model_info(s->candidate_id)->operator_tag,s->candidate_id,batch,seeds,start,first,last,end,
         (unsigned long long)s->input_count,span);
     if (len<=0 || (size_t)len>=sizeof json) return 0;
     wchar_t pending[PATH_CAP];
@@ -281,6 +323,8 @@ int review_session_close(ReviewSession *s) {
     if (ok) ok=publish(pending,s->path,0);
     if (!ok) {DeleteFileW(pending);return 0;}
     free(s->marks);
+    free(s->reseeds);
+    s->reseeds=NULL;s->reseed_capacity=0;
     s->marks=NULL;s->mark_capacity=0;
     s->saved=1;
     return 1;

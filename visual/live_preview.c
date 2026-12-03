@@ -272,7 +272,7 @@ CandidateMarks *qft_preview_detach_review(HWND preview) {
 
 /* The old request may still be executing. Advance the generation before
    starting the new controller so it cannot publish into the new view. */
-void qft_preview_reset_item(HWND preview,unsigned id,unsigned view) {
+void qft_preview_reset_item(HWND preview,unsigned id,unsigned view,uint64_t seed) {
     Preview *p=(Preview *)GetWindowLongPtrW(preview,GWLP_USERDATA);
     if(!p) return;
     LARGE_INTEGER now;
@@ -286,10 +286,31 @@ void qft_preview_reset_item(HWND preview,unsigned id,unsigned view) {
     p->pending.request=p->started_request;
     p->pending.settings.base_fractal=id;
     p->pending.settings.view=view;
+    p->pending.settings.seed=seed;
     if(p->worker) p->error=NULL;
     ReleaseSRWLockExclusive(&p->lock);
     SetWindowTextW(GetParent(preview),qft_model_info(id)->views[view].title);
     InvalidateRect(preview,NULL,FALSE);
+}
+
+int qft_preview_reseed(HWND preview,uint64_t seed) {
+    Preview *p=(Preview *)GetWindowLongPtrW(preview,GWLP_USERDATA);
+    if (!p || !p->review) return 0;
+    LARGE_INTEGER entered;QueryPerformanceCounter(&entered);
+    ReviewState current=review_state(p);
+    if (!qft_base_is_seeded(current.visual.base_fractal) || current.visual.seed==seed) return 0;
+    current.visual.seed=seed;
+    if (!review_session_reseed(p->review,&current,entered)) return 0;
+    AcquireSRWLockExclusive(&p->lock);
+    ++p->viewport_generation;
+    PreviewAction action={.source="seed",.gesture="reseed",.entered=entered,.before_mode=-1,.after_mode=-1,
+                          .settings=p->pending.settings};
+    action.settings.seed=seed;
+    LARGE_INTEGER now;QueryPerformanceCounter(&now);
+    accept_action(p,&action,1,now);
+    ReleaseSRWLockExclusive(&p->lock);
+    InvalidateRect(preview,NULL,FALSE);
+    return 1;
 }
 
 void qft_preview_capture_review(HWND preview) {
@@ -327,17 +348,18 @@ int64_t qft_preview_mark(HWND preview,const InspectorMark *controls) {
     m.width=p->width;m.height=p->height;m.fullscreen=p->fullscreen;
     m.frequency=p->loop.frequency_hz;m.radius=p->loop.radius;m.angle=p->loop.angle_rad;
     m.paused=p->loop.paused;m.running=qft_time_loop_running(&p->loop);
+    QftTimePoint pressed=qft_time_loop_sample(&p->loop,controls->entered.QuadPart);
     m.from_paint=paint->request && paint->viewport_generation==p->viewport_generation &&
         paint->settings.view==m.settings.view && paint->settings.base_fractal==m.settings.base_fractal &&
-        same_controls(&paint->settings,&m.settings) && paint->frequency_hz==m.frequency &&
-        paint->radius==m.radius && paint->angle_rad==m.angle && paint->running==m.running;
+        paint->settings.seed==m.settings.seed && same_controls(&paint->settings,&m.settings) && paint->frequency_hz==m.frequency &&
+        paint->radius==m.radius && paint->angle_rad==m.angle && paint->running==m.running &&
+        (!m.paused || paint->loop_turn==pressed.turn);
     if (m.from_paint) {
         m.settings=paint->settings;
         m.turn=paint->loop_turn;
     } else {
-        QftTimePoint t=qft_time_loop_sample(&p->loop,controls->entered.QuadPart);
-        m.settings.time_re_offset=t.re_offset;m.settings.time_im_offset=t.im_offset;
-        m.settings.root_sheet_swap=t.root_sheet_swap;m.turn=t.turn;
+        m.settings.time_re_offset=pressed.re_offset;m.settings.time_im_offset=pressed.im_offset;
+        m.settings.root_sheet_swap=pressed.root_sheet_swap;m.turn=pressed.turn;
     }
     ReleaseSRWLockShared(&p->lock);
     return candidate_marks_enqueue(p->marks,&m)?count:-1;
@@ -370,6 +392,7 @@ void qft_preview_controls(HWND preview,const QftVisualSettings *settings,double 
         action.settings=*settings;
         action.settings.view=p->pending.settings.view;
         action.settings.base_fractal=p->pending.settings.base_fractal;
+        action.settings.seed=p->pending.settings.seed;
         action.before_mode=action.after_mode=-1;
         const char *source=p->has_settings?"programmatic":"startup";
         const char *gesture=p->has_settings?"update":"startup";

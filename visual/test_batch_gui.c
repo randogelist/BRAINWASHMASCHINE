@@ -9,7 +9,7 @@
 #include "model_catalogue.h"
 #include "review_batch.h"
 
-enum { PATH_CAP=2048, RECORD_CAP=32768, MARK_ID=2700, NEXT_ID=2702 };
+enum { PATH_CAP=2048, RECORD_CAP=32768, MARK_ID=2700, NEXT_ID=2702, RESEED_ID=2703 };
 static wchar_t explorer[PATH_CAP],desktop_name[64],run_dir[PATH_CAP];
 static HDESK desktop;
 static unsigned failures;
@@ -113,12 +113,24 @@ static int edit_twice(HWND parent) {
     return 1;
 }
 
-static void verify_marks(const wchar_t *marks,const char *tag,const char *record,const char *session,unsigned expected) {
+static void verify_marks(const wchar_t *marks,const char *tag,const char *record,const char *session,unsigned expected,int seeded) {
     wchar_t pattern[PATH_CAP],path[PATH_CAP];
     swprintf(pattern,PATH_CAP,L"%ls\\%hs\\mark-*",marks,tag);
     WIN32_FIND_DATAW entry;
     HANDLE search=FindFirstFileW(pattern,&entry);
-    unsigned found=0;
+    unsigned found=0,before_count=0,after_count=0;
+    char first[17]="",last[17]="",history[17]="",before[40],after[40],settings[RECORD_CAP]="";
+    if (seeded) {
+        const char *initial=strstr(record,"[initial]"),*final=strstr(record,"[final]"),*events=strstr(record,"[reseeds]");
+        check(initial && final && events && read_field(initial,"seed",first,sizeof first) &&
+              read_field(final,"seed",last,sizeof last) && read_field(events,"reseed",history,sizeof history) &&
+              strlen(first)==16 && strlen(last)==16 && strspn(first,"0123456789abcdef")==16 &&
+              strspn(last,"0123456789abcdef")==16 && strcmp(first,last) && !strcmp(history,last) &&
+              equals_field(events,"reseed_count","1") && strstr(events,"reseed_utc=\"") &&
+              equals_field(final,"paused","1"),"initial, final, and timestamped reseed records");
+        snprintf(before,sizeof before,"\"seed\": \"%s\"",first);
+        snprintf(after,sizeof after,"\"seed\": \"%s\"",last);
+    }
     if (search!=INVALID_HANDLE_VALUE) {
         do {
             if (!(entry.dwFileAttributes&FILE_ATTRIBUTE_DIRECTORY)) continue;
@@ -128,6 +140,16 @@ static void verify_marks(const wchar_t *marks,const char *tag,const char *record
             swprintf(path,PATH_CAP,L"%ls\\%hs\\%ls\\snapshot.json",marks,tag,entry.cFileName);
             int matched=strstr(record,mark) && read_record(path,json) && strstr(json,id);
             check(matched,"mark and manifest refer to the same presentation");
+            if (matched && seeded) {
+                before_count+=strstr(json,before)!=NULL;
+                after_count+=strstr(json,after)!=NULL;
+                const char *state=strstr(json,"\"width\":");
+                check(state && strstr(state,"\"paused\": true, \"running\": false"),"paused mark");
+                if (state) {
+                    if (*settings) check(!strcmp(state,settings),"reseed preserves viewport, view, loop phase and all slider fields");
+                    else strcpy(settings,state);
+                }
+            }
             swprintf(path,PATH_CAP,L"%ls\\%hs\\%ls\\preview.png",marks,tag,entry.cFileName);
             check(GetFileAttributesW(path)!=INVALID_FILE_ATTRIBUTES,"snapshot image committed with metadata");
             ++found;
@@ -135,6 +157,7 @@ static void verify_marks(const wchar_t *marks,const char *tag,const char *record
         FindClose(search);
     }
     check(found==expected,"number of marks in candidate registry");
+    if (seeded) check(before_count==1 && after_count==1,"immediate pre- and post-reseed marks use independent seeds");
 }
 
 static void verify_session(const wchar_t *reviews,const wchar_t *marks,const QftReviewBatch *batch,unsigned index,unsigned expected_marks,
@@ -162,7 +185,7 @@ static void verify_session(const wchar_t *reviews,const wchar_t *marks,const Qft
     const char *initial=strstr(record,"[initial]");
     check(initial && equals_field(initial,"view","0") && equals_field(initial,"depth","16") &&
           equals_field(initial,"quadratic_gain","1") && equals_field(initial,"paused","0"),"fresh initial view, depth, transport and slider");
-    verify_marks(marks,tag,record,id,expected_marks);
+    verify_marks(marks,tag,record,id,expected_marks,qft_base_is_seeded(model));
     swprintf(path,PATH_CAP,L"%ls\\%hs\\%hs.json",reviews,tag,id);
     check(read_record(path,record) && strstr(record,id) && strstr(record,reason),"closed JSON accompanies text record");
 }
@@ -190,6 +213,7 @@ static void run_review(const wchar_t *trial,const QftReviewBatch *batch,const wc
     const unsigned items=early?1:batch->size;
     const unsigned edit_index=batch->size>1?1:0;
     unsigned expected[QFT_REVIEW_MAX_ITEMS]={0,2,1,1,1};
+    char item_seeds[QFT_REVIEW_MAX_ITEMS][17]={{0}};
     if (early) expected[0]=1;
     else expected[edit_index]=2;
     for (unsigned index=0;w && index<items;++index) {
@@ -198,6 +222,16 @@ static void run_review(const wchar_t *trial,const QftReviewBatch *batch,const wc
         if (!check(await_item(reviews,model,tier),"new candidate presented before action")) break;
         swprintf(position,24,L"%u/%u",index+1,batch->size);
         HWND next=GetDlgItem(w,NEXT_ID),mark=GetDlgItem(w,MARK_ID);
+        HWND reseed=GetDlgItem(w,RESEED_ID);
+        int seeded=qft_base_is_seeded(model);
+        check(seeded?(IsWindowVisible(reseed) && IsWindowEnabled(reseed) && caption_has(reseed,L"Reseed")):!reseed,
+              "Reseed is exclusive to seeded candidates");
+        if (seeded) {
+            char record[RECORD_CAP];
+            check(read_record(tier,record) && read_field(record,"seed",item_seeds[index],sizeof item_seeds[index]),
+                  "fresh seed published at presentation");
+            for (unsigned j=0;j<index;++j) check(strcmp(item_seeds[j],item_seeds[index])!=0,"each presentation draws a fresh seed");
+        }
         check(IsWindowVisible(next) && IsWindowEnabled(next) && caption_has(next,position) &&
               caption_has(next,index+1==batch->size?L"Finish":L"Next") && caption_has(mark,L"0"),"visible Next/Finish and fresh score");
         check(caption_has(w,qft_model_info(model)->views[0].title),"title identifies current candidate and starting view");
@@ -211,7 +245,13 @@ static void run_review(const wchar_t *trial,const QftReviewBatch *batch,const wc
             }
             if (index==edit_index) check(edit_twice(w),"apply two real slider inputs");
         }
-        for (unsigned i=0;i<expected[index];++i) check(send_control(mark,BM_CLICK,0,0),"press Mark");
+        if (seeded) {
+            expected[index]=2;
+            check(send_control(GetDlgItem(w,2000),WM_KEYDOWN,VK_SPACE,0),"pause before reseed");
+            check(send_control(mark,BM_CLICK,0,0),"mark previous seed");
+            check(index==1?send_control(w,WM_KEYDOWN,'R',0):send_control(reseed,BM_CLICK,0,0),"apply new seed");
+            check(send_control(mark,BM_CLICK,0,0),"mark new seed before advancing");
+        } else for (unsigned i=0;i<expected[index];++i) check(send_control(mark,BM_CLICK,0,0),"press Mark");
         /* Advance immediately, before the asynchronously encoded marks finish. */
         if (early && index+1==items) PostMessageW(w,WM_CLOSE,0,0);
         else if (!check(send_control(next,BM_CLICK,0,0),"press Next or Finish")) break;
@@ -251,8 +291,9 @@ int wmain(void) {
     desktop=CreateDesktopW(desktop_name,NULL,NULL,0,GENERIC_ALL,NULL);
     if (!desktop || !SetThreadDesktop(desktop)) return 1;
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
-    run_review(L"complete",&qft_review_dynamics,L"",0);
-    run_review(L"early",&qft_review_dynamics,L"",1);
+    run_review(L"complete",&qft_review_seeded,L"",0);
+    run_review(L"early",&qft_review_seeded,L"",1);
+    run_review(L"archive-04",&qft_review_dynamics,L"--batch-04",0);
     run_review(L"archive-03",&qft_review_admission,L"--batch-03",0);
     run_review(L"archive-02",&qft_review_structures,L"--batch-02",0);
     SetThreadDesktop(original);CloseDesktop(desktop);

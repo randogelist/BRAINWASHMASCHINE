@@ -16,6 +16,7 @@ typedef struct {
     unsigned root_sheet_swap;
     /* Linked twist horizontal shear reversal strength, within [0,1]. */
     double shear_reversal;
+    uint64_t seed;
 } QftVisualSettings;
 /* Exclusive host QPC intervals for queue submission, stream wait and staging
    memcpy. HIP dispatch and copy-event spans overlap these host intervals.

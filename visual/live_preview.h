@@ -24,7 +24,8 @@ void qft_preview_begin_review(HWND preview,ReviewSession *review);
 void qft_preview_capture_review(HWND preview);
 /* Detach on the UI thread, then drain the returned writer before closing its review. */
 CandidateMarks *qft_preview_detach_review(HWND preview);
-void qft_preview_reset_item(HWND preview,unsigned id,unsigned view);
+void qft_preview_reset_item(HWND preview,unsigned id,unsigned view,uint64_t seed);
+int qft_preview_reseed(HWND preview,uint64_t seed);
 int qft_preview_select_base(HWND preview,unsigned id);
 void qft_preview_update(HWND preview, const QftVisualSettings *settings);
 void qft_preview_edit(HWND preview, const QftVisualSettings *settings, const QftPreviewEdit *edit);

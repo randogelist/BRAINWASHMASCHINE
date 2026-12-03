@@ -16,7 +16,7 @@
 
 enum { TRACK, TOGGLE, PARTS };
 enum { ID_BASE=1000, ID_DIAL=3000, DIAL_COLUMNS=3, DIAL_KEY=40, DIAL_PITCH=44 };
-enum { ID_PANEL=2600, ID_MARK=2700, ID_MARK_NOTICE=2701, ID_NEXT=2702, MARK_NOTICE_TIMER=74, FULLSCREEN_COMMAND=0x1f10 };
+enum { ID_PANEL=2600, ID_MARK=2700, ID_MARK_NOTICE=2701, ID_NEXT=2702, ID_RESEED=2703, MARK_NOTICE_TIMER=74, FULLSCREEN_COMMAND=0x1f10 };
 static int order[KNOBS];
 static const wchar_t *names[KNOBS]={
     L"Kick depth",L"Output phase",L"Dual colour gain",L"Linear kick gain",
@@ -39,7 +39,7 @@ static UINT dpi=96;
 static void (*fullscreen_changed)(HWND,int);
 static struct {
     InspectorMarkCallback submit;
-    HWND button,notice,next;
+    HWND button,notice,next,reseed;
     unsigned batch_index;
     int64_t count;
 } marking;
@@ -292,6 +292,10 @@ static int create_controls(void) {
         marking.notice=CreateWindowExW(WS_EX_TRANSPARENT,L"STATIC",L"",WS_CHILD|SS_OWNERDRAW,0,0,1,1,
                       main_window,(HMENU)(INT_PTR)ID_MARK_NOTICE,GetModuleHandleW(NULL),NULL);
         if(!marking.button || !marking.notice) return 0;
+        if(canvas->reseed) {
+            marking.reseed=child(L"BUTTON",L"Reseed",WS_TABSTOP|BS_OWNERDRAW,ID_RESEED);
+            if(!marking.reseed) return 0;
+        }
         if(canvas->advance && canvas->batch_size) {
             marking.next=child(L"BUTTON",L"Next",WS_TABSTOP|BS_OWNERDRAW,ID_NEXT);
             if(!marking.next) return 0;
@@ -344,13 +348,13 @@ static void layout(void) {
     }
     int control_width=controls_right-controls_left;
     if(marking.button) {
-        int width=min(marking.next?336:224,max(1,control_width-16));
+        int width=min(marking.reseed?456:marking.next?336:224,max(1,control_width-16));
         int x=controls_left+(control_width-width)/2,y=max(0,first_center-pitch/2-pad);
-        if(marking.next) {
-            int half=max(1,(width-8)/2);
-            place(marking.button,x,y,half,36);
-            place(marking.next,x+half+8,y,half,36);
-        } else place(marking.button,x,y,width,36);
+        int count=1+(marking.next!=NULL)+(marking.reseed!=NULL);
+        int key=max(1,(width-8*(count-1))/count);
+        place(marking.button,x,y,key,36);
+        if(marking.reseed) {x+=key+8;place(marking.reseed,x,y,key,36);}
+        if(marking.next) place(marking.next,x+key+8,y,key,36);
     } else if(dial_count) {
         int cols=min(DIAL_COLUMNS,dial_count);
         int gap=DIAL_PITCH-DIAL_KEY;
@@ -375,6 +379,7 @@ static void controls_visible(int visible) {
     int show=visible?SW_SHOWNA:SW_HIDE;
     if(marking.button) ShowWindow(marking.button,show);
     if(marking.next) ShowWindow(marking.next,show);
+    if(marking.reseed) ShowWindow(marking.reseed,show);
     for(int i=0;i<dial_count;++i) ShowWindow(GetDlgItem(main_window,ID_DIAL+i),show);
     for(int i=0;i<rows;++i) for(int j=0;j<PARTS;++j) ShowWindow(controls[order[i]][j],show);
 }
@@ -441,10 +446,15 @@ static void set_fullscreen(int enabled) {
 }
 static int inspector_key(WPARAM key,LPARAM flags) {
     int repeated=(flags & ((LPARAM)1<<30))!=0;
-    if(marking.button && repeated && (GetFocus()==marking.button || (marking.next && GetFocus()==marking.next)) &&
+    if(marking.button && repeated && (GetFocus()==marking.button || (marking.next && GetFocus()==marking.next) ||
+       (marking.reseed && GetFocus()==marking.reseed)) &&
        (key==VK_SPACE || key==VK_RETURN)) return 1;
     if(marking.submit && key=='M' && GetKeyState(VK_CONTROL)>=0 && GetKeyState(VK_MENU)>=0) {
         if(!repeated) submit_mark("key");
+        return 1;
+    }
+    if(marking.reseed && key=='R' && GetKeyState(VK_CONTROL)>=0 && GetKeyState(VK_MENU)>=0) {
+        if(!repeated) canvas->reseed(canvas_window);
         return 1;
     }
     if(!fullscreen_changed) return 0;
@@ -577,7 +587,7 @@ static LRESULT CALLBACK procedure(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
     case WM_DRAWITEM:{
         const DRAWITEMSTRUCT *d=(const DRAWITEMSTRUCT*)lp;
         if(!d || d->CtlID!=(UINT)wp) break;
-        if(marking.submit && ((d->CtlType==ODT_BUTTON && (d->hwndItem==marking.button || d->hwndItem==marking.next)) ||
+        if(marking.submit && ((d->CtlType==ODT_BUTTON && (d->hwndItem==marking.button || d->hwndItem==marking.next || d->hwndItem==marking.reseed)) ||
                               (d->CtlType==ODT_STATIC && d->hwndItem==marking.notice))) {
             paint_mark(d);return TRUE;
         }
@@ -611,6 +621,7 @@ static LRESULT CALLBACK procedure(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
             return 0;
         }
         if(id==ID_MARK && marking.submit) {submit_mark("button");return 0;}
+        if(id==ID_RESEED && marking.reseed) {canvas->reseed(canvas_window);return 0;}
         if(id>=ID_DIAL && id<ID_DIAL+dial_count) {select_dial(id-ID_DIAL);return 0;}
         if(!is_slider_control(id,TOGGLE)) break;
         int i=(id-ID_BASE)/10;
@@ -637,7 +648,7 @@ static LRESULT CALLBACK procedure(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
 int qft_inspector_run_marking(HINSTANCE inst,int show,const wchar_t *title,const InspectorCanvas *content,
                               int start_fullscreen,void (*on_fullscreen)(HWND,int),InspectorMarkCallback mark) {
     canvas=content;
-    marking.button=marking.notice=marking.next=NULL;
+    marking.button=marking.notice=marking.next=marking.reseed=NULL;
     marking.batch_index=0;
     marking.submit=content?mark:NULL;
     marking.count=-1;

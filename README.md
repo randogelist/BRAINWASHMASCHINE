@@ -37,9 +37,27 @@ Each row contains a rail and a switch. **Blue** spans the full normalized dyadic
 
 Click the rail to jump to a position. Dragging a thumb moves it one pixel per horizontal mouse pixel in both modes. Hold **Shift** when starting a drag for finer control. Each logical pixel then moves one part in 1,048,576 of the active range, the same as one **Left** or **Right** arrow press. Depth moves continuously on screen and rounds to a whole kick at the operator.
 
-## Review five dynamical systems
+## Review five seeded admission tests
 
-Open `run_explorer.cmd` to visit five operators. Click the image to cycle its three views, press **M** to mark the displayed state, and use **Next** to skip. **Finish** closes the fifth visit. Each candidate starts at depth 16 on the same 16-second drive loop. The per-candidate B-Tier text and snapshot records preserve the visit, controls and slider time.
+Open `run_explorer.cmd` for the seeded review. Each visit opens with a fresh 64-bit seed. **Reseed** or **R** draws another realization of the same operator and keeps the sliders, view and transport settings. Pause to compare seeds at one time. Click the image to cycle its three views, use **Mark** or **M** to save the current state and **Next** to change candidate.
+
+| Candidate | What the seed chooses | Strict admission test |
+|---|---|---|
+| Witness Relay | Three disks and the similarity selected by each disk | The first open disk containing the point selects the next step. A point on a rim can still enter another disk. |
+| Forced Schur Disk | A sequence of disk maps and their forcing | After squaring the coordinate and applying the forced map, the homogeneous proposal must satisfy $\lvert N\rvert^2<\lvert D\rvert^2$. |
+| Cone Cocycle | The coefficients of a sequence of determinant-one transfer matrices | A real direction $(u,v)$ lies in the open cone when $u^2>v^2$. Later stages can carry it back inside. |
+| Fourier Witness Atlas | The orientation of a Fourier seed plane and the coefficients of its driven evolution | Three witness balls test the homogeneous half-derivative norm. The rescue view shows where an off-centre witness succeeds outside the zero witness. |
+| Sylvester Pulse | The rotation and strength of signed rank-one pulses on a real symmetric form | Strict positive definiteness requires both eigenvalues to be positive. The inertia view distinguishes indefinite, negative and singular forms. |
+
+The atlas uses normalized transverse shears on the three-torus. Its zero-witness radius is $1/(4\lVert Q\rVert)$ in physical amplitudes. Calibrating that amplitude scale requires the ambient bilinear norm. The other four candidates use their own algebraic tests. [GGH witness construction](https://github.com/randogelist/attack-on-stokes/blob/c5ed3080066b76bcacc094572cfbae3ab3be6d84/B-Tier-Major/GGH.txt)
+
+Windows supplies each new seed. The host expands it into operator coefficients with SplitMix64. Snapshot JSON stores all 16 hexadecimal digits, including leading zeroes, together with the operator revision, sliders, view and loop phase. Each B-Tier text includes the initial seed, the reseed history and the final state. A reseed does not count as a mark or a slider input. [SplitMix64 reference implementation](https://prng.di.unimi.it/splitmix64.c)
+
+Run `build.cmd control-bench --batch` to test 24 deterministic seed settings per candidate across three views and two depths. The first run had one frame over 2.50 ms. The final Schur kernel evaluates opposite screen coordinates together because its first operation squares the complex input. With this kernel, all 4,320 synchronized 1080 × 1080 frames finished within budget on the RX 9070 XT. The slowest took 2.1682 ms, including readback and host copy. Flipping only the high seed bit changed every tested frame, and restoring each seed reproduced the original pixels. The operator comparisons use binary64 arithmetic. Extremely close values can coincide after rounding. [Seed timings and native-image checks](visual/benchmarks/seeded-batch-05-400fps)
+
+## Revisit five dynamical systems
+
+Open `run_explorer.cmd --batch-04` to visit five operators. Click the image to cycle its three views, press **M** to mark the displayed state, and use **Next** to skip. **Finish** closes the fifth visit. Each candidate starts at depth 16 on the same 16-second drive loop. The per-candidate B-Tier text and snapshot records preserve the visit, controls and slider time.
 
 | Candidate | What evolves | A view to try |
 |---|---|---|
@@ -51,7 +69,7 @@ Open `run_explorer.cmd` to visit five operators. Click the image to cycle its th
 
 The loop varies the kick, vortex strengths or scatterers in the first four systems. In Echo Lattice it sweeps through adjacent exact generations. The renderer interpolates their colours. [Standard-map kick and drift](https://www.scholarpedia.org/article/Kicked_rotor) and [microscopic dynamics of reversible Rule 54](https://arxiv.org/abs/2103.16543)
 
-Run `build.cmd control-bench --batch` for the full native benchmark. Each candidate passed an entire 864-frame run on the RX 9070 XT at 1080 × 1080, including synchronization, GPU readback and host copy. The initial arithmetic missed 774 of 4,320 deadlines. The revised arithmetic computes opposite rotor seeds together and carries the vortex and spin rotation denominators across steps. Across the three runs of that revision, 12,954 of 12,960 frames finished within 2.50 ms. The final run had one overrun, a 3.188 ms vortex frame. [Recorded trials by candidate, view and depth](visual/benchmarks/dynamics-batch-04-400fps)
+Run `build.cmd control-bench --batch-04` for the full native benchmark. Each candidate passed an entire 864-frame run on the RX 9070 XT at 1080 × 1080, including synchronization, GPU readback and host copy. The initial arithmetic missed 774 of 4,320 deadlines. The revised arithmetic computes opposite rotor seeds together and carries the vortex and spin rotation denominators across steps. Across the three runs of that revision, 12,954 of 12,960 frames finished within 2.50 ms. The final run had one overrun, a 3.188 ms vortex frame. [Recorded trials by candidate, view and depth](visual/benchmarks/dynamics-batch-04-400fps)
 
 ## Revisit critical admission
 

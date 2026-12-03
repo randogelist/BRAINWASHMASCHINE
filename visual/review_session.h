@@ -30,6 +30,8 @@ typedef struct {
     SRWLOCK state_lock,writer_lock;
     char (*marks)[96];
     size_t mark_count,mark_capacity;
+    struct ReviewSeedEvent { uint64_t seed; LARGE_INTEGER entered; } *reseeds;
+    size_t reseed_count,reseed_capacity;
     int ready,presented,tier_written,saved;
 } ReviewSession;
 
@@ -41,6 +43,7 @@ void review_session_start_now(ReviewSession *s);
    changes. Updates have no I/O. Only committed snapshot IDs go to mark. */
 int review_session_present(ReviewSession *s,const ReviewState *state);
 void review_session_update(ReviewSession *s,const ReviewState *state);
+int review_session_reseed(ReviewSession *s,const ReviewState *state,LARGE_INTEGER entered);
 int review_session_mark(ReviewSession *s,const char *mark_id);
 void review_session_input(ReviewSession *s,LARGE_INTEGER entered);
 double review_session_span_ms(const ReviewSession *s);

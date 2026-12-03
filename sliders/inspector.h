@@ -41,6 +41,7 @@ typedef struct {
     void (*closing)(HWND child);
     unsigned batch_size;
     int (*advance)(HWND child,unsigned next_index);
+    void (*reseed)(HWND child);
 } InspectorCanvas;
 
 int qft_inspector_run(HINSTANCE instance,int show,const wchar_t *title,const InspectorCanvas *canvas);

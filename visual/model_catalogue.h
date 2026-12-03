@@ -50,6 +50,16 @@ static inline const QftCandidateInfo *qft_candidate_info(unsigned id) {
             "Evolve a spin on the unit sphere under rigid rotations and a state-dependent twist. Measure final latitude, final overlap with the seed and mean squared local shear along the trajectory."},
         [QFT_BASE_ECHO_LATTICE]={L"Echo Lattice","echo-lattice-v1","logic/qft_dynamic_substitution.h",
             "Alternate the even and odd reversible Rule 54 half-steps on a ring. Compare colliding packets with their separate evolutions. The display interpolates between exact generations."},
+        [QFT_BASE_WITNESS_RELAY]={L"Witness Relay","witness-relay-v1","logic/qft_seeded_orbits.h",
+            "Three open disks select the first witness admitting a planar seed. Its expanding similarity proposes the next endpoint. The margin, witness itinerary and handoffs expose the switching boundaries."},
+        [QFT_BASE_SCHUR_DISK]={L"Forced Schur Disk","schur-disk-v1","logic/qft_seeded_orbits.h",
+            "Square a disk coordinate, apply a seeded disk automorphism, rotate and add forcing. Continue while the proposed homogeneous endpoint satisfies |N|^2<|D|^2."},
+        [QFT_BASE_CONE_COCYCLE]={L"Cone Cocycle","cone-cocycle-v1","logic/qft_seeded_orbits.h",
+            "A seeded sequence of determinant-one Jacobi transfer matrices acts on real projective directions. The positive cone is open and defined by u^2-v^2>0."},
+        [QFT_BASE_FOURIER_ATLAS]={L"Fourier Witness Atlas","fourier-witness-atlas-v1","logic/qft_seeded_witness.h",
+            "A driven nonlinear orbit of three orthonormal transverse Fourier coefficients meets the zero-witness open ball and two sufficient off-centre witness balls in normalized critical-radius units."},
+        [QFT_BASE_SYLVESTER_GATE]={L"Sylvester Pulse","sylvester-pulse-v1","logic/qft_seeded_witness.h",
+            "Seeded congruences and signed rank-one updates evolve a real symmetric form. At each step, strict positive definiteness admits the current form."},
         [QFT_BASE_WEDGE_CLOVER]={L"Wedge Clover","wedge-clover-v1","logic/qft_wedge_batch.h",
             "Multiply both shifted squares: W'=(W^2+K0)(W^2+K1)+g. The active observation chart alternates. "
             "Kj=g^2*(1-cj^2)-g*c_(1-j), cj=(1-mj^2)/(1+mj^2)."},
@@ -180,6 +190,26 @@ static inline const QftModelInfo *qft_model_info(unsigned id) {
             QFT_VIEW("echo_occupation","Echo Lattice - Occupations"),
             QFT_VIEW("echo_collision","Echo Lattice - Collisions"),
             QFT_VIEW("echo_memory","Echo Lattice - Memory") }},
+        [QFT_BASE_WITNESS_RELAY]={"witness_relay",{
+            QFT_VIEW("relay_margin","Witness Relay - Witness margin"),
+            QFT_VIEW("relay_itinerary","Witness Relay - Itinerary"),
+            QFT_VIEW("relay_handoffs","Witness Relay - Handoffs") }},
+        [QFT_BASE_SCHUR_DISK]={"schur_disk",{
+            QFT_VIEW("schur_lifetime","Forced Schur Disk - Lifetime"),
+            QFT_VIEW("schur_slack","Forced Schur Disk - Disk slack"),
+            QFT_VIEW("schur_phase","Forced Schur Disk - Exit phase") }},
+        [QFT_BASE_CONE_COCYCLE]={"cone_cocycle",{
+            QFT_VIEW("cone_slack","Cone Cocycle - Cone slack"),
+            QFT_VIEW("cone_first_loss","Cone Cocycle - First loss"),
+            QFT_VIEW("cone_sheets","Cone Cocycle - Cone sheets") }},
+        [QFT_BASE_FOURIER_ATLAS]={"fourier_witness_atlas",{
+            QFT_VIEW("atlas_first_entry","Fourier Witness Atlas - First entry"),
+            QFT_VIEW("atlas_rescue","Fourier Witness Atlas - Witness rescue"),
+            QFT_VIEW("atlas_terminal","Fourier Witness Atlas - Terminal witness") }},
+        [QFT_BASE_SYLVESTER_GATE]={"sylvester_pulse",{
+            QFT_VIEW("sylvester_inertia","Sylvester Pulse - Inertia"),
+            QFT_VIEW("sylvester_switches","Sylvester Pulse - Switches"),
+            QFT_VIEW("sylvester_first_loss","Sylvester Pulse - First loss") }},
         [QFT_BASE_WEDGE_CLOVER]={"wedge_clover",{
             QFT_VIEW("clover_root_approach","Clover - Factor roots"),
             QFT_VIEW("clover_escape","Clover - Escape"),

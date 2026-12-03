@@ -16,6 +16,8 @@ During an active Codex review, present five structurally different candidates by
 
 For a Codex-led launch, set `QFT_REVIEW_PROMPT=0` for the renderer child and follow that particular process and presentation ID until the renderer closes. When the batch closes, read the B-Tier texts for the visited items and ask the user for their subjective impression and next instruction in chat. Report first-to-last slider intervals when available. Wait for their direction before opening another batch. Keep this workflow attached to the active Codex conversation. Independent launches use the native post-close question.
 
+For seeded candidates, Reseed draws a new instance while keeping the controls and transport state. Preserve each 64-bit seed in the snapshot and each reseed in the presentation history.
+
 Keep the presentation ID and candidate revision with every saved mark. The B-Tier text records presentation state, its own marks, and slider input timing. Keep personal feedback and review data local until the user requests publication.
 
 ## Runner freezes

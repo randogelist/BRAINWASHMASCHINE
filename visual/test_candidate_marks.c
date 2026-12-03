@@ -37,6 +37,8 @@ int render_gpu_live(RenderGpu *gpu,unsigned w,unsigned h,const QftVisualSettings
     else if (s->base_fractal==QFT_BASE_TALBOT) rgb[0]=0x123445;
     else if (s->base_fractal==QFT_BASE_GGH_TORUS) rgb[0]=0x123414;
     else if (s->base_fractal==QFT_BASE_QQRH_WEDGE) rgb[0]=0x123415;
+    else if (s->base_fractal==QFT_BASE_WITNESS_RELAY && s->seed==0) rgb[0]=0x123420;
+    else if (s->base_fractal==QFT_BASE_SCHUR_DISK && s->seed==UINT64_C(0x8000000000000001)) rgb[0]=0x123421;
     else if (s->base_fractal!=QFT_BASE_MCMULLEN) return 0;
     return 1;
 }
@@ -49,6 +51,8 @@ static void verify_png(IWICImagingFactory *factory,unsigned candidate_id) {
     if (candidate_id==QFT_BASE_TALBOT) expected[0]=0x45;
     if (candidate_id==QFT_BASE_GGH_TORUS) expected[0]=0x14;
     if (candidate_id==QFT_BASE_QQRH_WEDGE) expected[0]=0x15;
+    if (candidate_id==QFT_BASE_WITNESS_RELAY) expected[0]=0x20;
+    if (candidate_id==QFT_BASE_SCHUR_DISK) expected[0]=0x21;
     BYTE pixels[sizeof expected];
     IWICBitmapDecoder *decoder=NULL;
     IWICBitmapFrameDecode *frame=NULL;
@@ -83,7 +87,11 @@ static void verify_record(const wchar_t *dir,unsigned candidate_id) {
           strstr(json,"\"time_im_offset\": -0.5") && strstr(json,"\"depth\": {\"value\": 2.875") &&
           strstr(json,"\"physical\": 3") && strstr(json,"\"mode\": \"linear\"") &&
           strstr(json,"\"angle\": {"),"record identity, view, sample time and slider metadata");
-    if (candidate_id==QFT_BASE_MCMULLEN)
+    if (candidate_id==QFT_BASE_WITNESS_RELAY)
+        check(strstr(json,"\"seed\": \"0000000000000000\"")!=NULL,"zero is a replayable seed");
+    else if (candidate_id==QFT_BASE_SCHUR_DISK)
+        check(strstr(json,"\"seed\": \"8000000000000001\"")!=NULL,"high and low seed bits survive the queue and JSON");
+    else if (candidate_id==QFT_BASE_MCMULLEN)
         check(strstr(json,"\"candidate\": \"mcmullen\", \"candidate_id\": 5, \"operator_revision\": \"mcmullen-pole-v1\"") &&
               strstr(json,"\"view_name\": \"mcmullen_orbit_trap\"") && !strstr(json,"shear_reversal"),
               "McMullen preserves its ten-rail format");
@@ -149,7 +157,8 @@ int main(void) {
           SetEnvironmentVariableW(L"QFT_SNAPSHOT_DIR",root) && SetCurrentDirectoryW(root),"isolate test registry");
     CandidateMarks *a=candidate_marks_open(NULL,QFT_BASE_MCMULLEN),*b=candidate_marks_open(NULL,QFT_BASE_MCMULLEN);
     CandidateMarks *twist=candidate_marks_open(NULL,QFT_BASE_LINKED_TWIST);
-    static const unsigned candidates[]={QFT_BASE_PASCAL_CARRY,QFT_BASE_FORCED_LOGISTIC,QFT_BASE_TALBOT,QFT_BASE_GGH_TORUS,QFT_BASE_QQRH_WEDGE};
+    static const unsigned candidates[]={QFT_BASE_PASCAL_CARRY,QFT_BASE_FORCED_LOGISTIC,QFT_BASE_TALBOT,
+        QFT_BASE_GGH_TORUS,QFT_BASE_QQRH_WEDGE,QFT_BASE_WITNESS_RELAY,QFT_BASE_SCHUR_DISK};
     CandidateMarks *stores[sizeof candidates/sizeof candidates[0]];
     for (size_t i=0;i<sizeof candidates/sizeof candidates[0];++i) {
         stores[i]=candidate_marks_open(NULL,candidates[i]);
@@ -173,6 +182,7 @@ int main(void) {
     check(!candidate_marks_enqueue(twist,&m),"McMullen mark excluded from Linked Twist registry");
     for (size_t i=0;i<sizeof candidates/sizeof candidates[0];++i) {
         m.settings.base_fractal=candidates[i];
+        m.settings.seed=candidates[i]==QFT_BASE_SCHUR_DISK?UINT64_C(0x8000000000000001):0;
         snprintf(m.presentation_id,sizeof m.presentation_id,"session-test-%u",candidates[i]);
         check(!candidate_marks_enqueue(twist,&m) && candidate_marks_enqueue(stores[i],&m),
               "mark enters only its own candidate registry");
@@ -222,6 +232,8 @@ int main(void) {
     verify_folder(factory,L"talbot_diffraction",QFT_BASE_TALBOT,1);
     verify_folder(factory,L"ggh_torus",QFT_BASE_GGH_TORUS,1);
     verify_folder(factory,L"qqrh_wedge",QFT_BASE_QQRH_WEDGE,1);
+    verify_folder(factory,L"witness_relay",QFT_BASE_WITNESS_RELAY,1);
+    verify_folder(factory,L"schur_disk",QFT_BASE_SCHUR_DISK,1);
     IWICImagingFactory_Release(factory);
     CoUninitialize();
     check(SetCurrentDirectoryW(temp) && RemoveDirectoryW(root),"clean isolated registry");

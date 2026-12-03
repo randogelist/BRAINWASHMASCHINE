@@ -142,6 +142,8 @@ static int write_record(const wchar_t *path,const char *id,const CandidateMark *
             t->wYear,t->wMonth,t->wDay,t->wHour,t->wMinute,t->wSecond,t->wMilliseconds);
     fprintf(f,"  \"candidate\": \"%s\", \"candidate_id\": %u, \"operator_revision\": \"%s\",\n",
             model->operator_tag,s->base_fractal,qft_candidate_revision(s->base_fractal));
+    if (qft_base_is_seeded(s->base_fractal))
+        fprintf(f,"  \"seed\": \"%016llx\",\n",(unsigned long long)s->seed);
     fprintf(f,"  \"score_delta\": 1, \"source\": \"%s\", \"sample_source\": \"%s\",\n",
             !strcmp(m->controls.source,"key")?"key":"button",m->from_paint?"painted":"at_press");
     fprintf(f,"  \"width\": %u, \"height\": %u, \"fullscreen\": %s,\n",m->width,m->height,json_bool(m->fullscreen));

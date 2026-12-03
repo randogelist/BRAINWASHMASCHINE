@@ -1,5 +1,6 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <bcrypt.h>
 #include <wchar.h>
 #include <string.h>
 #include "../sliders/inspector.h"
@@ -15,10 +16,34 @@ typedef struct {
     HANDLE closing;
 } ReviewItem;
 static ReviewItem items[QFT_REVIEW_MAX_ITEMS];
-static const QftReviewBatch *batch=&qft_review_dynamics;
+static const QftReviewBatch *batch=&qft_review_seeded;
 static int ready,presented,in_batch;
 static unsigned starting_view,slot;
 static const char *last_reason="closed";
+static uint64_t active_seed;
+
+static int new_seed(unsigned candidate,const uint64_t *previous,uint64_t *value) {
+    *value=0;
+    if (!qft_base_is_seeded(candidate)) return 1;
+    do {
+        if (BCryptGenRandom(NULL,(PUCHAR)value,sizeof *value,BCRYPT_USE_SYSTEM_PREFERRED_RNG)<0) return 0;
+    } while (previous && *value==*previous);
+    return 1;
+}
+
+static HWND create_preview(HWND parent) {
+    HWND preview=qft_preview_create(parent);
+    if (preview) qft_preview_reset_item(preview,qft_preview_base_ids[0],0,active_seed);
+    return preview;
+}
+
+static void reseed(HWND preview) {
+    uint64_t value;
+    if (new_seed(qft_preview_base_ids[0],&active_seed,&value) && qft_preview_reseed(preview,value))
+        active_seed=value;
+    else MessageBoxW(GetParent(preview),L"The new seed could not be generated or saved.",
+                     L"Reseed",MB_OK|MB_ICONERROR);
+}
 
 static int open_item(unsigned index,unsigned candidate) {
     ReviewSession *review=&items[index].review;
@@ -81,6 +106,12 @@ static int advance_batch(HWND preview,unsigned next) {
         return 1;
     }
     unsigned candidate=batch->ids[next];
+    uint64_t seed;
+    if (!new_seed(candidate,&active_seed,&seed)) {
+        MessageBoxW(GetParent(preview),L"Windows could not generate a seed for the next presentation.",
+                    L"QFT explorer",MB_OK|MB_ICONERROR);
+        return 0;
+    }
     if(!open_item(next,candidate)) {
         MessageBoxW(GetParent(preview),L"The next presentation record could not be opened. Check the review folder and try again.",
                     L"QFT explorer",MB_OK|MB_ICONERROR);
@@ -89,7 +120,8 @@ static int advance_batch(HWND preview,unsigned next) {
     leave_item(preview,"next");
     slot=next;
     qft_preview_base_ids[0]=candidate;
-    qft_preview_reset_item(preview,candidate,0);
+    active_seed=seed;
+    qft_preview_reset_item(preview,candidate,0,seed);
     qft_inspector_reset_rails();
     review_session_start_now(&items[next].review);
     begin_presentation(preview);
@@ -135,6 +167,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show
         size_t token=wcscspn(command,L" \t"),length=token;
         const wchar_t *arg=command;
         if(length>=2 && arg[0]==L'"' && arg[length-1]==L'"') {++arg;length-=2;}
+        if(length==wcslen(L"--batch-04") && !wcsncmp(arg,L"--batch-04",length)) batch=&qft_review_dynamics;
         if(length==wcslen(L"--batch-03") && !wcsncmp(arg,L"--batch-03",length)) batch=&qft_review_admission;
         if(length==wcslen(L"--batch-02") && !wcsncmp(arg,L"--batch-02",length)) batch=&qft_review_structures;
         if(length==wcslen(L"--batch-01") && !wcsncmp(arg,L"--batch-01",length)) batch=&qft_review_wedges;
@@ -162,6 +195,10 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show
     }
     in_batch=!archive;
     qft_preview_base_ids[0]=in_batch?batch->ids[0]:archive;
+    if (!new_seed(qft_preview_base_ids[0],NULL,&active_seed)) {
+        MessageBoxW(NULL,L"Windows could not generate the presentation seed.",L"QFT explorer",MB_OK|MB_ICONERROR);
+        return 1;
+    }
     knobs[DEPTH].value=in_batch?16.:8.;
     if(in_batch || qft_preview_base_ids[0]==QFT_BASE_TALBOT || qft_preview_base_ids[0]==QFT_BASE_GGH_TORUS ||
        qft_preview_base_ids[0]==QFT_BASE_QQRH_WEDGE) {
@@ -175,11 +212,12 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show
         knobs[SHEAR_REVERSAL].value=.75;
     }
     const InspectorCanvas canvas={
-        .create=qft_preview_create,.update=apply_controls,
+        .create=create_preview,.update=apply_controls,
         .transport=qft_preview_transport,.visible=preview_visible,
         .base_ids=qft_preview_base_ids,.base_count=qft_preview_base_count,.select_base=qft_preview_select_base,
         .ready=preview_ready,.closing=preview_closing,
-        .batch_size=in_batch?batch->size:0,.advance=in_batch?advance_batch:NULL
+        .batch_size=in_batch?batch->size:0,.advance=in_batch?advance_batch:NULL,
+        .reseed=qft_base_is_seeded(qft_preview_base_ids[0])?reseed:NULL
     };
     int status=qft_inspector_run_marking(instance,show,qft_model_info(qft_preview_base_ids[0])->views[starting_view].title,&canvas,
                                          start_fullscreen,qft_preview_fullscreen,qft_preview_mark);

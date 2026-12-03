@@ -123,6 +123,18 @@ if errorlevel 1 exit /b 1
 "%qft_cc%" %qft_flags% logic\test_dynamic_substitution.c -o build\qft_dynamic_substitution_test.exe
 if errorlevel 1 exit /b 1
 build\qft_dynamic_substitution_test.exe
+if errorlevel 1 exit /b 1
+"%qft_cc%" %qft_flags% logic\test_seed.c -o build\qft_seed_test.exe
+if errorlevel 1 exit /b 1
+build\qft_seed_test.exe
+if errorlevel 1 exit /b 1
+"%qft_cc%" %qft_flags% logic\test_seeded_orbits.c -o build\qft_seeded_orbits_test.exe
+if errorlevel 1 exit /b 1
+build\qft_seeded_orbits_test.exe
+if errorlevel 1 exit /b 1
+"%qft_cc%" %qft_flags% logic\test_seeded_witness.c -o build\qft_seeded_witness_test.exe
+if errorlevel 1 exit /b 1
+build\qft_seeded_witness_test.exe
 exit /b %errorlevel%
 :benchmark
 if "%~2"=="" goto bench_build
@@ -172,7 +184,7 @@ exit /b %errorlevel%
 :explorer
 if not exist "%SystemRoot%\System32\amdhip64_7.dll" goto missing_hip
 if not exist "%SystemRoot%\System32\amd_comgr_3.dll" goto missing_hip
-"%qft_cc%" %qft_flags% -municode -mwindows visual\explorer.c visual\live_preview.c visual\preview_trace.c visual\candidate_marks.c visual\review_session.c visual\review_feedback.c visual\bench_hip.c visual\bench_hip_compile.c logic\qft_time_loop.c %qft_ui% "%SystemRoot%\System32\amdhip64_7.dll" "%SystemRoot%\System32\amd_comgr_3.dll" -lcomctl32 -lgdi32 -ldwmapi -lwindowscodecs -lole32 -luuid -o build\qft_explorer.exe
+"%qft_cc%" %qft_flags% -municode -mwindows visual\explorer.c visual\live_preview.c visual\preview_trace.c visual\candidate_marks.c visual\review_session.c visual\review_feedback.c visual\bench_hip.c visual\bench_hip_compile.c logic\qft_time_loop.c %qft_ui% "%SystemRoot%\System32\amdhip64_7.dll" "%SystemRoot%\System32\amd_comgr_3.dll" -lcomctl32 -lgdi32 -ldwmapi -lwindowscodecs -lole32 -luuid -lbcrypt -o build\qft_explorer.exe
 exit /b %errorlevel%
 :mark_test
 "%qft_cc%" %qft_flags% visual\test_candidate_marks.c visual\candidate_marks.c -lwindowscodecs -lole32 -luuid -o build\qft_candidate_marks_test.exe

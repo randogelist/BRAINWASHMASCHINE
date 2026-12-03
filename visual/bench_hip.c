@@ -20,6 +20,8 @@
 #include "../logic/qft_dynamic_shear.h"
 #include "../logic/qft_dynamic_wave.h"
 #include "../logic/qft_dynamic_substitution.h"
+#include "../logic/qft_seeded_orbits.h"
+#include "../logic/qft_seeded_witness.h"
 
 /* Windows x64 projection of the public, versioned hipDeviceProp_tR0600
    record (ROCm HIP/include/hip/hip_runtime_api.h). Only fields used below
@@ -69,8 +71,9 @@ struct RenderGpu {
     void *talbot_kernel,*talbot_reference,*ggh_prepass,*ggh_kernel,*ggh_reference,*ggh_axes;
     void *qqrh_kernel,*qqrh_reference;
     void *structure_kernel,*structure_reference,*golay_kernel,*golay_prepass,*golay_axes;
-    void *admission_orbit_kernel,*rotor_kernel;
+    void *admission_orbit_kernel,*rotor_kernel,*schur_kernel;
     void *dynamic_kernel[3],*dynamic_reference[3];
+    void *seeded_kernel[2],*seeded_reference[2];
     int copy_events_tried,copy_recorded;
     unsigned width,height;
     size_t pending;
@@ -181,6 +184,11 @@ static int prepare_kernel(RenderGpu *g,const char *arch) {
            ok(hipModuleGetFunction(&g->dynamic_reference[1],g->module,"qft_render_dynamic_wave_reference"),"hipModuleGetFunction(dynamic_wave_reference)") &&
            ok(hipModuleGetFunction(&g->dynamic_kernel[2],g->module,"qft_render_dynamic_substitution"),"hipModuleGetFunction(dynamic_substitution)") &&
            ok(hipModuleGetFunction(&g->dynamic_reference[2],g->module,"qft_render_dynamic_substitution_reference"),"hipModuleGetFunction(dynamic_substitution_reference)") &&
+           ok(hipModuleGetFunction(&g->seeded_kernel[0],g->module,"qft_render_seeded_orbits"),"hipModuleGetFunction(seeded_orbits)") &&
+           ok(hipModuleGetFunction(&g->seeded_reference[0],g->module,"qft_render_seeded_orbits_reference"),"hipModuleGetFunction(seeded_orbits_reference)") &&
+           ok(hipModuleGetFunction(&g->seeded_kernel[1],g->module,"qft_render_seeded_witness"),"hipModuleGetFunction(seeded_witness)") &&
+           ok(hipModuleGetFunction(&g->seeded_reference[1],g->module,"qft_render_seeded_witness_reference"),"hipModuleGetFunction(seeded_witness_reference)") &&
+           ok(hipModuleGetFunction(&g->schur_kernel,g->module,"qft_render_schur_pairs"),"hipModuleGetFunction(schur_pairs)") &&
            ok(hipModuleGetFunction(&g->rotor_kernel,g->module,"qft_render_rotor_pairs"),"hipModuleGetFunction(rotor_pairs)") &&
            ok(hipModuleGetFunction(&g->admission_orbit_kernel,g->module,"qft_render_admission_orbit"),"hipModuleGetFunction(admission_orbit)") &&
            ok(hipModuleGetFunction(&g->golay_kernel,g->module,"qft_render_golay"),"hipModuleGetFunction(golay)") &&
@@ -230,7 +238,7 @@ int render_gpu_resize(RenderGpu *g,unsigned w,unsigned h) {
 }
 
 static int uses_antipodal_pairs(const RenderGpu *g,const void *kernel) {
-    return kernel==g->mcmullen_kernel || kernel==g->twist_kernel || kernel==g->qqrh_kernel || kernel==g->rotor_kernel;
+    return kernel==g->mcmullen_kernel || kernel==g->twist_kernel || kernel==g->qqrh_kernel || kernel==g->rotor_kernel || kernel==g->schur_kernel;
 }
 
 static int submit(RenderGpu *g,void *kernel,unsigned w,unsigned rows,size_t bytes,void **params,int time_copy) {
@@ -238,7 +246,8 @@ static int submit(RenderGpu *g,void *kernel,unsigned w,unsigned rows,size_t byte
     g->copy_recorded=0;
     /* HIP dispatch events are attached directly to the kernel command. Their
        interval excludes readback and host synchronization. */
-    int dynamic=kernel==g->dynamic_kernel[0] || kernel==g->dynamic_kernel[1] || kernel==g->dynamic_kernel[2];
+    int dynamic=kernel==g->dynamic_kernel[0] || kernel==g->dynamic_kernel[1] || kernel==g->dynamic_kernel[2] ||
+                kernel==g->seeded_kernel[0] || kernel==g->seeded_kernel[1];
     unsigned block_x=uses_antipodal_pairs(g,kernel) || kernel==g->talbot_kernel || kernel==g->structure_kernel || dynamic ? 16:8;
     unsigned block_y=64/block_x;
     int precomputed=kernel==g->ggh_kernel || kernel==g->golay_kernel;
@@ -346,6 +355,11 @@ static int live_frame(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings
     case QFT_BASE_SCATTERING_WALK:
     case QFT_BASE_KICKED_SPIN:
     case QFT_BASE_ECHO_LATTICE:
+    case QFT_BASE_WITNESS_RELAY:
+    case QFT_BASE_SCHUR_DISK:
+    case QFT_BASE_CONE_COCYCLE:
+    case QFT_BASE_FOURIER_ATLAS:
+    case QFT_BASE_SYLVESTER_GATE:
     case QFT_BASE_WEDGE_CLOVER:
     case QFT_BASE_WEDGE_MIRROR:
     case QFT_BASE_WEDGE_ECHO:
@@ -357,7 +371,11 @@ static int live_frame(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings
         if (fabs(s.time_re_offset)>2. || fabs(s.time_im_offset)>2. ||
             s.time_re_offset*s.time_re_offset+s.time_im_offset*s.time_im_offset>1.+8.*DBL_EPSILON) return 0;
         if (s.base_fractal<QFT_BASE_CIRCLE_PACKING) kernel=reference?g->qqrh_reference:g->qqrh_kernel;
-        else if (s.base_fractal==QFT_BASE_KICKED_ROTOR && !reference) kernel=g->rotor_kernel;
+        else if (s.base_fractal==QFT_BASE_SCHUR_DISK && !reference) kernel=g->schur_kernel;
+        else if (qft_base_is_seeded(s.base_fractal)) {
+            unsigned family=s.base_fractal>=QFT_BASE_FOURIER_ATLAS;
+            kernel=reference?g->seeded_reference[family]:g->seeded_kernel[family];
+        } else if (s.base_fractal==QFT_BASE_KICKED_ROTOR && !reference) kernel=g->rotor_kernel;
         else if (s.base_fractal>=QFT_BASE_KICKED_ROTOR) {
             unsigned family=(s.base_fractal-QFT_BASE_KICKED_ROTOR)/2;
             kernel=reference?g->dynamic_reference[family]:g->dynamic_kernel[family];
@@ -397,6 +415,8 @@ static int live_frame(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings
         QftDynamicShearMap shear;
         QftDynamicWaveMap wave;
         QftDynamicSubstitutionMap substitution;
+        QftSeededOrbitsMap seeded_orbits;
+        QftSeededWitnessMap seeded_witness;
     } dynamics;
     QftFieldMap field;
     void *map_params[]={&w,&h,&s.depth,&cos_phase,&sin_phase,NULL,
@@ -431,6 +451,16 @@ static int live_frame(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings
         map_params[5]=&qqrh;
         arguments=map_params;
 
+    } else if (qft_base_is_seeded(s.base_fractal)) {
+        if (s.base_fractal<QFT_BASE_FOURIER_ATLAS) {
+            dynamics.seeded_orbits=qft_seeded_orbits_map(s.base_fractal-QFT_BASE_WITNESS_RELAY,s.seed,
+                s.linear_gain,s.quadratic_gain,cos_phase,sin_phase,s.time_re_offset,s.time_im_offset);
+        } else {
+            dynamics.seeded_witness=qft_seeded_witness_map(s.base_fractal-QFT_BASE_FOURIER_ATLAS,s.seed,
+                s.linear_gain,s.quadratic_gain,cos_phase,sin_phase,s.time_re_offset,s.time_im_offset);
+        }
+        map_params[5]=&dynamics;
+        arguments=map_params;
     } else if (s.base_fractal>=QFT_BASE_KICKED_ROTOR && s.base_fractal<=QFT_BASE_ECHO_LATTICE) {
         switch (s.base_fractal) {
         case QFT_BASE_KICKED_ROTOR:
@@ -548,6 +578,11 @@ int render_gpu_candidate_reference(RenderGpu *g,unsigned w,unsigned h,const QftV
     case QFT_BASE_SCATTERING_WALK:
     case QFT_BASE_KICKED_SPIN:
     case QFT_BASE_ECHO_LATTICE:
+    case QFT_BASE_WITNESS_RELAY:
+    case QFT_BASE_SCHUR_DISK:
+    case QFT_BASE_CONE_COCYCLE:
+    case QFT_BASE_FOURIER_ATLAS:
+    case QFT_BASE_SYLVESTER_GATE:
     case QFT_BASE_WEDGE_CLOVER:
     case QFT_BASE_WEDGE_MIRROR:
     case QFT_BASE_WEDGE_ECHO:
