@@ -34,6 +34,7 @@ int render_gpu_live(RenderGpu *gpu,unsigned w,unsigned h,const QftVisualSettings
     if (s->base_fractal==QFT_BASE_LINKED_TWIST && s->shear_reversal==.625) rgb[0]=0x1234ff;
     else if (s->base_fractal==QFT_BASE_PASCAL_CARRY) rgb[0]=0x123433;
     else if (s->base_fractal==QFT_BASE_FORCED_LOGISTIC) rgb[0]=0x123478;
+    else if (s->base_fractal==QFT_BASE_TALBOT) rgb[0]=0x123445;
     else if (s->base_fractal!=QFT_BASE_MCMULLEN) return 0;
     return 1;
 }
@@ -43,6 +44,7 @@ static void verify_png(IWICImagingFactory *factory,unsigned candidate_id) {
     if (candidate_id==QFT_BASE_LINKED_TWIST) expected[0]=0xff;
     if (candidate_id==QFT_BASE_PASCAL_CARRY) expected[0]=0x33;
     if (candidate_id==QFT_BASE_FORCED_LOGISTIC) expected[0]=0x78;
+    if (candidate_id==QFT_BASE_TALBOT) expected[0]=0x45;
     BYTE pixels[sizeof expected];
     IWICBitmapDecoder *decoder=NULL;
     IWICBitmapFrameDecode *frame=NULL;
@@ -90,10 +92,14 @@ static void verify_record(const wchar_t *dir,unsigned candidate_id) {
         check(strstr(json,"\"candidate\": \"pascal_carry\", \"candidate_id\": 11, \"operator_revision\": \"pascal-carry-v1\"") &&
               strstr(json,"\"view_name\": \"carry_scales\"") && !strstr(json,"shear_reversal"),
               "Pascal Carry records its view and ten controls");
-    else
+    else if (candidate_id==QFT_BASE_FORCED_LOGISTIC)
         check(strstr(json,"\"candidate\": \"forced_logistic\", \"candidate_id\": 12, \"operator_revision\": \"forced-logistic-v1\"") &&
               strstr(json,"\"view_name\": \"logistic_itinerary\"") && !strstr(json,"shear_reversal"),
               "Forced Logistic records its view and ten controls");
+    else
+        check(strstr(json,"\"candidate\": \"talbot_diffraction\", \"candidate_id\": 13, \"operator_revision\": \"talbot-diffraction-v1\"") &&
+              strstr(json,"\"view_name\": \"talbot_current\"") && !strstr(json,"shear_reversal"),
+              "Talbot Diffraction records its view and ten controls");
 }
 
 static void verify_folder(IWICImagingFactory *factory,const wchar_t *folder,unsigned candidate_id,int expected_count) {
@@ -131,7 +137,7 @@ int main(void) {
           SetEnvironmentVariableW(L"QFT_SNAPSHOT_DIR",root) && SetCurrentDirectoryW(root),"isolate test registry");
     CandidateMarks *a=candidate_marks_open(NULL,QFT_BASE_MCMULLEN),*b=candidate_marks_open(NULL,QFT_BASE_MCMULLEN);
     CandidateMarks *twist=candidate_marks_open(NULL,QFT_BASE_LINKED_TWIST);
-    static const unsigned candidates[]={QFT_BASE_PASCAL_CARRY,QFT_BASE_FORCED_LOGISTIC};
+    static const unsigned candidates[]={QFT_BASE_PASCAL_CARRY,QFT_BASE_FORCED_LOGISTIC,QFT_BASE_TALBOT};
     CandidateMarks *stores[sizeof candidates/sizeof candidates[0]];
     for (size_t i=0;i<sizeof candidates/sizeof candidates[0];++i) {
         stores[i]=candidate_marks_open(NULL,candidates[i]);
@@ -201,6 +207,7 @@ int main(void) {
     verify_folder(factory,L"linked_twist",QFT_BASE_LINKED_TWIST,1);
     verify_folder(factory,L"pascal_carry",QFT_BASE_PASCAL_CARRY,1);
     verify_folder(factory,L"forced_logistic",QFT_BASE_FORCED_LOGISTIC,1);
+    verify_folder(factory,L"talbot_diffraction",QFT_BASE_TALBOT,1);
     IWICImagingFactory_Release(factory);
     CoUninitialize();
     check(SetCurrentDirectoryW(temp) && RemoveDirectoryW(root),"clean isolated registry");

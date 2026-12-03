@@ -26,7 +26,7 @@ int main(void) {
     const unsigned models[]={QFT_BASE_CRITICAL_DUAL,QFT_BASE_HALLEY,QFT_BASE_SEXTIC,
         QFT_BASE_JULIA,QFT_BASE_MCMULLEN,QFT_BASE_PHOENIX,QFT_BASE_GASKET,
         QFT_BASE_LATTES,QFT_BASE_CAYLEY,QFT_BASE_LINKED_TWIST,QFT_BASE_PASCAL_CARRY,
-        QFT_BASE_FORCED_LOGISTIC,QFT_BASE_FORCED_ADMISSION,QFT_BASE_CRITICAL_DUAL};
+        QFT_BASE_FORCED_LOGISTIC,QFT_BASE_TALBOT,QFT_BASE_FORCED_ADMISSION,QFT_BASE_CRITICAL_DUAL};
     QftVisualSettings settings={.depth=6,.phase=.25,.linear_gain=1.,.quadratic_gain=1.,
                                 .dual_gain=1.,.exposure=1.};
     int ok=1;

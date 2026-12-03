@@ -20,7 +20,10 @@ static inline const QftCandidateInfo *qft_candidate_info(unsigned id) {
         [QFT_BASE_PASCAL_CARRY]={L"Pascal Carry","pascal-carry-v1","logic/qft_carry.h",
             "Add the two d-bit oblique lattice coordinates x and y. The number of binary carries, including the final carry out, equals the exponent of two in binom(x+y,x)."},
         [QFT_BASE_FORCED_LOGISTIC]={L"Forced Logistic","forced-logistic-v1","logic/qft_logistic.h",
-            "Iterate x -> r*x*(1-x) with rates A,A,B repeating. After burn-in, measure tangent growth, same-phase return, or visits above x=0.5."}
+            "Iterate x -> r*x*(1-x) with rates A,A,B repeating. After burn-in, measure tangent growth, same-phase return, or visits above x=0.5."},
+        [QFT_BASE_TALBOT]={L"Talbot Diffraction","talbot-diffraction-v1","logic/qft_talbot.h",
+            "psi = DC + sum_n {a_n [U cos(kx) + V cos(ky)] exp(-i k^2 T) + b_n cos(kx) cos(ky) exp(-2 i k^2 T)}. "
+            "k=2^n and T=2 pi Im(loop offset). Observe intensity |psi|^2, complex phase, or current 2 Im(conj(psi) grad(psi))."}
     };
     static const QftCandidateInfo unknown={.name=L"this candidate"};
     return id<sizeof candidates/sizeof candidates[0] && candidates[id].name?&candidates[id]:&unknown;
@@ -80,6 +83,10 @@ static inline const QftModelInfo *qft_model_info(unsigned id) {
             QFT_VIEW("logistic_multiplier","Forced logistic multiplier"),
             QFT_VIEW("logistic_return","Forced logistic return"),
             QFT_VIEW("logistic_itinerary","Forced logistic itinerary") }},
+        [QFT_BASE_TALBOT]={"talbot_diffraction",{
+            QFT_VIEW("talbot_intensity","Talbot intensity"),
+            QFT_VIEW("talbot_phase","Talbot phase"),
+            QFT_VIEW("talbot_current","Talbot current") }},
     };
     static const QftModelInfo archived={"forced_admission",{
         QFT_VIEW("forcing_demand","Forcing demand"),QFT_VIEW("forcing_phase_response","Forcing phase response"),

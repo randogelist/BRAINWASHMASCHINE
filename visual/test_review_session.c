@@ -27,18 +27,19 @@ int main(void) {
                    (long long)tick.QuadPart)>0 && CreateDirectoryW(root,NULL),"create fresh registry");
     check(SetEnvironmentVariableW(L"QFT_REVIEW_DIR",root) && SetEnvironmentVariableW(L"QFT_PREVIEW_METRICS",L"0"),
           "isolated registry with tracing disabled");
-    static ReviewSession sessions[3];
     static const struct {
-        unsigned id;
+        unsigned id,inputs;
         const char *tag,*revision,*header,*first_view;
         const wchar_t *folder;
     } cases[]={
-        {QFT_BASE_PASCAL_CARRY,"pascal_carry","pascal-carry-v1","logic/qft_carry.h","carry_lace",L"pascal_carry"},
-        {QFT_BASE_FORCED_LOGISTIC,"forced_logistic","forced-logistic-v1","logic/qft_logistic.h","logistic_multiplier",L"forced_logistic"},
-        {QFT_BASE_LINKED_TWIST,"linked_twist","linked-twist-v2","logic/qft_twist.h","twist_winding",L"linked_twist"}
+        {QFT_BASE_PASCAL_CARRY,0,"pascal_carry","pascal-carry-v1","logic/qft_carry.h","carry_lace",L"pascal_carry"},
+        {QFT_BASE_FORCED_LOGISTIC,1,"forced_logistic","forced-logistic-v1","logic/qft_logistic.h","logistic_multiplier",L"forced_logistic"},
+        {QFT_BASE_LINKED_TWIST,3,"linked_twist","linked-twist-v2","logic/qft_twist.h","twist_winding",L"linked_twist"},
+        {QFT_BASE_TALBOT,0,"talbot_diffraction","talbot-diffraction-v1","logic/qft_talbot.h","talbot_intensity",L"talbot_diffraction"}
     };
+    static ReviewSession sessions[sizeof cases/sizeof cases[0]];
     char text[20000];
-    for (unsigned i=0;i<3;i++) {
+    for (unsigned i=0;i<sizeof cases/sizeof cases[0];i++) {
         ReviewSession *s=&sessions[i];
         unsigned candidate=cases[i].id;
         check(review_session_open(s,candidate),"open review");
@@ -60,8 +61,12 @@ int main(void) {
         check(strstr(text,"b-Tier presentation\n") && strstr(text,"status=open\n") &&
               strstr(text,"[initial]\n") && strstr(text,"[latest]\n") && strstr(text,"[marks]\ncount=0\n"),
               "b-tier records the open presentation and its initial state");
-        if (i>=1) review_session_input(s,(LARGE_INTEGER){.QuadPart=40250});
-        if (i==2) {
+        if (candidate==QFT_BASE_TALBOT) {
+            state.running=1;state.turn=.25;state.visual.time_im_offset=.5;
+            review_session_update(s,&state);
+        }
+        if (cases[i].inputs) review_session_input(s,(LARGE_INTEGER){.QuadPart=40250});
+        if (cases[i].inputs==3) {
             review_session_input(s,(LARGE_INTEGER){.QuadPart=41750});
             review_session_input(s,(LARGE_INTEGER){.QuadPart=40700});
             state.visual.view=2;
@@ -78,7 +83,7 @@ int main(void) {
         review_session_end(s);
         uint64_t closed=s->closed_utc;
         review_session_input(s,(LARGE_INTEGER){.QuadPart=49999});
-        if (i==2) {
+        if (cases[i].inputs==3) {
             /* A pre-existing destination must survive a failed publication.
                Once removed, retry the same latched session, without duplicates. */
             HANDLE obstacle=CreateFileW(s->path,GENERIC_WRITE,0,NULL,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,NULL);
@@ -94,12 +99,12 @@ int main(void) {
         check(strstr(text,s->id) && strstr(text,identity) &&
               strstr(text,"\"opened_utc\": \"2020-02-03T04:05:06.0000000Z\"") && strstr(text,"\"closed_utc\": \""),
               "candidate, session and UTC metadata");
-        if (!i) {
+        if (!cases[i].inputs) {
             check(strstr(text,"\"first_slider_input_utc\": null") && strstr(text,"\"last_slider_input_utc\": null") &&
                   strstr(text,"\"slider_span_ms\": null") && strstr(text,"\"slider_input_count\": 0"),"untouched run");
         } else {
             check(strstr(text,"\"first_slider_input_utc\": \"2020-02-03T04:05:06.2500000Z\"")!=NULL,"first input UTC");
-            if (i==1) check(strstr(text,"\"last_slider_input_utc\": \"2020-02-03T04:05:06.2500000Z\"") &&
+            if (cases[i].inputs==1) check(strstr(text,"\"last_slider_input_utc\": \"2020-02-03T04:05:06.2500000Z\"") &&
                             strstr(text,"\"slider_span_ms\": 0.000000") && strstr(text,"\"slider_input_count\": 1"),
                             "one input has zero span");
             else check(strstr(text,"\"last_slider_input_utc\": \"2020-02-03T04:05:07.7500000Z\"") &&
@@ -112,7 +117,9 @@ int main(void) {
               strstr(text,"[final]\n") && !strstr(text,"[latest]\n"),"closed b-tier retains initial and final states");
         if (candidate!=QFT_BASE_LINKED_TWIST)
             check(strstr(text,"rail.angle.mode=dyadic\n") && !strstr(text,"shear_reversal"),"ten-rail presentation");
-        if (i==2) check(strstr(text,"rail.shear_reversal.value=0.75\nrail.shear_reversal.unit=0.875\n") &&
+        if (candidate==QFT_BASE_TALBOT) check(strstr(text,"time_im_offset=0.5\n") && strstr(text,"turn=0.25\n") &&
+              strstr(text,"slider_span_ms=null\n"),"moving presentation without slider input retains its sampled phase");
+        if (candidate==QFT_BASE_LINKED_TWIST) check(strstr(text,"rail.shear_reversal.value=0.75\nrail.shear_reversal.unit=0.875\n") &&
               strstr(text,"rail.shear_reversal.mode=linear\nrail.shear_reversal.octave=-1\n") &&
               strstr(text,"[marks]\ncount=2\nmark=mark-first\nmark=mark-second\n"),"closed rails and mark membership");
         check(DeleteFileW(s->path) && DeleteFileW(s->tier_path),"remove private test records");

@@ -79,6 +79,8 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show
             qft_preview_base_ids[0]=QFT_BASE_LINKED_TWIST;
         if(length==wcslen(L"--pascal-carry") && !wcsncmp(arg,L"--pascal-carry",length))
             qft_preview_base_ids[0]=QFT_BASE_PASCAL_CARRY;
+        if(length==wcslen(L"--forced-logistic") && !wcsncmp(arg,L"--forced-logistic",length))
+            qft_preview_base_ids[0]=QFT_BASE_FORCED_LOGISTIC;
         if(length==12 && !wcsncmp(arg,L"--fullscreen",length)) start_fullscreen=1;
         if(length==10 && !wcsncmp(arg,L"--windowed",length)) start_fullscreen=0;
         command+=token;
@@ -89,6 +91,10 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show
         return 1;
     }
     knobs[DEPTH].value=8.;
+    if(qft_preview_base_ids[0]==QFT_BASE_TALBOT) {
+        knobs[TIME_RADIUS].value=.5;
+        knobs[TIME_FREQUENCY].value=.0625;
+    }
     if(qft_preview_base_ids[0]==QFT_BASE_LINKED_TWIST) {
         starting_view=2;
         knobs[DEPTH].value=16.;

@@ -7,6 +7,7 @@
 #include "bench_hip.h"
 #include "model_catalogue.h"
 #include "../logic/qft_critical_dual.h"
+#include "../logic/qft_time_loop.h"
 #include "../sliders/inspector_geometry.h"
 #include "../sliders/inspector_model.h"
 
@@ -20,6 +21,8 @@ typedef struct {
     double loop_radius,loop_turn;
     size_t neutral_reversal_changed;
     uint64_t rgb_signature;
+    size_t moving_changed;
+    QftTimeLoop clock;
     QftVisualSettings settings,baseline;
     Frame test[ROUNDS],base[ROUNDS];
 } Case;
@@ -132,7 +135,7 @@ static PrimaryDisplay fullscreen_grid(int wide) {
 static int make_fullscreen_cases(QftVisualSettings defaults) {
     const unsigned depths[]={defaults.depth,QFT_CRITICAL_MAX_DEPTH};
     int n=0;
-    for (unsigned id=QFT_BASE_CRITICAL_DUAL;id<=QFT_BASE_FORCED_LOGISTIC;++id) {
+    for (unsigned id=QFT_BASE_CRITICAL_DUAL;id<=QFT_BASE_TALBOT;++id) {
         for (size_t d=0;d<sizeof depths/sizeof depths[0];++d) {
             Case *c=&cases[n++];
             c->baseline=defaults;
@@ -155,6 +158,18 @@ static int make_candidate_cases(QftVisualSettings defaults,unsigned model) {
         c->settings=defaults;
         c->settings.base_fractal=model;
         c->settings.depth=depths[d];c->settings.view=view;
+        if (model==QFT_BASE_TALBOT) {
+            const double times[]={0.,.125,.173};
+            c->loop_radius=.5;
+            c->loop_turn=asin(times[preset]/c->loop_radius)/0x1.921fb54442d18p+2;
+            qft_time_loop_init(&c->clock,400,0);
+            qft_time_loop_set(&c->clock,.0625,c->loop_radius,0.,0);
+            c->clock.anchor_turn=c->loop_turn;
+            c->settings.time_im_offset=times[preset];
+            c->settings.time_re_offset=sqrt(.25-times[preset]*times[preset]);
+            c->baseline=c->settings;
+            continue;
+        }
         if (model==QFT_BASE_LINKED_TWIST) c->settings.shear_reversal=reversal[preset];
         c->loop_radius=preset?.5:0.;
         if (preset==1) c->settings.time_re_offset=.5;
@@ -187,11 +202,22 @@ static void check_reversal_effect(RenderGpu *gpu,int n,uint32_t *reference) {
     }
 }
 
+static QftVisualSettings moving_settings(QftVisualSettings s,const QftTimeLoop *clock,int tick) {
+    QftTimePoint point=qft_time_loop_sample(clock,tick);
+    s.time_re_offset=point.re_offset;s.time_im_offset=point.im_offset;
+    return s;
+}
+
+static int real_wave_current(const QftVisualSettings *s) {
+    /* At time zero every mode is real and Im(conj(psi)*grad(psi)) vanishes. */
+    return s->base_fractal==QFT_BASE_TALBOT && s->view==2 && s->time_im_offset==0.;
+}
+
 static void check_candidate_frames(RenderGpu *gpu,int n,size_t capacity,PrimaryDisplay display) {
     const unsigned grids[][2]={{width,height},{129,129},{127,64},{64,127},{1,15},{15,1},
         {(unsigned)display.width,(unsigned)display.height}};
     size_t display_grid=sizeof grids/sizeof *grids-1;
-    size_t grid_count=display_grid+(cases[0].settings.base_fractal==QFT_BASE_FORCED_LOGISTIC);
+    size_t grid_count=display_grid+(cases[0].settings.base_fractal>=QFT_BASE_FORCED_LOGISTIC);
     uint32_t *reference=malloc(capacity*sizeof *reference);
     if (!reference) fail("cannot allocate a comparison frame");
     for (size_t grid=0;grid<grid_count;grid++) {
@@ -219,7 +245,7 @@ static void check_candidate_frames(RenderGpu *gpu,int n,size_t capacity,PrimaryD
                         i,s.depth,s.view,pixels[k],reference[k]);
                 fail("candidate pixels differ from the full-grid reference");
             }
-            if (!grid && (s.base_fractal==QFT_BASE_FORCED_LOGISTIC ||
+            if (!grid && !real_wave_current(&s) && (s.base_fractal>=QFT_BASE_FORCED_LOGISTIC ||
                           (s.depth==QFT_CRITICAL_MAX_DEPTH && cases[i].loop_radius==0.))) {
                 size_t k=1;
                 while (k<count && pixels[k]==pixels[0]) ++k;
@@ -229,10 +255,21 @@ static void check_candidate_frames(RenderGpu *gpu,int n,size_t capacity,PrimaryD
                 uint64_t hash=UINT64_C(14695981039346656037);
                 for (size_t k=0;k<count;++k) hash=(hash^pixels[k])*UINT64_C(1099511628211);
                 for (int j=0;j<i;++j)
-                    if (cases[j].rgb_signature==hash) fail("two view, depth or control presets had the same image signature");
+                    if (cases[j].rgb_signature==hash && !(real_wave_current(&s) && real_wave_current(&cases[j].settings)))
+                        fail("two view, depth or control presets had the same image signature");
                 cases[i].rgb_signature=hash;
                 if (!render_gpu_live(gpu,w,h,&s,pixels) || memcmp(reference,pixels,count*sizeof *reference))
                     fail("a repeated frame differed at fixed controls");
+                if (s.base_fractal==QFT_BASE_TALBOT) {
+                    s=moving_settings(s,&cases[i].clock,1);
+                    if (!render_gpu_live(gpu,w,h,&s,pixels)) fail("moving Talbot frame failed");
+                    size_t changed=0;
+                    for (size_t k=0;k<count;++k) changed+=pixels[k]!=reference[k];
+                    if (!changed) fail("a full clock tick produced no visible Talbot evolution");
+                    cases[i].moving_changed=changed;
+                    if (!render_gpu_candidate_reference(gpu,w,h,&s,reference,NULL) ||
+                        memcmp(reference,pixels,count*sizeof *reference)) fail("moving Talbot frame differed from reference");
+                }
             }
         }
     }
@@ -248,10 +285,16 @@ static void shuffle(unsigned *order,int n) {
     }
 }
 
-static Frame measure(RenderGpu *gpu,const QftVisualSettings *s,int profile,int reference) {
+static Frame measure(RenderGpu *gpu,const QftVisualSettings *s,int profile,int reference,
+                     const QftTimeLoop *clock,int tick) {
     LARGE_INTEGER a,b;
     QftGpuTiming stages;
     QueryPerformanceCounter(&a);
+    QftVisualSettings moving;
+    if (clock && tick) {
+        moving=moving_settings(*s,clock,tick);
+        s=&moving;
+    }
     int ok=reference?render_gpu_candidate_reference(gpu,width,height,s,pixels,profile?&stages:NULL):
                      render_gpu_live_timed(gpu,width,height,s,pixels,profile?&stages:NULL);
     QueryPerformanceCounter(&b);
@@ -318,7 +361,9 @@ static void report(const Case *c,int loop,int candidate) {
     Stats test=describe(c,TOTAL,TEST,0,RAW),base=describe(c,TOTAL,BASE,0,RAW);
     Stats diff=describe(c,TOTAL,PAIRED,0,RAW);
     const char *view=qft_model_info(c->settings.base_fractal)->views[c->settings.view].tag;
-    if(loop) printf("%s\t%.2f\t%.2f\t%.2f\t%.2f",view,c->loop_radius,c->loop_turn,
+    if(candidate==QFT_BASE_TALBOT) printf("%s\t%.17g\t%.17g\t%.17g\t%.17g",view,c->loop_radius,c->loop_turn,
+                                          1+c->settings.time_re_offset,c->settings.time_im_offset);
+    else if(loop) printf("%s\t%.2f\t%.2f\t%.2f\t%.2f",view,c->loop_radius,c->loop_turn,
                     1+c->settings.time_re_offset,c->settings.time_im_offset);
     else printf("%s\t%s\t%.17g\t%d\t%.17g\t%.17g",view,names[c->knob],
                 c->target,c->tick,c->unit,c->physical);
@@ -328,6 +373,7 @@ static void report(const Case *c,int loop,int candidate) {
     if (candidate==QFT_BASE_LINKED_TWIST)
         printf("\t%.17g\t%zu",c->settings.shear_reversal,c->neutral_reversal_changed);
     if (candidate>=QFT_BASE_PASCAL_CARRY) printf("\t%016llx",(unsigned long long)c->rgb_signature);
+    if (candidate==QFT_BASE_TALBOT) printf("\t%zu",c->moving_changed);
     printf("\t%u\t%d\t%.6f\t%.6f\t%d\t%.6f\t%.6f\t%d\t%.6f\t%.6f\t%.6f\t%d",
            c->settings.depth,RAW,test.median,test.p95,test.misses,base.median,base.p95,base.misses,
            diff.median,diff.lo,diff.hi,PROFILE);
@@ -350,7 +396,8 @@ int main(int argc,char **argv) {
     int loop=argc==2 && !strcmp(argv[1],"--loop");
     int candidates=argc==2 && !strcmp(argv[1],"--candidates");
     unsigned candidate=0;
-    if (argc==2 && !strcmp(argv[1],"--candidate")) candidate=QFT_BASE_FORCED_LOGISTIC;
+    if (argc==2 && !strcmp(argv[1],"--candidate")) candidate=QFT_BASE_TALBOT;
+    if (argc==2 && !strcmp(argv[1],"--logistic")) candidate=QFT_BASE_FORCED_LOGISTIC;
     if (argc==2 && !strcmp(argv[1],"--pascal")) candidate=QFT_BASE_PASCAL_CARRY;
     if (argc==2 && !strcmp(argv[1],"--linked-twist")) candidate=QFT_BASE_LINKED_TWIST;
     if (argc==2 && !strcmp(argv[1],"--mcmullen")) candidate=QFT_BASE_MCMULLEN;
@@ -362,7 +409,7 @@ int main(int argc,char **argv) {
     if (argc==2 && !strcmp(argv[1],"--halley")) comparison_model=QFT_BASE_HALLEY;
     if (argc==2 && !strcmp(argv[1],"--sextic")) comparison_model=QFT_BASE_SEXTIC;
     if(argc!=1 && !loop && !comparison_model && !candidates && !candidate && !cayley && !fullscreen) {
-        fputs("Usage: qft_control_bench [--loop | --halley | --sextic | --forced | --candidates | --candidate | --pascal | --linked-twist | --mcmullen | --cayley | --fullscreen | --fullscreen-wide]\n",stderr);return 2;
+        fputs("Usage: qft_control_bench [--loop | --halley | --sextic | --forced | --candidates | --candidate | --logistic | --pascal | --linked-twist | --mcmullen | --cayley | --fullscreen | --fullscreen-wide]\n",stderr);return 2;
     }
     QftVisualSettings base={.base_fractal=QFT_BASE_CRITICAL_DUAL};
     for (int k=0;k<FIELD_KNOBS;++k) set_control(&base,k,knobs[k].value);
@@ -399,7 +446,7 @@ int main(int argc,char **argv) {
     if (!gpu || !render_gpu_resize(gpu,width,height)) fail("GPU initialization failed");
     size_t pixel_count=(size_t)width*height;
     if (candidate && pixel_count<129u*129u) pixel_count=129u*129u;
-    if (candidate==QFT_BASE_FORCED_LOGISTIC) {
+    if (candidate>=QFT_BASE_FORCED_LOGISTIC) {
         size_t display_count=(size_t)display.width*display.height;
         if (pixel_count<display_count) pixel_count=display_count;
     }
@@ -408,8 +455,8 @@ int main(int argc,char **argv) {
     if (candidate) check_candidate_frames(gpu,n,pixel_count,display);
     /* Exercise every setting before collecting samples, including event creation. */
     for (int i=0;i<n;++i) {
-        if (comparison_model || fullscreen || candidate) (void)measure(gpu,&cases[i].baseline,i%2,candidate);
-        (void)measure(gpu,&cases[i].settings,i%2,0);
+        if (comparison_model || fullscreen || candidate) (void)measure(gpu,&cases[i].baseline,i%2,candidate,NULL,0);
+        (void)measure(gpu,&cases[i].settings,i%2,0,NULL,0);
     }
     for (int r=0;r<ROUNDS;++r) {
         shuffle(order,n);
@@ -418,12 +465,13 @@ int main(int argc,char **argv) {
         for (int i=0;i<n;++i) {
             unsigned id=order[i];
             Case *c=&cases[id];
+            const QftTimeLoop *clock=candidate==QFT_BASE_TALBOT?&c->clock:NULL;
             if ((slot+(int)id)%2) {
-                c->test[slot]=measure(gpu,&c->settings,profile,0);
-                c->base[slot]=measure(gpu,&c->baseline,profile,candidate);
+                c->test[slot]=measure(gpu,&c->settings,profile,0,clock,r);
+                c->base[slot]=measure(gpu,&c->baseline,profile,candidate,clock,r);
             } else {
-                c->base[slot]=measure(gpu,&c->baseline,profile,candidate);
-                c->test[slot]=measure(gpu,&c->settings,profile,0);
+                c->base[slot]=measure(gpu,&c->baseline,profile,candidate,clock,r);
+                c->test[slot]=measure(gpu,&c->settings,profile,0,clock,r);
             }
         }
     }
@@ -450,6 +498,8 @@ int main(int argc,char **argv) {
                 puts("#pascal_frames\tserial full-adder reference matched the word-parallel evaluator; all 18 native view/depth/preset images were distinct and pixel-identical on repeat");
             if (candidate==QFT_BASE_FORCED_LOGISTIC)
                 puts("#logistic_frames\tall 18 native view/depth/preset images were distinct and pixel-identical on repeat; full physical display frames also matched the independent reference");
+            if (candidate==QFT_BASE_TALBOT)
+                puts("#talbot_frames\tstationary grid; changing only the loop time by one 2.5 ms clock tick changed the reported number of native RGB pixels; both frames matched the full-grid reference");
             puts("#criterion\tall 48 uninstrumented synchronized candidate frames in each case at or below 2.50 ms; every overrun counts");
             printf("#gate\t%s\n#gate_misses\t%d\n#gate_frames\t%d\n",gate_misses?"FAIL":"PASS",gate_misses,n*RAW);
         } else puts("#baseline\tfirst view of each operator at the same depth and field defaults, paired against neutral time 1+0i");
@@ -461,7 +511,9 @@ int main(int argc,char **argv) {
                                 comparison_model==QFT_BASE_HALLEY?"cubic Halley":"archived forced admission");
     else if(loop) puts("#baseline\tfrozen time 1+0i, seven field defaults, paired within the same view");
     else puts("#baseline\tseven field defaults at time 1+0i, paired within the same view");
-    if(candidate) puts("#time_samples\tneutral time and controls, rightmost radius-0.5 sample, upper radius-0.5 sample with mixed controls");
+    if(candidate==QFT_BASE_TALBOT)
+        puts("#time_samples\tthree starting imaginary offsets: 0, 0.125 and 0.173; each case advances one 400 Hz tick per paired round on the GUI's radius 0.5, 0.0625 Hz loop. Remaining controls stay neutral. Clock sampling and temporal coefficient preparation are inside the frame interval.");
+    else if(candidate) puts("#time_samples\tneutral time and controls, rightmost radius-0.5 sample, upper radius-0.5 sample with mixed controls");
     else if(fullscreen) puts("#time_samples\tstatic unit duration and the rightmost sample of a radius-0.5 circle");
     else if(sweep_time) puts("#time_samples\tstatic unit duration and radius 0.5 at quarter turns; timings measure one frozen sample. Frequency controls traversal, in cycles per second.");
     puts("#samples\t48 plain and 24 instrumented paired rounds per case, interleaved 2:1, balanced AB/BA");
@@ -473,6 +525,7 @@ int main(int argc,char **argv) {
     if (candidate) fputs("\tphase\tlinear_gain\tquadratic_gain\tdual_gain\thue\texposure",stdout);
     if (candidate==QFT_BASE_LINKED_TWIST) fputs("\tshear_reversal\tneutral_reversal_changed_pixels",stdout);
     if (candidate>=QFT_BASE_PASCAL_CARRY) fputs("\tnative_rgb_signature",stdout);
+    if (candidate==QFT_BASE_TALBOT) fputs("\tfirst_tick_changed_pixels",stdout);
     printf("\tdepth\tplain_pairs\tmedian_ms\tp95_ms\tmisses\tbase_median_ms\tbase_p95_ms\tbase_misses\tpaired_median_ms\tpaired_ci95_lo_ms\tpaired_ci95_hi_ms\tprofile_pairs");
     const char *stage[METRICS]={"profile_frame","host_submit","host_wait","host_memcpy","hip_dispatch","hip_readback_span"};
     for (int i=0;i<METRICS;++i) {

@@ -70,6 +70,10 @@ if errorlevel 1 exit /b 1
 "%qft_cc%" %qft_flags% logic\test_logistic.c -o build\qft_logistic_test.exe
 if errorlevel 1 exit /b 1
 build\qft_logistic_test.exe
+if errorlevel 1 exit /b 1
+"%qft_cc%" %qft_flags% logic\test_talbot.c -o build\qft_talbot_test.exe
+if errorlevel 1 exit /b 1
+build\qft_talbot_test.exe
 exit /b %errorlevel%
 :benchmark
 if "%~2"=="" goto bench_build
@@ -145,7 +149,7 @@ exit /b %errorlevel%
 :control_benchmark
 if not exist "%SystemRoot%\System32\amdhip64_7.dll" goto missing_hip
 if not exist "%SystemRoot%\System32\amd_comgr_3.dll" goto missing_hip
-"%qft_cc%" %qft_flags% visual\bench_controls.c visual\bench_hip.c visual\bench_hip_compile.c sliders\inspector_model.c sliders\qft_live_controls.c sliders\qft_regime.c "%SystemRoot%\System32\amdhip64_7.dll" "%SystemRoot%\System32\amd_comgr_3.dll" -o build\qft_control_bench.exe
+"%qft_cc%" %qft_flags% visual\bench_controls.c visual\bench_hip.c visual\bench_hip_compile.c logic\qft_time_loop.c sliders\inspector_model.c sliders\qft_live_controls.c sliders\qft_regime.c "%SystemRoot%\System32\amdhip64_7.dll" "%SystemRoot%\System32\amd_comgr_3.dll" -o build\qft_control_bench.exe
 if errorlevel 1 exit /b 1
 build\qft_control_bench.exe %2
 exit /b %errorlevel%

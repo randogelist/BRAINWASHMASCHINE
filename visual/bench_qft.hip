@@ -8,6 +8,7 @@
 #include "qft_twist.h"
 #include "qft_carry.h"
 #include "qft_logistic.h"
+#include "qft_talbot.h"
 
 static __attribute__((device)) inline float decay(float x) {
     // exp(-x) from the GPU's native base-2 instruction; only the palette uses FP32.
@@ -448,6 +449,76 @@ void qft_render_logistic(unsigned width,unsigned height,unsigned depth,double co
     else if (view==QFT_L_RETURN) p=qft_logistic_observe(r,depth,QFT_L_RETURN);
     else p=qft_logistic_observe(r,depth,QFT_L_ITINERARY);
     packed_rgb[y*width+x]=r.valid?display_rgb(logistic_ink(p,depth,view,gain),hue_cos,hue_sin,exposure):0u;
+}
+
+static __attribute__((device)) inline Ink talbot_ink(QftTalbotSample p,unsigned view,float gain,
+                                                     float reflect_x,float reflect_y) {
+    const Ink night={.018f,.027f,.090f},blue={.115f,.37f,.78f};
+    const Ink lagoon={.09f,.84f,.77f},pearl={1.f,.88f,.58f};
+    float re=(float)p.wave.re,im=(float)p.wave.im;
+    float power=(float)(p.wave.re*p.wave.re+p.wave.im*p.wave.im);
+    float contrast=.7f+.3f*gain;
+    if (view==QFT_D_INTENSITY) {
+        float light=power*contrast/(power*contrast+.74f);
+        if (light<.32f) return mix_ink(night,blue,light/.32f);
+        if (light<.70f) return mix_ink(blue,lagoon,(light-.32f)/.38f);
+        return mix_ink(lagoon,pearl,(light-.70f)/.30f);
+    }
+    float u,v,light;
+    if (view==QFT_D_PHASE) {
+        float size=__builtin_fabsf(re)+__builtin_fabsf(im);
+        if (size==0.f) return night;
+        u=re/size;v=im/size;
+        light=contrast*size/(contrast*size+.18f);
+    } else {
+        /* Physical current j=2 Im(conj(psi) grad psi), in grating coordinates. */
+        float jx=reflect_x*(float)(2.*(p.wave.re*p.dx.im-p.wave.im*p.dx.re));
+        float jy=reflect_y*(float)(2.*(p.wave.re*p.dy.im-p.wave.im*p.dy.re));
+        float size=__builtin_fabsf(jx)+__builtin_fabsf(jy);
+        if (size==0.f) return night;
+        u=jx/size;v=jy/size;
+        light=contrast*size/(contrast*size+1.5f);
+    }
+    Ink direction={.55f+.43f*u,.51f+.45f*v,.53f-.42f*u-.39f*v};
+    return mix_ink(night,direction,light);
+}
+
+extern "C" __attribute__((global))
+void qft_render_talbot_reference(unsigned width,unsigned height,unsigned depth,double cos_phase,double sin_phase,
+                                QftTalbotMap map,float gain,float hue_cos,float hue_sin,float exposure,
+                                unsigned view,unsigned *packed_rgb) {
+    (void)cos_phase;(void)sin_phase;
+    unsigned x=8*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
+    unsigned y=8*__builtin_amdgcn_workgroup_id_y()+__builtin_amdgcn_workitem_id_y();
+    if (x>=width || y>=height) return;
+    Pair z=live_seed(x,y,width,height);
+    QftTalbotSample p=qft_talbot_evaluate(&map,z.re*map.zoom,z.im*map.zoom,depth,1);
+    packed_rgb[y*width+x]=display_rgb(talbot_ink(p,view,gain,1.f,1.f),hue_cos,hue_sin,exposure);
+}
+
+extern "C" __attribute__((global))
+void qft_render_talbot(unsigned width,unsigned height,unsigned depth,double cos_phase,double sin_phase,
+                      QftTalbotMap map,float gain,float hue_cos,float hue_sin,float exposure,
+                      unsigned view,unsigned *packed_rgb) {
+    (void)cos_phase;(void)sin_phase;
+    unsigned x=16*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
+    unsigned y=4*__builtin_amdgcn_workgroup_id_y()+__builtin_amdgcn_workitem_id_y();
+    if (x>=(width+1)/2 || y>=(height+1)/2) return;
+    Pair z=live_seed(x,y,width,height);
+    QftTalbotSample p;
+    if (view==QFT_D_CURRENT) p=qft_talbot_evaluate(&map,z.re*map.zoom,z.im*map.zoom,depth,1);
+    else p=qft_talbot_evaluate(&map,z.re*map.zoom,z.im*map.zoom,depth,0);
+    unsigned mx=width-1-x,my=height-1-y;
+    unsigned a=display_rgb(talbot_ink(p,view,gain,1.f,1.f),hue_cos,hue_sin,exposure);
+    packed_rgb[y*width+x]=a;
+    if (x!=mx) packed_rgb[y*width+mx]=view==QFT_D_CURRENT?
+        display_rgb(talbot_ink(p,view,gain,-1.f,1.f),hue_cos,hue_sin,exposure):a;
+    if (y!=my) {
+        packed_rgb[my*width+x]=view==QFT_D_CURRENT?
+            display_rgb(talbot_ink(p,view,gain,1.f,-1.f),hue_cos,hue_sin,exposure):a;
+        if (x!=mx) packed_rgb[my*width+mx]=view==QFT_D_CURRENT?
+            display_rgb(talbot_ink(p,view,gain,-1.f,-1.f),hue_cos,hue_sin,exposure):a;
+    }
 }
 
 extern "C" __attribute__((global))

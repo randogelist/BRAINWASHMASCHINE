@@ -37,13 +37,23 @@ Each row contains a rail and a switch. **Blue** spans the full normalized dyadic
 
 Click the rail to jump to a position. Dragging a thumb moves it one pixel per horizontal mouse pixel in both modes. Hold **Shift** when starting a drag for finer control. Each logical pixel then moves one part in 1,048,576 of the active range, the same as one **Left** or **Right** arrow press. Depth moves continuously on screen and rounds to a whole kick at the operator.
 
-## Explore forced logistic stability
+## Explore Talbot diffraction
 
-Open `run_explorer.cmd` to explore a pair of alternating growth rates. Each pixel supplies two rates, $A$ and $B$. Each step applies $x'=r x(1-x)$ for the next rate $r$ in a repeating sequence. The first view follows the product of the derivatives $r(1-2x)$ along the sampled orbit. A magnitude below one means a sufficiently small perturbation contracts over the measured steps. Click the image to cycle through the views. **Mark** or **M** saves a frame in this candidate's registry. [Local marks](snapshots/README.md)
+Open `run_explorer.cmd` to see a finite wave grating evolve on a fixed grid. The runner starts in motion at depth 8, loop radius 0.5 and one loop every 16 seconds. **Space** pauses or resumes it. Click the image to cycle through intensity, wave phase and probability current. **Mark** or **M** saves the displayed state and its sampled time.
+
+Each standing wave carries a temporal phase $\exp(-i|k|^2 T)$, where $k$ is its spatial wavevector and $T$ follows the imaginary coordinate of the time loop, scaled by $2\pi$. Doubling a spatial frequency multiplies its temporal phase rate by four. Interference redistributes intensity across the fixed grating and the periodic phases produce revivals. This runner uses a finite two-dimensional spectrum. For background on grating revivals, see [Berry and Klein, *Integer, fractional and fractal Talbot effects*](https://research-information.bris.ac.uk/en/publications/integer-fractional-and-fractal-talbot-effects/).
+
+On a resolved periodic grid, the magnitude of the first horizontal Fourier component of intensity changes from 0.18139648 to 0.03338370 at 3/32 of a revival and returns to 0.18139648 at one revival. A rigid translation preserves that magnitude. The total intensity stays constant through all three measurements. [Native arithmetic check](logic/test_talbot.c)
+
+`build.cmd control-bench --candidate` advances the same loop by 2.50 ms for each paired measurement. It includes time sampling, coefficient preparation, rendering, GPU synchronization and host readback. At 1080 × 1080, 2,590 of 2,592 frames met the deadline. The third run passed all 864 frames with a maximum of 1.7523 ms. The two overruns in the other runs took 3.8551 and 3.2289 ms. [Timing reports](visual/benchmarks/talbot-diffraction-400fps)
+
+## Revisit forced logistic stability
+
+Open `run_explorer.cmd --forced-logistic` to explore a pair of alternating growth rates. Each pixel supplies two rates, $A$ and $B$. Each step applies $x'=r x(1-x)$ for the next rate $r$ in a repeating sequence. The first view follows the product of the derivatives $r(1-2x)$ along the sampled orbit. A magnitude below one means a sufficiently small perturbation contracts over the measured steps. Click the image to cycle through the views. **Mark** or **M** saves a frame in this candidate's registry. [Local marks](snapshots/README.md)
 
 The sequence repeats $A,A,B$ from a starting value of $5/16$. The first four cycles settle the orbit. Depth counts subsequent cycles. **Multiplier** colours the measured contraction or expansion, **return** compares endpoints one and two cycles apart, and **itinerary** colours the final cycle's three visits above or below $1/2$ together with the total number of upper-half visits. [Operator](logic/qft_logistic.h)
 
-Run `build.cmd control-bench --candidate` to compare each view with the independent step-by-step calculation. All 18 tested settings matched at 1080 × 1080 and 1920 × 1080. In three timed square runs, 2,554 of 2,592 frames met 2.50 ms. The second run passed every frame with a maximum of 2.084 ms. The first and third runs had one and 37 overruns respectively. The third overlapped the live explorer launch. [All three runs](visual/benchmarks/forced-logistic-400fps)
+Run `build.cmd control-bench --logistic` to compare each view with the independent step-by-step calculation. All 18 tested settings matched at 1080 × 1080 and 1920 × 1080. In three timed square runs, 2,554 of 2,592 frames met 2.50 ms. The second run passed every frame with a maximum of 2.084 ms. The first and third runs had one and 37 overruns respectively. The third overlapped the live explorer launch. [All three runs](visual/benchmarks/forced-logistic-400fps)
 
 ## Revisit Pascal Carry
 
