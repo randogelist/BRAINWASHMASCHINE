@@ -4,7 +4,7 @@ Witness Relay drew two marks, one for its admission margin and one for the hando
 
 Each candidate gives *admission* a different mathematical meaning. A point can enter an open disk, a transfer vector can stay inside a cone, or a matrix can remain positive definite. The seed fixes the randomized choices for an operator. Reseeding draws another realization while keeping the controls and current loop phase. Depth limits the number of stages evaluated at each pixel. All six selections came from the running, fullscreen 1080 × 1080 canvas.
 
-[Operator equations and benchmark comparisons](operators-and-benchmarks.md) · [Replay a marked frame on Windows](../../README.md#replay-a-published-mark)
+[Operator equations and benchmark comparisons](operators-and-benchmarks.md) · [Replay a marked frame on Windows](../../README.md#replay-a-published-mark) · [GitHub discussion](https://github.com/randogelist/BRAINWASHMASCHINE/discussions/2)
 
 ## The review
 
