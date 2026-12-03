@@ -1,0 +1,6 @@
+FRAKTALFAKTUR_RENDERER 1
+id qft_memory_curvature
+title 455 / QFT-GR / memory-curvature coupling
+description Spin-2 shear resolved in the adaptive or echo-memory frame; CPU double; finite-map diagnostic
+family qft_phaseflow
+generation 14

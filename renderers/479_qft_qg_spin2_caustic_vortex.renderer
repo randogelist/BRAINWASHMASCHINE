@@ -1,0 +1,6 @@
+FRAKTALFAKTUR_RENDERER 1
+id qft_qg_spin2_caustic_vortex
+title 479 / QFT-QG / Spin-2 caustic vortex
+description Normalized Jacobian rank loss with optional polygon winding; finite-map algebra, no physical GR/QM identity
+family qft_phaseflow
+generation 38

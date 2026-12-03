@@ -1,0 +1,52 @@
+PACKAGE=FRAKTALFAKTUR_QFT_STRUCTURE_NATIVE_v0_3_0
+DATE=2026-11-13
+SCOPE=engineering regression evidence;no theorem-tier promotion
+
+IMPLEMENTATION:
+MAIN_QFT_FIELDS=5;catalogue entries442..446;family26
+TIME=full and fractional rational kicks;deterministic initial-label reconstruction
+CONTROLS=time mode,play,pause,step,reset,scrub,rate
+PARTICLES_AND_TRAJECTORIES=absent
+STATIC_MODE=preserved
+VIEW_FORMAT=20;strict semantic fields;version19 migration
+
+CPU_REGRESSION:
+QFT_STAGE=PASS;243 checks
+QFT_STAGE_BREAKDOWN=Weyl55,phase18,field5,main89,time76
+INDEPENDENT_TIME=PASS;291 checks;worst direct-composition error0
+TIME_CASES=t0,full,fractional,endpoint,nextafter boundaries,subnormal time,rho0,both memory modes
+SENSITIVITY=analytic zero-kick echo comparison;time normalization;tiny-time masking
+CACHE=elapsed-time/mode invalidation;static restoration;overlay invariance
+VIEW_COMPATIBILITY=PASS;22881 checks
+VERSION19_MIGRATION=20 legacy views
+STATIC_PIXEL_PARITY=22020 exact pixels
+VERSION20_ROUNDTRIPS=200
+STRICT_VIEW_REJECTIONS=79
+PORTABLE_STARTUP=PASS;23 of24 top-level CPU suites
+EXTRA_CORE=PASS;5836 checks
+EXTRA_SUBSUITES=PASS;all36
+PACKAGE_DIRECTORY_RUN=PASS
+WORKFLOW_ALLOW_APPEND=PASS;LEGACY326,RELEASE441,ACTUAL446
+
+VISUAL_VALIDATION:
+BACKEND=actual native CPU renderer through main State adapter
+TIME_SAMPLES=0,1.25,2.5,5
+FIELDS=all5
+FINITE_OPAQUE_PIXELS=PASS
+NO_OVERLAY_CONTAMINATION=0 changed pixels for every field
+FINAL_VS_MATCHED_STATIC=exact fields1..4
+SENSITIVITY_FINAL_VS_STATIC=expected difference due to /t versus /N
+PHASEFLOW_SUCCESSIVE_CHANGED_PIXELS=99.8974%,99.6312%,99.7338%
+
+WINDOWS_VALIDATION:
+CROSS_BUILD=PASS;exact release flags;zero compiler diagnostics
+SOURCE_INTEGRITY=PASS;225 source/test files unchanged during successful compile
+WINDOWS_BOUND_STARTUP_SUITE=engine_controls_tests;not executed on Linux
+NATIVE_WINDOWS_GUI_AND_D3D_RUNTIME=NOT_EXECUTED
+GPU_ADMISSION=external native startup CPU/GPU comparisons;CPU fallback retained
+FIXED_DURING_VALIDATION=Win32 near macro collision in new test-helper identifier
+LEAN=NOT_EXECUTED;not applicable
+
+EVIDENCE=validation/QFT_V030_*
+HISTORICAL_EVIDENCE=validation/history_qft_v0_1_0/,history_qft_v0_2_0/,history_qft_v0_2_1/
+CURRENT_MANIFEST=MANIFEST_QFT_STRUCTURE_NATIVE_v0_3_0.sha256

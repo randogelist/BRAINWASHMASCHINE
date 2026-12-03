@@ -1,0 +1,6 @@
+FRAKTALFAKTUR_RENDERER 1
+id qft_interference
+title 449 / QFT / kick interference
+description Paired adaptive/echo finite-map diagnostics; CPU double precision; native prerender and sound controls; no trajectories
+family qft_phaseflow
+generation 8

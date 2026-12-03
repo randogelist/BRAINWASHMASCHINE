@@ -1,0 +1,6 @@
+FRAKTALFAKTUR_RENDERER 1
+id qft_pullback_metric_shear
+title 457 / QFT-GR / pullback metric shear
+description Exact normalized STF component of the local pullback metric J^T J; spin-2 finite-map diagnostic; CPU double
+family qft_phaseflow
+generation 16

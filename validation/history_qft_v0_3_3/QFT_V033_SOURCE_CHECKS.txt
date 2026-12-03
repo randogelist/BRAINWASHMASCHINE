@@ -1,0 +1,13 @@
+PACKAGE=FRAKTALFAKTUR_QFT_STRUCTURE_NATIVE_v0_3_3
+METHOD=static source and byte comparison;no compiler execution
+BASELINE=FRAKTALFAKTUR_QFT_STRUCTURE_NATIVE_v0_3_2
+CHANGED_CODE=src/amp_native.cpp,src/qft_prerender.hpp,tests/qft_prerender_tests.hpp
+OTHER_SOURCE_TEST_AND_DESCRIPTOR_BYTES=IDENTICAL
+RUNNER_SCRIPT_DELTA=version identifiers only;CRLF retained
+PLAY_DURING_BUILD_BRANCH=before cancellation;no timer or job replacement
+QUEUED_PLAY_CLEAR=present on cancellation
+ENDPOINT_REPLAY=production playbackStartTime helper;old refusal removed
+REGRESSION_GATE=existing --qft-self-test conjunction
+SOURCE_INTEGRITY_CHECK=PASS
+CPP_COMPILE_AND_TEST_EXECUTION=NOT_EXECUTED
+WINDOWS_GUI_AND_D3D_RUNTIME=NOT_EXECUTED

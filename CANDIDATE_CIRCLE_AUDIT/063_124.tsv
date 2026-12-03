@@ -1,0 +1,63 @@
+catalogue	generation	label	dynamic_pair	c_role	slider_bounds	plane	lambda_enabled	sampled_c_re_effect	sampled_c_im_effect	sampled_lambda_effect	fallback_pair
+63	45	63 Simultaneous Durand-Kerner	none	none	none	1	0	0	0	0	7,8
+64	46	64 Sierpinski inverse	none	none	none	1	0	0	0	0	7,8
+65	47	65 Four-corner Cantor inverse	none	none	none	1	0	0	0	0	7,8
+66	48	66 Golden Sturmian cubic	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+67	49	67 State-switched cubic	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	0	1	1	0	7,8
+68	50	68 Gaussian continued fraction	none	none	none	1	0	0	0	0	7,8
+69	51	69 Magnet seeded parameter	none	none	none	1	0	0	0	0	7,8
+70	52	70 Cubic secant basins	0,1	secant_seed_displacement	real=[-2,2];imag=[-2,2]	1	0	1	1	0	7,8
+71	53	71 Reciprocal switch	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+72	54	72 Logistic-driven Julia	0,1	initial_auxiliary_state	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+73	55	73 Cosine Julia	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+74	56	74 Cubic Duffing delay	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+75	57	75 Cyclic triad	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+76	58	76 Coupled moving poles	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+77	59	77 Adaptive phase memory	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+78	60	78 Alternating exp/sine	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+79	61	79 Parabolic reciprocal CP1	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+80	62	80 Triangle spectral cubic	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+81	63	81 Dyson feedback CP1	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+82	64	82 Bilinear Rayleigh iteration	0,1	initial_spectral_shift	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+83	65	83 Rudin-Shapiro SL2 cocycle	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	0	1	1	0	7,8
+84	66	84 Sierpinski carpet inverse	none	none	none	1	0	0	0	0	7,8
+85	67	85 Gaussian rotated ternary IFS	none	none	none	1	0	0	0	0	7,8
+86	68	86 Rudin-Shapiro driven cubic	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+87	69	87 Mobius-driven mixed Julia	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+88	70	88 Dyadic-valuation Julia	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+89	71	89 Burning Ship parameter	none	none	none	1	0	0	0	0	7,8
+90	72	90 Exponential Julia	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+91	73	91 Trigonometric Newton	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	0	1	1	0	7,8
+92	74	92 Chebyshev quotient	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+93	75	93 Rational-function Newton	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	0	1	1	0	7,8
+94	76	94 Coupled two-variable Newton	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+95	77	95 Four-node diffusive lattice	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+96	78	96 Binary orbit fingerprint	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	0	1	1	0	7,8
+97	79	97 Multiplicative resonance	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+98	80	98 Hyperbolic-addition coupling	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+99	81	99 Jacobi logdet force	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+100	82	100 Cayley quadratic CP1	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+101	83	101 Decimation pole	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+102	84	102 Gram Aberth four roots	0,1	initial_root_configuration_offset	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+103	85	103 SL2 square renormalization	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+104	86	104 Forbidden-adjacent ternary dust	none	none	none	1	0	0	0	0	7,8
+105	87	105 Paperfolding quadratic forcing	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+106	88	106 Stern feedback quadratic	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+107	89	107 Prime-word switching	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+108	90	108 Complex Farey map	none	none	none	1	0	0	0	0	7,8
+109	91	109 Triple-Pole Quadrupole	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+110	92	110 Antiholomorphic Pole Pair	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+111	93	111 Cubic Critical Newton	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	0	1	1	0	7,8
+112	94	112 Second-Difference Memory	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+113	95	113 Golden-Rotation Forcing	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+114	96	114 Conjugate Multiplicative Coupling	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+115	97	115 Alternating Logistic Quadratic	0,1	complex_logistic_multiplier	real=[0,4];imag=[-2,2]	1	1	1	1	1	7,8
+116	98	116 Quartic Critical Parameter	0,1	initial_orbit_seed	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+117	99	117 Entire Sine-Square Feedback	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+118	100	118 Quadratic Composition Feedback	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+119	101	119 Quaternion Slice	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+120	102	120 Anti-Phoenix	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+121	103	121 Lambert Newton	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+122	104	122 Quartic Halley	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+123	105	123 Bounded Fold Julia	0,1	complex_map_coefficient_or_operator_parameter	real=[-2,2];imag=[-2,2]	1	1	1	1	1	7,8
+124	106	124 Vicsek Inverse	none	none	none	1	0	0	0	0	7,8

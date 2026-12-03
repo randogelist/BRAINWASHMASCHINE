@@ -1,0 +1,6 @@
+FRAKTALFAKTUR_RENDERER 1
+id qft_qg_bloch_geodesic_acceleration
+title 476 / QFT-QG / Bloch geodesic acceleration
+description Second finite difference of Jacobian-channel Bloch coherence along accepted time steps; discrete quantum-geometry wave diagnostic
+family qft_phaseflow
+generation 35

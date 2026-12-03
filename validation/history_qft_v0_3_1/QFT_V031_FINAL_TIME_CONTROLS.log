@@ -1,0 +1,13 @@
+SCOPE=final 92-check time suite; full QFT native-default stage separately PASS259
+SOURCE_SHA256=6d06e6bf040f2f3fef28530528c0aeae7588ea43561b787e48afa4286f49bca1 src/qft_phase.hpp
+SOURCE_SHA256=f416500695de3c26cc4ee5a57c3cdd7e1afa3b5ece3d75555579960bb29adf5f tests/qft_time_tests.hpp
+
+VARIANT=generic
+FLAGS=-std=c++17 -O3 -pthread
+QFT_TIME_TEST=PASS CHECKS=92
+PROCESS_EXIT=0
+
+VARIANT=native_off
+FLAGS=-std=c++17 -O3 -march=native -mtune=native -ffp-contract=off -pthread
+QFT_TIME_TEST=PASS CHECKS=92
+PROCESS_EXIT=0

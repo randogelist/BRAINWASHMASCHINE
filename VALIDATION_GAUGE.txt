@@ -1,0 +1,19 @@
+VALIDATION -- GAUGE ACTION OPTICS + 48 FRACTALS
+
+Portable C++17 integrated checks under GCC UBSan: 3347 PASS, including 55
+new gauge checks. All 220 inherited extra-driver image hashes matched the
+prior 238-entry package on tested grids. Generic serial/four-thread parity
+passed 228/228 extra drivers; actual gauge default-view parity passed 8/8.
+
+Independent gauge checks: 115 PASS, covering normalization and raw scaling,
+exact amplitude support and weights, direct enumeration of D_N-D_N versus
+the hexagon, interval branch/gap behavior and the finite polar seam. Depth,
+preset and invalid-boundary saved-view checks: 72 PASS. All eight defaults
+were nonconstant at 20x12 and 64x48, with no cutoff samples in those grids.
+These are numerical checks, not proofs of aesthetic uniqueness or physical
+NSE fractal identification. Near/far/small macro simulation: PASS.
+
+Native Windows compiler, GUI and Direct3D execution were unavailable in this
+environment; run.cmd compiles and runs its native self-tests on the target
+computer. New modes use CPU parallelism and progressive preview. The B-tier
+source is included unchanged; no Lean run or new axiom audit was performed.

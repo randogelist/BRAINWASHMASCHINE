@@ -1,0 +1,43 @@
+PACKAGE=FRAKTALFAKTUR_QFT_STRUCTURE_NATIVE_v0_3_2
+DATE=2026-11-13
+VALIDATION_STATUS=STATIC_REVIEW_ONLY
+LOCAL_CPP_COMPILE=NOT_EXECUTED
+LOCAL_CPP_TESTS=NOT_EXECUTED
+WINDOWS_CROSS_COMPILE=NOT_EXECUTED
+NATIVE_WINDOWS_COMPILE=NOT_EXECUTED
+NATIVE_WINDOWS_RUNTIME=NOT_EXECUTED
+D3D_HLSL_RUNTIME=NOT_EXECUTED
+LEAN=NOT_EXECUTED;not applicable
+NEW_PASS_CLAIM=NONE
+
+IMPLEMENTATION_SCOPE:
+QFT_TIMELINE=bounded full-resolution RAM frame cache in the existing main runner
+FRAME_JOBS=one immutable existing-worker job at a time
+CPU=existing parallel row renderer
+GPU=existing admitted compute backend;CPU restart after backend fallback
+OUTPUT_POLICY=exact-time pause,scrub,BMP,HQ and metadata
+MODEL_MATHEMATICS=existing rational-kick and memory equations retained
+LEGACY_AUDIO_CIRCLE_CACHE=separate lifecycle
+
+PREPARED_REGRESSION_COVERAGE:
+SOURCE=tests/qft_prerender_tests.hpp
+ENTRY=--qft-self-test
+EXECUTION=NOT_EXECUTED
+COVERAGE_TARGETS=time-grid endpoints,nearest index,semantic cache key,rate independence,exact-output eligibility
+
+EXTERNAL_NATIVE_GATES:
+run.cmd -> build.cmd on absent or mismatched version/content/executable receipt
+build.cmd -> --self-test
+build.cmd -> --qft-self-test including prepared prerender regressions
+build.cmd -> --gpu-self-test
+build.cmd -> --qft-gpu-self-test
+PUBLICATION=temporary executable and matching tracked-input receipt;existing failure/fallback rules retained
+SOURCE_CACHE=src and tests included in existing SHA256 key
+GUI_VALIDATION=prerender/cancel/clear,play/pause/scrub,rate changes,resize/edit invalidation,exports
+GUI_VALIDATION_EXECUTION=NOT_EXECUTED
+
+HISTORICAL_EVIDENCE:
+DIRECTORY=validation/history_qft_v0_3_1/
+SCOPE=unmodified record contents from the earlier v0.3.1 package
+APPLIES_TO_CURRENT_CHANGED_SOURCES=NO
+NO_AUTOMATIC_PROMOTION=historical PASS records do not establish current compilation or runtime success

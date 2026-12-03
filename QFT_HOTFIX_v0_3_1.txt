@@ -1,0 +1,40 @@
+HOTFIX=QFT_NATIVE_ARITHMETIC_v0_3_1
+BASE=FRAKTALFAKTUR_QFT_STRUCTURE_NATIVE_v0_3_0
+
+REPORTED_FAILURE:
+QFT_MAIN_TEST=PASS;CHECKS95 on native Windows
+QFT_TIME_FAIL=integer_matched_legacy_parity;twice
+QFT_TIME_FAIL=exact_grid_boundary;three times
+QFT_TIME_TEST=FAIL;CHECKS76
+BUILD_GATE=correctly refused launch
+
+REPRODUCTION:
+Compiler optimization enabled by -O3 -march=native may contract multiply/subtract into FMA.
+t=round_binary64(k*dt) is a represented grid boundary.
+The expression t-k*dt may become fma(-k,dt,t), retaining the product-rounding residual.
+At dt=.1 and k in {3,6,7}, a positive residual creates one unintended partial kick.
+At rho=0, every positive partial duration replaces echo memory; the effect need not be tiny.
+Separate static/time memory expressions may contract differently, producing a one-ULP mismatch.
+Finite-difference tangent calculations may amplify that discrepancy.
+Generic builds passed; native optimized execution reproduced the failure.
+
+CORRECTION:
+Represented grid products are materialized as binary64 before comparison/subtraction.
+Exact boundary => zero remainder; adjacent representable times retain their ordering.
+Static/time/tangent/historical-reference paths use one echo-memory update with explicitly rounded weighted products.
+REFERENCE_PARITY=retained historical PhaseEvolution uses the same primitive as phaseStep
+Rational kick equations,nominal memory law,continuous memory law and time normalization retained.
+No epsilon snapping,no skipped tests,no enlarged tolerances.
+No global compiler-optimization change.
+Original441 renderer arithmetic untouched.
+
+COMPATIBILITY:
+Same5 QFT fields;no particles or trajectories.
+Same time controls and .view20 schema;version19 migration retained.
+Floating-point QFT results may change at rounding-sensitive labels;update equations unchanged.
+Native main test count95 includes6 Windows renderer checks absent from portable count89.
+New package/version receipt requires a fresh native build and all startup checks.
+
+HISTORICAL_EVIDENCE=validation/history_qft_v0_3_1/QFT_VALIDATION.txt;validation/history_qft_v0_3_1/QFT_V031_*
+NATIVE_WINDOWS_GUI_AND_D3D_RUNTIME=requires external execution
+SCOPE=engineering correction;no formal theorem claim

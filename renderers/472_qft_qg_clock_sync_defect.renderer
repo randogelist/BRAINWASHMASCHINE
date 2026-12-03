@@ -1,0 +1,6 @@
+FRAKTALFAKTUR_RENDERER 1
+id qft_qg_clock_sync_defect
+title 472 / QFT-QG / GR-QM clock defect
+description Exact two-phase graph defect between Jacobian spin-2 phase and squared step-direction phase; finite synchronized-clock diagnostic
+family qft_phaseflow
+generation 31

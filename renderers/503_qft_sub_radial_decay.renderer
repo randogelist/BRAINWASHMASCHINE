@@ -1,0 +1,6 @@
+FRAKTALFAKTUR_RENDERER 1
+id qft_sub_radial_decay
+title 504 / QFT-SUB II / Radial orbit decay
+description Time-evolved accepted-step finite-map diagnostic; no global PDE regularity or QM-GR theorem
+family qft_phaseflow
+generation 63

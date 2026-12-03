@@ -1,0 +1,31 @@
+PACKAGE=FRAKTALFAKTUR_QFT_STRUCTURE_NATIVE_v0_3_23
+CHECK=QFT_UI_BANK_HELPERS
+21:constexpr int UiBankSize=5;
+25:inline int uiBankBase(int generation) {
+27:    return ((g-1)/UiBankSize)*UiBankSize;
+29:inline int uiGenerationForSlot(int currentGeneration,int slot) {
+30:    const int base=uiBankBase(currentGeneration);
+31:    return std::clamp(base+std::clamp(slot,0,UiBankSize-1)+1,1,FieldCount);
+33:inline int uiNextGeneration(int currentGeneration) {
+34:    const int g=uiClampGeneration(currentGeneration),base=uiBankBase(g);
+35:    const int bankCount=std::min(UiBankSize,FieldCount-base);
+CHECK=QFT_UI_ROUTING
+4513:        const int qftViewBase=qftmain::uiBankBase(state.generation);
+4515:            const int generation=qftViewBase+i+1;
+4549:            qftChangeView(qftmain::uiGenerationForSlot(state.generation,i));return;
+4566:        if(k=='V'||k=='P'){qftChangeView(qftmain::uiNextGeneration(state.generation));return;}
+CHECK=AUDIO_CACHE_RENDERER_IDENTITY_GUARDS
+1007:    static bool sameRendererIdentity(const State& a,const State& b) {
+2399:        if(inCatalogue || !sameRendererIdentity(state,audioCacheBase)) {
+2400:            audioCacheClear(false);notice("Audio cache cancelled: renderer selection changed.");return;
+2435:            if(inCatalogue || !sameRendererIdentity(state,audioCacheBase))return false;
+2587:        if(inCatalogue || !sameRendererIdentity(state,audioCacheBase)) {
+2588:            audioCacheClear(false);notice("Audio cache cleared: renderer selection changed.");return;
+2592:        if(!next || index>=audioCacheVisuals.size() || !sameRendererIdentity(next->state,audioCacheBase)) {
+CHECK=HISTORICAL_QFT_FIVE_FALLBACK_ABSENT
+RESULT=PASS
+CHECK=PORTABLE_QFT_AGGREGATE
+QFT_SELF_TEST=PASS
+CHECK=WORKFLOW
+WORKFLOW_CHECK=PASS LEGACY=326 RELEASE=441 ACTUAL=456 MODE=allow-append
+RESULT=PASS

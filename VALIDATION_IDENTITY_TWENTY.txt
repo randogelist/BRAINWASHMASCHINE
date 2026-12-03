@@ -1,0 +1,45 @@
+IDENTITY TWENTY 296 -- INDEPENDENT PORTABLE VALIDATION
+
+Environment: Linux GCC C++17. No native Windows compiler or Windows SDK,
+Win32 GUI, physical GPU/D3D runtime, actual audio capture or playback was
+available. These checks establish no target-device behavior or speedup.
+
+The baseline was independently extracted from the exact prior released
+FRAKTALFAKTUR_CROSS_TEN_276_v1_0_0.zip, not an editable scratch directory.
+
+- Full portable math/renderer harness compiled and executed in an isolated
+  TMPDIR; actual process exit 0. The complete log was searched for
+  SELF_TEST_FAIL, =FAIL, STATUS=FAIL, FAILURES=[1-9], and ERROR: no matches.
+  EXTRA_INTEGRATION_TEST=PASS CHECKS=3505, CPU_PARITY PASS for all 278 extra
+  drivers. New ID20_A_TEST=PASS CHECKS=35 and ID20_B_TEST=PASS CHECKS=41.
+  The integration harness explicitly asserts finite non-cutoff field output
+  for each of the twenty new candidates, avoiding vacuous cutoff parity.
+- The same full portable harness compiled with simulated empty Windows-style
+  -Dnear= -Dfar= macros and ran in a separate TMPDIR, exit 0 with the same
+  3505 integration, 35 and 41 new checks, all 278 CPU parity results PASS,
+  and no failure markers. This is not compilation against Windows headers.
+- Default-scene sampled hashes for all 276 prior catalogue entries match the
+  extracted baseline. Each hash covers 12x8 pixels at 12 iterations: this is
+  a regression sample, not full-image/all-parameters equivalence.
+- Catalogue: 296 entries, 296 unique IDs, 20 added at slots 277-296. 540
+  write/read roundtrips covered all 20 candidates with parameter extremes and
+  defaults; scene-prepared and standalone evaluation matched in each case.
+- Independent long-double direct-series resonance comparison: 964 cases for
+  periods m=3..6 and kappa in [0.1,2.5] passed; maximum root residual
+  5.73e-17 and maximum coupling discrepancy 5.33e-15. gamma_4(.5) agrees
+  with 1.5101007865. This is floating-point numerical testing, not certification.
+- Separate support harness, process exit 0: audio frame cache 48, circle cache
+  33, circle motion 38, GPU cache planner 19, batch queue 8, slider circle 15,
+  output quality 29, performance settings 48 and GPU source generator 14: PASS.
+  This checks portable logic and does not execute audio capture, Win32 or GPU.
+- Independent finite visual/control sampling at 60x40 pixels, 100 iterations:
+  all twenty outputs finite, 179-970 distinct packed colors per candidate;
+  each of the three exposed controls changed at least 2211/2400 sample pixels.
+  This is not proof of fractality or assessment of user preference.
+- 10,000 deterministic randomized candidate/scene/pixel samples under UBSan
+  plus float-divide-by-zero instrumentation: PASS, zero numerical cutoffs.
+
+The first ten additions are finite-time diagnostics of the equal-kick map;
+the remaining ten are constructed heat-channel/correlation transport maps.
+Periods, recurrence, stability and visual fractality are not certified by
+finite pixel computations. The maps are not full NSE trajectories or proofs.

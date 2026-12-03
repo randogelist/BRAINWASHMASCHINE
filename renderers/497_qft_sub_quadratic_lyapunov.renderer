@@ -1,0 +1,6 @@
+FRAKTALFAKTUR_RENDERER 1
+id qft_sub_quadratic_lyapunov
+title 498 / QFT-SUB II / Quadratic Lyapunov P2
+description Time-evolved accepted-step finite-map diagnostic; no global PDE regularity or QM-GR theorem
+family qft_phaseflow
+generation 57

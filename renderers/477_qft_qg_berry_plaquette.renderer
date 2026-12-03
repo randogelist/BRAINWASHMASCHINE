@@ -1,0 +1,6 @@
+FRAKTALFAKTUR_RENDERER 1
+id qft_qg_berry_plaquette
+title 477 / QFT-QG / Berry plaquette holonomy
+description Four-point spatial CP1 loop holonomy at a frozen QFT timestamp; finite-map algebra, no physical GR/QM identity
+family qft_phaseflow
+generation 36

@@ -1,0 +1,333 @@
+v1.1.0: BROAD THIRTY / A_DAGGER EVANS
+- Directly amend FRAKTALFAKTUR_BROAD_TWENTY_316_v1_0_0.
+- Preserve all 316 prior catalogue entries and the complete native Windows
+  Direct3D/parallel-CPU runner architecture.
+- Append catalogue entries 317-326 as ten A_DAGGER / Evans / C2-pitchfork /
+  cusp normal-form visualizers.
+- Extend broad_count from 20 to 30, extra driver_count from 298 to 308, and
+  total catalogue size from 316 to 326.
+- Expose gamma.real, gamma.imag, lambda scan in [0,1/2], and Critical lambda*
+  in [0,1/2] through the inherited controls.
+- Add direct evaluator tests, full inherited integration tests, CPU parity
+  hashes, per-entry benchmark rows, preview montage and source manifest.
+- Preserve the original runner, build cache, presets, saved views, audio,
+  circle controls, progressive renderer and GPU-resident frame cache.
+- No certified NSE Evans zero, kernel or branching theorem is claimed.
+- Native Windows/Direct3D target execution remains for run.cmd on the target PC.
+
+v1.8.6: QQRH Hilbert development
+- Preserve all 29 earlier entries and their equations.
+- Add projective metric, overlap-kernel Newton, and kernel feedback entries.
+- Add right-click Hilbert inspector with metric, angle and coefficient weights.
+- Add radius/close-up/Julia presets with matching button labels.
+- Preserve native engine, zoom, worker scheduling, view and BMP export.
+- Expand portable mathematical checks and native on-device checks.
+See VALIDATION_1_8_6.txt for the precise verified/unverified boundary.
+FRAKTALFAKTUR_RH_LAB_GPU_v1_8_0 - PATCH NOTES
+BASE: FRAKTALFAKTUR_RH_LAB_GPU_v1_7_2 (same native window, keys, CPU scheduler,
+      Direct3D 11 GPU renderer, precision repair and 13 existing RH candidates).
+
+1. APPENDED FIVE INDEPENDENT MATHEMATICAL DRIVERS (indices 13..17;
+   user-facing generations 14..18): spectral echo determinant, Laguerre
+   differential determinant, dyadic holonomy, antipodal Wronskian,
+   projective Schwarzian numerator. Preserved 1-13 and all 12 carriers.
+2. CPU: rh_candidates.hpp now includes boundedThetaJets, shared M^N
+   normalization, and five Newton F/F' models. No denominator epsilon.
+3. GPU: rh_lab_shader.hpp includes HLSL boundedThetaJets, analytic F/F',
+   conservative cancellation guards, CPU-repair sentinel on uncertainty.
+   rh_gpu_data.hpp stores R in unused float texel [94,15] without changing
+   the preexisting 160-byte constant-buffer ABI or curvature metadata.
+   Existing cached coefficient/radius keys already cover shift updates.
+4. CATALOGUE: 18 rows; initial highlighted driver is #14. Direct renderer
+   selectors use the five registry identifiers. Existing UI and save/load.
+5. SELF-TEST: new_structure_tests.hpp has independent exact-polynomial
+   checks; new_structure_gpu_tests.hpp verifies hardware parity, cache,
+   charts, Cayley/Tricorn and raw GPU participation on the target PC.
+6. Root run.cmd/build.cmd versioned 1.8.0; engine_probe.hpp label updated.
+7. README.txt, NEW_STRUCTURES.txt, VALIDATION.txt refreshed; previous
+   RH_BRANCH_MAPS.txt, FINDINGS.txt, PERFORMANCE.txt retained as 1.7.2
+   historical context. MANIFEST.sha256 recreated for packaged sources.
+
+Actual Windows/Mingw compilation, Direct3D shader compilation and GPU/CPU
+image parity still await the user's computer. Linux-only C++ algebra tests
+and portable C++ image generation were run during preparation.
+
+V0_3_5_TWO_MINUTE_QFT_TIME: cursor 0..120 field seconds; native phaseTimePlan extends duration independently of static N. Pre-render/playback and their cache semantics retained. No local native build performed.
+
+V0_3_14_LOCAL_24_AUDIO=24 spatial voices in existing native audio thread; fifth Sound FX tab.
+TIMELINE_AND_PRERENDER=UNCHANGED; OUTPUT_GAIN_AND_SAMPLE=UNCHANGED.
+
+V0_3_15_PRECISION_144_AUDIO: six-page Sound FX panel adds 144 subcell
+visual-motion detectors, directional motion-pitch and stereo mapping,
+and rising transient sharpness to the existing 24 native audio voices.
+All four new modifiers set to zero preserve the v0.3.14 note mapping.
+QFT data, rendering, pre-rendered timelines, GPU/CPU work, and visual
+output are not changed. Windows native execution deferred to run.cmd.
+
+
+v0.3.18 QFT FIVE NEW (447–451)
+- Append five finite-orbit QFT diagnostic fractals: winding, memory torque,
+  kick interference, four-kick recurrence, and finite path action.
+- Retain preexisting 446 catalogue entries unchanged and preserve 442–446.
+- Reuse paired adaptive/echo dynamics, QFT 120-second time cursor, zoom,
+  visual sonification, FX controls, cached prerender and export paths.
+- Add CPU-double diagnostic evaluator with a 4-sample local recurrence ring;
+  no global trajectories, no alternate mathematical update, no new GPU shaders.
+- Direct3D path for old five remains unchanged; new five use CPU precision.
+- Extend main and standalone catalogue names and regression checks.
+- External Windows native compilation required for final validation.
+
+
+v0.3.19 QFT FIVE CROSS-COMPILER SELF-TEST REPAIR
+- Fix zero-displacement winding: atan2(conj(r)*r) could produce a tiny
+  nonzero angle on GCC/MinGW despite exact stationary dynamics.
+- Compare the duplicated QFT timed diagnostic and native portrait orbit
+  with a tight 32-ulp binary64 tolerance instead of context-dependent
+  bitwise equality; accepted steps and observable counts remain exact.
+- Add additional nonaxis-aligned stationary seeds for both QFT modes.
+- Preserve five QFT formulas, all prior renderers, GPU admission, audio,
+  prereender and the 120-second time horizon.
+- Native Windows validation is still performed by run.cmd.
+
+
+v0.3.20 QFT-GR FIVE (452–456)
+- Append five paired Adaptive/Echo fields derived from the exact analytic
+  Wirtinger differential of the existing finite QFT rational kick.
+- Encode the anti-holomorphic derivative as a bounded complex spin-2 shear,
+  then expose shear, tidal-energy, radial-frame, memory-frame, and successive
+  polarization-coherence diagnostics.
+- Preserve all prior map updates, 120-second cursor, timeline prerender,
+  visual sonification, export, Max/Responsive profile, and entries 1–451.
+- Use CPU binary64 for the five new diagnostics; no new D3D11 shader path.
+- Add derivative finite-difference parity, static/fractional endpoint parity,
+  zero-kick, boundedness, identity, pane, overlay, and descriptor tests.
+- Portable C++17 QFT aggregate, classic integration, and workflow catalogue
+  gates pass. Native Windows compile and D3D11 execution remain for run.cmd.
+- Interpretation is structural and visual only: no Einstein-equation solution,
+  physical graviton prediction, or quantum-gravity equivalence is claimed.
+
+
+v0.3.21 WINDOWS HEADER MACRO HOTFIX
+- Rename the qft_gravity_tests local complex-comparison lambda from `near`
+  to `closeComplex`. Some MinGW/Windows header configurations define
+  `near` as a legacy memory-model macro before this test header is parsed.
+- No renderer, QFT map, catalogue identity, sound path, prerender path,
+  visual output, numerical tolerance, or mathematical test condition changes.
+- The native build and complete bundled self-test remain gated by run.cmd.
+
+
+v0.3.22 QFT VISUAL PARAMETER PAGE
+- Add six persisted QFT-only visual controls: hue cycles, hue rotation,
+  saturation, value gamma, black point, and white point.
+- Toggle the page with the Visual params button or G; the original dynamics
+  controls remain unchanged on the Dynamics params page.
+- Apply grading after the finite QFT field has rendered and before cache
+  admission. Divider and diagnostic overlays retain their native colors.
+- Neutral defaults return the historical pixel bytes without conversion.
+- Include all six values in QFT background and timeline-prerender identities.
+- Write FRAKTALFAKTUR_VIEW 21 / schema revision 3; version 19 and 20 views
+  migrate with neutral grading.
+- Portable complete QFT aggregate passes. Native Windows compile, bundled
+  tests, D3D11 admission, and runtime remain gated by run.cmd.
+
+
+v0.3.23 RENDERER-SELECTION STABILITY
+- Partition the 15 QFT catalogue entries into three five-field UI banks:
+  442--446, 447--451, and 452--456.
+- Field buttons and V/P now stay inside the bank of the renderer that was
+  explicitly opened; newer QFT and QFT-GR entries cannot snap to 442--446.
+- Add a family/generation identity guard before audio-cache scheduling or
+  playback restores State, preventing stale cached frames from replacing the
+  currently selected renderer.
+- Preserve all renderer descriptors, equations, defaults, visual output,
+  QFT time/prerender semantics, sound mapping, and catalogue count.
+- Portable QFT aggregate passes; native Windows compile/runtime remains gated
+  by run.cmd.
+
+
+v0.3.24 QFT FINITE-KICK PARAMETER PAGE
+- Add a third QFT control page with drive phase, independent linear/quadratic/pole
+  gains, step relaxation, and increment phase.
+- Preserve the historical rational kick through an explicit neutral arithmetic
+  branch; all defaults and prior view files retain the v0.3.23 field output.
+- Extend the QFT-GR Wirtinger differential to the shaped map exactly.
+- Keep the validated D3D11 path for neutral settings; route non-neutral shaping
+  to the complete CPU binary64 renderer rather than approximating the new law.
+- Include all six values in background and timeline cache identities, export
+  metadata, presets, visual-sound slider targeting, and stale-frame rejection.
+- Write FRAKTALFAKTUR_VIEW 22 / math revision 3 / schema revision 4; versions
+  19--21 migrate with neutral shaping.
+- Portable aggregate and optimized core tests pass. Native Windows compilation,
+  bundled startup tests, and D3D11 runtime remain gated by run.cmd.
+
+
+v0.3.25 QFT INITIAL-DOMAIN PARAMETER PAGE
+- Add a fourth QFT control page with domain rotation, scale, aspect, shear,
+  radial power, and radius-dependent angular twist.
+- Apply the transform to the initial pixel coordinate around the QFT anchor;
+  the existing finite kick, time, memory, observables, and overlays then operate
+  on the transformed initial state.
+- Preserve the historical coordinate exactly through an explicit neutral branch
+  {0,1,1,0,1,0}; all default static and timed pixel hashes match v0.3.24.
+- Keep the validated D3D11 path for neutral settings; route non-neutral domain
+  shaping to the complete CPU binary64 renderer.
+- Include all six values in background and timeline cache identities, export
+  metadata, presets, visual-sound slider targeting, and stale-frame rejection.
+- Write FRAKTALFAKTUR_VIEW 23 / math revision 4 / schema revision 5; versions
+  19--22 migrate with neutral domain shaping.
+- Portable C++17 aggregate and 30 neutral pixel-parity fixtures pass. Native
+  Windows compilation, bundled startup tests, and D3D11 runtime remain gated
+  by run.cmd.
+
+
+v0.3.26 QFT OPERATOR-CHANNEL PARAMETER PAGE
+- Add a fifth QFT control page with independent complex constant-source,
+  holomorphic cubic z^3, and anti-holomorphic conjugate channels.
+- Expose gain and phase for each channel through slider IDs 30--35 while
+  retaining time and playback controls on every parameter page.
+- Add eta*(S+C*z^3+A*conj(z)) to the finite quotient numerator only when a
+  channel gain is nonzero; all zero-gain defaults retain the exact historical
+  arithmetic branch and pixel bytes.
+- Extend the QFT-GR Wirtinger differential exactly with 3*C*z^2 in d/dz and
+  A in d/dconj(z).
+- Route nonzero channels to the complete CPU binary64 renderer; zero gains
+  retain the existing D3D11 admission path.
+- Include all six values in background/timeline cache identities, export
+  metadata, presets, view persistence, visual-sound targeting, and stale-frame
+  rejection.
+- Write FRAKTALFAKTUR_VIEW 24 / math revision 5 / schema revision 6; versions
+  19--23 migrate with zero gains and phases.
+- GCC and Clang portable QFT aggregates pass. Neutral v0.3.25 parity passes
+  for 45/45 static and timed view hashes. Native Windows compilation, bundled
+  startup tests, and D3D11 runtime remain gated by run.cmd.
+
+v0.3.27 TEN DERIVED QFT-GR PULLBACK FIELDS (457–466)
+- Derive the exact real pullback metric G=J^T J from the existing finite-map
+  Wirtinger differential dF(v)=p*v+s*conj(v), without changing the QFT kick.
+- Normalize h=(G-I)/(1+|p|^2+|s|^2), exposing its trace, spin-2 STF,
+  oriented-area, and planar Fierz-Pauli quadratic components.
+- Add discrete TT/helicity transport, wave-residual, memory-geometry, and
+  finite eight-factor BKQR q-dressing diagnostics over accepted map steps.
+- Append family-26 generations 16--25 and catalogue entries 457--466 in two
+  additional five-field UI banks; preserve renderer selection locality.
+- Keep all new fields on CPU binary64 and reuse the existing two-minute cursor,
+  QFT prerender/playback, visual sonification, export, and render profiles.
+- Write FRAKTALFAKTUR_VIEW 25 / math revision 6 / schema revision 6; retain
+  strict readers for versions 19--24.
+- GCC and Clang portable QFT aggregates pass; algebra suite passes 58 checks;
+  workflow catalogue gate reports 466 entries; prior generations 1--15 match
+  v0.3.26 for 30/30 exact static/timed pixel hashes.
+- Native Windows compilation, bundled startup tests, and D3D11 runtime remain
+  gated by run.cmd. These are finite-map visual diagnostics, not a physical
+  graviton, Einstein-equation solution, or quantum-gravity claim.
+
+
+v0.3.28 FULL-SYSTEM CPU/GPU UTILIZATION
+- Add processor-group-aware active logical-processor discovery and expand the
+  bounded worker ceiling from 64 to 256.
+- Let Max use the complete automatic CPU budget across generic, QFT, quantum,
+  spherical, spin, BKQR, and RH precision-repair paths where work is independent.
+- Retain the historical eight-worker QFT trajectory policy in Responsive; use
+  every useful 128-particle chunk in Max.
+- Raise Max to ABOVE_NORMAL process/thread policy and distribute persistent
+  helpers with Windows ideal-processor hints, without hard affinity or REALTIME.
+- Increase generic Max D3D11 dispatch strips from 16 to 128 rows and avoid
+  intermediate host flushes; shader arithmetic and precision gates are unchanged.
+- Prepare independent RH and QFT GPU admission stacks concurrently during Max
+  background initialization, preserving separate D3D11 device/context ownership.
+- Expand Max circular/audio prerender to at most 32 outer jobs and 256 MiB of
+  in-flight image storage while partitioning the same total inner CPU budget.
+- Package performance.cfg with Max and adaptive RH GPU scheduling enabled by
+  default; F9 remains the immediate Responsive fallback.
+- Portable C++17 profile/configuration/header checks pass. Native Windows build,
+  bundled mathematical tests, and D3D11 execution remain gated by run.cmd.
+
+v0.3.31 TEN TIME-EVOLVABLE QUANTUM-GEOMETRY FIELDS (467–476)
+- Cross-infer the exact finite-map observer algebra from the reduced GR/QM
+  proper-time phase clock, spin-2 TT/helicity structure, and CP1 projective
+  geometry without changing the underlying QFT map.
+- Normalize the local real-linear Jacobian dF(v)=p*v+s*conj(v) to a two-channel
+  state |psi_J>=(p,s)/sqrt(|p|^2+|s|^2).
+- Add Jacobian coherence and Bloch polar fields with the exact identity
+  |2*conj(p)*s/(|p|^2+|s|^2)|^2+Z_J^2=1.
+- Add successive-state Fubini-Study infidelity, normalized Pancharatnam links,
+  and the gauge-invariant three-state Bargmann product.
+- Add a spin-2 GR/QM clock comparison between the Jacobian coherence phase and
+  the squared finite-step direction, with D=|u_G-u_Q|^2/4,
+  V=|(1+u_G*conj(u_Q))/2|, and exact D+V^2=1.
+- Add bounded memory-coordinate CP1 fidelity and second finite differences of
+  the Jacobian Bloch coherence.
+- Register family-26 generations 26–35 as catalogue entries 467–476 and extend
+  the existing two-minute time cursor, prerender/playback, local sound, export,
+  and Max/Responsive execution paths without new state parameters.
+- Write FRAKTALFAKTUR_VIEW 26 / math revision 7 / schema revision 6; retain
+  strict readers for versions 19–25.
+- Portable GCC and Clang aggregate tests pass; quantum-geometry algebra suite
+  passes 73 checks; workflow catalogue gate reports 476 entries.
+- Native Windows compilation, bundled startup tests, and D3D11 runtime remain
+  gated by run.cmd. The fields are finite-map diagnostics, not an Einstein
+  solution, interacting QFT, quantized graviton, or physical QM-GR equivalence.
+
+
+v0.3.32 QUANTUM-GEOMETRY ZERO-KICK NUMERICAL FIX
+- Root cause: direct 1-|<psi,psi>|^2 subtraction can yield a positive
+  memory-fidelity defect (~4e-15 over 18 fixed steps) for identical CP^1
+  states on optimized native arithmetic. The Windows zero-kick test
+  consequently failed for both adaptive and echo modes.
+- Apply the exact normalized exterior-product (wedge) identity for
+  projective infidelity, avoiding catastrophic cancellation near fidelity 1.
+- When epsilon=0, preserve the analytically exact memory-identity value 0
+  against echo interpolation's representational roundoff; leave the
+  mathematical phase and memory updates unchanged.
+- Add three algebraic regression checks: self-infidelity exact zero,
+  wedge-vs-Fubini-Study comparison and near-identity sensitivity.
+- Preserve all 486 catalogue entries, CPU/GPU paths, sound, prerender,
+  playback, presets, physical parameter sliders, and source cache workflow.
+- Native Windows build and GPU self-tests remain delegated to run.cmd.
+
+v0.3.33 AUDIO OUTPUT CLEANUP (NO RENDERER CHANGES)
+ - Stereo 12-Hz DC rejection, de-click FIR, two-pole 8-kHz low-pass,
+   and smooth C1 high-level limiter AFTER existing Effects/Cuts processing.
+ - Six buffered waveOut blocks rather than four; audio worker priority
+   raised to highest; cooperative idle polling shortened to 1 ms.
+ - New portable sound-clean regression suite integrated into --self-test.
+ - Original catalogue, QFT time evolution, 120-second cursor, prerender,
+   FX controls and view-serialization format retained unchanged.
+ - Native Windows compilation, tests, hardware playback delegated to run.cmd.
+
+v0.3.34 / SUBCRITICAL TEN
+-------------------------
+- Added ten QFT finite-map subcriticality diagnostics at catalogue positions 487..496.
+- Family 26 generations 46..55. CPU binary64, existing time cursor/prerender/audio.
+- Exact incoming Echo-memory derivative included for weighted 4D small-gain.
+- Updated view serialization to 28/math 9; schema revision 6 unchanged.
+- All earlier fields 1..45 unchanged; no original phase-kick or GPU edits.
+- Added renderer descriptors, portable 167-check suite, algebraic B-tier note.
+- Native Windows build remains validated by run.cmd.
+
+
+v0.3.36 — QFT Subcritical II
+===========================
+ADDED=10 (display 497-506; QFT generation 56-65; family 26)
+NEW_VIEW=29 / mathematical revision 10 / schema 6
+ADDED_MODULE=src/qft_subcritical_next_ten.hpp
+TESTS=tests/qft_subcritical_next_tests.hpp
+RENDER=existing binary64 QFT pipeline; no changes to GPU admission
+NEW_DIAGNOSTICS=Schur, P2 Lyapunov, Perron Echo, two-step Echo,
+ Beltrami distortion, half-relaxation, finite secants, radial decay,
+ memory alignment, half-kick consistency
+UNCHANGED=all existing identities, audio, UI controls, time/prerender and caches
+NATIVE_COMPILER=external Windows run.cmd; portable C++ tests separate
+
+v0.3.36 — Windows QFT subcritical-II Schur eigenvalue fix
+--------------------------------------------------------
+ROOT_CAUSE: Trace^2 - 4*det subtracts rounded squares and can create a
+spurious positive discriminant for a nonnormal repeated eigenvalue. For
+p=0.6-i, s=i the real Jacobian is [[0.6,2],[0,0.6]], with exact spectral
+radius 0.6 and operator norm above 1. Numerically rounding of the older
+discriminant produced a false ~1e-8 eigenvalue split.
+FIX: Compute eigenvalue splitting as (|s|-|Im p|)(|s|+|Im p|), and evaluate
+complex-pair radius with hypot. Add exact defective-root regression and
+both sides of the real/complex transition. No changes to QFT evolution,
+map semantics, controls, sound, GPU, or prerendering.
+WINDOWS_NATIVE_SELF_TEST: pending user run.cmd.

@@ -1,0 +1,6 @@
+FRAKTALFAKTUR_RENDERER 1
+id qft_qg_retarded_spin2_resonance
+title 485 / QFT-QG / Retarded spin-2 resonance
+description Independent forced oscillator driven by finite QFT spin2 diagnostic; finite-map algebra, no physical GR/QM identity
+family qft_phaseflow
+generation 44

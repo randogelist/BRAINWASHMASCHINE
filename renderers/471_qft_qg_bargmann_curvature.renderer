@@ -1,0 +1,6 @@
+FRAKTALFAKTUR_RENDERER 1
+id qft_qg_bargmann_curvature
+title 471 / QFT-QG / Bargmann curvature
+description Gauge-invariant three-state Bargmann invariant with its nongeometric positive modulus removed; discrete CP1 curvature diagnostic
+family qft_phaseflow
+generation 30

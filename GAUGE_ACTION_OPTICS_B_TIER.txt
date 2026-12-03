@@ -1,0 +1,459 @@
+GAUGE_ACTION_OPTICS_B_TIER
+VERSION = 1.0.0
+MODE = B_TIER_DERIVATION
+STATUS = ! B_TIER
+SCOPE = explicit scalar action model, finite Fourier product, symbolic probability,
+        chosen similarity geometry, Hausdorff dimension.
+PHYSICAL_NSE_IDENTIFICATION = OPEN
+EXTERNAL_LEAN_COMPILATION = NONE
+THEOREM_LEVEL_AXIOM_AUDIT = NONE
+
+0. DEFINITIONS AND ROOT STATEMENT
+
+Alphabet D = {0,1,2}. Empty word = e. Word length = |sigma|.
+For sigma in D^n, sigma i denotes concatenation with i.
+
+A = (1,4,9), p = (p_0,p_1,p_2) = (1,4,9)/14.
+B > 0, beta = 1/4, q_sigma = product_{j=1}^n p_{sigma_j}, q_e = 1.
+M_sigma = B beta^n q_sigma.
+
+For N >= 0 and (x,y) in R^2/(2 pi Z)^2, define
+
+  Psi_N(x,y) = 14^(-N/2) product_{k=0}^{N-1}
+                 (1 + 2 exp(i 2^k x) + 3 exp(i 2^k y)),
+  I_N = |Psi_N|^2,
+  PsiRaw_N = sqrt(B) beta^(N/2) Psi_N.
+
+THEOREM GAUGE_ACTION_OPTICS.
+
+(a) Normalized sibling action weights are invariant under each common
+    positive matched gauge and common positive fixed-denominator gauge.
+(b) 4 sum_{i in D} M_{sigma i} = M_sigma,
+    sum_{|sigma|=n} M_sigma = B 4^(-n),
+    sum_{|sigma|=n} q_sigma^2 = 2^(-n).
+(c) Psi_N has exactly 3^N distinct Fourier frequencies. Its normalized
+    torus L^2 norm is one and max I_N = (18/7)^N.
+(d) The dyadically normalized amplitude-frequency supports converge in
+    Hausdorff distance to the right Sierpinski gasket K, with
+    dim_H K = log(3)/log(2).
+(e) The interval similarities with ratios p_i^2 and the translations below
+    have an attractor F satisfying 0 < H^(1/2)(F) < infinity and dim_H F = 1/2.
+(f) dim_H(F x F) = 1. Its specified polar image also has Hausdorff dimension 1.
+
+All statements refer to the definitions and hypotheses in this document.
+The proofs of (a)-(f) follow in Sections 1-7.
+
+1. SCALAR GAUGE REDUCTION
+
+ActionRel(w,d,a) := d a = w^2.
+For d > 0, a = w^2/d. For a sibling triplet require a_i > 0.
+Let Q_i = a_i/(a_0+a_1+a_2).
+
+Matched gauge, common lambda > 0
+
+  (w_i,d_i,a_i) -> (lambda w_i, lambda d_i, lambda a_i).
+
+Fixed-denominator gauge, common lambda > 0
+
+  (w_i,d_i,a_i) -> (lambda w_i, d_i, lambda^2 a_i).
+
+Proof of ActionRel preservation
+
+  (lambda d_i)(lambda a_i) = lambda^2 d_i a_i = (lambda w_i)^2,
+  d_i(lambda^2 a_i) = lambda^2 d_i a_i = (lambda w_i)^2.
+
+Proof of normalized-weight invariance
+
+  (lambda a_i)/sum_j(lambda a_j) = Q_i,
+  (lambda^2 a_i)/sum_j(lambda^2 a_j) = Q_i.
+
+The explicit realization d_i=1, w=(1,2,3), a=(1,4,9) gives Q=p.
+The independent rescaling a_i -> lambda_i a_i yields
+Q'_i = lambda_i a_i/sum_j(lambda_j a_j), which requires additional
+relations among lambda_i to equal Q_i. All invariance claims here use one
+common multiplier for the three siblings.
+
+The mass law in Section 2 is preserved under a common tree-wide action
+multiplier, with B multiplied by the same factor. Independently chosen
+node multipliers require parent-child compatibility to preserve that law.
+Sibling-ratio invariance alone imposes no such compatibility.
+
+2. CYLINDER MASS AND RAW-MASS DECAY
+
+All p_i > 0 and sum_i p_i = 1. Therefore
+
+  q_{sigma i} = q_sigma p_i,
+  sum_i q_{sigma i} = q_sigma,
+  sum_{|sigma|=n} q_sigma = 1.
+
+The last identity follows by induction from q_e=1. Consequently
+
+  sum_i M_{sigma i} = B beta^(n+1) q_sigma sum_i p_i
+                     = beta M_sigma = M_sigma/4,
+  sum_{|sigma|=n} M_sigma = B beta^n = B 4^(-n).
+
+Normalized cylinder masses remain q_sigma and define a probability measure
+on infinite addresses by the Bernoulli product measure with weights p.
+Every finite cylinder has strictly positive probability.
+
+Since
+
+  sum_i p_i^2 = (1+16+81)/196 = 1/2,
+
+factorization over the n digits gives
+
+  sum_{|sigma|=n} q_sigma^2 = (sum_i p_i^2)^n = 2^(-n),
+  sum_{|sigma|=n} M_sigma^2 = B^2 beta^(2n) 2^(-n)
+                           = B^2 32^(-n).
+
+The identity 2^(-n) concerns normalized cylinder masses q_sigma.
+The identities for M_sigma retain their explicit B and beta factors.
+
+3. EXACT FINITE OPTICAL PRODUCT
+
+For a nonnegative integer a, popcount(a) denotes the number of ones in
+its binary expansion. Let a AND b denote bitwise conjunction. Define
+
+  D_N = {(a,b) in Z^2 | 0 <= a,b < 2^N and a AND b = 0}.
+
+Expanding the N factors selects one of 1, 2 exp(i2^k x),
+3 exp(i2^k y) at each binary position k. The corresponding bit pair is
+(0,0), (1,0), or (0,1). Each position has exactly three choices.
+Binary uniqueness gives a bijection between choices and D_N, so
+
+  |D_N| = 3^N,
+  Psi_N(x,y) = sum_{(a,b) in D_N} c_N(a,b) exp(i(ax+by)),
+  c_N(a,b) = 2^popcount(a) 3^popcount(b)/14^(N/2) > 0.
+
+Thus D_N is the exact Fourier support of Psi_N. If sigma records the
+choices, c_N(a,b)^2 = q_sigma.
+
+Use normalized torus average
+
+  <h> = (2 pi)^(-2) integral_0^(2 pi) integral_0^(2 pi) h(x,y) dx dy.
+
+For integers m,n, <exp(i(mx+ny))> equals one when m=n=0 and zero
+otherwise. Expanding the finite square gives
+
+  <I_N> = sum_{(a,b) in D_N} c_N(a,b)^2
+        = 14^(-N) (1+4+9)^N = 1.
+
+The triangle inequality gives
+
+  |1+2 exp(i2^k x)+3 exp(i2^k y)| <= 6,
+  I_N(x,y) <= 36^N/14^N = (18/7)^N.
+
+At x=y=0 every factor is six, proving equality in the maximum.
+For N=0 the empty product is one and the same formulas hold.
+
+The finite intensity also has the exact real product
+
+  I_N(x,y) = 14^(-N) product_{k=0}^{N-1}
+    [14 + 4 cos(2^k x) + 6 cos(2^k y) + 12 cos(2^k(x-y))].
+
+Each factor follows by expanding the squared modulus. Consequently
+I_N is a nonnegative real-analytic trigonometric polynomial.
+
+Raw amplitude and raw intensity satisfy
+
+  <|PsiRaw_N|^2> = B beta^N = B 4^(-N),
+  max |PsiRaw_N|^2 = B beta^N (18/7)^N = B (9/14)^N.
+
+In particular the raw intensity converges uniformly to zero as N tends
+to infinity. The normalized intensity has mean one at every finite N.
+The Fourier-support limit below concerns the amplitude frequencies D_N.
+The intensity-frequency coefficients involve frequency differences.
+Their exact formula is
+
+  Fourier(I_N)(ell) = sum_{a,b in D_N, a-b=ell} c_N(a)c_N(b),
+
+where a,b denote frequency pairs in this formula. Positivity implies
+supp Fourier(I_N) = D_N-D_N.
+
+4. SPECTRAL SUPPORT LIMIT AND ITS DIMENSION
+
+Let e_0=(0,0), e_1=(1,0), e_2=(0,1), and define
+
+  T_i(z) = (z+e_i)/2,
+  K = {sum_{j=1}^infinity 2^(-j) e_{omega_j} | omega in D^{mathbb N}},
+  K_N = 2^(-N) D_N.
+
+The address space D^{mathbb N} consists of infinite sequences. D^n for
+finite n denotes words of length n.
+
+The series converges uniformly over all addresses. The infinite address
+space is compact, and its address map is continuous, so K is compact.
+Splitting off the first digit gives K = T_0(K) union T_1(K) union T_2(K).
+Every finite truncated address belongs to K by adding zero digits, hence
+K_N is a subset of K. Reversing a finite word identifies its truncated
+address with an element of 2^(-N)D_N. The remaining tail has Euclidean norm
+at most sum_{j>N}2^(-j) = 2^(-N). Thus
+
+  d_H(K_N,K) <= 2^(-N).
+
+Let Delta = {(x,y) | x>=0, y>=0, x+y<=1}. The images T_i(Delta)
+have disjoint interiors and meet only at boundary vertices. Their common
+contraction ratio is 1/2. The resulting set K is the right Sierpinski gasket.
+
+Set s = log(3)/log(2), so 3 (1/2)^s = 1.
+At level n the 3^n triangles T_sigma(Delta) cover K. Each has diameter
+sqrt(2) 2^(-n). Therefore their total s-cost is
+
+  3^n [sqrt(2) 2^(-n)]^s = [sqrt(2)]^s.
+
+Their mesh tends to zero, proving H^s(K) <= [sqrt(2)]^s under the
+Hausdorff-measure convention based on sums of diameter^s.
+
+For the lower bound, push forward the uniform Bernoulli measure on
+addresses, giving each length-n cylinder probability 3^(-n). Every such
+cylinder is contained in the dyadic square of side h=2^(-n) at its
+corresponding lattice address. These squares have distinct lattice addresses.
+
+Given 0<delta<1, choose n with h<=delta<2h. A subset U of R^2 with
+diameter delta lies in a rectangle of side lengths at most delta.
+That rectangle intersects at most four grid intervals along each axis,
+including boundary contacts, and therefore at most sixteen of the
+level-n squares. The inverse image of U in address space is contained
+in the union of the associated length-n cylinders. Hence
+
+  mu_K(U) <= 16 3^(-n) = 16 h^s <= 16 delta^s.
+
+For delta=0 the same conclusion follows by taking arbitrarily fine
+grid covers, which shows that singleton masses vanish. For any cover
+{U_j} of K with sufficiently small diameters,
+
+  1 <= sum_j mu_K(U_j) <= 16 sum_j diam(U_j)^s.
+
+Taking the infimum over covers and then the mesh limit gives
+H^s(K) >= 1/16. Thus 0<H^s(K)<infinity and dim_H K=s. The last
+implication follows by comparing diameter^t with diameter^s on covers
+of mesh delta and letting delta tend to zero, for t above and below s.
+
+The same address map pushes forward the Bernoulli measure with weights p.
+Its finite truncations have atoms of mass q_sigma at K_N. Uniform tail
+convergence implies weak convergence of these probability measures to
+the p-weighted measure on K. All p_i>0 imply that its support is K.
+Its support dimension is the dimension established above.
+
+5. EXACT INTERVAL IFS FROM ACTION WEIGHTS
+
+Define r_i=p_i^2. Explicitly
+
+  (r_0,r_1,r_2) = (1,16,81)/196,
+  r_min=1/196, r_max=81/196, sum_i r_i=1/2,
+  g=(1-sum_i r_i)/2=1/4.
+
+Define three similarities of [0,1]
+
+  S_0(x) = x/196,
+  S_1(x) = (16x+50)/196,
+  S_2(x) = (81x+115)/196.
+
+Their images are respectively
+
+  [0,1]/196, [50,66]/196, [115,196]/196.
+
+Both intervening gaps have length 49/196=1/4. The three image intervals
+are pairwise disjoint. Every S_i maps [0,1] into itself and has positive
+contraction ratio r_i<1.
+
+For a finite word sigma define S_sigma by composition and
+J_sigma=S_sigma([0,1]). Then
+
+  |J_sigma| = r_sigma = product_j r_{sigma_j} = q_sigma^2.
+
+Each infinite address defines nested compact intervals with diameters
+at most r_max^n, and therefore a unique point. Let F be the set of these
+points. Compactness of address space makes F compact. Splitting addresses
+at their first symbol gives F = union_i S_i(F). This characterization
+uniquely determines a nonempty compact set because every length-n
+cylinder has diameter at most r_max^n.
+
+The address map is injective because the first differing digits land in
+disjoint child intervals. Push forward the Bernoulli measure with weights p
+to a probability measure mu_F. Its cylinder masses satisfy exactly
+
+  mu_F(S_sigma(F)) = q_sigma = |J_sigma|^(1/2).
+
+Level-n cylinder intervals cover F, their mesh tends to zero, and
+
+  sum_{|sigma|=n} |J_sigma|^(1/2) = sum_{|sigma|=n} q_sigma = 1.
+
+Consequently H^(1/2)(F) <= 1.
+
+For 0<epsilon<1, stop every address at the first word sigma with
+r_sigma<=epsilon. Its immediate parent has length greater than epsilon,
+so r_min epsilon<r_sigma<=epsilon. The stopping words form a finite
+prefix-free set and their intervals are pairwise disjoint. Finiteness
+follows from the uniform bound r_max^n tending to zero.
+
+An interval I of length epsilon meets at most 2+1/r_min=198 stopping
+intervals. At most two can cross its endpoints, and the remaining
+intersecting intervals lie inside I and each has length greater than
+r_min epsilon. Each stopping cylinder has mass at most sqrt(epsilon).
+Thus
+
+  mu_F(I) <= 198 sqrt(epsilon).
+
+Singleton masses vanish since max_i p_i<1. Any subset of R of diameter
+epsilon is contained in an interval of that length. Therefore every
+sufficiently fine countable cover {U_j} of F satisfies
+
+  1 <= sum_j mu_F(U_j) <= 198 sum_j diam(U_j)^(1/2).
+
+Taking infima and mesh limits gives
+
+  1/198 <= H^(1/2)(F) <= 1,
+  dim_H F = 1/2.
+
+The ratios r_i=p_i^2 are an explicit geometric choice. More generally,
+for any chosen s in (0,1), ratios r_i=p_i^(1/s) satisfy sum_i r_i<1
+and sum_i r_i^s=1. Equal positive gaps then yield a strongly separated
+interval model with dimension s by the same covering argument.
+Gauge normalization determines p; the additional geometric rule determines s.
+
+6. PRODUCT AND POLAR GEOMETRY
+
+Let E=F x F and nu=mu_F x mu_F. For U subset R^2 of diameter delta,
+its coordinate projections lie in intervals I_x,I_y of length at most
+delta. For 0<delta<1,
+
+  nu(U) <= mu_F(I_x) mu_F(I_y) <= 198^2 delta.
+
+The covering argument from Section 5 gives H^1(E)>=198^(-2).
+
+For epsilon in (0,1), let W_epsilon be the stopping words of Section 5.
+Their cylinder probabilities sum to one and each is greater than
+sqrt(r_min epsilon). Hence
+
+  |W_epsilon| <= (r_min epsilon)^(-1/2).
+
+The products J_sigma x J_tau cover E, have diameter at most
+sqrt(2) epsilon, and number at most (r_min epsilon)^(-1). Their total
+one-dimensional covering cost is at most sqrt(2)/r_min. Therefore
+
+  0 < H^1(E) < infinity,
+  dim_H E = 1.
+
+Define the polar map
+
+  P(x,y) = (1/4+3x/4) (cos(2 pi y), sin(2 pi y)),
+  E_polar=P(E).
+
+P is Lipschitz on [0,1]^2 by its bounded derivatives, giving
+dim_H E_polar <= dim_H E = 1.
+On each strip y in [0,1/2] or y in [1/2,1], let
+r=1/4+3x/4 and r'=1/4+3x'/4. For two points in the same strip,
+
+  |P(x,y)-P(x',y')|^2
+    = (r-r')^2 + 4 r r' sin^2(pi(y-y'))
+    >= (9/16)(x-x')^2 + (y-y')^2
+    >= (9/16) [(x-x')^2+(y-y')^2].
+
+The first inequality uses r,r'>=1/4 and sin(pi t)>=2t for
+0<=t<=1/2, which follows from concavity of sine on [0,pi/2].
+Thus P is bi-Lipschitz on each strip, with inverse Lipschitz constant
+at most 4/3. The two corresponding subsets of E cover E. Hausdorff
+dimension of a finite union is the maximum of its component dimensions,
+so at least one subset has dimension one. Its image has dimension one.
+Consequently dim_H E_polar=1.
+
+The polar image can identify points at y=0 and y=1. The two-strip
+argument supplies the required dimension conclusion despite that seam.
+
+7. CONDITIONAL PHYSICAL IDENTIFICATION
+
+An identification with a physical three-branch process requires explicit
+data establishing the following predicates on the same physical objects.
+
+  H_action
+    Every sibling triple has positive ActionRel data with normalized
+    weights exactly p=(1,4,9)/14.
+
+  H_mass
+    Physical branch masses equal M_sigma=B 4^(-|sigma|) q_sigma.
+
+  H_optical
+    Physical coherent amplitudes at generation N equal the finite sum
+    with amplitudes sqrt(q_sigma) and phases determined by the binary
+    frequency addresses in Section 3.
+
+  H_spectral
+    The relevant spectral support uses exactly D_N and the normalization
+    2^(-N)D_N.
+
+  H_interval
+    Physical normalized cylinder cells equal S_sigma([0,1]) and their
+    persistent address points coincide with the construction of F.
+
+These predicates imply the corresponding identities and dimensions by
+substitution into Sections 1-6. H_interval and H_spectral specify two
+different geometric realizations of the same three-symbol address system.
+Their dimensions are respectively 1/2 and log(3)/log(2).
+
+FINITE_OPTICAL_INTENSITY = real-analytic function I_N on the torus.
+SPECTRAL_LIMIT_DIMENSION = log(3)/log(2) for the explicitly scaled D_N.
+INTERVAL_LIMIT_DIMENSION = 1/2 for the explicitly chosen S_i.
+PHYSICAL_SPATIAL_FRACTAL_IDENTIFICATION = OPEN
+PHYSICAL_NSE_REGULARITY_OR_BREAKDOWN_FROM_THIS_MODEL = OPEN
+
+8. INSPECTED PROJECT SOURCE CORRESPONDENCE
+
+ARCHIVE
+NSE_R3_FORCED_GP_DIAMOND_UNIFORM_ACTION_COST_v0_22_0.zip
+
+SOURCE_INSPECTION_STATUS = source statements and bodies inspected.
+NEW_EXTERNAL_COMPILER_OR_AXIOM_EVIDENCE = NONE.
+
+awpi_nse_gp_perspective_action_v0_11_2.v
+  ActionRel                         d A = w^2
+  GPPA01_MATCHED_GAUGE              (w,d,A) -> (lambda w,lambda d,lambda A)
+  GPPA02_SAME_DENOMINATOR_GAUGE     (w,d,A) -> (lambda w,d,lambda^2 A)
+
+awpi_nse_gp_three_leg_route_realization_v0_36_4.v
+  ThreeLegPhysicalRoute
+    source class, nonnegative outgoing capacity, three nonnegative child
+    scalars, each bounded by outgoing capacity.
+  TL22_THREE_LEG_DEGREE_IS_THREE
+
+NSE_R3_F0_GP_DIAMOND_GENERATION_ASSEMBLY.v
+  LocalRouteSlot
+  GenerationSlots = nat -> list (LocalRouteSlot CoNull)
+  GA12_EVERY_FINITE_GENERATION_HAS_ROUTE_FOREST
+    forall n, exists t, exists rtes,
+      SlotsRealizedAt (G n) t rtes and the stated forest reproduction.
+  The forest reproduction inequality has the form
+    4 * forest_child_action <= forest_parent_action + legal_cost.
+  The scalar model in Section 2 satisfies the corresponding budget
+    4 * sum_i M_(sigma i) = M_sigma
+  with zero cost. This algebraic equality does not construct a physical
+  route or verify the route's remaining fields.
+  IntergenerationPaymentCompatibility
+    action(n+1) <= forest_child_action(routes(n)),
+    forest_parent_action(routes(n)) <= action(n),
+    legal-cost split and three GK channel certificates.
+
+The selected time t in GA12 may depend on n. A concrete countably
+intersection-stable co-null calculus can support a separate common-time
+selection theorem. Geometric cells and contraction maps require further data.
+
+NSE_R3_F0_GP_DIAMOND_CHILD_CONTINUATION.v
+  CanonicalChildSourceContinuation
+    child_sources(triads(n)) =
+      parent_sources(triads(n+1)) ++ terminal_sources(n).
+  CC20_CHILD_SOURCE_CONTINUATION_GIVES_ACTION_OWNERSHIP
+  CC21_CHILD_SOURCE_CONTINUATION_GIVES_CANONICAL_NEXT_OWNERSHIP
+  CC22_NO_TERMINAL_CHILDREN_GIVES_EXACT_ACTION_CONTINUATION
+  CC30_CHILD_SOURCE_CONTINUATION_PLUS_LEGAL_GK_GIVES_M7
+
+The constants p, beta, the frequency assignment, the three interval maps,
+and the polar map are declared model choices in this document. Their
+identification with the physical source objects is included in Section 7.
+
+REFERENCE
+J. E. Hutchinson, Fractals and Self Similarity,
+Indiana University Mathematics Journal 30 (1981), 713-747.
+The covering and mass estimates needed here are given explicitly above.
+https://maths-people.anu.edu.au/~john/Assets/Research%20Papers/fractals_self-similarity.pdf
+
+END OF COMPLETE SCOPED MATHEMATICAL DERIVATION

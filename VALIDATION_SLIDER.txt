@@ -1,0 +1,13 @@
+FRAKTALFAKTUR SLIDER 246 -- VALIDATION
+
+Portable C++ tests: exposure checks passed for all 246 catalogue entries,
+including neutral image bytes, saved-view roundtrips and preset retention.
+The 246 catalogue entries remain unique. Existing portable self-test suites
+pass with legacy view-migration fixtures updated for the new version 18
+wrapper. The prior 228 default renderColor hashes match.
+
+Code inspection verifies that the shared renderer wrapper applies exposure
+after CPU and GPU rendering for previews and exports. The interface geometry,
+slider selection and hit-testing have been reviewed in source. Native Windows
+compilation, actual GUI operation and Direct3D execution were not tested here;
+run.cmd performs the native build and mandatory self-tests before launch.

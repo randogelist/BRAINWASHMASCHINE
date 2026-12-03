@@ -1,0 +1,6 @@
+FRAKTALFAKTUR_RENDERER 1
+id qft_tt_radiation_projection
+title 461 / QFT-GR / TT radiation projection
+description Pullback spin-2 shear projected into each accepted kick-displacement frame; finite-map TT analogue; CPU double
+family qft_phaseflow
+generation 20

@@ -1,0 +1,3 @@
+FLAGS=-std=c++17 -O3 -march=native -mtune=native -ffp-contract=fast
+CASE_GRID=dt in {0.1,0.2,0.125,0.37,1e-6,4};k=1..4095;nextafter below/exact/above
+GRID_FIX_PROBE CASES=73710 BASELINE_BAD=40823 EQUALITY_ONLY_BAD=0 ROUNDED_GRID_BAD=0

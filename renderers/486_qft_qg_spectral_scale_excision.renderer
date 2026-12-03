@@ -1,0 +1,6 @@
+FRAKTALFAKTUR_RENDERER 1
+id qft_qg_spectral_scale_excision
+title 486 / QFT-QG / Spectral scale excision
+description Second-order canceled three-scale derivative of QFT coherence; finite-map algebra, no physical GR/QM identity
+family qft_phaseflow
+generation 45

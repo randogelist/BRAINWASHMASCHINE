@@ -1,0 +1,6 @@
+FRAKTALFAKTUR_RENDERER 1
+id qft_sub_schur_spectrum
+title 497 / QFT-SUB II / Schur spectral disk
+description Time-evolved accepted-step finite-map diagnostic; no global PDE regularity or QM-GR theorem
+family qft_phaseflow
+generation 56

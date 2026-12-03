@@ -1,0 +1,47 @@
+PACKAGE=FRAKTALFAKTUR_QFT_STRUCTURE_NATIVE_v0_3_1
+DATE=2026-11-13
+SCOPE=engineering regression evidence;no theorem-tier promotion
+
+REPORTED_DEFECT_REPRODUCTION:
+BASE=v0_3_0
+NATIVE_OPTIMIZATION=FAIL reproduced under GCC14.2 -O3 -march=native
+FAILURES=exact_grid_boundary,integer_matched_legacy_parity,physical_sensitivity_normalization
+GENERIC_OPTIMIZATION=PASS;explains previous portable coverage gap
+FMA_DISABLED=PASS
+CAUSE=contracted boundary subtraction and context-dependent echo-memory rounding
+
+CORRECTION:
+SOURCE_DELTA=src/qft_phase.hpp;tests/qft_time_tests.hpp
+BOUNDARIES=explicit binary64 grid-product materialization
+MEMORY=shared binary64-rounded weighted products in static/time/tangent/reference paths
+ORIGINAL_441_RENDERER_SOURCES=unchanged
+GLOBAL_COMPILER_FLAGS=unchanged
+ORIGINAL_76_TIME_CHECKS=retained with identical assertions and tolerances
+NEW_TIME_CHECKS=16;explicit FMA witnesses and exact neighboring remainders
+VIEW_SCHEMA_AND_CONTROLS=unchanged
+PARTICLES_AND_TRAJECTORIES=absent
+
+VALIDATION:
+TIME_TESTS=PASS;92 checks under native FMA optimization
+COMPILER_VARIANTS=generic O3,native default,native FMA-fast,native FMA-off
+INDEPENDENT_GRID_PROBE=73710 cases;rounded-grid defects0;baseline defects40823
+INTEGER_STATIC_TIME_PARITY=exact z,m,minimum denominator for both models and memory policies
+SENSITIVITY_NORMALIZATION=original tolerance retained
+QFT_STAGE=PASS;259 checks;Weyl55,phase18,field5,main89,time92
+PORTABLE_STARTUP=PASS;23 top-level suites,36 nested suites,5836 extra-core checks
+WORKFLOW_ALLOW_APPEND=PASS;441 preserved,446 total
+WINDOWS_CROSS_BUILD=PASS;exact release flags;zero diagnostics
+SOURCE_INTEGRITY=PASS;225 source/test files unchanged during final compile
+
+EXTERNAL_RUNTIME_SCOPE:
+WINDOWS_BOUND_STARTUP_SUITE=engine_controls_tests;not executed on Linux
+NATIVE_WINDOWS_GUI_AND_D3D_RUNTIME=NOT_EXECUTED
+WINDOWS_MAIN_TEST_COUNT=95 includes6 native dispatch checks;portable count89
+NATIVE_SELF_TEST_GATE=mandatory before launch
+GPU_ADMISSION=native CPU/GPU comparisons;CPU fallback retained
+LEAN=NOT_EXECUTED;not applicable
+
+EVIDENCE=validation/QFT_V031_*
+BASELINE_TIME_VIEW_VISUAL_EVIDENCE=validation/history_qft_v0_3_0/
+PRIOR_EVIDENCE=validation/history_qft_v0_1_0/,history_qft_v0_2_0/,history_qft_v0_2_1/
+CURRENT_MANIFEST=MANIFEST_QFT_STRUCTURE_NATIVE_v0_3_1.sha256

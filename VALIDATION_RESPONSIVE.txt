@@ -1,0 +1,15 @@
+FRAKTALFAKTUR RESPONSIVE 246 -- VALIDATION
+
+Final portable C++ validation: 12 self-test suites PASS. This includes 64
+controls/scene-plan checks, 19 exposure-cache tests, and the existing extra
+candidate tests. The same portable suite passed undefined-behavior and
+floating-point division-by-zero sanitizers. Independent cache-key tests pass
+30/30, saved-view/exposure checks 1994/1994, and the 228 prior default color
+hashes match. Full portable headers also compile with simulated Windows
+near/far/small macros. The benchmark compiled and completed all 246 entries.
+
+The interaction scheduler, state-revision guards, cache activation, GPU/CPU
+dispatch integration and HQ bypass were reviewed at source level. Actual
+Windows compilation, GUI behavior and Direct3D execution were not tested in
+the preparation environment. run.cmd builds and runs bundled native tests.
+No Windows end-to-end latency or speedup has been measured.

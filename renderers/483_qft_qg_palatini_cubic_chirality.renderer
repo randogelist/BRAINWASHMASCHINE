@@ -1,0 +1,6 @@
+FRAKTALFAKTUR_RENDERER 1
+id qft_qg_palatini_cubic_chirality
+title 483 / QFT-QG / Cubic chirality
+description Bargmann-equivalent three-state Bloch chirality; finite-map algebra, no physical GR/QM identity
+family qft_phaseflow
+generation 42

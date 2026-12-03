@@ -1,0 +1,11 @@
+index,id,title,family,generation,width,height,iterations,requested_threads,actual_threads,warmups,runs,median_ms,p95_ms,min_ms,max_ms,pixel_hash
+317,"extra_316","317 / A_DAGGER Evans Cusp Newton",25,299,18,12,48,4,4,0,1,0.401885,0.401885,0.401885,0.401885,764c500b290d8936
+318,"extra_317","318 / A_DAGGER C2 Pitchfork",25,300,18,12,48,4,4,0,1,0.517069,0.517069,0.517069,0.517069,d5dd2e4f11ca68cd
+319,"extra_318","319 / A_DAGGER Schur Curvature",25,301,18,12,48,4,4,0,1,0.24599,0.24599,0.24599,0.24599,f2bd3fcb49a06b97
+320,"extra_319","320 / A_DAGGER Dyadic DSS Phase",25,302,18,12,48,4,4,0,1,0.90973,0.90973,0.90973,0.90973,adcd5a3c18fc128b
+321,"extra_320","321 / A_DAGGER Evans Memory",25,303,18,12,48,4,4,0,1,0.472982,0.472982,0.472982,0.472982,64f185ebede9b665
+322,"extra_321","322 / A_DAGGER Spectral Excision Memory",25,304,18,12,48,4,4,0,1,0.612983,0.612983,0.612983,0.612983,7c5d82a655f403a2
+323,"extra_322","323 / A_DAGGER C4 Mode Split",25,305,18,12,48,4,4,0,1,0.33159,0.33159,0.33159,0.33159,f0d22b3f32db5922
+324,"extra_323","324 / A_DAGGER Helical Cubic",25,306,18,12,48,4,4,0,1,0.31196,0.31196,0.31196,0.31196,10e2c6d8185fd7fc
+325,"extra_324","325 / A_DAGGER Twin Cusp Product",25,307,18,12,48,4,4,0,1,0.322175,0.322175,0.322175,0.322175,39a2f573f6417083
+326,"extra_325","326 / A_DAGGER Alternating Cusp",25,308,18,12,48,4,4,0,1,0.652042,0.652042,0.652042,0.652042,a15a870413dffc22

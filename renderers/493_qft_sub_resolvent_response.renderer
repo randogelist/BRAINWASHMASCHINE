@@ -1,0 +1,6 @@
+FRAKTALFAKTUR_RENDERER 1
+id qft_sub_resolvent_response
+title 493 / QFT-SUB / resolvent susceptibility
+description Conditional finite QFT subcriticality diagnostic; time-evolvable Adaptive/Echo; does not imply global PDE regularity
+family qft_phaseflow
+generation 53

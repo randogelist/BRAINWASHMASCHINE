@@ -1,0 +1,15 @@
+VALIDATION -- FEFFERMAN-A TEN FRACTALS
+
+Portable C++17 integration suite: PASS, 2093 checks. This includes presets and
+saved-view round trips, and serial/parallel comparison of extra render drivers.
+New A-ten mathematical checks: 24 PASS.
+Earlier NSE checks: 65 PASS. Earlier Fefferman-A checks: 105 PASS.
+Earlier A-jet quality checks: 43 PASS.
+All 152 inherited extra-driver output hashes matched the preceding version on
+the tested 30x20 grids. Windows near/far and small macro simulation compiled.
+The ten new default images were nonuniform on a 128x72 test grid; the Cantor
+sets are thin and their close-up presets are recommended.
+
+Native Windows compilation, GUI operation and Direct3D execution on the user's
+machine were not available for testing. run.cmd performs the native build and
+self-tests on that machine. No local Lean execution or A-tier claim is made.

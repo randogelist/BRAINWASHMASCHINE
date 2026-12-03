@@ -1,0 +1,6 @@
+FRAKTALFAKTUR_RENDERER 1
+id qft_bkqr_q_dressing
+title 466 / QFT-GR / BKQR q-dressing response
+description Eight-factor q-product amplitude response applied to normalized spin-2 metric shear; finite algebraic diagnostic; CPU double
+family qft_phaseflow
+generation 25

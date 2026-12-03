@@ -1,0 +1,6 @@
+FRAKTALFAKTUR_RENDERER 1
+id qft_qg_jacobian_coherence
+title 467 / QFT-QG / Jacobian-channel coherence
+description CP1 transverse Bloch coherence of the normalized holomorphic-antiholomorphic Jacobian channels; finite-map CPU double diagnostic
+family qft_phaseflow
+generation 26

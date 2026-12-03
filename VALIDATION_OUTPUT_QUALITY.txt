@@ -1,0 +1,14 @@
+FRAKTALFAKTUR OUTPUT QUALITY 246 -- VALIDATION
+
+The portable quality model passed 29 checks, including auto/preset widths,
+sample selection, aspect rounding, invalid parameters and dimension/memory
+limits. It also passed undefined-behavior and float-division sanitizers and
+compilation with Windows near/far/small macros. The model test is included in
+the native --self-test.
+
+Twelve portable renderer suites passed, including 2885 extra-candidate, 64
+controls and 19 exposure-cache checks; the settings parser passed 48 checks.
+All 228 previous default render hashes matched. Menu layout, click and key
+routing, quality-to-job snapshots, exporter sample propagation and metadata
+were reviewed in source. Native Windows compilation, GUI interaction,
+Direct3D rendering and actual HQ bitmap export remain unverified here.

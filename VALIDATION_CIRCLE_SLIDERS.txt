@@ -1,0 +1,24 @@
+FRAKTALFAKTUR CIRCLE SLIDERS 246 -- VALIDATION
+
+Four batch reviewers assessed the 246 built-in catalogue entries separately;
+the candidate-specific rows and limitations are in CANDIDATE_CIRCLE_AUDIT.
+This is not 246 separate agent instances and is not a proof of nondegenerate
+visual response for every parameter or pixel.
+
+Portable renderer: 12 suites PASS; 228/228 prior default hashes matched.
+Bundled suites: slider geometry 15/15, circular motion 38/38, circular phase
+cache 22/22, audio-frame cache 40/40, C audio signal 30/30, performance
+settings 48/48 and output quality 29/29. The full portable suite passed
+undefined-behavior and float-division checks; the helper suites compiled with
+simulated Windows near/far/small macros.
+
+Additional tests/slider_circle_boundary_qa.cpp independently checked 80000
+orientation cases including 26396 fitted orbits, with no errors. The
+tests/slider_circle_cache_geometry_qa.cpp checked 1930 plans and 287570 phase
+samples, with live and prerendered slider values matching. A separate fuzz
+sample checked 733752 fitted phase values with zero range/start errors.
+
+Source review covered paired-setter batching/rollback, gauge encoding, frozen
+slider bounds, mode-specific prerender snapshots, cache invalidation, stale
+orbit overlays and right-click gating. Native Windows compilation, GUI use,
+Direct3D and real WASAPI/circular prerender playback remain unverified here.

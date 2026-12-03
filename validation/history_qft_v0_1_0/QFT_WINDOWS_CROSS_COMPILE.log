@@ -1,0 +1,24 @@
+QFT_WINDOWS_CROSS_COMPILE=PASS
+HOST=Debian GNU/Linux 13 x86_64
+TARGET=x86_64-w64-mingw32; Windows PE32+ console executable
+COMPILER=x86_64-w64-mingw32-g++-posix (GCC) 14-posix
+C_UNITS=audio_capture.c,dsp.c,bass.c,audio_bridge.c,audio_signal_tests.c
+C_FLAGS=-std=c11 -O2 -c
+CPP_UNIT=src/amp_native.cpp
+CPP_FLAGS=-std=c++17 -O3 -march=native -mtune=native -static -static-libgcc -static-libstdc++ -municode
+LINK_LIBRARIES=-ld3d11 -ld3dcompiler -ldxgi -lgdi32 -luser32 -lcomdlg32 -lshell32 -lole32 -luuid
+EXIT_CODE=0
+COMPILER_DIAGNOSTIC_BYTES=0
+SOURCE_BYTES_UNCHANGED_DURING_BUILD=PASS
+SOURCE_MANIFEST=validation/QFT_CROSS_COMPILED_SOURCES.sha256
+SOURCE_FILES=221
+SOURCE_MANIFEST_SHA256=c0d41644b090219a1174c6e2e10a3951dbac1ffe91e53c1d4fe134f7da5917ef
+CROSS_BINARY_BYTES=7217452
+CROSS_BINARY_SHA256=e95e583a1b7a9f6d422cc19f9edbea5e5feb09dbb072c81ac80856c9d51f9a17
+CROSS_BINARY_DELIVERY=EXCLUDED; native user build required
+STANDALONE_QFT_HEADER_SYNTAX=PASS; explicit wide resources corrected
+NATIVE_WINDOWS_RUNTIME=NOT_EXECUTED
+D3D11_RUNTIME_AND_HLSL=NOT_EXECUTED; external admission checks required
+WINE_RUNTIME=UNAVAILABLE; loader aborted before app code during minimal probe
+LEAN=NOT_EXECUTED
+SCOPE=C++ and C compilation/link evidence; no Windows runtime or theorem-status promotion

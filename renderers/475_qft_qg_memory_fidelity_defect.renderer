@@ -1,0 +1,6 @@
+FRAKTALFAKTUR_RENDERER 1
+id qft_qg_memory_fidelity_defect
+title 475 / QFT-QG / memory fidelity defect
+description CP1 fidelity defect between bounded radial-coordinate and echo-memory states; adaptive pane is the exact equal-state reference
+family qft_phaseflow
+generation 34

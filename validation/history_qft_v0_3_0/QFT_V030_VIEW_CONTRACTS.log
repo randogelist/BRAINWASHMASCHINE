@@ -1,0 +1,23 @@
+QFT_VIEW_CONTRACTS=PASS CHECKS=22881 VIEW19_MIGRATIONS=20 STATIC_PIXEL_PARITY=22020 VIEW20_ROUNDTRIPS=200 MALFORMED_REJECTIONS=79
+SOURCE=FRAKTALFAKTUR_QFT_STRUCTURE_NATIVE_v0_3_0 frozen headers
+REFERENCE=FRAKTALFAKTUR_QFT_STRUCTURE_NATIVE_v0_2_1 actual .view19 writer and CPU pixel evaluator
+METHOD=Actual amp::writeView and amp::readView wrappers; no substituted serializer
+VIEW19_CASES=5 registered fields x 4 matched-step/continuous-memory combinations
+VIEW19_PARAMETERS=Nondefault anchor,epsilon,q,rho,dt,N,escape,gain,memory-time,display-exposure,preset,all 3 cameras
+VIEW19_MIGRATION=Time disabled; elapsed time 0; rate 1; previous semantic parameter bytes preserved
+STATIC_PIXEL_GRID=37x25 at 1x sampling and 16x11 at 2x sampling per fixture; exposure applied
+STATIC_PIXEL_PARITY=22020 of 22020 exact packed-pixel matches
+VIEW20_CASES=Both time modes; t=0,dt,2.5dt,Ndt,nextafter(Ndt,0); rates .01,1.375,100
+VIEW20_ROUNDTRIP=200 exact serialized parameter roundtrips
+STRICT_REJECTIONS=Each missing/duplicate key; unknown field; wrong model/identity/generation/revision/version; time fields in v19; invalid boolean/time/rate/dt/N
+BOUNDARY_REJECTIONS=Immediately above Ndt and immediately below minimum rate
+ADDITIONAL_CHECKS=Field order independence; invalid-state write rejection; explicit clamp behavior
+HOST=Linux x86_64; portable C++17 CPU execution
+BUILD_FLAGS=-std=c++17 -O1 -pthread
+COMPILE_EXIT=0
+RUN_EXIT=0
+COMPILER_DIAGNOSTIC_BYTES=0
+SOURCE_BYTES_UNCHANGED_DURING_FINAL_BUILD_AND_RUN=PASS
+NATIVE_WINDOWS_RUNTIME=NOT_EXECUTED
+SOURCE_SUBSET_MANIFEST_SHA256=86ef197fb205cc5e4f217e2288e9dd72f375b9ca659710911814847e5f2385c4
+REFERENCE_FIXTURE_MANIFEST_SHA256=0a1cb23ece9297ed29d6bb37dc346f8f51af3df99b07ba3b859668764bae4f93

@@ -1,0 +1,46 @@
+PACKAGE=FRAKTALFAKTUR_QFT_STRUCTURE_NATIVE_v0_3_29
+DATE=2026-11-16
+SCOPE=TEN_TIME_EVOLVABLE_QFT_QUANTUM_GEOMETRY_FIELDS
+STATUS=PORTABLE_CXX17_VALIDATION_PASS; NATIVE_WINDOWS_PENDING
+
+DERIVATION_CONTRACT=README_QFT_QUANTUM_GEOMETRY_TEN.txt
+SOURCE=src/qft_quantum_geometry_ten.hpp
+RENDER_DISPATCH=src/qft_render.hpp observables25..34
+REGISTRY=src/qft_main_adapter.hpp generations26..35
+DESCRIPTORS=renderers/467..476
+TESTS=tests/qft_quantum_geometry_tests.hpp
+
+EXACT_TESTED_IDENTITIES:
+- normalized Jacobian-channel state
+- |C_J|^2+Z_J^2=1
+- common-state-phase invariance
+- spin-two rotation covariance
+- Fubini-Study infidelity identity
+- Bargmann gauge invariance
+- clock relative-holonomy identity
+- D_clock+V_clock^2=1
+- coordinate self-fidelity
+- zero-kick identity
+- direct finite-map parity
+- fractional-time parity
+
+PORTABLE_GCC=-std=c++17 -O2 -pthread PASS
+PORTABLE_CLANG=-std=c++17 -O2 -pthread PASS
+QFT_QUANTUM_GEOMETRY_TEST=PASS CHECKS=73
+QFT_FIELD_OVERLAY_INVARIANCE=PASS VIEWS=0..34
+QFT_MAIN_TEST=PASS CHECKS=334
+QFT_TIME_TEST=PASS CHECKS=104
+QFT_PRERENDER_TEST=PASS CHECKS=73
+WORKFLOW_CHECK=PASS LEGACY=326 RELEASE=441 ACTUAL=476 MODE=allow-append
+
+CURRENT_VIEW=FRAKTALFAKTUR_VIEW26
+MATH_REVISION=7
+SCHEMA_REVISION=6
+PREVIOUS_VIEW_READERS=19..25
+GPU_POLICY=new fields use CPU binary64; prior GPU admission unchanged
+MAP_CHANGE=none; passive diagnostics only
+
+NATIVE_WINDOWS_COMPILE=NOT_EXECUTED_HERE
+NATIVE_WINDOWS_BUNDLED_SELF_TEST=NOT_EXECUTED_HERE
+D3D11_RUNTIME=NOT_EXECUTED_HERE
+ENTRYPOINT=run.cmd

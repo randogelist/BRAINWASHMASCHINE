@@ -1,0 +1,19 @@
+VALIDATION -- A BOREL TEN FRACTALS
+
+Portable C++17 tests under GCC undefined-behavior sanitizer: 2476 checks PASS.
+New Borel candidate mathematical checks: 26 PASS.
+All 172 extra renderer drivers: serial versus four-thread output parity PASS.
+All 162 inherited extra-driver hashes match the preceding package on test grids.
+Interpolation degree and Fourier heat-time control round trips: 18/18 PASS.
+All 10 new default modes showed multiple RGB values in 32x18 smoke renders.
+Windows near/far/small macro simulation of the portable code: PASS.
+Independent numerical reference comparison, 259 accepted Stieltjes samples:
+maximum scaled error approximately 8.94e-12. This is not an interval proof.
+
+Timing example: the new Stieltjes mode took about 539 ms for an 80x45 test on
+one Linux CPU worker during concurrent tests. This is not a Windows benchmark.
+Progressive preview and multithreaded CPU rendering remain enabled.
+
+Native Windows compiler, GUI and Direct3D execution were not available for
+verification here. run.cmd builds and performs native self-tests on the target
+machine. Earlier validation files refer to earlier historical versions.

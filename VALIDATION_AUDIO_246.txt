@@ -1,0 +1,22 @@
+FRAKTALFAKTUR AUDIO 246 -- VALIDATION
+
+The portable renderer suites passed, including 2885 extra-candidate checks,
+64 controls checks and 19 exposure-cache checks. All 228 prior default
+render hashes matched. The existing performance configuration and output
+quality suites passed 48 and 29 checks respectively.
+
+The integrated C audio signal suite passed 15 checks for silence, FFT and
+amplitude calibration, ring wrap, band boundaries, envelopes and smoothing.
+The C++ audio pre-render cache suite passed 31 checks for frame limits, pixel
+budget, stale revision rejection, dimensions, full frame completion and
+indexing. Both passed undefined-behavior and float-division sanitizers; the
+cache also passed address sanitizer with leak detection disabled. Original
+donor DSP and mixer suites also passed. Native --self-test runs both new
+audio suites. Simulated Windows near/far/small macro header checks passed.
+
+Audio worker lifetime was reviewed for opt-in startup, thread-owned WASAPI,
+bounded stop and non-reuse of handles while stopping. A simulated lifecycle
+test passed. GUI targeting, cache state revisions, memory/resize invalidation,
+quality/HQ integration and source-signature cache ordering were reviewed in
+source. Native Windows compilation, real WASAPI capture and reconnect, GUI
+interaction and GPU execution were not available for testing here.

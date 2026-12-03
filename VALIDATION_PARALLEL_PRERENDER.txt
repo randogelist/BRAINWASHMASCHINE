@@ -1,0 +1,36 @@
+PARALLEL PRERENDER VALIDATION
+
+Portable tests run with Linux GCC C++17. Native Windows application and GPU
+were unavailable. These checks do not establish target-machine performance,
+Windows compiler compatibility, real CPU/GPU hardware overlap, D3D texture
+residency, GUI interaction, or audio-device behavior.
+
+- Existing portable mathematical and renderer suite: PASS; 3005 additional
+  integration checks and 52 NSE-B checks included.
+- 238 family-25 default sample render hashes match the GPU_AUTO_256 baseline.
+- Independent CPU core/math + indexed worker-pool test: 80 frames across all
+  ten NSE-B maps and eight c/decay phases produce exactly the same packed
+  pixels as the same serial core evaluation. This uses amp_core, not the native
+  Windows Renderer class, and does not exercise the actual GUI scheduler.
+- AddressSanitizer and UBSan portable support suite: audio frame cache 48/48,
+  circular cache 33/33, circular motion 38/38, GPU budget planner 19/19,
+  bounded worker pool 8/8. LeakSanitizer was disabled in this environment.
+- Pool coverage includes capacity, concurrent workers, unique indexed result
+  collection, cooperative cancellation, worker exception and restart. The
+  UI state-snapshot and Direct3D control paths have only been reviewed, not
+  executed on Windows.
+- Static UI review: the total requested batch compute threads are clamped
+  to 64; at most eight parallel frame workers are chosen and per-frame row
+  workers share that limit. This scheduling choice is not a measured speedup.
+- The Direct3D presenter passed a mocked Win32/D3D syntax/lifecycle check;
+  the mock does not substitute for Windows SDK compilation or hardware tests.
+
+NSE-B image arithmetic remains CPU double-precision. Work is overlapped by
+the CPU computing other frames while the UI submits completed frames to the
+D3D texture cache; any actual DMA/GPU overlap depends on the driver and must
+be measured. The GPU does not evaluate these ten fractal formulas.
+
+The in-flight CPU pixel target is 128 MiB, with one larger frame allowed.
+It is additional to the bounded RAM fallback cache (up to 256 MiB), metadata,
+other live rendering, and graphics-driver allocations. GPU-cache errors
+cancel the partial cache and return to live CPU rendering.

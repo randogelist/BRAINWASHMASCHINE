@@ -1,0 +1,41 @@
+FRAKTALFAKTUR CROSS TEN -- INDEPENDENT VALIDATION
+
+Environment: Linux GCC C++17. Native Windows compilation, Win32 GUI and D3D
+GPU execution, hardware latency, real audio capture and audio-driven playback
+were unavailable. None of the checks below establish target-machine behavior.
+
+Baseline: FRAKTALFAKTUR_NSE_B_NEXT_TEN_266_FIX1.zip, extracted independently.
+Source under test: frozen FRAKTALFAKTUR_CROSS_TEN_276_v1_0_0.
+
+- Full available portable renderer and math harness: exit 0, after running in
+  an isolated TMPDIR. EXTRA_INTEGRATION_TEST=PASS CHECKS=3245, 258/258 driver
+  serial-vs-parallel CPU parity reports PASS, TORUS_CROSS_TEN_TEST=PASS 66/66,
+  NSE_B_NEXT_TEST=PASS 38/38, B_CROSS_TRANSPORT_TEST=PASS 10/10. Log searched
+  for SELF_TEST_FAIL, =FAIL, STATUS=FAIL, nonzero FAILURES, and ERROR: none.
+- The same harness compiled with -Dnear= -Dfar= and ran sequentially in a
+  separate TMPDIR: exit 0, integration 3245/3245 and torus 66/66 PASS. This
+  simulates empty name-collision macros, not a build against Windows headers.
+- Regression: hashes of default scenes for all 266 prior candidates matched
+  the exact FIX1 archive (18 RH + 248 extra). Each hash covers 12x8 sampled
+  pixels and 12 iterations; this does not certify all views or pixels.
+- Catalogue has 276 entries, all unique, with new generations 249-258 at
+  catalogue slots 267-276. 270 save/load round trips passed across all ten,
+  gamma and delta in {-2,0,2} and auxiliary min/default/max. Scene preparation
+  preserved all three input parameters.
+- 10,000 randomized new candidate/scene/pixel samples under UBSan plus
+  float-divide-by-zero instrumentation passed finite field/color checks.
+- Independent 10,000 one-step Jacobian samples: maximum determinant error
+  4.55e-13; finite-difference tangent maximum absolute difference 6.62e-6,
+  with step size 1e-6 and tolerance 1e-5. These are numerical tests.
+- Additional isolated portable suites: audio frame cache 48, circle cache 33,
+  circle motion 38, GPU cache planner 19, batch queue 8, slider circle 15,
+  output quality 29, performance settings 48 and GPU shader source generator
+  14 checks: PASS. This does not execute audio, shaders or GPU hardware.
+- Independent default-view numerical sample 80x50 / 100 steps found colors
+  [283,732,698,328,708,394,161,675,267,561] for entries 267-276. Changing
+  gamma, delta or the extra continuous control changed at least 3865/4000
+  pixels for every candidate in that sample. These do not prove fractality.
+
+The ten new maps are synthetic Fourier-shear compositions with exact
+area-preserving step Jacobians; finite iterations and tangent growth are
+numerical portraits, not NSE solutions or proofs of chaotic behavior.

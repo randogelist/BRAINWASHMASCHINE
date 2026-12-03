@@ -1,0 +1,106 @@
+AMENDMENT=QFT_TIME_EVOLUTION_v0_3_5
+SCOPE=main native runner;five QFT field candidates442..446
+OVERLAYS={particles:absent,trajectories:absent,selected_point:absent}
+
+PARAMETERS:
+dt>0;1<=N<=4096;0<=t<=H=120 seconds; N remains the static-portrait iteration budget
+qftTimeEnabled=false => historical static N-kick semantics
+qftTimeEnabled=true => elapsed-time semantics below
+qftTimeRate in [.01,100];UI rate slider provides a narrower interactive range
+DEFAULT={time_enabled:false,t:0,rate:1,dt:.25,N:20,H:120s;static_N_dt:5}
+
+INITIALIZATION:
+z0=complex pixel label
+m0=z0-anchor
+t=0 => (z,m)=(z0,m0),escaped=-1,min_denominator=+infinity
+t=0 => no memory update,no kick,no radius test
+
+TIME_PLAN:
+t=k*dt+h;0<=h<dt
+k full steps use eta=epsilon*dt
+h>0 adds one step with eta=epsilon*h
+h=0 adds no step
+t=120 gives floor(120/dt) full steps plus optional final fractional kick
+HOST_PLAN=double-precision selection against represented boundaries k*dt
+V0_3_1_BOUNDARY_ARITHMETIC=round k*dt to binary64 before subtraction;FMA cannot manufacture a partial interval
+GPU_PLAN=host-provided integer k and partial coefficients;no FP32 floor(t/dt)
+
+STEP:
+r=sqrt(1-q);b=sqrt(q)/sqrt(1-q*q)
+F_eta(z,g)=(z+eta*r*g-eta*b*conjugate(g)*z*z)/(1-eta*conjugate(g)*z/r)
+Adaptive:g=z-anchor
+Echo:m_next=rho_h*m+(1-rho_h)*(z-anchor);g=m_next
+V0_3_1_MEMORY_ARITHMETIC=shared static/time/tangent update;weighted products explicitly rounded before addition
+z_next=F_eta(z,g)
+NOMINAL_MEMORY:rho_h=rho^(h/dt),full-step rho
+CONTINUOUS_MEMORY:rho_h=exp(-h/Tmemory)
+rho=0,h>0 => instantaneous echo-memory replacement
+rho=0 => memory-coordinate discontinuities at positive grid boundaries possible
+DENOMINATOR_GUARD=abs(denominator)^2<1e-18
+ESCAPE=stop at first invalid kick or abs(z-anchor)>R
+
+SENSITIVITY:
+Adaptive domain=R2
+Echo domain=R4;z and m perturbed independently
+STATIC=log(sigma_max(J))/N
+TIME=t>0 implies log(sigma_max(J))/t
+TIME_ORIGIN=0 exactly
+0<t<1e-6*max(1,dt) => unresolved diagnostic;NaN/dark
+epsilon=0 => initialized field identity;unrestricted echo sensitivity may be nonzero
+STATUS=finite-difference finite-time diagnostic
+
+CONTROLS:
+T=Time ON/OFF;reset cursor0
+SPACE=Play/Pause;auto-enable time mode when initially static
+SPACE_DURING_PRERENDER=toggle queued playback after preparation;build continues
+F7=Step +dt;auto-enable time mode
+F8=Prerender / Cancel / Clear cache
+F9=Max/Responsive render profile;current session
+P_AND_V=next field;existing aliases retained
+RESET_BUTTON=cursor0
+TIME_SLIDER=t in [0,120 seconds]
+RATE_SLIDER=field-time units/second
+HORIZON=automatic pause at 120 seconds;next Play rewinds to0 and restarts
+N_EDIT=changes static iteration budget, not the 120-second time cursor;DT_EDIT=recomputes the existing time from initial labels
+STATIC_KICK_SELECTION=preserved while time mode temporarily enforces scaled kicks
+
+SCHEDULER:
+One immutable time snapshot per render job
+Wall-clock cursor independent of render duration
+LIVE_PLAYBACK=next render job waits for preceding worker completion
+Slow rendering may omit display times;each selected field retains every required kick
+PLAYING_WITHOUT_CACHE=Responsive stride4 preview;Max stride1 full resolution
+PLAYING_WITH_CACHE=nearest full-resolution prepared time;SHOWN_TIME labels the actual slot
+PAUSE_SCRUB_OR_HORIZON=exact-time full-resolution result;off-grid times render directly
+SHOWN_TIME=timestamp of actual rendered frame
+CAMERA=initial-label sampling;no state-history transport
+PROFILE_SNAPSHOT=submitted jobs retain their render profile;subsequent jobs use the selected profile
+PROFILE_CPU=Max uses available logical workers capped256 or the explicit thread limit;no compiler-loading reduction
+
+PRERENDER:
+START=rewind to0;prepare the full interval;ready cache displays t0
+PLAY_AFTER_READY=immediate cached playback from0
+PLAY_DURING_BUILD=queue playback after completion;second Play removes only that request
+QUEUE_CANCEL=actual cancellation or scene edit clears queued playback
+INTERVAL=[0,120 seconds];K samples including exact0 and H
+COUNT=up to128;256MiB retained-pixel cap;at least2 frames
+JOBS=one immutable full-resolution snapshot at a time in the existing worker
+CPU=existing row-parallel double rendering
+GPU=existing admitted QFT compute path;RAM frame storage
+BACKEND=latched per cache;GPU fallback restarts the incomplete cache on CPU and retains queued playback
+RATE=excluded from cached-pixel identity;current rate retained
+PROFILE_TOGGLE=retains prepared frames and queued playback;no time-model change
+DETAILS=README_QFT_PRERENDER.txt
+
+PERSISTENCE_AND_EXPORT:
+.view20={strict existing phase fields,time_enabled,elapsed_time,time_rate}
+.view19 => static,t0,rate1
+LOAD=paused
+BMP_OR_HQ=freeze timestamp;render/save matching state and metadata
+AUTOPLAY=not serialized
+
+NUMERICAL_SCOPE:
+Finite rational-kick interpolation
+Not asserted:semigroup property,exact continuous Hamiltonian flow,unitarity,continuum-QFT equivalence
+STATIC_COMPATIBILITY=old time-disabled results retained
+OPTIONAL_SEPARATE_QFT_WORKSPACE=unchanged Weyl playback;phase mode remains static

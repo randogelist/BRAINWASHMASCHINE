@@ -1,0 +1,21 @@
+FRAKTALFAKTUR AUDIO FAST 246 -- VALIDATION
+
+Portable full renderer: 12 suites PASS, including 2885 extra checks. All 228
+prior default render hashes matched. Configuration and quality suites passed
+48 and 29 checks. Windows near/far/small macro simulation compiled.
+
+Bundled audio signal self-test: 30/30 PASS; shared audio frame-cache self-test:
+40/40 PASS. Both passed undefined-behavior and float-division sanitizers.
+Independent tests compared 444600 waveform, full-spectrum and envelope
+values bit-for-bit to the previous implementation. Another 655680 bounded-
+spectrum bin checks and 140 PCM/block decoder checks passed. The cache shared
+lifetime tests also passed address sanitizer with leak detection disabled.
+
+Optional audio benchmark compiled and passed its portable smoke tests. It
+reports CPU kernel time, not device, user-interface or capture latency.
+Source review covered thread ownership, audio reset/rate invalidation,
+render revision, display/cache lifetime, screenshot and HQ snapshots.
+The audio worker also passed 15 checks using simulated Windows synchronization
+and capture, covering silence reset, rate changes, recovery and bounded stop.
+Actual native Windows compilation, GUI interaction, GPU, WASAPI capture,
+device switching, and end-to-end responsiveness remain untested here.

@@ -1,0 +1,6 @@
+FRAKTALFAKTUR_RENDERER 1
+id qft_oriented_area_defect
+title 459 / QFT-GR / oriented area defect
+description Normalized defect of det J from the identity map, retaining orientation sign; finite-map diagnostic; CPU double
+family qft_phaseflow
+generation 18

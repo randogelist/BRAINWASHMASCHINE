@@ -1,0 +1,31 @@
+entry,label,colors,max_color_fraction,unresolved,escaped,finite_return,pole,cutoff
+362,"362 / CF2 Heat Product Defect",1788,0.456055,7005,8355,0,0,0
+363,"363 / CF2 Heat Odd Difference",1698,0.0654948,0,6885,8475,0,0
+364,"364 / CF2 Heat Reciprocal Product",4641,0.003125,0,15360,0,0,0
+365,"365 / CF2 Heat Logarithmic Jet",3568,0.00299479,0,0,15360,0,0
+366,"366 / CF2 Heat Slab Newton",629,0.170833,0,574,14786,0,0
+367,"367 / CF2 Q Clock Quotient",84,0.196615,0,74,15286,0,0
+368,"368 / CF2 Q Logarithmic Jet",30,0.276758,0,9,15351,0,0
+369,"369 / CF2 Q Shell Newton",766,0.130078,0,916,14444,0,0
+370,"370 / CF2 Q Shell Product",5684,0.0094401,4,15356,0,0,0
+371,"371 / CF2 Q Shell Ratio",4373,0.110872,1703,31,13626,0,0
+372,"372 / CF2 Heat Gram Defect",2030,0.063151,0,15233,0,0,127
+373,"373 / CF2 Shifted Moment Gram",1382,0.142122,0,12492,2672,0,196
+374,"374 / CF2 Heat Normalized Variance",212,0.456836,0,273,14645,418,24
+375,"375 / CF2 Gram Defect Newton",2461,0.0974609,242,4053,9480,1497,88
+376,"376 / CF2 Moment Ratio Difference",64,0.233138,0,29,15279,52,0
+377,"377 / CF2 Heat Zero Flow Euler",124,0.0499349,0,8,15352,0,0
+378,"378 / CF2 Heat Zero Flow Forcing",134,0.220508,7,1,15352,0,0
+379,"379 / CF2 Heat Zero Flow Square",426,0.115104,0,966,14394,0,0
+380,"380 / CF2 Heat Critical Newton",162,0.0422526,0,2,15358,0,0
+381,"381 / CF2 Heat Collision Newton",471,0.0111979,0,0,15360,0,0
+382,"382 / CF2 Projective Newton",840,0.0498047,0,7610,7750,0,0
+383,"383 / CF2 Reciprocal Projective",20,0.260417,0,0,15360,0,0
+384,"384 / CF2 Projective Derivative",203,0.145052,0,224,15136,0,0
+385,"385 / CF2 Projective Commutator",47,0.445703,0,56,15304,0,0
+386,"386 / CF2 Projective Memory",46,0.21276,0,0,15360,0,0
+387,"387 / CF2 Angular Defect",52,0.225,0,0,15360,0,0
+388,"388 / CF2 Transport Clock",12,0.416667,0,0,15360,0,0
+389,"389 / CF2 Transport Defect",93,0.277865,3794,0,11566,0,0
+390,"390 / CF2 Angular Critical Newton",871,0.11875,0,8074,7286,0,0
+391,"391 / CF2 Transport Memory",57,0.238411,0,0,15360,0,0

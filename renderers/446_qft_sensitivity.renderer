@@ -1,0 +1,6 @@
+FRAKTALFAKTUR_RENDERER 1
+id qft_sensitivity
+title 446 / QFT / finite-time sensitivity
+description Paired adaptive/echo finite field; CPU double sensitivity; no trajectories
+family qft_phaseflow
+generation 5

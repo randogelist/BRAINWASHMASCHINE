@@ -1,0 +1,22 @@
+FRAKTALFAKTUR AUDIO CIRCLE 246 -- VALIDATION
+
+Portable circular-motion self-test: 38/38 PASS, covering phase integration,
+speed mapping, bounds, inactive audio, start/re-anchor behavior and long time
+steps. An independent randomized comparison passed 75000 phase/radius updates.
+The cyclic pre-render cache helper passed 22/22 checks, including periodic
+wrapping, nearest slots and seam behavior. These also passed undefined-behavior
+and float-division sanitizer checks and simulated near/far/small Windows macros.
+
+Portable existing renderer: 12 suites PASS and 228/228 prior default hashes
+match. Audio signal self-test 30/30, audio frame-cache 40/40, settings 48/48,
+and output quality 29/29 passed. New circle and cache tests are wired into
+native --self-test. Sampling tests confirmed selected c affects the checked
+A48/Borel candidate evaluations. Metadata probe found 62/246 built-in entries
+with an eligible selected-c plane: 18 RH, 6 base extras, 8 Borel and 30 A48.
+Gauge encodings and two companion-state A48 aliases are excluded.
+
+Source review covered page and input routing, opt-in audio, actual elapsed
+phase, one outstanding render, atomic c updates, circle/slider exclusion,
+cache phase wrap and invalidation, saved-view bound, and HQ state snapshots.
+Native Windows compilation, GUI interaction, GPU execution, and real WASAPI
+capture remain unverified in the preparation environment.

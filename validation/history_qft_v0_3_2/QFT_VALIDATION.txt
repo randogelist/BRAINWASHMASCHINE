@@ -1,0 +1,22 @@
+PACKAGE=FRAKTALFAKTUR_QFT_STRUCTURE_NATIVE_v0_3_2
+DATE=2026-11-13
+SCOPE=prepared engineering implementation;no theorem-tier promotion
+CURRENT_STATUS=STATIC_REVIEW_ONLY
+COMPILE=NOT_EXECUTED
+NATIVE_WINDOWS_RUNTIME=NOT_EXECUTED
+D3D_RUNTIME=NOT_EXECUTED
+LEAN=NOT_EXECUTED;not applicable
+
+AMENDMENT=bounded full-resolution QFT timeline prerender
+CURRENT_RECORD=validation/QFT_V032_VALIDATION.txt
+CONTRACT=README_QFT_PRERENDER.txt
+NATIVE_CHECK_ENTRY=run_qft_tests.cmd
+BUILD_CHECK_ENTRY=build.cmd
+LAUNCH_CHECK_GATE=run.cmd;validated executable reuse or fresh native build and bundled checks
+NEW_REGRESSION_SUITE=tests/qft_prerender_tests.hpp;included in --qft-self-test
+NEW_SUITE_EXECUTION=NOT_EXECUTED
+
+V0_3_1_HISTORICAL_RECORDS=validation/history_qft_v0_3_1/
+HISTORICAL_PASS_SCOPE=the recorded earlier source/version only
+HISTORICAL_PASS_IS_V0_3_2_EVIDENCE=NO
+CURRENT_MANIFEST=MANIFEST_QFT_STRUCTURE_NATIVE_v0_3_2.sha256

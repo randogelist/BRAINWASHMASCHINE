@@ -1,0 +1,6 @@
+FRAKTALFAKTUR_RENDERER 1
+id qft_qg_clock_visibility_loss
+title 473 / QFT-QG / clock visibility loss
+description Complement of the exact two-clock interferometric visibility, paired algebraically with the synchronization defect; CPU double
+family qft_phaseflow
+generation 32

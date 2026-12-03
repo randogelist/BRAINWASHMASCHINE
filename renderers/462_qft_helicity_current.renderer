@@ -1,0 +1,6 @@
+FRAKTALFAKTUR_RENDERER 1
+id qft_helicity_current
+title 462 / QFT-GR / helicity current
+description Signed phase current Im(conj(H_prev) H) of successive normalized spin-2 metric states; CPU double
+family qft_phaseflow
+generation 21

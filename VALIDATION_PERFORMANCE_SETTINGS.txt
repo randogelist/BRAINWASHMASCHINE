@@ -1,0 +1,16 @@
+FRAKTALFAKTUR SETTINGS 246 -- VALIDATION
+
+The settings parser passed 48 portable checks, including documented ranges,
+malformed numbers, unknown and duplicate keys, line errors, BOM/CRLF input,
+and file/line limits. The parser suite passed undefined-behavior and floating-
+point division-by-zero sanitizers. The shipped performance.cfg parses.
+
+The 12 portable renderer self-test suites passed, including 64 control tests,
+19 exposure-cache tests and the 2,885-check extra-candidate suite. All 228
+prior default rendered hashes matched, and portable headers compiled with
+simulated near/far/small Windows macros. The configuration parser test is
+also included in the native --self-test.
+Configuration/environment/CLI precedence and self-test isolation were reviewed
+in source. The actual native Windows build, launcher, file editing, GUI and
+Direct3D execution remain unverified in the preparation environment. run.cmd
+builds and tests on the target machine.

@@ -1,0 +1,59 @@
+BASELINE=FRAKTALFAKTUR_QFT_STRUCTURE_NATIVE_v0_3_0
+HOST_COMPILER=GCC 14.2.0 Debian
+HOST_NATIVE_ARCH=znver3;FMA enabled
+SUITE=all original 76 time checks plus exact boundary/parity diagnostic prints
+
+VARIANT=native_fast
+FLAGS=-std=c++17 -O3 -march=native -mtune=native -ffp-contract=fast -pthread
+QFT_TIME_FAIL=integer_matched_legacy_parity
+QFT_TIME_FAIL=physical_sensitivity_normalization
+QFT_TIME_FAIL=integer_matched_legacy_parity
+QFT_TIME_FAIL=physical_sensitivity_normalization
+QFT_TIME_FAIL=exact_grid_boundary
+QFT_TIME_FAIL=exact_grid_boundary
+QFT_TIME_FAIL=exact_grid_boundary
+QFT_TIME_TEST=FAIL CHECKS=76
+BOUNDARY k=1 full=1 count=1 t=0x1.999999999999ap-4 h=0x0p+0
+BOUNDARY k=2 full=2 count=2 t=0x1.999999999999ap-3 h=0x0p+0
+BOUNDARY k=3 full=3 count=4 t=0x1.3333333333334p-2 h=0x1p-55
+BOUNDARY k=4 full=4 count=4 t=0x1.999999999999ap-2 h=0x0p+0
+BOUNDARY k=5 full=5 count=5 t=0x1p-1 h=0x0p+0
+BOUNDARY k=6 full=6 count=7 t=0x1.3333333333334p-1 h=0x1p-54
+BOUNDARY k=7 full=7 count=8 t=0x1.6666666666667p-1 h=0x1p-55
+PARITY mode=0 continuous=0 equalZ=1 equalM=1 equalDen=1 dz=0x0p+0 dm=0x0p+0 dd=0x0p+0
+PARITY mode=0 continuous=1 equalZ=1 equalM=1 equalDen=1 dz=0x0p+0 dm=0x0p+0 dd=0x0p+0
+PARITY mode=1 continuous=0 equalZ=1 equalM=0 equalDen=1 dz=0x0p+0 dm=0x1.6a09e667f3bcdp-54 dd=0x0p+0
+PARITY mode=1 continuous=1 equalZ=1 equalM=0 equalDen=1 dz=0x0p+0 dm=0x1.6a09e667f3bcdp-54 dd=0x0p+0
+PROCESS_EXIT=1
+
+VARIANT=native_off
+FLAGS=-std=c++17 -O3 -march=native -mtune=native -ffp-contract=off -pthread
+QFT_TIME_TEST=PASS CHECKS=76
+BOUNDARY k=1 full=1 count=1 t=0x1.999999999999ap-4 h=0x0p+0
+BOUNDARY k=2 full=2 count=2 t=0x1.999999999999ap-3 h=0x0p+0
+BOUNDARY k=3 full=3 count=3 t=0x1.3333333333334p-2 h=0x0p+0
+BOUNDARY k=4 full=4 count=4 t=0x1.999999999999ap-2 h=0x0p+0
+BOUNDARY k=5 full=5 count=5 t=0x1p-1 h=0x0p+0
+BOUNDARY k=6 full=6 count=6 t=0x1.3333333333334p-1 h=0x0p+0
+BOUNDARY k=7 full=7 count=7 t=0x1.6666666666667p-1 h=0x0p+0
+PARITY mode=0 continuous=0 equalZ=1 equalM=1 equalDen=1 dz=0x0p+0 dm=0x0p+0 dd=0x0p+0
+PARITY mode=0 continuous=1 equalZ=1 equalM=1 equalDen=1 dz=0x0p+0 dm=0x0p+0 dd=0x0p+0
+PARITY mode=1 continuous=0 equalZ=1 equalM=1 equalDen=1 dz=0x0p+0 dm=0x0p+0 dd=0x0p+0
+PARITY mode=1 continuous=1 equalZ=1 equalM=1 equalDen=1 dz=0x0p+0 dm=0x0p+0 dd=0x0p+0
+PROCESS_EXIT=0
+
+VARIANT=generic
+FLAGS=-std=c++17 -O3 -ffp-contract=fast -pthread
+QFT_TIME_TEST=PASS CHECKS=76
+BOUNDARY k=1 full=1 count=1 t=0x1.999999999999ap-4 h=0x0p+0
+BOUNDARY k=2 full=2 count=2 t=0x1.999999999999ap-3 h=0x0p+0
+BOUNDARY k=3 full=3 count=3 t=0x1.3333333333334p-2 h=0x0p+0
+BOUNDARY k=4 full=4 count=4 t=0x1.999999999999ap-2 h=0x0p+0
+BOUNDARY k=5 full=5 count=5 t=0x1p-1 h=0x0p+0
+BOUNDARY k=6 full=6 count=6 t=0x1.3333333333334p-1 h=0x0p+0
+BOUNDARY k=7 full=7 count=7 t=0x1.6666666666667p-1 h=0x0p+0
+PARITY mode=0 continuous=0 equalZ=1 equalM=1 equalDen=1 dz=0x0p+0 dm=0x0p+0 dd=0x0p+0
+PARITY mode=0 continuous=1 equalZ=1 equalM=1 equalDen=1 dz=0x0p+0 dm=0x0p+0 dd=0x0p+0
+PARITY mode=1 continuous=0 equalZ=1 equalM=1 equalDen=1 dz=0x0p+0 dm=0x0p+0 dd=0x0p+0
+PARITY mode=1 continuous=1 equalZ=1 equalM=1 equalDen=1 dz=0x0p+0 dm=0x0p+0 dd=0x0p+0
+PROCESS_EXIT=0
