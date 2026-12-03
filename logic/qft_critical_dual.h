@@ -2,6 +2,7 @@
 #define QFT_CRITICAL_DUAL_H
 
 enum { QFT_CRITICAL_MAX_DEPTH = 16 };
+#define QFT_ADMISSION_TARGET (15.0/16.0)
 
 typedef struct {
     double drift;
@@ -20,5 +21,10 @@ QftCriticalResponse qft_critical_evaluate(double seed_re, double seed_im,
    lift. The dual differentiates phase at fixed seed, duration and gains. */
 QftCriticalResponse qft_critical_evaluate_time(double seed_re,double seed_im,int depth,double phase,
                                                double linear,double quadratic,double tau_re,double tau_im);
+
+/* Terminal pre-force radius minus QFT_ADMISSION_TARGET, and its right
+   derivative in the common output phase, along the forced orbit. */
+QftCriticalResponse qft_forced_evaluate_time(double seed_re,double seed_im,int depth,double phase,
+                                             double linear,double quadratic,double tau_re,double tau_im);
 
 #endif

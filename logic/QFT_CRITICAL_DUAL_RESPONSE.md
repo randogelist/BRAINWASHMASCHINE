@@ -117,3 +117,22 @@ The doubling counts inverse images under a fixed map. It does not count forward 
 ## Native evaluator
 
 At depth zero the evaluator returns the initial drift. Unit linear and quadratic gains select the benchmark. Adjusting either gain changes the numerator and recomputes drift and its derivative for the resulting homogeneous lift. The output phase rotates the whole quotient after each kick. Adaptive phase feedback and tilt remain analytic proposals. [C implementation](qft_critical_dual.c)
+
+## Candidate 2 · forced admission
+
+The strict model admission test is $R<1$, where $R=\|h\|^2$ is the sphere radius of the raw homogeneous kick $h=(a,b)$ from a unit input pair. Choose the fixed dyadic threshold $T=15/16$ to leave a reserve of $1/16$. The actuator damps the numerator more strongly than the denominator whenever the proposed radius exceeds this threshold.
+
+$$
+t=\begin{cases}1 & R\leq T,\\ T/R & R>T,\end{cases}
+\qquad h_{\rm forced}=(t^2a,\;tb).
+$$
+
+On the active branch the resulting radius satisfies
+
+$$
+R_{\rm forced}=t^4|a|^2+t^2|b|^2\leq t^2R=T^2/R<T.
+$$
+
+On the inactive branch the radius already satisfies $R\leq T$. The guarantee applies to each kick from a normalized input in the spherical model. The next step uses the projective direction $[ta:b]$, so the forcing changes the trajectory whenever it activates and both components are nonzero. The shared CPU/GPU recurrence can drop the common factor $t$. For example, at $w=0$, unit gains, zero phase and unit duration, the kick proposes $(1/2,1)$. Its radius is $5/4$, the damping factor is $3/4$, and the force moves the next projective coordinate from $1/2$ to $3/8$.
+
+At the displayed depth the signed field is the **pre-force excess** $E=R-T$ along this feedback trajectory. Positive values identify seeds that require damping at that kick. Negative values give the remaining headroom. The zero contour marks the switch. The phase view follows the phase derivative of this field through all previous forced steps, using the right-hand derivative at a switching point. A zero lift has a measurable excess of $-T$. Continuing past it requires a defined projective direction, which the zero-duration map supplies by continuity. The prototype uses an artificial actuator on the uncalibrated model sphere.

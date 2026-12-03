@@ -3,7 +3,7 @@
 #include <stdint.h>
 
 typedef struct RenderGpu RenderGpu;
-enum { QFT_BASE_CRITICAL_DUAL = 1 };
+enum { QFT_BASE_CRITICAL_DUAL = 1, QFT_BASE_FORCED_ADMISSION = 2 };
 typedef struct {
     unsigned depth;
     double phase,linear_gain,quadratic_gain,dual_gain,hue,exposure;

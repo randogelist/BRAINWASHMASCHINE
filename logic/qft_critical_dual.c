@@ -42,4 +42,13 @@ QftCriticalResponse qft_critical_evaluate_time(double seed_re,double seed_im,int
     if (o.inverted<0) return (QftCriticalResponse){0.,0.,0};
     return orbit_time_evaluate(o,depth,(Pair){cos(phase),sin(phase)},linear,quadratic,(Pair){tau_re,tau_im});
 }
+
+QftCriticalResponse qft_forced_evaluate_time(double seed_re,double seed_im,int depth,double phase,
+                                             double linear,double quadratic,double tau_re,double tau_im) {
+    if (!qft_parameters_valid(depth,phase,linear,quadratic) || !isfinite(tau_re) || !isfinite(tau_im))
+        return (QftCriticalResponse){0.,0.,0};
+    Orbit o=initial_orbit(seed_re,seed_im);
+    if (o.inverted<0) return (QftCriticalResponse){0.,0.,0};
+    return orbit_forced_evaluate(o,depth,(Pair){cos(phase),sin(phase)},linear,quadratic,(Pair){tau_re,tau_im});
+}
 #endif

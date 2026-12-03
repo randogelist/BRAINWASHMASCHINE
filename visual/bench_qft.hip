@@ -132,3 +132,16 @@ void qft_render_time(unsigned width,unsigned height,unsigned depth,double cos_ph
                                               linear,quadratic,(Pair){tau_re,tau_im});
     packed_rgb[y*width+x]=p.valid ? live_palette(p,dual_gain,hue_cos,hue_sin,exposure,view) : 0u;
 }
+
+extern "C" __attribute__((global))
+void qft_render_forced(unsigned width,unsigned height,unsigned depth,double cos_phase,double sin_phase,
+                       double linear,double quadratic,float dual_gain,float hue_cos,float hue_sin,
+                       float exposure,unsigned view,unsigned *packed_rgb,double tau_re,double tau_im) {
+    unsigned x=8*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
+    unsigned y=8*__builtin_amdgcn_workgroup_id_y()+__builtin_amdgcn_workitem_id_y();
+    if (x>=width || y>=height) return;
+    Orbit o=initial_orbit(6.*((x+.5)/width-.5),6.*((y+.5)/height-.5));
+    QftCriticalResponse p=orbit_forced_evaluate(o,(int)depth,(Pair){cos_phase,sin_phase},
+                                                linear,quadratic,(Pair){tau_re,tau_im});
+    packed_rgb[y*width+x]=p.valid ? live_palette(p,dual_gain,hue_cos,hue_sin,exposure,view) : 0u;
+}

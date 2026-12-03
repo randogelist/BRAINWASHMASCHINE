@@ -31,6 +31,10 @@ if errorlevel 1 exit /b 1
 "%qft_cc%" %qft_flags% logic\test_time_kick.c logic\qft_critical_dual.c -o build\qft_time_kick_test.exe
 if errorlevel 1 exit /b 1
 build\qft_time_kick_test.exe
+if errorlevel 1 exit /b 1
+"%qft_cc%" %qft_flags% logic\test_forced.c logic\qft_critical_dual.c -o build\qft_forced_test.exe
+if errorlevel 1 exit /b 1
+build\qft_forced_test.exe
 exit /b %errorlevel%
 :benchmark
 if "%~2"=="" goto bench_build

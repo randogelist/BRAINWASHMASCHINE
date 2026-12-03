@@ -13,8 +13,15 @@ static const wchar_t preview_class[] = L"QftLivePreview";
 static const wchar_t *const titles[] = {
     L"QFT explorer \u00b7 Drift", L"QFT explorer \u00b7 Phase response", L"QFT explorer \u00b7 Contours"
 };
+static const wchar_t *const forced_titles[] = {
+    L"QFT explorer \u00b7 Forcing demand", L"QFT explorer \u00b7 Forcing phase response",
+    L"QFT explorer \u00b7 Forcing contours"
+};
+static const wchar_t *view_title(unsigned base,unsigned view) {
+    return base==QFT_BASE_FORCED_ADMISSION ? forced_titles[view] : titles[view];
+}
 static const COLORREF background = RGB(27,30,35);
-const unsigned qft_preview_base_ids[] = { QFT_BASE_CRITICAL_DUAL };
+const unsigned qft_preview_base_ids[] = { QFT_BASE_CRITICAL_DUAL, QFT_BASE_FORCED_ADMISSION };
 const unsigned qft_preview_base_count = sizeof qft_preview_base_ids / sizeof qft_preview_base_ids[0];
 
 typedef struct {
@@ -263,6 +270,7 @@ int qft_preview_select_base(HWND preview,unsigned id) {
     QueryPerformanceCounter(&entered);
     AcquireSRWLockExclusive(&p->lock);
     int accepted=!p->stopping;
+    unsigned view=p->pending.settings.view;
     if (accepted && p->has_settings) {
         unsigned previous=p->pending.settings.base_fractal;
         PreviewAction action={.source="base_fractal",.gesture="dial",.entered=entered,
@@ -274,12 +282,14 @@ int qft_preview_select_base(HWND preview,unsigned id) {
         p->pending.settings.base_fractal=id;
     }
     ReleaseSRWLockExclusive(&p->lock);
+    if (accepted) SetWindowTextW(GetParent(preview),view_title(id,view));
     return accepted;
 }
 
 static void choose_view(Preview *p,int choice,const char *gesture,LARGE_INTEGER entered) {
     AcquireSRWLockExclusive(&p->lock);
     unsigned previous=p->pending.settings.view,view=previous;
+    unsigned base=p->pending.settings.base_fractal;
     /* A click on a GPU error retries the same view. */
     if (choice>=0) view=(unsigned)choice;
     else if (!p->error) view=(view+1)%3;
@@ -294,7 +304,7 @@ static void choose_view(Preview *p,int choice,const char *gesture,LARGE_INTEGER 
         if (!p->has_settings) p->pending.settings.view=view;
     }
     ReleaseSRWLockExclusive(&p->lock);
-    SetWindowTextW(GetParent(p->window),titles[view]);
+    SetWindowTextW(GetParent(p->window),view_title(base,view));
 }
 
 void qft_preview_select_view(HWND preview,unsigned view) {

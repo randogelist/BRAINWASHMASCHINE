@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "bench_hip.h"
+#include "../logic/qft_critical_dual.h"
 #include "../sliders/inspector_model.h"
 
 enum { SIDE=512, VIEWS=3, RAW=48, PROFILE=24, ROUNDS=RAW+PROFILE,
@@ -15,13 +16,14 @@ typedef struct {
     int knob,tick;
     double target,unit,physical;
     double loop_radius,loop_turn;
-    QftVisualSettings settings;
+    QftVisualSettings settings,baseline;
     Frame test[ROUNDS],base[ROUNDS];
 } Case;
 static Case cases[MAX_CASES];
 static uint32_t pixels[SIDE*SIDE];
 static const char *names[FIELD_KNOBS]={"depth","phase","dual_gain","linear_gain","quadratic_gain","hue","exposure"};
 static const char *views[VIEWS]={"drift","phase_response","contours"};
+static const char *forced_views[VIEWS]={"forcing_demand","forcing_phase_response","forcing_contours"};
 static double ms_per_tick;
 static uint32_t rng=0x5ca1ab1eu;
 
@@ -66,22 +68,28 @@ static int make_cases(QftVisualSettings base) {
             c->physical=inspector_physical_value(&rail);
             c->settings=base;
             c->settings.view=view;
+            c->baseline=c->settings;
             set_control(&c->settings,k,c->physical);
         }
     }
     return n;
 }
 
-static int make_loop_cases(QftVisualSettings base) {
+static int make_loop_cases(Case *out,QftVisualSettings base,int forced) {
     /* Identity and the four cardinal samples of a radius-1/2 circle about 1+0i. */
     const double offsets[][2]={{0,0},{.5,0},{0,.5},{-.5,0},{0,-.5}};
     int n=0;
     for(unsigned view=0;view<VIEWS;++view) for(int i=0;i<5;++i) {
-        Case *c=&cases[n++];
+        Case *c=&out[n++];
         c->settings=base;
         c->settings.view=view;
+        c->baseline=c->settings;
         c->settings.time_re_offset=offsets[i][0];
         c->settings.time_im_offset=offsets[i][1];
+        if (forced) {
+            c->baseline=c->settings;
+            c->settings.base_fractal=QFT_BASE_FORCED_ADMISSION;
+        }
         c->loop_radius=i?.5:0;
         c->loop_turn=i?(i-1)*.25:0;
     }
@@ -163,7 +171,9 @@ static void stage_time(double ms) {
 static void report(const Case *c,int loop) {
     Stats test=describe(c,TOTAL,TEST,0,RAW),base=describe(c,TOTAL,BASE,0,RAW);
     Stats diff=describe(c,TOTAL,PAIRED,0,RAW);
-    if(loop) printf("%s\t%.2f\t%.2f\t%.2f\t%.2f",views[c->settings.view],c->loop_radius,c->loop_turn,
+    const char *view=c->settings.base_fractal==QFT_BASE_FORCED_ADMISSION?
+                     forced_views[c->settings.view]:views[c->settings.view];
+    if(loop) printf("%s\t%.2f\t%.2f\t%.2f\t%.2f",view,c->loop_radius,c->loop_turn,
                     1+c->settings.time_re_offset,c->settings.time_im_offset);
     else printf("%s\t%s\t%.17g\t%d\t%.17g\t%.17g",views[c->settings.view],names[c->knob],
                 c->target,c->tick,c->unit,c->physical);
@@ -186,10 +196,15 @@ static void report(const Case *c,int loop) {
 
 int main(int argc,char **argv) {
     int loop=argc==2 && !strcmp(argv[1],"--loop");
-    if(argc!=1 && !loop) {fputs("Usage: qft_control_bench [--loop]\n",stderr);return 2;}
-    QftVisualSettings base={0};
+    int forced=argc==2 && !strcmp(argv[1],"--forced");
+    if(argc!=1 && !loop && !forced) {fputs("Usage: qft_control_bench [--loop | --forced]\n",stderr);return 2;}
+    QftVisualSettings base={.base_fractal=QFT_BASE_CRITICAL_DUAL};
     for (int k=0;k<FIELD_KNOBS;++k) set_control(&base,k,knobs[k].value);
-    int n=loop?make_loop_cases(base):make_cases(base);
+    int n=(loop || forced)?make_loop_cases(cases,base,forced):make_cases(base);
+    if (forced) {
+        base.depth=QFT_CRITICAL_MAX_DEPTH;
+        n+=make_loop_cases(cases+n,base,1);
+    }
     unsigned order[MAX_CASES];
     for (int i=0;i<n;++i) order[i]=(unsigned)i;
     LARGE_INTEGER hz;
@@ -198,7 +213,10 @@ int main(int argc,char **argv) {
     RenderGpu *gpu=render_gpu_open();
     if (!gpu || !render_gpu_resize(gpu,SIDE,SIDE)) fail("GPU initialization failed");
     /* Exercise every setting before collecting samples, including event creation. */
-    for (int i=0;i<n;++i) (void)measure(gpu,&cases[i].settings,i%2);
+    for (int i=0;i<n;++i) {
+        if (forced) (void)measure(gpu,&cases[i].baseline,i%2);
+        (void)measure(gpu,&cases[i].settings,i%2);
+    }
     for (int r=0;r<ROUNDS;++r) {
         shuffle(order,n);
         int profile=r%3==2;
@@ -206,12 +224,11 @@ int main(int argc,char **argv) {
         for (int i=0;i<n;++i) {
             unsigned id=order[i];
             Case *c=&cases[id];
-            base.view=c->settings.view;
             if ((slot+(int)id)%2) {
                 c->test[slot]=measure(gpu,&c->settings,profile);
-                c->base[slot]=measure(gpu,&base,profile);
+                c->base[slot]=measure(gpu,&c->baseline,profile);
             } else {
-                c->base[slot]=measure(gpu,&base,profile);
+                c->base[slot]=measure(gpu,&c->baseline,profile);
                 c->test[slot]=measure(gpu,&c->settings,profile);
             }
         }
@@ -221,15 +238,16 @@ int main(int argc,char **argv) {
            render_gpu_name(gpu),cpu?cpu:"unknown",(unsigned long)GetActiveProcessorCount(ALL_PROCESSOR_GROUPS),
            __VERSION__,(long long)hz.QuadPart);
     printf("#grid\t%dx%d\n#deadline_ms\t2.5\n#encoder_ticks\t%d\n#shuffle_seed\t0x5ca1ab1e\n",SIDE,SIDE,INSPECTOR_TICKS);
-    if(loop) puts("#baseline\tfrozen time 1+0i, seven field defaults, paired within the same view");
+    if(forced) puts("#baseline\ttest base 2 forced admission versus base 1 critical dual; each pair shares depth, time, field settings and view index");
+    else if(loop) puts("#baseline\tfrozen time 1+0i, seven field defaults, paired within the same view");
     else puts("#baseline\tseven field defaults at time 1+0i, paired within the same view");
-    if(loop) puts("#time_samples\tstatic identity and radius 0.5 at quarter turns; timings measure one frozen sample. Frequency controls traversal, in cycles per second.");
+    if(loop || forced) puts("#time_samples\tstatic identity and radius 0.5 at quarter turns; timings measure one frozen sample. Frequency controls traversal, in cycles per second.");
     puts("#samples\t48 plain and 24 instrumented paired rounds per case, interleaved 2:1, balanced AB/BA");
     puts("#times\tms; end-to-end includes synchronous GPU readback and host copy, excludes paint and UI input");
     puts("#profile\tseparate rounds; host submit, wait and memcpy are disjoint, HIP dispatch and stream readback spans overlap host time");
     puts("#device_validity\tnegative, nonfinite or unavailable event spans are omitted per metric; paired stage differences require both spans; empty numeric cells mean no valid samples");
     puts("#paired\ttest minus adjacent baseline; plain CI is the pointwise binomial 95% interval for the median paired difference; no multiple-comparison adjustment");
-    fputs(loop?"view\tradius\tturn\ttau_re\ttau_im":"view\tcontrol\ttarget\tencoder_tick\tparameter_u\tphysical",stdout);
+    fputs((loop || forced)?"view\tradius\tturn\ttau_re\ttau_im":"view\tcontrol\ttarget\tencoder_tick\tparameter_u\tphysical",stdout);
     printf("\tdepth\tplain_pairs\tmedian_ms\tp95_ms\tmisses\tbase_median_ms\tbase_p95_ms\tbase_misses\tpaired_median_ms\tpaired_ci95_lo_ms\tpaired_ci95_hi_ms\tprofile_pairs");
     const char *stage[METRICS]={"profile_frame","host_submit","host_wait","host_memcpy","hip_dispatch","hip_readback_span"};
     for (int i=0;i<METRICS;++i) {
@@ -238,7 +256,7 @@ int main(int argc,char **argv) {
             printf("\t%s_valid\t%s_base_valid\t%s_paired_valid",stage[i],stage[i],stage[i]);
     }
     putchar('\n');
-    for (int i=0;i<n;++i) report(&cases[i],loop);
+    for (int i=0;i<n;++i) report(&cases[i],loop || forced);
     render_gpu_close(gpu);
     return 0;
 }

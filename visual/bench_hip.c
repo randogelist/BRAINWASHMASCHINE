@@ -53,7 +53,7 @@ __declspec(dllimport) int hipExtModuleLaunchKernel(void *,unsigned,unsigned,unsi
 __declspec(dllimport) int hipMemcpyDtoHAsync(void *,void *,size_t,void *);
 
 struct RenderGpu {
-    void *stream,*start,*finish,*module,*kernel,*live_kernel,*time_kernel;
+    void *stream,*start,*finish,*module,*kernel,*live_kernel,*time_kernel,*forced_kernel;
     void *pixels,*staging,*copy_start,*copy_finish;
     int copy_events_tried,copy_recorded;
     unsigned width,height;
@@ -141,7 +141,8 @@ static int prepare_kernel(RenderGpu *g,const char *arch) {
     return ok(loaded,"hipModuleLoadData") &&
            ok(hipModuleGetFunction(&g->kernel,g->module,"qft_render_band"),"hipModuleGetFunction(band)") &&
            ok(hipModuleGetFunction(&g->live_kernel,g->module,"qft_render_live"),"hipModuleGetFunction(live)") &&
-           ok(hipModuleGetFunction(&g->time_kernel,g->module,"qft_render_time"),"hipModuleGetFunction(time)");
+           ok(hipModuleGetFunction(&g->time_kernel,g->module,"qft_render_time"),"hipModuleGetFunction(time)") &&
+           ok(hipModuleGetFunction(&g->forced_kernel,g->module,"qft_render_forced"),"hipModuleGetFunction(forced)");
 }
 
 RenderGpu *render_gpu_open(void) {
@@ -244,6 +245,9 @@ int render_gpu_live_timed(RenderGpu *g,unsigned w,unsigned h,const QftVisualSett
     switch (s.base_fractal) {
     case QFT_BASE_CRITICAL_DUAL:
         kernel=(tau_re==1. && s.time_im_offset==0.) ? g->live_kernel : g->time_kernel;
+        break;
+    case QFT_BASE_FORCED_ADMISSION:
+        kernel=g->forced_kernel;
         break;
     default:
         return 0;

@@ -41,9 +41,11 @@ Click the rail to jump to a position. Dragging a thumb moves it one pixel per ho
 
 Open `run_explorer.cmd` to see the image beside the sliders. The first run builds the native application. To rebuild after source changes, run `build.cmd explorer`. The explorer uses the installed AMD HIP 7 runtime and COMGR compiler.
 
-The numbered dial above the sliders selects the base fractal. **1** selects the QFT critical-dual kick. Each base has a stable number. You can click its button or Tab to it and press Space. Selecting the active number preserves the current view, slider positions and loop phase.
+The round numbered buttons above the sliders select the base fractal. Click **1** for the original QFT critical-dual kick or **2** for the forced-admission candidate. You can also Tab to either button and press Space. Switching bases preserves the view, slider positions and loop phase.
 
-Click the image to cycle through three views of the same seeds and parameter values. **Contours** traces levels of radial drift and emphasizes its zero crossing. **Drift** shows the sign and magnitude of the radial change. **Phase response** shows how that drift changes with output phase for a fixed seed. The title identifies the view.
+Click the image to cycle through three views of the selected base. For **1**, **Contours** traces levels of radial drift and emphasizes its zero crossing. **Drift** shows the sign and magnitude of the radial change. **Phase response** shows how that drift changes with output phase for a fixed seed.
+
+For **2**, the kick damps its two components unequally whenever its proposed radius exceeds 15/16. **Forcing contours** highlights where damping starts. **Forcing demand** shows signed excess above the threshold, with warm colours for intervention and cool colours for spare room at neutral hue. **Forcing phase response** shows how sensitive that excess is to the common phase. The window title follows the selected view. [Forcing rule and worked example](logic/QFT_CRITICAL_DUAL_RESPONSE.md#candidate-2--forced-admission)
 
 The upper seven rows control kick depth, output phase, linear kick gain, quadratic kick gain, dual colour gain, hue and exposure. Changes render on a worker thread. Every image uses the same 512 × 512 cell centres over the seed square from −3 to +3 on each axis. Resizing the window scales the completed image.
 
@@ -64,6 +66,10 @@ build.cmd trace-report
 ```bat
 build.cmd control-bench > build\control-sweep.tsv
 ```
+
+Run `build.cmd control-bench --forced` to compare bases **2** and **1** at the same slider settings, time and view. It samples the unit kick and four points on the time loop at depths 3 and 16, reporting frame times, deadline misses and GPU dispatch and readback timings.
+
+On the RX 9070 XT, base 2 completed all 720 depth-3 samples within 2.50 ms at 512 × 512. Across the 15 settings, median render and readback took 0.91–0.99 ms. At depth 16 those medians rose to 3.14–3.50 ms and all 720 samples missed the deadline. The GPU kernel alone took 2.81–3.15 ms across the depth-16 medians. [Paired reference measurements](visual/benchmarks/rx9070xt-forced-admission.tsv)
 
 The sweep changes one slider at a time through the same encoder as the UI. It alternates each setting with the catalogue defaults in the same view. All 90 cases use 512 × 512 seeds. Each case has 48 warmed pairs for the full render time and 24 further pairs for the individual stages. Submission, waiting and the final host memory copy occupy successive CPU intervals. GPU dispatch and readback occur during that host work. The timing target is 2.50 ms.
 

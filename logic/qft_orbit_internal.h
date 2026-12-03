@@ -98,13 +98,20 @@ QFT_ORBIT_INLINE Orbit advance_orbit(Lift h, Pair rotation) {
     return o;
 }
 
-QFT_ORBIT_INLINE QftCriticalResponse orbit_response(Orbit o, Lift h) {
+typedef struct { double value,phase_slope; } OrbitRadius;
+
+QFT_ORBIT_INLINE OrbitRadius orbit_radius(Orbit o,Lift h) {
     double scale = 1 + dot(o.x,o.x);
     double radius = h.norm/(scale*scale);
     double d_scale = 2*dot(o.x,o.dx);
     double d_norm = 2*(dot(h.n,h.dn) + dot(h.d,h.dd));
     double dual = d_norm/(scale*scale) - 2*radius*d_scale/scale;
-    return (QftCriticalResponse){radius - 1, dual, QFT_FINITE(dual) != 0};
+    return (OrbitRadius){radius,dual};
+}
+
+QFT_ORBIT_INLINE QftCriticalResponse orbit_response(Orbit o, Lift h) {
+    OrbitRadius r=orbit_radius(o,h);
+    return (QftCriticalResponse){r.value-1,r.phase_slope,QFT_FINITE(r.phase_slope)!=0};
 }
 
 /* N=UV+tau*(L*V^2-B*U^2)/2, D=V^2-tau*UV. The seed chart and
@@ -144,6 +151,63 @@ QFT_ORBIT_INLINE QftCriticalResponse orbit_time_evaluate(Orbit o,int depth,Pair 
         Lift h=orbit_time_lift(o,linear,quadratic,tau);
         if (!valid_lift(h)) return (QftCriticalResponse){0.,0.,0};
         if (step==depth) return orbit_response(o,h);
+        o=advance_orbit(h,rotation);
+    }
+}
+
+/* At the hinge follow the branch entered as the real phase increases. */
+QFT_ORBIT_INLINE int orbit_force_active(OrbitRadius r) {
+    return r.value>QFT_ADMISSION_TARGET || (r.value==QFT_ADMISSION_TARGET && r.phase_slope>0.);
+}
+
+QFT_ORBIT_INLINE Pair scaled_pair(Pair x,double scale) {
+    return (Pair){x.re*scale,x.im*scale};
+}
+
+QFT_ORBIT_INLINE QftCriticalResponse orbit_forced_evaluate(Orbit o,int depth,Pair rotation,
+                                                           double linear,double quadratic,Pair tau) {
+    if (tau.re==0. && tau.im==0.) {
+        /* Remove the common V from the direction only. The raw radius is
+           still |V|^2, so the pole at infinity has zero radius. Rotations do
+           not change magnitude. The force can still contract finite seeds. */
+        double mag2=dot(o.x,o.x),slope=2.*dot(o.x,o.dx);
+        for (int step=0;;++step) {
+            double scale=1.+mag2;
+            OrbitRadius r={(o.inverted?mag2:1.)/scale,(o.inverted?slope:-slope)/(scale*scale)};
+            if (step==depth || !orbit_force_active(r))
+                return (QftCriticalResponse){r.value-QFT_ADMISSION_TARGET,r.phase_slope,QFT_FINITE(r.phase_slope)!=0};
+            /* An inverse-chart seed has radius <= 1/2, so only w is active. */
+            double t=QFT_ADMISSION_TARGET/r.value,dt=-t*r.phase_slope/r.value;
+            slope=t*t*slope+2.*t*dt*mag2;
+            mag2=t*t*mag2;
+        }
+    }
+
+    int unit_time=tau.re==1. && tau.im==0.;
+    for (int step=0;;++step) {
+        Lift h=unit_time?orbit_lift(o,linear,quadratic):orbit_time_lift(o,linear,quadratic,tau);
+        OrbitRadius r=orbit_radius(o,h);
+        if (!QFT_FINITE(r.value) || !QFT_FINITE(r.phase_slope))
+            return (QftCriticalResponse){0.,0.,0};
+        if (step==depth)
+            return (QftCriticalResponse){r.value-QFT_ADMISSION_TARGET,r.phase_slope,1};
+        if (h.norm==0.) {
+            if (h.n.re==0. && h.n.im==0. && h.d.re==0. && h.d.im==0.)
+                return (QftCriticalResponse){0.,0.,0};
+            /* Squared components can underflow before the direction vanishes.
+               A common exact power of two preserves the quotient and tangent. */
+            h.n=scaled_pair(h.n,0x1p600);
+            h.d=scaled_pair(h.d,0x1p600);
+            h.dn=scaled_pair(h.dn,0x1p600);
+            h.dd=scaled_pair(h.dd,0x1p600);
+        }
+        if (orbit_force_active(r)) {
+            /* (t² exp(i theta) N,t D) ~ (t exp(i theta) N,D). Differentiate
+               t*N before advance_orbit applies the phase and its derivative. */
+            double t=QFT_ADMISSION_TARGET/r.value,dt=-t*r.phase_slope/r.value;
+            h.dn=(Pair){t*h.dn.re+dt*h.n.re,t*h.dn.im+dt*h.n.im};
+            h.n=scaled_pair(h.n,t);
+        }
         o=advance_orbit(h,rotation);
     }
 }

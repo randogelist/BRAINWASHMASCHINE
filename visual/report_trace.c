@@ -5,13 +5,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "bench_hip.h"
 
-enum { EVENT, ACTION, REQUEST, SOURCE, GESTURE, VIEW, WARMUP, BEFORE, AFTER,
+enum { EVENT, ACTION, REQUEST, SOURCE, GESTURE, VIEW, WARMUP, BEFORE, AFTER, BASE,
        CLOCK_TICKS, CLOCK_FRAMES, CLOCK_MISSES, CLOCK_PAINTS, CLOCK_SKIPPED,
        HANDLER, QUEUE, WORKER_QUEUE, INIT, GPU, SUBMIT, WAIT, COPY, DISPATCH, READBACK,
        READY_TO_PAINT, GDI, INPUT_TO_PAINT, COLUMNS };
 static const char *const names[COLUMNS]={
-    "event","action","request","source","gesture","view","warmup","before_physical","after_physical",
+    "event","action","request","source","gesture","view","warmup","before_physical","after_physical","base_fractal",
     "clock_ticks","clock_frames","clock_deadline_misses","clock_painted_frames","clock_frames_skipped",
     "handler_ms","queue_ms","worker_queue_ms","init_ms","gpu_ms","submit_ms","wait_ms","host_copy_ms",
     "dispatch_ms","readback_span_ms","ready_to_paint_ms","gdi_ms","input_to_paint_ms"
@@ -20,7 +21,7 @@ enum { COALESCED=1, RENDERED=2, PAINTED=4, UNPAINTED=8, ERROR_EVENT=16, CANCELLE
 enum { LIMIT_FIELDS=80, LABEL_SIZE=48 };
 typedef struct { char source[LABEL_SIZE],gesture[LABEL_SIZE]; } Origin;
 typedef struct {
-    uint64_t action,request;
+    uint64_t action,request,base;
     size_t origin;
     unsigned view,flags;
     int warmup,same_value;
@@ -100,8 +101,9 @@ static int parse_row(Session *s,const char **f) {
         s->clock_columns|=1u<<i;
     }
     if(!strcmp(f[EVENT],"clock_summary")) return 1;
-    uint64_t action,request,view;
-    if(!uint_field(f[ACTION],&action) || !action || !uint_field(f[REQUEST],&request) ||
+    uint64_t action,request,view,base=QFT_BASE_CRITICAL_DUAL;
+    if((*f[BASE] && !uint_field(f[BASE],&base)) ||
+       !uint_field(f[ACTION],&action) || !action || !uint_field(f[REQUEST],&request) ||
        !uint_field(f[VIEW],&view) || view>2 || !*f[SOURCE] || !*f[GESTURE] ||
        strlen(f[SOURCE])>=LABEL_SIZE || strlen(f[GESTURE])>=LABEL_SIZE) return 0;
     Input *in;
@@ -111,7 +113,7 @@ static int parse_row(Session *s,const char **f) {
         if(s->count && s->inputs[s->count-1].action>=action) return 0;
         if(s->count==s->input_capacity) s->inputs=grow(s->inputs,&s->input_capacity,sizeof *s->inputs);
         in=&s->inputs[s->count++];
-        *in=(Input){.action=action,.request=request,.view=(unsigned)view,.origin=origin(s,f[SOURCE],f[GESTURE])};
+        *in=(Input){.action=action,.request=request,.base=base,.view=(unsigned)view,.origin=origin(s,f[SOURCE],f[GESTURE])};
         for(int i=HANDLER;i<COLUMNS;++i) in->ms[i-HANDLER]=-1;
         double before,after;
         if(*f[BEFORE] && *f[AFTER]) {
@@ -128,7 +130,7 @@ static int parse_row(Session *s,const char **f) {
         else if(!strcmp(event,"cancelled")) flag=CANCELLED;
         else return 0;
         in=find_input(s,action);
-        if(!in || !request || in->request!=request || in->view!=view ||
+        if(!in || !request || in->request!=request || in->base!=base || in->view!=view ||
            strcmp(s->origins[in->origin].source,f[SOURCE]) ||
            strcmp(s->origins[in->origin].gesture,f[GESTURE])) {++s->unmatched;return 1;}
         if(in->flags&flag) {++s->duplicates;return 1;}
@@ -226,12 +228,14 @@ static void member(Session *s,const char *scope,const char *source,const char *g
 }
 static void group_inputs(Session *s) {
     static const char *const view_names[]={"drift","phase_response","contours"};
+    static const char *const forced_views[]={"forcing_demand","forcing_phase_response","forcing_contours"};
     for(size_t i=0;i<s->count;++i) {
         Input *in=&s->inputs[i];
         Origin *o=&s->origins[in->origin];
+        const char *view=in->base==QFT_BASE_FORCED_ADMISSION ? forced_views[in->view] : view_names[in->view];
         if(!strcmp(o->source,"clock")) {
             member(s,"clock_sample","clock",o->gesture,"all",i,1);
-            member(s,"clock_sample","clock",o->gesture,view_names[in->view],i,1);
+            member(s,"clock_sample","clock",o->gesture,view,i,1);
             continue;
         }
         const char *special=NULL;
@@ -239,13 +243,13 @@ static void group_inputs(Session *s) {
         else if(in->warmup) special="cold_input";
         else if(!strcmp(o->source,"programmatic")) special="programmatic";
         if(special) {
-            member(s,special,o->source,o->gesture,view_names[in->view],i,1);
+            member(s,special,o->source,o->gesture,view,i,1);
             continue;
         }
         member(s,"interactive","all","all","all",i,1);
         member(s,"source",o->source,"all","all",i,0);
         member(s,"gesture",o->source,o->gesture,"all",i,0);
-        member(s,"view","all","all",view_names[in->view],i,1);
+        member(s,"view","all","all",view,i,1);
     }
 }
 static int compare(const void *p,const void *q) {
