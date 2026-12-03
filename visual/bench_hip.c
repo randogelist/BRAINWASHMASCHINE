@@ -66,6 +66,7 @@ struct RenderGpu {
     void *talbot_kernel,*talbot_reference,*ggh_prepass,*ggh_kernel,*ggh_reference,*ggh_axes;
     void *qqrh_kernel,*qqrh_reference;
     void *structure_kernel,*structure_reference,*golay_kernel,*golay_prepass,*golay_axes;
+    void *admission_orbit_kernel;
     int copy_events_tried,copy_recorded;
     unsigned width,height;
     size_t pending;
@@ -170,6 +171,7 @@ static int prepare_kernel(RenderGpu *g,const char *arch) {
            ok(hipModuleGetFunction(&g->qqrh_reference,g->module,"qft_render_qqrh_reference"),"hipModuleGetFunction(qqrh_reference)") &&
            ok(hipModuleGetFunction(&g->structure_kernel,g->module,"qft_render_structure"),"hipModuleGetFunction(structure)") &&
            ok(hipModuleGetFunction(&g->structure_reference,g->module,"qft_render_structure_reference"),"hipModuleGetFunction(structure_reference)") &&
+           ok(hipModuleGetFunction(&g->admission_orbit_kernel,g->module,"qft_render_admission_orbit"),"hipModuleGetFunction(admission_orbit)") &&
            ok(hipModuleGetFunction(&g->golay_kernel,g->module,"qft_render_golay"),"hipModuleGetFunction(golay)") &&
            ok(hipModuleGetFunction(&g->golay_prepass,g->module,"qft_prepare_golay"),"hipModuleGetFunction(golay_prepass)");
 }
@@ -324,6 +326,8 @@ static int live_frame(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings
     case QFT_BASE_GOLAY_PAIR:
     case QFT_BASE_OPEN_BAKER:
     case QFT_BASE_MENGER_SECTION:
+    case QFT_BASE_ADMISSION_ORBIT:
+    case QFT_BASE_ADMISSION_SHELL:
     case QFT_BASE_WEDGE_CLOVER:
     case QFT_BASE_WEDGE_MIRROR:
     case QFT_BASE_WEDGE_ECHO:
@@ -334,9 +338,11 @@ static int live_frame(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings
            binary64 rounding at points on the unit circle. */
         if (fabs(s.time_re_offset)>2. || fabs(s.time_im_offset)>2. ||
             s.time_re_offset*s.time_re_offset+s.time_im_offset*s.time_im_offset>1.+8.*DBL_EPSILON) return 0;
-        if (s.base_fractal>=QFT_BASE_CIRCLE_PACKING) {
-            kernel=reference?g->structure_reference:s.base_fractal==QFT_BASE_GOLAY_PAIR?g->golay_kernel:g->structure_kernel;
-        } else kernel=reference?g->qqrh_reference:g->qqrh_kernel;
+        if (s.base_fractal<QFT_BASE_CIRCLE_PACKING) kernel=reference?g->qqrh_reference:g->qqrh_kernel;
+        else if (reference) kernel=g->structure_reference;
+        else if (s.base_fractal==QFT_BASE_GOLAY_PAIR) kernel=g->golay_kernel;
+        else if (s.base_fractal==QFT_BASE_ADMISSION_ORBIT) kernel=g->admission_orbit_kernel;
+        else kernel=g->structure_kernel;
         break;
     case QFT_BASE_JULIA:
     case QFT_BASE_PHOENIX:
@@ -398,7 +404,7 @@ static int live_frame(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings
         map_params[5]=&qqrh;
         arguments=map_params;
 
-    } else if (s.base_fractal>=QFT_BASE_CIRCLE_PACKING && s.base_fractal<=QFT_BASE_MENGER_SECTION) {
+    } else if (s.base_fractal>=QFT_BASE_CIRCLE_PACKING && s.base_fractal<=QFT_BASE_ADMISSION_SHELL) {
         structure.candidate=s.base_fractal;
         switch (s.base_fractal) {
         case QFT_BASE_CIRCLE_PACKING:
@@ -413,11 +419,17 @@ static int live_frame(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings
         case QFT_BASE_OPEN_BAKER:
             structure.model.baker=qft_baker_map(s.linear_gain,s.quadratic_gain,cos_phase,sin_phase,
                                              s.time_re_offset,s.time_im_offset); break;
+        case QFT_BASE_ADMISSION_ORBIT:
+            structure.model.admission_orbit=qft_admission_orbit_map(s.linear_gain,s.quadratic_gain,cos_phase,sin_phase,
+                                             tau_re,s.time_im_offset); break;
+        case QFT_BASE_ADMISSION_SHELL:
+            structure.model.admission_shell=qft_admission_shell_map(s.linear_gain,s.quadratic_gain,cos_phase,sin_phase,
+                                             s.time_re_offset,s.time_im_offset); break;
         default:
             structure.model.sponge=qft_sponge_map(s.linear_gain,s.quadratic_gain,cos_phase,sin_phase,
                                              s.time_re_offset,s.time_im_offset); break;
         }
-        map_params[5]=&structure;
+        map_params[5]=kernel==g->admission_orbit_kernel?(void *)&structure.model.admission_orbit:(void *)&structure;
         map_params[12]=&g->golay_axes;
         arguments=map_params;
     } else if (s.base_fractal>=QFT_BASE_JULIA && s.base_fractal<=QFT_BASE_FORCED_LOGISTIC) {
@@ -482,6 +494,8 @@ int render_gpu_candidate_reference(RenderGpu *g,unsigned w,unsigned h,const QftV
     case QFT_BASE_GOLAY_PAIR:
     case QFT_BASE_OPEN_BAKER:
     case QFT_BASE_MENGER_SECTION:
+    case QFT_BASE_ADMISSION_ORBIT:
+    case QFT_BASE_ADMISSION_SHELL:
     case QFT_BASE_WEDGE_CLOVER:
     case QFT_BASE_WEDGE_MIRROR:
     case QFT_BASE_WEDGE_ECHO:

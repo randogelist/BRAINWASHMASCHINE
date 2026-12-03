@@ -103,6 +103,14 @@ if errorlevel 1 exit /b 1
 "%qft_cc%" %qft_flags% logic\test_sponge.c -o build\qft_sponge_test.exe
 if errorlevel 1 exit /b 1
 build\qft_sponge_test.exe
+if errorlevel 1 exit /b 1
+"%qft_cc%" %qft_flags% logic\test_admission_orbit.c -o build\qft_admission_orbit_test.exe
+if errorlevel 1 exit /b 1
+build\qft_admission_orbit_test.exe
+if errorlevel 1 exit /b 1
+"%qft_cc%" %qft_flags% logic\test_admission_shell.c -o build\qft_admission_shell_test.exe
+if errorlevel 1 exit /b 1
+build\qft_admission_shell_test.exe
 exit /b %errorlevel%
 :benchmark
 if "%~2"=="" goto bench_build

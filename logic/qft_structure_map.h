@@ -6,6 +6,8 @@
 #include "qft_golay.h"
 #include "qft_baker.h"
 #include "qft_sponge.h"
+#include "qft_admission_orbit.h"
+#include "qft_admission_shell.h"
 
 /* Passed by value through the HIP kernel-argument buffer. */
 typedef struct {
@@ -15,6 +17,8 @@ typedef struct {
         QftGolayMap golay;
         QftBakerMap baker;
         QftSpongeMap sponge;
+        QftAdmissionOrbitMap admission_orbit;
+        QftAdmissionShellMap admission_shell;
     } model;
 } QftStructureMap;
 

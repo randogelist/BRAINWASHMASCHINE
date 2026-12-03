@@ -311,6 +311,8 @@ static __attribute__((device)) inline Ink field_ink(QftFieldSample s,unsigned id
 #include "golay_device.h"
 #include "baker_device.h"
 #include "sponge_device.h"
+#include "admission_orbit_device.h"
+#include "admission_shell_device.h"
 
 static __attribute__((device)) inline Ink structure_ink(const QftStructureMap *map,Pair z,
                                                         unsigned depth,unsigned view,float gain) {
@@ -318,6 +320,8 @@ static __attribute__((device)) inline Ink structure_ink(const QftStructureMap *m
     case QFT_BASE_CIRCLE_PACKING: return qft_packing_pixel(&map->model.packing,z.re,z.im,depth,view,gain);
     case QFT_BASE_GOLAY_PAIR: return qft_golay_pixel(&map->model.golay,z.re,z.im,depth,view,gain);
     case QFT_BASE_OPEN_BAKER: return qft_baker_pixel(&map->model.baker,z.re,z.im,depth,view,gain);
+    case QFT_BASE_ADMISSION_ORBIT: return qft_admission_orbit_pixel(&map->model.admission_orbit,z.re,z.im,depth,view,gain);
+    case QFT_BASE_ADMISSION_SHELL: return qft_admission_shell_pixel(&map->model.admission_shell,z.re,z.im,depth,view,gain);
     default: return qft_sponge_pixel(&map->model.sponge,z.re,z.im,depth,view,gain);
     }
 }
@@ -345,6 +349,21 @@ void qft_render_structure(unsigned w,unsigned h,unsigned depth,double cos_phase,
     unsigned y=4*__builtin_amdgcn_workgroup_id_y()+__builtin_amdgcn_workitem_id_y();
     if (x>=w || y>=h) return;
     Ink color=structure_ink(&map,live_seed(x,y,w,h),depth,view,gain);
+    packed_rgb[y*w+x]=display_rgb(color,hue_cos,hue_sin,exposure);
+}
+
+/* Keep the long homogeneous orbit in its own kernel so its register use
+   and occupancy are independent of the other structures. */
+extern "C" __attribute__((global))
+void qft_render_admission_orbit(unsigned w,unsigned h,unsigned depth,double cos_phase,double sin_phase,
+                          QftAdmissionOrbitMap map,float gain,float hue_cos,float hue_sin,float exposure,
+                          unsigned view,unsigned *packed_rgb) {
+    (void)cos_phase;(void)sin_phase;
+    unsigned x=8*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
+    unsigned y=8*__builtin_amdgcn_workgroup_id_y()+__builtin_amdgcn_workitem_id_y();
+    if (x>=w || y>=h) return;
+    Pair z=live_seed(x,y,w,h);
+    Ink color=qft_admission_orbit_pixel(&map,z.re,z.im,depth,view,gain);
     packed_rgb[y*w+x]=display_rgb(color,hue_cos,hue_sin,exposure);
 }
 

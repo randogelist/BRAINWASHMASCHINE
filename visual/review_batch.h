@@ -14,4 +14,6 @@ static const QftReviewBatch qft_review_structures={4,{
     QFT_BASE_CIRCLE_PACKING,QFT_BASE_GOLAY_PAIR,QFT_BASE_OPEN_BAKER,QFT_BASE_MENGER_SECTION
 }};
 
+static const QftReviewBatch qft_review_admission={2,{QFT_BASE_ADMISSION_ORBIT,QFT_BASE_ADMISSION_SHELL}};
+
 #endif

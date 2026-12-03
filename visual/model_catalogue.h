@@ -36,6 +36,10 @@ static inline const QftCandidateInfo *qft_candidate_info(unsigned id) {
             "Keep two affine strips, stretch each along x and stack it in y. A variable central hole removes points. Count survival forward and backward in a sheared coordinate chart."},
         [QFT_BASE_MENGER_SECTION]={L"Menger Section","menger-section-v1","logic/qft_sponge.h",
             "At each ternary level remove a voxel with two or more middle digits. Sample an oblique plane whose height and slopes change with the complex-time loop."},
+        [QFT_BASE_ADMISSION_ORBIT]={L"Frozen Witness","admission-orbit-v1","logic/qft_admission_orbit.h",
+            "At each QFT kick, test the unnormalised homogeneous endpoint H against ||B(H)||=||H||^2<1. Continue from the projected endpoint only while the fixed unit witness admits it."},
+        [QFT_BASE_ADMISSION_SHELL]={L"Shear Witness Lens","admission-shell-v2","logic/qft_admission_shell.h",
+            "On a finite transverse shear slice of T^3, compare two open witness balls in units R=1/(4||Q||). Squared scores are p^2+q^2+tail and 4*((p-1)^2+q^2+tail). The second uses a sufficient inverse bound. Each Fourier mode contributes its nonnegative homogeneous H^(1/2) energy."},
         [QFT_BASE_WEDGE_CLOVER]={L"Wedge Clover","wedge-clover-v1","logic/qft_wedge_batch.h",
             "Multiply both shifted squares: W'=(W^2+K0)(W^2+K1)+g. The active observation chart alternates. "
             "Kj=g^2*(1-cj^2)-g*c_(1-j), cj=(1-mj^2)/(1+mj^2)."},
@@ -138,6 +142,14 @@ static inline const QftModelInfo *qft_model_info(unsigned id) {
             QFT_VIEW("sponge_section","Menger cross-section"),
             QFT_VIEW("sponge_cut","Menger cut directions"),
             QFT_VIEW("sponge_wall","Menger void walls") }},
+        [QFT_BASE_ADMISSION_ORBIT]={"admission_orbit",{
+            QFT_VIEW("admission_first_exit","Frozen Witness - First exit"),
+            QFT_VIEW("admission_witness_margin","Frozen Witness - Witness margin"),
+            QFT_VIEW("admission_exit_direction","Frozen Witness - Exit direction") }},
+        [QFT_BASE_ADMISSION_SHELL]={"admission_shell",{
+            QFT_VIEW("shear_admission","Shear Witness Lens - Strict admission"),
+            QFT_VIEW("shear_handoff","Shear Witness Lens - Critical handoff"),
+            QFT_VIEW("shear_cutoff","Shear Witness Lens - First failing shell") }},
         [QFT_BASE_WEDGE_CLOVER]={"wedge_clover",{
             QFT_VIEW("clover_root_approach","Clover - Factor roots"),
             QFT_VIEW("clover_escape","Clover - Escape"),

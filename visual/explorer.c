@@ -15,7 +15,7 @@ typedef struct {
     HANDLE closing;
 } ReviewItem;
 static ReviewItem items[QFT_REVIEW_MAX_ITEMS];
-static const QftReviewBatch *batch=&qft_review_structures;
+static const QftReviewBatch *batch=&qft_review_admission;
 static int ready,presented,in_batch;
 static unsigned starting_view,slot;
 static const char *last_reason="closed";
@@ -135,6 +135,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show
         size_t token=wcscspn(command,L" \t"),length=token;
         const wchar_t *arg=command;
         if(length>=2 && arg[0]==L'"' && arg[length-1]==L'"') {++arg;length-=2;}
+        if(length==wcslen(L"--batch-02") && !wcsncmp(arg,L"--batch-02",length)) batch=&qft_review_structures;
         if(length==wcslen(L"--batch-01") && !wcsncmp(arg,L"--batch-01",length)) batch=&qft_review_wedges;
         if(length==6 && !wcsncmp(arg,L"--loop",length)) knobs[TIME_RADIUS].value=.5;
         if(length==wcslen(L"--return-islands") && !wcsncmp(arg,L"--return-islands",length))

@@ -138,7 +138,7 @@ static PrimaryDisplay fullscreen_grid(int wide) {
 static int make_fullscreen_cases(QftVisualSettings defaults) {
     const unsigned depths[]={defaults.depth,QFT_CRITICAL_MAX_DEPTH};
     int n=0;
-    for (unsigned id=QFT_BASE_CRITICAL_DUAL;id<=QFT_BASE_MENGER_SECTION;++id) {
+    for (unsigned id=QFT_BASE_CRITICAL_DUAL;id<=QFT_BASE_ADMISSION_SHELL;++id) {
         for (size_t d=0;d<sizeof depths/sizeof depths[0];++d) {
             Case *c=&cases[n++];
             c->baseline=defaults;
@@ -158,7 +158,7 @@ static int qqrh_candidate(unsigned model) {
 
 static int moving_candidate(unsigned model) {
     return model==QFT_BASE_TALBOT || model==QFT_BASE_GGH_TORUS || qqrh_candidate(model) ||
-           (model>=QFT_BASE_CIRCLE_PACKING && model<=QFT_BASE_MENGER_SECTION);
+           (model>=QFT_BASE_CIRCLE_PACKING && model<=QFT_BASE_ADMISSION_SHELL);
 }
 
 static int make_candidate_cases(Case *out,QftVisualSettings defaults,unsigned model,int batch_slot) {
@@ -445,7 +445,8 @@ int main(int argc,char **argv) {
     int loop=argc==2 && !strcmp(argv[1],"--loop");
     int candidates=argc==2 && !strcmp(argv[1],"--candidates");
     const QftReviewBatch *batch=NULL;
-    if (argc==2 && !strcmp(argv[1],"--batch")) batch=&qft_review_structures;
+    if (argc==2 && !strcmp(argv[1],"--batch")) batch=&qft_review_admission;
+    if (argc==2 && !strcmp(argv[1],"--batch-02")) batch=&qft_review_structures;
     if (argc==2 && !strcmp(argv[1],"--batch-01")) batch=&qft_review_wedges;
     unsigned candidate=batch?batch->ids[0]:0;
     if (argc==2 && !strcmp(argv[1],"--candidate")) candidate=QFT_BASE_QQRH_WEDGE;
@@ -463,7 +464,7 @@ int main(int argc,char **argv) {
     if (argc==2 && !strcmp(argv[1],"--halley")) comparison_model=QFT_BASE_HALLEY;
     if (argc==2 && !strcmp(argv[1],"--sextic")) comparison_model=QFT_BASE_SEXTIC;
     if(argc!=1 && !loop && !comparison_model && !candidates && !candidate && !cayley && !fullscreen) {
-        fputs("Usage: qft_control_bench [--loop | --halley | --sextic | --forced | --candidates | --candidate | --batch | --batch-01 | --ggh | --talbot | --logistic | --pascal | --linked-twist | --mcmullen | --cayley | --fullscreen | --fullscreen-wide]\n",stderr);return 2;
+        fputs("Usage: qft_control_bench [--loop | --halley | --sextic | --forced | --candidates | --candidate | --batch | --batch-02 | --batch-01 | --ggh | --talbot | --logistic | --pascal | --linked-twist | --mcmullen | --cayley | --fullscreen | --fullscreen-wide]\n",stderr);return 2;
     }
     QftVisualSettings base={.base_fractal=QFT_BASE_CRITICAL_DUAL};
     for (int k=0;k<FIELD_KNOBS;++k) set_control(&base,k,knobs[k].value);

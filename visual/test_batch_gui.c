@@ -77,8 +77,8 @@ static int caption_has(HWND w,const wchar_t *fragment) {
     return send_control(w,WM_GETTEXT,192,(LPARAM)text) && wcsstr(text,fragment)!=NULL;
 }
 
-static int locate_tier(const wchar_t *reviews,unsigned index,wchar_t path[PATH_CAP]) {
-    const char *tag=qft_model_info(qft_review_structures.ids[index])->operator_tag;
+static int locate_tier(const wchar_t *reviews,unsigned model,wchar_t path[PATH_CAP]) {
+    const char *tag=qft_model_info(model)->operator_tag;
     wchar_t pattern[PATH_CAP];
     swprintf(pattern,PATH_CAP,L"%ls\\%hs\\session-*.b-tier.txt",reviews,tag);
     WIN32_FIND_DATAW entry;
@@ -90,11 +90,11 @@ static int locate_tier(const wchar_t *reviews,unsigned index,wchar_t path[PATH_C
     return unique;
 }
 
-static int await_item(const wchar_t *reviews,unsigned index,wchar_t path[PATH_CAP]) {
+static int await_item(const wchar_t *reviews,unsigned model,wchar_t path[PATH_CAP]) {
     ULONGLONG until=GetTickCount64()+15000;
     char record[RECORD_CAP];
     do {
-        if (locate_tier(reviews,index,path) && read_record(path,record) &&
+        if (locate_tier(reviews,model,path) && read_record(path,record) &&
             equals_field(record,"status","open") && strstr(record,"[initial]")) return 1;
         Sleep(20);
     } while (GetTickCount64()<until);
@@ -137,21 +137,21 @@ static void verify_marks(const wchar_t *marks,const char *tag,const char *record
     check(found==expected,"number of marks in candidate registry");
 }
 
-static void verify_session(const wchar_t *reviews,const wchar_t *marks,unsigned index,unsigned expected_marks,
+static void verify_session(const wchar_t *reviews,const wchar_t *marks,const QftReviewBatch *batch,unsigned index,unsigned expected_marks,
                            int edited,const char *reason,char batch_id[96]) {
     char record[RECORD_CAP],id[96],number[48],span[64];
     wchar_t path[PATH_CAP];
-    if (!check(locate_tier(reviews,index,path) && read_record(path,record) &&
+    unsigned model=batch->ids[index];
+    if (!check(locate_tier(reviews,model,path) && read_record(path,record) &&
                read_field(record,"presentation_id",id,sizeof id),"final presentation record")) return;
     if (!index) strcpy(batch_id,id);
-    unsigned model=qft_review_structures.ids[index];
     const char *tag=qft_model_info(model)->operator_tag;
     check(equals_field(record,"status","closed") && equals_field(record,"candidate",tag) &&
           equals_field(record,"operator_revision",qft_candidate_revision(model)) &&
           equals_field(record,"batch_id",batch_id) && equals_field(record,"close_reason",reason),"batch and close identity");
     snprintf(number,sizeof number,"%u",index+1);
     char size[16];
-    snprintf(size,sizeof size,"%u",qft_review_structures.size);
+    snprintf(size,sizeof size,"%u",batch->size);
     check(equals_field(record,"batch_index",number) && equals_field(record,"batch_size",size),"batch position");
     snprintf(number,sizeof number,"%u",expected_marks);
     check(equals_field(record,"count",number),"per-presentation mark count");
@@ -167,7 +167,7 @@ static void verify_session(const wchar_t *reviews,const wchar_t *marks,unsigned 
     check(read_record(path,record) && strstr(record,id) && strstr(record,reason),"closed JSON accompanies text record");
 }
 
-static void run_review(const wchar_t *trial,int early) {
+static void run_review(const wchar_t *trial,const QftReviewBatch *batch,const wchar_t *option,int early) {
     wchar_t root[PATH_CAP],reviews[PATH_CAP],marks[PATH_CAP];
     swprintf(root,PATH_CAP,L"%ls\\%ls",run_dir,trial);
     if (!check(CreateDirectoryW(root,NULL),"fresh isolated review directory")) return;
@@ -177,7 +177,9 @@ static void run_review(const wchar_t *trial,int early) {
                SetEnvironmentVariableW(L"QFT_SNAPSHOT_DIR",marks),"isolated registries")) return;
     STARTUPINFOW startup={.cb=sizeof startup,.lpDesktop=desktop_name};
     PROCESS_INFORMATION process={0};
-    if (!check(CreateProcessW(explorer,NULL,NULL,NULL,FALSE,0,NULL,NULL,&startup,&process),"start native explorer")) return;
+    wchar_t cmd[PATH_CAP+32];
+    swprintf(cmd,PATH_CAP+32,L"\"%ls\" %ls",explorer,option);
+    if (!check(CreateProcessW(explorer,cmd,NULL,NULL,FALSE,0,NULL,NULL,&startup,&process),"start native explorer")) return;
     SearchWindow search={.pid=process.dwProcessId};
     ULONGLONG until=GetTickCount64()+12000;
     while (!search.window && GetTickCount64()<until && WaitForSingleObject(process.hProcess,0)==WAIT_TIMEOUT) {
@@ -185,24 +187,29 @@ static void run_review(const wchar_t *trial,int early) {
         if (!search.window) Sleep(25);
     }
     HWND w=search.window;
-    const unsigned full_marks[QFT_REVIEW_MAX_ITEMS]={0,2,1,1,1},early_marks[2]={1,0};
-    const unsigned *expected=early?early_marks:full_marks;
-    const unsigned items=early?2:qft_review_structures.size;
+    const unsigned items=early?1:batch->size;
+    const unsigned edit_index=batch->size>1?1:0;
+    unsigned expected[QFT_REVIEW_MAX_ITEMS]={0,2,1,1,1};
+    if (early) expected[0]=1;
+    else expected[edit_index]=2;
     for (unsigned index=0;w && index<items;++index) {
         wchar_t tier[PATH_CAP],position[24];
-        if (!check(await_item(reviews,index,tier),"new candidate presented before action")) break;
-        unsigned model=qft_review_structures.ids[index];
-        swprintf(position,24,L"%u/%u",index+1,qft_review_structures.size);
+        unsigned model=batch->ids[index];
+        if (!check(await_item(reviews,model,tier),"new candidate presented before action")) break;
+        swprintf(position,24,L"%u/%u",index+1,batch->size);
         HWND next=GetDlgItem(w,NEXT_ID),mark=GetDlgItem(w,MARK_ID);
         check(IsWindowVisible(next) && IsWindowEnabled(next) && caption_has(next,position) &&
-              caption_has(next,index+1==qft_review_structures.size?L"Finish":L"Next") && caption_has(mark,L"0"),"visible Next/Finish and fresh score");
+              caption_has(next,index+1==batch->size?L"Finish":L"Next") && caption_has(mark,L"0"),"visible Next/Finish and fresh score");
         check(caption_has(w,qft_model_info(model)->views[0].title),"title identifies current candidate and starting view");
-        if (index==1 && !early) {
+        if (!early) {
             HWND canvas=GetDlgItem(w,2000);
-            send_control(canvas,WM_LBUTTONDOWN,MK_LBUTTON,MAKELPARAM(100,100));
-            send_control(canvas,WM_LBUTTONUP,0,MAKELPARAM(100,100));
-            check(caption_has(w,qft_model_info(model)->views[1].title),"click image cycles current candidate view");
-            check(edit_twice(w),"apply two real slider inputs");
+            unsigned clicks=index==edit_index?4:3;
+            for (unsigned view=1;view<=clicks;++view) {
+                check(send_control(canvas,WM_LBUTTONDOWN,MK_LBUTTON,MAKELPARAM(100,100)) &&
+                      send_control(canvas,WM_LBUTTONUP,0,MAKELPARAM(100,100)) &&
+                      caption_has(w,qft_model_info(model)->views[view%3].title),"click image cycles current candidate views");
+            }
+            if (index==edit_index) check(edit_twice(w),"apply two real slider inputs");
         }
         for (unsigned i=0;i<expected[index];++i) check(send_control(mark,BM_CLICK,0,0),"press Mark");
         /* Advance immediately, before the asynchronously encoded marks finish. */
@@ -222,11 +229,11 @@ static void run_review(const wchar_t *trial,int early) {
     char batch_id[96]={0};
     for (unsigned i=0;i<items;++i) {
         const char *reason=i+1<items?"next":early?"closed":"finish";
-        verify_session(reviews,marks,i,expected[i],!early && i==1,reason,batch_id);
+        verify_session(reviews,marks,batch,i,expected[i],!early && i==edit_index,reason,batch_id);
     }
-    for (unsigned i=items;i<qft_review_structures.size;++i) {
+    for (unsigned i=items;i<batch->size;++i) {
         wchar_t path[PATH_CAP];
-        check(!locate_tier(reviews,i,path),"early close leaves unseen candidates unpresented");
+        check(!locate_tier(reviews,batch->ids[i],path),"early close leaves unseen candidates unpresented");
     }
 }
 
@@ -244,8 +251,9 @@ int wmain(void) {
     desktop=CreateDesktopW(desktop_name,NULL,NULL,0,GENERIC_ALL,NULL);
     if (!desktop || !SetThreadDesktop(desktop)) return 1;
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
-    run_review(L"complete",0);
-    run_review(L"early",1);
+    run_review(L"complete",&qft_review_admission,L"",0);
+    run_review(L"early",&qft_review_admission,L"",1);
+    run_review(L"archive-02",&qft_review_structures,L"--batch-02",0);
     SetThreadDesktop(original);CloseDesktop(desktop);
     printf("%s batch GUI, isolated records in %ls\n",failures?"FAIL":"PASS",run_dir);
     return failures?1:0;
