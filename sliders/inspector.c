@@ -5,13 +5,12 @@
 #include <windows.h>
 #include <windowsx.h>
 #include <commctrl.h>
-#include <stdio.h>
-#include <wchar.h>
+#include <dwmapi.h>
 #include "inspector_model.h"
+#include "inspector_paint.h"
 #include "qft_live_controls.h"
 
-enum { TRACK, TOGGLE, VALUE, PARTS };
-static const int control_ids[PARTS]={0,1,5};
+enum { TRACK, TOGGLE, PARTS };
 enum { ID_BASE=1000 };
 static const int order[KNOBS]={DEPTH,PHASE,LINEAR_GAIN,QUADRATIC_GAIN,DUAL_GAIN,HUE,EXPOSURE};
 static const wchar_t *names[KNOBS]={
@@ -22,9 +21,6 @@ static const wchar_t *class_name=L"QftSliderInspector";
 static HWND main_window, controls[KNOBS][PARTS];
 static InspectorRail rails[KNOBS];
 static UINT dpi=96;
-static HFONT value_font;
-static HBRUSH paper;
-static const COLORREF background=RGB(250,250,247),ink=RGB(27,40,47);
 static struct {
     HWND track;
     int start_x;
@@ -35,31 +31,25 @@ static int dip(int n) { return MulDiv(n,(int)dpi,96); }
 static void place(HWND w,int x,int y,int width,int height) {
     MoveWindow(w,dip(x),dip(y),dip(width),dip(height),TRUE);
 }
-static void set_value_font(void) {
-    HFONT old=value_font;
-    value_font=CreateFontW(-dip(14),0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,
-                           OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,
-                           DEFAULT_PITCH,L"Consolas");
-    for(int i=0;i<KNOBS;++i)
-        SendMessageW(controls[i][VALUE],WM_SETFONT,(WPARAM)value_font,TRUE);
-    if(old) DeleteObject(old);
-}
 static HWND child(const wchar_t *type,const wchar_t *caption,DWORD style,int id) {
     return CreateWindowExW(0,type,caption,WS_CHILD|WS_VISIBLE|style,0,0,1,1,main_window,
         (HMENU)(INT_PTR)id,GetModuleHandleW(NULL),NULL);
 }
-static void unit_text(wchar_t *buffer,size_t size,double unit) {
-    /* A rounded decimal at the upper edge must still read strictly below one. */
-    swprintf(buffer,size,unit>0.9999999999?L"%.17g":L"%.10g",unit);
-}
 static void sync_row(int i) {
     InspectorRail *r=&rails[i];
     HWND *c=controls[i];
-    wchar_t text[32];
-    unit_text(text,32,inspector_parameter_unit(r));
-    SetWindowTextW(c[VALUE],text);
     int position=(int)(INSPECTOR_TICKS*inspector_position(r)+0.5);
-    SendMessageW(c[TRACK],TBM_SETPOS,TRUE,position);
+    SendMessageW(c[TRACK],TBM_SETPOS,FALSE,position);
+    InvalidateRect(c[TRACK],NULL,FALSE);
+}
+static void draw_track(HWND track,HDC dc,int knob) {
+    RECT bounds,channel;
+    GetClientRect(track,&bounds);
+    SendMessageW(track,TBM_GETCHANNELRECT,0,(LPARAM)&channel);
+    int span=channel.right-channel.left-1;
+    int center=channel.left+(int)(span*inspector_position(&rails[knob])+0.5);
+    int focus=GetFocus()==track && !(SendMessageW(track,WM_QUERYUISTATE,0,0)&UISF_HIDEFOCUS);
+    inspector_paint_track(dc,bounds,channel.left,channel.right-1,center,dpi,focus,drag.track==track);
 }
 static void move_drag(int knob,int x) {
     if(x==drag.start_x && inspector_position(&rails[knob])==drag.start_position) return;
@@ -70,22 +60,42 @@ static LRESULT CALLBACK track_input(HWND track,UINT msg,WPARAM wp,LPARAM lp,
                                     UINT_PTR subclass,DWORD_PTR data) {
     int knob=(int)data;
     switch(msg) {
+    case WM_PAINT: {
+        PAINTSTRUCT ps;
+        HDC dc=BeginPaint(track,&ps);
+        draw_track(track,dc,knob);
+        EndPaint(track,&ps);
+        return 0;
+    }
+    case WM_PRINTCLIENT:
+        draw_track(track,(HDC)wp,knob);
+        return 0;
+    case WM_ERASEBKGND:
+        return 1;
+    case WM_SETFOCUS:
+    case WM_KILLFOCUS:
+    case WM_UPDATEUISTATE: {
+        LRESULT result=DefSubclassProc(track,msg,wp,lp);
+        InvalidateRect(track,NULL,FALSE);
+        return result;
+    }
     case WM_LBUTTONDOWN: {
-        RECT thumb,channel;
-        SendMessageW(track,TBM_GETTHUMBRECT,0,(LPARAM)&thumb);
+        RECT channel;
         SendMessageW(track,TBM_GETCHANNELRECT,0,(LPARAM)&channel);
         int x=GET_X_LPARAM(lp),span=channel.right-channel.left-1;
         if(span<=0) break;
         SetFocus(track);
         SetCapture(track);
         drag.track=track;
-        if(!(wp&MK_SHIFT) && (x<thumb.left || x>=thumb.right)) {
+        int center=channel.left+(int)(span*inspector_position(&rails[knob])+0.5);
+        if(!(wp&MK_SHIFT) && (x<center-dip(10) || x>center+dip(10))) {
             inspector_drag(&rails[knob],(double)(x-channel.left)/span);
             sync_row(knob);
         }
         drag.start_x=x;
         drag.start_position=inspector_position(&rails[knob]);
         drag.units_per_pixel=(wp&MK_SHIFT)?(96.0/dpi)/INSPECTOR_TICKS:1.0/(8.0*span);
+        InvalidateRect(track,NULL,FALSE);
         return 0;
     }
     case WM_MOUSEMOVE:
@@ -105,7 +115,10 @@ static LRESULT CALLBACK track_input(HWND track,UINT msg,WPARAM wp,LPARAM lp,
         if(drag.track==track && GetCapture()==track) ReleaseCapture();
         break;
     case WM_CAPTURECHANGED:
-        if(drag.track==track) drag.track=NULL;
+        if(drag.track==track) {
+            drag.track=NULL;
+            InvalidateRect(track,NULL,FALSE);
+        }
         break;
     case WM_NCDESTROY:
         RemoveWindowSubclass(track,track_input,subclass);
@@ -118,9 +131,8 @@ static int create_controls(void) {
         int i=order[n],base=ID_BASE+10*i;
         inspector_init(&rails[i],i);
         HWND *c=controls[i];
-        c[TRACK]=child(TRACKBAR_CLASSW,names[i],WS_TABSTOP|TBS_HORZ|TBS_NOTICKS,base+control_ids[TRACK]);
-        c[TOGGLE]=child(L"BUTTON",L"",WS_TABSTOP|BS_OWNERDRAW,base+control_ids[TOGGLE]);
-        c[VALUE]=child(L"STATIC",L"",SS_RIGHT|SS_CENTERIMAGE,base+control_ids[VALUE]);
+        c[TRACK]=child(TRACKBAR_CLASSW,names[i],WS_TABSTOP|TBS_HORZ|TBS_NOTICKS,base+TRACK);
+        c[TOGGLE]=child(L"BUTTON",L"",WS_TABSTOP|BS_OWNERDRAW,base+TOGGLE);
         for(int j=0;j<PARTS;++j) if(!c[j]) return 0;
         if(!SetWindowSubclass(c[TRACK],track_input,1,(DWORD_PTR)i)) return 0;
         SendMessageW(c[TRACK],TBM_SETRANGEMAX,FALSE,INSPECTOR_TICKS);
@@ -128,45 +140,25 @@ static int create_controls(void) {
         SendMessageW(c[TRACK],TBM_SETPAGESIZE,0,INSPECTOR_TICKS/64);
         sync_row(i);
     }
-    set_value_font();return 1;
+    return 1;
 }
 static void layout(void) {
     RECT r; GetClientRect(main_window,&r);
     int w=MulDiv(r.right,96,(int)dpi),h=MulDiv(r.bottom,96,(int)dpi);
-    int pitch=min(68,(h-20)/KNOBS);
+    int pitch=min(52,(h-24)/KNOBS);
     int first_center=(h-pitch*(KNOBS-1))/2;
     for(int n=0;n<KNOBS;++n) {
         int i=order[n],y=first_center+n*pitch;
-        int toggle_x=w-72,value_x=toggle_x-173;
-        place(controls[i][TRACK],20,y-12,value_x-34,24);
-        place(controls[i][VALUE],value_x,y-12,158,24);
-        place(controls[i][TOGGLE],toggle_x,y-17,52,34);
+        int toggle_x=w-72;
+        place(controls[i][TRACK],24,y-16,toggle_x-40,32);
+        place(controls[i][TOGGLE],toggle_x,y-16,48,32);
     }
 }
 static void paint_button(const DRAWITEMSTRUCT *d) {
     int i=((int)d->CtlID-ID_BASE)/10;
-    int linear=rails[i].regime.mode==QFT_LINEAR;
-    COLORREF color=linear?RGB(198,53,66):RGB(41,98,195);
-    HDC dc=d->hDC;
-    int saved=SaveDC(dc);
-    RECT pill=d->rcItem;
-    FillRect(dc,&pill,paper);
-    InflateRect(&pill,-dip(4),-dip(5));
-    SelectObject(dc,GetStockObject(NULL_PEN));
-    SelectObject(dc,GetStockObject(DC_BRUSH));
-    SetDCBrushColor(dc,color);
-    int h=pill.bottom-pill.top;
-    RoundRect(dc,pill.left,pill.top,pill.right,pill.bottom,h,h);
-    int pad=dip((d->itemState&ODS_SELECTED)?5:4);
-    int diameter=h-2*pad;
-    int x=linear?pill.right-pad-diameter:pill.left+pad;
-    SetDCBrushColor(dc,RGB(255,255,255));
-    Ellipse(dc,x,pill.top+pad,x+diameter,pill.bottom-pad);
-    if((d->itemState&ODS_FOCUS) && !(d->itemState&ODS_NOFOCUSRECT)) {
-        InflateRect(&pill,dip(2),dip(2));
-        DrawFocusRect(dc,&pill);
-    }
-    RestoreDC(dc,saved);
+    int focus=(d->itemState&ODS_FOCUS) && !(d->itemState&ODS_NOFOCUSRECT);
+    inspector_paint_switch(d->hDC,d->rcItem,dpi,rails[i].regime.mode==QFT_LINEAR,
+                           focus,(d->itemState&ODS_SELECTED)!=0);
 }
 static LRESULT CALLBACK procedure(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
     switch(msg) {
@@ -177,21 +169,16 @@ static LRESULT CALLBACK procedure(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
         MINMAXINFO *m=(MINMAXINFO*)lp;m->ptMinTrackSize=(POINT){dip(480),dip(318)};return 0;
     }
     case WM_DPICHANGED:{
-        dpi=HIWORD(wp);set_value_font();RECT *r=(RECT*)lp;
+        dpi=HIWORD(wp);RECT *r=(RECT*)lp;
         SetWindowPos(w,NULL,r->left,r->top,r->right-r->left,r->bottom-r->top,SWP_NOZORDER|SWP_NOACTIVATE);
         layout();return 0;
     }
-    case WM_SIZE:if(wp!=SIZE_MINIMIZED && controls[EXPOSURE][VALUE]) layout();return 0;
-    case WM_CTLCOLORSTATIC:{
-        HDC dc=(HDC)wp;
-        SetTextColor(dc,ink);
-        SetBkColor(dc,background);return (LRESULT)paper;
-    }
+    case WM_SIZE:if(wp!=SIZE_MINIMIZED && controls[EXPOSURE][TOGGLE]) layout();return 0;
     case WM_DRAWITEM:
         if(wp>=ID_BASE) {paint_button((DRAWITEMSTRUCT*)lp);return TRUE;}break;
     case WM_COMMAND:{
         int id=LOWORD(wp)-ID_BASE;
-        if(id<0 || id/10>=KNOBS || id%10!=control_ids[TOGGLE] || HIWORD(wp)!=BN_CLICKED) break;
+        if(id<0 || id/10>=KNOBS || id%10!=TOGGLE || HIWORD(wp)!=BN_CLICKED) break;
         int i=id/10;
         inspector_set_mode(&rails[i],rails[i].regime.mode==QFT_DYADIC?QFT_LINEAR:QFT_DYADIC);
         InvalidateRect(controls[i][TOGGLE],NULL,FALSE);
@@ -215,21 +202,25 @@ int WINAPI wWinMain(HINSTANCE inst,HINSTANCE prev,PWSTR cmd,int show) {
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     INITCOMMONCONTROLSEX init={sizeof(init),ICC_BAR_CLASSES};
     if(!InitCommonControlsEx(&init)) return 1;
-    paper=CreateSolidBrush(background);
-    WNDCLASSW cls={0};cls.lpfnWndProc=procedure;cls.hInstance=inst;cls.hbrBackground=paper;
+    HBRUSH surface=CreateSolidBrush(QFT_PANEL_COLOR);
+    WNDCLASSW cls={0};cls.lpfnWndProc=procedure;cls.hInstance=inst;cls.hbrBackground=surface;
     cls.hCursor=LoadCursorW(NULL,IDC_ARROW);cls.lpszClassName=class_name;
     if(!RegisterClassW(&cls)) return 1;
     RECT work;SystemParametersInfoW(SPI_GETWORKAREA,0,&work,0);dpi=GetDpiForSystem();
-    int width=min(dip(880),work.right-work.left),height=min(dip(432),work.bottom-work.top);
+    int width=min(dip(720),work.right-work.left),height=min(dip(360),work.bottom-work.top);
     HWND w=CreateWindowExW(0,class_name,L"QFT slider inspector",WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,
         work.left+((work.right-work.left)-width)/2,work.top+((work.bottom-work.top)-height)/2,
         width,height,NULL,NULL,inst,NULL);
     if(!w) return 1;
+    BOOL dark=TRUE;
+    COLORREF caption=QFT_PANEL_COLOR;
+    DwmSetWindowAttribute(w,DWMWA_USE_IMMERSIVE_DARK_MODE,&dark,sizeof(dark));
+    DwmSetWindowAttribute(w,DWMWA_CAPTION_COLOR,&caption,sizeof(caption));
     ShowWindow(w,show); UpdateWindow(w); SetForegroundWindow(w); SetFocus(controls[DEPTH][TRACK]);
     MSG m;
     while(GetMessageW(&m,NULL,0,0)>0) {
         if(!IsDialogMessageW(w,&m)) {TranslateMessage(&m);DispatchMessageW(&m);}
     }
-    DeleteObject(value_font);DeleteObject(paper);
+    UnregisterClassW(class_name,inst);
     return 0;
 }

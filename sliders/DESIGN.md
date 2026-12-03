@@ -1,6 +1,6 @@
 # Dyadic exploration and linear fine control
 
-Each scalar parameter has a physical domain, a unit and a neutral value. The inspector shows its normalized address in `[0,1)`. The blue switch selects the dyadic overview. The red switch expands the selected octave into a full-width linear control. Switching preserves the physical value and its normalized readout.
+Each scalar parameter has a physical domain, a unit and a neutral value. Its normalized address lies in `[0,1)`. The blue switch selects the dyadic overview. The red switch expands the selected octave into a full-width linear control. Switching preserves the physical value and its normalized address.
 
 ## A logarithmic coordinate with finite endpoints
 
@@ -41,7 +41,7 @@ Finite values on the signed axis occupy the open interval `(0,1)`. Infinity labe
 2. Press **Linear** to freeze the current band. At $x=3/8$ with $s=1$, the band is $[1/4,1/2]$. Its logarithmic local position is $\log_2(3/2)$. The same value is exactly halfway along the linear rail.
 3. Drag within that band. If its allowed magnitude endpoints are $a,b$, a local fraction $t$ selects $a+(b-a)t$. On a negative ray, apply the minus sign after interpolation. At $t=3/4$ in the example, the result is $7/16$. Press **Dyadic** to return to the overview with that value selected.
 
-The inspector keeps a continuous cursor in native units and its selected band. For a finite physical domain with projected endpoints $a,b$, the inspector displays $(u-a)/(b-a)$, capped at the greatest binary64 value below one. This represents both allowed physical endpoints. Both modes use that same readout. A switch at physical zero selects the band from zero to one on a nonnegative control or from minus one to one on a signed control. Binary powers and representable dyadic linear choices are exact. Fractional logarithms, exponentials and general orbit results require rounding in binary64.
+The inspector keeps a continuous cursor in native units and its selected band. For a finite physical domain with projected endpoints $a,b$, the normalized address is $(u-a)/(b-a)$, capped at the greatest binary64 value below one. This represents both allowed physical endpoints. The thumb shows the position in the active range. A switch at physical zero selects the band from zero to one on a nonnegative control or from minus one to one on a signed control. Binary powers and representable dyadic linear choices are exact. Fractional logarithms, exponentials and general orbit results require rounding in binary64.
 
 ## Inspector controls
 

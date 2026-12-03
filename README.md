@@ -33,7 +33,7 @@ The two run commands evaluate the same example. Output is one JSON object. The f
 
 Open `run_sliders.cmd` to launch the native Windows panel. The launcher builds it on first use. To rebuild after source changes, close the panel and run `build.cmd sliders`. Values live in the panel for the current session. Audio and the QFT renderer stay off.
 
-Each row shows a rail, its normalized value in `[0,1)`, and a switch. **Blue** spans the full dyadic range. **Red** expands the selected octave for linear editing. Switching preserves the value. At physical zero, red opens a band around zero.
+Each row contains a rail and a switch. **Blue** spans the full normalized dyadic range `[0,1)`. **Red** expands the selected octave for linear editing. The thumb shows the position within the active range. Switching preserves the parameter value. At physical zero, red opens a band around zero.
 
 Click the rail to jump to a position. Drag the thumb for slower adjustment. On every row, dragging horizontally by one track width moves one eighth of the active range. Hold **Shift** when starting a drag for finer control. Each logical pixel then moves one part in 1,048,576 of the active range, the same as one **Left** or **Right** arrow press. Depth moves continuously on screen and rounds to a whole kick at the operator.
 
