@@ -261,6 +261,37 @@ void qft_preview_begin_review(HWND preview,ReviewSession *review) {
     review_session_present(review,&initial);
 }
 
+CandidateMarks *qft_preview_detach_review(HWND preview) {
+    Preview *p=(Preview *)GetWindowLongPtrW(preview,GWLP_USERDATA);
+    if(!p) return NULL;
+    CandidateMarks *marks=p->marks;
+    p->marks=NULL;
+    p->review=NULL;
+    return marks;
+}
+
+/* The old request may still be executing. Advance the generation before
+   starting the new controller so it cannot publish into the new view. */
+void qft_preview_reset_item(HWND preview,unsigned id,unsigned view) {
+    Preview *p=(Preview *)GetWindowLongPtrW(preview,GWLP_USERDATA);
+    if(!p) return;
+    LARGE_INTEGER now;
+    QueryPerformanceCounter(&now);
+    AcquireSRWLockExclusive(&p->lock);
+    ++p->viewport_generation;
+    int visible=p->loop.visible;
+    qft_time_loop_init(&p->loop,p->frequency.QuadPart,now.QuadPart);
+    p->loop.visible=visible;
+    p->has_settings=0;
+    p->pending.request=p->started_request;
+    p->pending.settings.base_fractal=id;
+    p->pending.settings.view=view;
+    if(p->worker) p->error=NULL;
+    ReleaseSRWLockExclusive(&p->lock);
+    SetWindowTextW(GetParent(preview),qft_model_info(id)->views[view].title);
+    InvalidateRect(preview,NULL,FALSE);
+}
+
 void qft_preview_capture_review(HWND preview) {
     Preview *p=(Preview *)GetWindowLongPtrW(preview,GWLP_USERDATA);
     if(p && p->review) {
@@ -276,7 +307,7 @@ int64_t qft_preview_mark(HWND preview,const InspectorMark *controls) {
     Preview *p=(Preview *)GetWindowLongPtrW(preview,GWLP_USERDATA);
     if (!p) return -1;
     if (!p->marks) {
-        p->marks=candidate_marks_open(GetParent(preview),qft_preview_base_ids[0]);
+        p->marks=candidate_marks_open(GetParent(preview),p->review?p->review->candidate_id:qft_preview_base_ids[0]);
         if(p->marks && p->review) candidate_marks_set_observer(p->marks,review_mark_saved,p->review);
     }
     int64_t count=candidate_marks_count(p->marks);

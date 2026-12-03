@@ -4,6 +4,7 @@
 #include <windows.h>
 #include "bench_hip.h"
 #include "review_session.h"
+#include "candidate_marks.h"
 #include "../sliders/inspector.h"
 
 enum { QFT_PREVIEW_ID = 2000, QFT_PREVIEW_SIZE = 512 };
@@ -21,6 +22,9 @@ extern const unsigned qft_preview_base_count;
 HWND qft_preview_create(HWND parent);
 void qft_preview_begin_review(HWND preview,ReviewSession *review);
 void qft_preview_capture_review(HWND preview);
+/* Detach on the UI thread, then drain the returned writer before closing its review. */
+CandidateMarks *qft_preview_detach_review(HWND preview);
+void qft_preview_reset_item(HWND preview,unsigned id,unsigned view);
 int qft_preview_select_base(HWND preview,unsigned id);
 void qft_preview_update(HWND preview, const QftVisualSettings *settings);
 void qft_preview_edit(HWND preview, const QftVisualSettings *settings, const QftPreviewEdit *edit);

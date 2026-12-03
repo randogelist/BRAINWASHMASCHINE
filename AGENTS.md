@@ -12,9 +12,9 @@ Use the algebraic kick and its analytic derivative directly. Keep numerical inte
 
 ## Live candidate reviews
 
-During an active Codex review, choose one fractal structure per presentation. Reduce its operator to native scalar arithmetic and verify the full-resolution image and the 2.50 ms synchronized frame budget. Open the candidate fullscreen on Desktop 2 as soon as it is ready.
+During an active Codex review, present a batch of five fractal candidates in order, one structure at a time. Give the user a Next button and finish the batch on the fifth item. Reduce its operator to native scalar arithmetic and verify the full-resolution image and the 2.50 ms synchronized frame budget. Open the candidate fullscreen on Desktop 2 as soon as it is ready.
 
-For a Codex-led launch, set `QFT_REVIEW_PROMPT=0` for the renderer child and follow that particular process and presentation ID until the renderer closes. At close, read its B-Tier text and ask the user for their subjective impression and next instruction in chat. Report the first-to-last slider interval when available. Wait for their direction before starting the next presentation. Keep this workflow attached to the active Codex conversation. Independent launches use the native post-close question.
+For a Codex-led launch, set `QFT_REVIEW_PROMPT=0` for the renderer child and follow that particular process and presentation ID until the renderer closes. When the batch closes, read the B-Tier texts for the visited items and ask the user for their subjective impression and next instruction in chat. Report first-to-last slider intervals when available. Wait for their direction before opening another batch. Keep this workflow attached to the active Codex conversation. Independent launches use the native post-close question.
 
 Keep the presentation ID and candidate revision with every saved mark. The B-Tier text records presentation state, its own marks, and slider input timing. Keep personal feedback and review data local until the user requests publication.
 

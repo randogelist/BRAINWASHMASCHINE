@@ -12,6 +12,7 @@
 
 enum { QFT_QQRH_ESCAPE, QFT_QQRH_WEDGE, QFT_QQRH_ROOT };
 typedef struct {
+    unsigned candidate;
     QftWave gain,inverse_gain,constant[2];
     double zoom,cutoff[2],root_im[2],twice_m[2],m2_minus_one[2];
 } QftQqrhMap;

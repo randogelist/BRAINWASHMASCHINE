@@ -15,6 +15,7 @@ if /i "%~1"=="sliders" goto sliders
 if /i "%~1"=="explorer" goto explorer
 if /i "%~1"=="mark-test" goto mark_test
 if /i "%~1"=="review-test" goto review_test
+if /i "%~1"=="batch-review-test" goto batch_review_test
 if /i "%~1"=="viewport-test" goto viewport_test
 if /i "%~1"=="control-bench" goto control_benchmark
 if /i "%~1"=="trace-report" goto trace_report
@@ -82,6 +83,10 @@ if errorlevel 1 exit /b 1
 "%qft_cc%" %qft_flags% logic\test_qqrh.c -o build\qft_qqrh_test.exe
 if errorlevel 1 exit /b 1
 build\qft_qqrh_test.exe
+if errorlevel 1 exit /b 1
+"%qft_cc%" %qft_flags% logic\test_wedge_batch.c -o build\qft_wedge_batch_test.exe
+if errorlevel 1 exit /b 1
+build\qft_wedge_batch_test.exe
 exit /b %errorlevel%
 :benchmark
 if "%~2"=="" goto bench_build
@@ -146,6 +151,13 @@ if errorlevel 1 exit /b 1
 "%qft_cc%" %qft_flags% visual\test_review_feedback.c visual\review_feedback.c -lole32 -o build\qft_feedback_test.exe
 if errorlevel 1 exit /b 1
 build\qft_feedback_test.exe
+exit /b %errorlevel%
+:batch_review_test
+call :explorer
+if errorlevel 1 exit /b 1
+"%qft_cc%" %qft_flags% -municode visual\test_batch_gui.c -o build\qft_batch_gui_test.exe
+if errorlevel 1 exit /b 1
+build\qft_batch_gui_test.exe
 exit /b %errorlevel%
 :viewport_test
 if not exist "%SystemRoot%\System32\amdhip64_7.dll" goto missing_hip

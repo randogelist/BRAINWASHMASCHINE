@@ -36,18 +36,23 @@ static int publish(const wchar_t *temporary,const wchar_t *path,int replace) {
     }
 }
 
+void review_session_start_now(ReviewSession *s) {
+    LARGE_INTEGER before,after;
+    QueryPerformanceCounter(&before);
+    s->opened_utc=utc_now();
+    QueryPerformanceCounter(&after);
+    s->origin.QuadPart=before.QuadPart+(after.QuadPart-before.QuadPart)/2;
+}
+
 int review_session_open(ReviewSession *s,unsigned candidate_id) {
     static LONG opened;
     if (!s) return 0;
     *s=(ReviewSession){0};
     s->candidate_id=candidate_id;
-    LARGE_INTEGER before,after;
     FILETIME born,end,kernel,user;
     if (!GetProcessTimes(GetCurrentProcess(),&born,&end,&kernel,&user) ||
-        !QueryPerformanceFrequency(&s->frequency) || !QueryPerformanceCounter(&before)) return 0;
-    s->opened_utc=utc_now();
-    if (!QueryPerformanceCounter(&after)) return 0;
-    s->origin.QuadPart=before.QuadPart+(after.QuadPart-before.QuadPart)/2;
+        !QueryPerformanceFrequency(&s->frequency)) return 0;
+    review_session_start_now(s);
     LONG serial=InterlockedIncrement(&opened);
     int id_length=snprintf(s->id,sizeof s->id,"session-%lu-%llu",(unsigned long)GetCurrentProcessId(),
                            (unsigned long long)file_ticks(born));
@@ -90,11 +95,18 @@ double review_session_span_ms(const ReviewSession *s) {
     return 1000.*(double)(s->last_input.QuadPart-s->first_input.QuadPart)/(double)s->frequency.QuadPart;
 }
 
-void review_session_end(ReviewSession *s) {
+void review_session_end_as(ReviewSession *s,const char *reason) {
     if (!s || !s->opened_utc) return;
     AcquireSRWLockExclusive(&s->state_lock);
-    if (!s->closed_utc) s->closed_utc=utc_now();
+    if (!s->closed_utc) {
+        s->closed_utc=utc_now();
+        s->close_reason=reason;
+    }
     ReleaseSRWLockExclusive(&s->state_lock);
+}
+
+void review_session_end(ReviewSession *s) {
+    review_session_end_as(s,"closed");
 }
 
 /* A single QPC/UTC correlation is shared by all inputs. Elapsed time therefore
@@ -152,6 +164,7 @@ static int write_tier(ReviewSession *s,int final) {
     ReviewState initial=s->initial,current=s->current;
     int presented=s->presented;
     uint64_t count=s->input_count,closed=s->closed_utc;
+    const char *reason=s->close_reason;
     LARGE_INTEGER a=s->first_input,b=s->last_input;
     double ms=review_session_span_ms(s);
     ReleaseSRWLockShared(&s->state_lock);
@@ -170,6 +183,8 @@ static int write_tier(ReviewSession *s,int final) {
             "closed_utc=%s\nslider_input_count=%llu\nslider_span_ms=%s\n",
             final?"closed":closed?"closing":"open",s->id,qft_model_info(s->candidate_id)->operator_tag,s->candidate_id,
             candidate->revision?candidate->revision:"unknown",start,first,last,end,(unsigned long long)count,span);
+    if (s->batch_size) fprintf(f,"batch_id=%s\nbatch_index=%u\nbatch_size=%u\nclose_reason=%s\n",
+        s->batch_id,s->batch_index,s->batch_size,reason?reason:"null");
     if (candidate->source) fprintf(f,"operator_source=%s\noperator=%s\n",candidate->source,candidate->formula);
     write_state(f,"initial",&initial,presented,s->candidate_id);
     write_state(f,final?"final":"latest",&current,presented,s->candidate_id);
@@ -244,12 +259,16 @@ int review_session_close(ReviewSession *s) {
         if (!format_utc(first,input_utc(s,s->first_input)) || !format_utc(last,input_utc(s,s->last_input))) return 0;
         snprintf(span,sizeof span,"%.6f",review_session_span_ms(s));
     }
+    char batch[310]="";
+    if (s->batch_size) snprintf(batch,sizeof batch,
+        "  \"batch_id\": \"%s\", \"batch_index\": %u, \"batch_size\": %u, \"close_reason\": \"%s\",\n",
+        s->batch_id,s->batch_index,s->batch_size,s->close_reason);
     char json[1024];
     int len=snprintf(json,sizeof json,
         "{\n  \"schema_version\": 1,\n  \"session_id\": \"%s\",\n  \"candidate\": \"%s\", \"candidate_id\": %u,\n"
-        "  \"opened_utc\": %s,\n  \"first_slider_input_utc\": %s,\n  \"last_slider_input_utc\": %s,\n"
+        "%s  \"opened_utc\": %s,\n  \"first_slider_input_utc\": %s,\n  \"last_slider_input_utc\": %s,\n"
         "  \"closed_utc\": %s,\n  \"slider_input_count\": %llu,\n  \"slider_span_ms\": %s\n}\n",
-        s->id,qft_model_info(s->candidate_id)->operator_tag,s->candidate_id,start,first,last,end,
+        s->id,qft_model_info(s->candidate_id)->operator_tag,s->candidate_id,batch,start,first,last,end,
         (unsigned long long)s->input_count,span);
     if (len<=0 || (size_t)len>=sizeof json) return 0;
     wchar_t pending[PATH_CAP];

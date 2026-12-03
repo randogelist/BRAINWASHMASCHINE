@@ -7,6 +7,7 @@
 #include <string.h>
 #include "bench_hip.h"
 #include "model_catalogue.h"
+#include "review_batch.h"
 #include "../logic/qft_critical_dual.h"
 #include "../logic/qft_time_loop.h"
 #include "../sliders/inspector_geometry.h"
@@ -14,10 +15,11 @@
 
 enum { SIDE=512, VIEWS=3, RAW=48, PROFILE=24, ROUNDS=RAW+PROFILE,
        MAX_CASES=5*2*5*VIEWS }; /* five candidates, two depths, five time samples */
+_Static_assert(QFT_REVIEW_BATCH_SIZE*2*3*VIEWS<=MAX_CASES,"five-candidate case storage");
 enum { TOTAL, SUBMIT, WAIT, HOST_COPY, DISPATCH, READBACK, PREPARE, METRICS };
 typedef struct { double ms[METRICS]; } Frame;
 typedef struct {
-    int knob,tick;
+    int knob,tick,batch_slot;
     double target,unit,physical;
     double loop_radius,loop_turn;
     size_t neutral_reversal_changed;
@@ -136,7 +138,7 @@ static PrimaryDisplay fullscreen_grid(int wide) {
 static int make_fullscreen_cases(QftVisualSettings defaults) {
     const unsigned depths[]={defaults.depth,QFT_CRITICAL_MAX_DEPTH};
     int n=0;
-    for (unsigned id=QFT_BASE_CRITICAL_DUAL;id<=QFT_BASE_QQRH_WEDGE;++id) {
+    for (unsigned id=QFT_BASE_CRITICAL_DUAL;id<=QFT_BASE_WEDGE_GATE;++id) {
         for (size_t d=0;d<sizeof depths/sizeof depths[0];++d) {
             Case *c=&cases[n++];
             c->baseline=defaults;
@@ -150,16 +152,21 @@ static int make_fullscreen_cases(QftVisualSettings defaults) {
     return n;
 }
 
-static int moving_candidate(unsigned model) {
-    return model==QFT_BASE_TALBOT || model==QFT_BASE_GGH_TORUS || model==QFT_BASE_QQRH_WEDGE;
+static int qqrh_candidate(unsigned model) {
+    return model==QFT_BASE_QQRH_WEDGE || (model>=QFT_BASE_WEDGE_CLOVER && model<=QFT_BASE_WEDGE_GATE);
 }
 
-static int make_candidate_cases(QftVisualSettings defaults,unsigned model) {
+static int moving_candidate(unsigned model) {
+    return model==QFT_BASE_TALBOT || model==QFT_BASE_GGH_TORUS || qqrh_candidate(model);
+}
+
+static int make_candidate_cases(Case *out,QftVisualSettings defaults,unsigned model,int batch_slot) {
     const unsigned depths[]={model>=QFT_BASE_PASCAL_CARRY?8:3,16};
     const double reversal[]={0.,.5,0x1.fffffffffffffp-1};
     int n=0;
     for (unsigned view=0;view<VIEWS;view++) for (unsigned d=0;d<2;d++) for (int preset=0;preset<3;preset++) {
-        Case *c=&cases[n++];
+        Case *c=&out[n++];
+        c->batch_slot=batch_slot;
         c->settings=defaults;
         c->settings.base_fractal=model;
         c->settings.depth=depths[d];c->settings.view=view;
@@ -233,6 +240,12 @@ static int real_wave_current(const QftVisualSettings *s) {
     return s->base_fractal==QFT_BASE_TALBOT && s->view==2 && s->time_im_offset==0.;
 }
 
+static void fail_frame(const QftVisualSettings *s,int i,const char *reason) {
+    fprintf(stderr,"control-bench: %s case %d, depth %u, view %u: %s\n",
+            qft_model_info(s->base_fractal)->operator_tag,i,s->depth,s->view,reason);
+    exit(EXIT_FAILURE);
+}
+
 static void check_candidate_frames(RenderGpu *gpu,int n,size_t capacity,PrimaryDisplay display) {
     const unsigned grids[][2]={{width,height},{129,129},{127,64},{64,127},{1,15},{15,1},
         {(unsigned)display.width,(unsigned)display.height}};
@@ -240,8 +253,10 @@ static void check_candidate_frames(RenderGpu *gpu,int n,size_t capacity,PrimaryD
     size_t grid_count=display_grid+(cases[0].settings.base_fractal>=QFT_BASE_FORCED_LOGISTIC);
     uint32_t *reference=malloc(capacity*sizeof *reference);
     if (!reference) fail("cannot allocate a comparison frame");
-    if (cases[0].settings.base_fractal==QFT_BASE_QQRH_WEDGE) {
-        QftVisualSettings boundary=cases[0].settings;
+    for (int i=0;i<n;++i) {
+        unsigned model=cases[i].settings.base_fractal;
+        if (!qqrh_candidate(model) || (i && model==cases[i-1].settings.base_fractal)) continue;
+        QftVisualSettings boundary=cases[i].settings;
         boundary.time_re_offset=.6;boundary.time_im_offset=.8;
         if (!render_gpu_live(gpu,1,1,&boundary,pixels)) fail("QQRH rejected time on the unit circle");
         boundary.time_im_offset=.9;
@@ -257,7 +272,7 @@ static void check_candidate_frames(RenderGpu *gpu,int n,size_t capacity,PrimaryD
             if (grid>0 && grid<display_grid && i%3==1) {
                 /* Include exact pole/axis samples, depth zero, and slider endpoints. */
                 s.depth=grid%2?0:1;s.phase=0.;s.time_re_offset=-1.;
-                if (s.base_fractal==QFT_BASE_QQRH_WEDGE) s.time_im_offset=0.;
+                if (qqrh_candidate(s.base_fractal)) s.time_im_offset=0.;
                 s.linear_gain=0.;s.quadratic_gain=1.;
             }
             if (grid==1 && i==0 && s.base_fractal==QFT_BASE_LINKED_TWIST) {
@@ -266,7 +281,7 @@ static void check_candidate_frames(RenderGpu *gpu,int n,size_t capacity,PrimaryD
                 s.view=1;s.depth=16;s.time_re_offset=11.;s.time_im_offset=-16.4;
             }
             if (!render_gpu_live(gpu,w,h,&s,pixels) || !render_gpu_candidate_reference(gpu,w,h,&s,reference,NULL))
-                fail("pixel equivalence dispatch failed");
+                fail_frame(&s,i,"pixel equivalence dispatch failed");
             if (memcmp(pixels,reference,count*sizeof *reference)) {
                 size_t k=0;
                 while (pixels[k]==reference[k]) ++k;
@@ -279,23 +294,24 @@ static void check_candidate_frames(RenderGpu *gpu,int n,size_t capacity,PrimaryD
                           (s.depth==QFT_CRITICAL_MAX_DEPTH && cases[i].loop_radius==0.))) {
                 size_t k=1;
                 while (k<count && pixels[k]==pixels[0]) ++k;
-                if (k==count) fail("the candidate produced a uniform native frame");
+                if (k==count) fail_frame(&s,i,"uniform native frame");
             }
             if (!grid && s.base_fractal>=QFT_BASE_PASCAL_CARRY) {
                 uint64_t hash=UINT64_C(14695981039346656037);
                 for (size_t k=0;k<count;++k) hash=(hash^pixels[k])*UINT64_C(1099511628211);
                 for (int j=0;j<i;++j)
-                    if (cases[j].rgb_signature==hash && !(real_wave_current(&s) && real_wave_current(&cases[j].settings)))
-                        fail("two view, depth or control presets had the same image signature");
+                    if (cases[j].settings.base_fractal==s.base_fractal && cases[j].rgb_signature==hash &&
+                        !(real_wave_current(&s) && real_wave_current(&cases[j].settings)))
+                        fail_frame(&s,i,"two view, depth or control presets had the same image signature");
                 cases[i].rgb_signature=hash;
                 if (!render_gpu_live(gpu,w,h,&s,pixels) || memcmp(reference,pixels,count*sizeof *reference))
-                    fail("a repeated frame differed at fixed controls");
+                    fail_frame(&s,i,"repeated frame differed at fixed controls");
                 if (moving_candidate(s.base_fractal)) {
                     s=moving_settings(s,&cases[i].clock,1);
                     if (!render_gpu_live(gpu,w,h,&s,pixels)) fail("moving candidate frame failed");
                     size_t changed=0;
                     for (size_t k=0;k<count;++k) changed+=pixels[k]!=reference[k];
-                    if (!changed) fail("a full clock tick produced no visible evolution");
+                    if (!changed) fail_frame(&s,i,"full clock tick produced no visible evolution");
                     cases[i].moving_changed=changed;
                     if (!render_gpu_candidate_reference(gpu,w,h,&s,reference,NULL) ||
                         memcmp(reference,pixels,count*sizeof *reference)) fail("moving candidate frame differed from reference");
@@ -427,7 +443,8 @@ static void report(const Case *c,int loop,int candidate) {
 int main(int argc,char **argv) {
     int loop=argc==2 && !strcmp(argv[1],"--loop");
     int candidates=argc==2 && !strcmp(argv[1],"--candidates");
-    unsigned candidate=0;
+    int batch=argc==2 && !strcmp(argv[1],"--batch");
+    unsigned candidate=batch?qft_review_batch_ids[0]:0;
     if (argc==2 && !strcmp(argv[1],"--candidate")) candidate=QFT_BASE_QQRH_WEDGE;
     if (argc==2 && !strcmp(argv[1],"--ggh")) candidate=QFT_BASE_GGH_TORUS;
     if (argc==2 && !strcmp(argv[1],"--talbot")) candidate=QFT_BASE_TALBOT;
@@ -443,7 +460,7 @@ int main(int argc,char **argv) {
     if (argc==2 && !strcmp(argv[1],"--halley")) comparison_model=QFT_BASE_HALLEY;
     if (argc==2 && !strcmp(argv[1],"--sextic")) comparison_model=QFT_BASE_SEXTIC;
     if(argc!=1 && !loop && !comparison_model && !candidates && !candidate && !cayley && !fullscreen) {
-        fputs("Usage: qft_control_bench [--loop | --halley | --sextic | --forced | --candidates | --candidate | --ggh | --talbot | --logistic | --pascal | --linked-twist | --mcmullen | --cayley | --fullscreen | --fullscreen-wide]\n",stderr);return 2;
+        fputs("Usage: qft_control_bench [--loop | --halley | --sextic | --forced | --candidates | --candidate | --batch | --ggh | --talbot | --logistic | --pascal | --linked-twist | --mcmullen | --cayley | --fullscreen | --fullscreen-wide]\n",stderr);return 2;
     }
     QftVisualSettings base={.base_fractal=QFT_BASE_CRITICAL_DUAL};
     for (int k=0;k<FIELD_KNOBS;++k) set_control(&base,k,knobs[k].value);
@@ -452,7 +469,10 @@ int main(int argc,char **argv) {
     PrimaryDisplay display={0};
     if (candidate || fullscreen) {
         display=fullscreen_grid(wide);
-        n=candidate?make_candidate_cases(base,candidate):make_fullscreen_cases(base);
+        if (batch) {
+            for (int i=0;i<QFT_REVIEW_BATCH_SIZE;++i)
+                n+=make_candidate_cases(cases+n,base,qft_review_batch_ids[i],i+1);
+        } else n=candidate?make_candidate_cases(cases,base,candidate,0):make_fullscreen_cases(base);
     } else if (candidates || cayley) {
         unsigned depths[]={base.depth,QFT_CRITICAL_MAX_DEPTH};
         unsigned first=cayley?QFT_BASE_CAYLEY:QFT_BASE_JULIA;
@@ -499,7 +519,7 @@ int main(int argc,char **argv) {
         for (int i=0;i<n;++i) {
             unsigned id=order[i];
             Case *c=&cases[id];
-            const QftTimeLoop *clock=moving_candidate(candidate)?&c->clock:NULL;
+            const QftTimeLoop *clock=candidate && moving_candidate(c->settings.base_fractal)?&c->clock:NULL;
             if ((slot+(int)id)%2) {
                 c->test[slot]=measure(gpu,&c->settings,profile,0,clock,r);
                 c->base[slot]=measure(gpu,&c->baseline,profile,candidate,clock,r);
@@ -519,12 +539,30 @@ int main(int argc,char **argv) {
         printf("#display\t%dx%d\n#display_dpi\t%u\n#viewport\t%s\n",display.width,display.height,display.dpi,
                wide?"fullscreen-wide":"fullscreen-docked");
         if (candidate) {
+            int misses[QFT_REVIEW_BATCH_SIZE]={0},frames[QFT_REVIEW_BATCH_SIZE]={0};
+            double peak[QFT_REVIEW_BATCH_SIZE]={0};
             for (int i=0;i<n;i++) {
                 Stats measured=describe(&cases[i],TOTAL,TEST,0,RAW);
-                gate_misses+=measured.misses+RAW-measured.valid;
+                int missed=measured.misses+RAW-measured.valid;
+                gate_misses+=missed;
+                if (batch) {
+                    int slot=cases[i].batch_slot-1;
+                    misses[slot]+=missed;
+                    frames[slot]+=RAW;
+                    if (measured.maximum>peak[slot]) peak[slot]=measured.maximum;
+                }
             }
-            printf("#baseline\tindependent full-grid %s GPU evaluation at identical graphics and controls\n",
-                   qft_model_info(candidate)->operator_tag);
+            if (batch) {
+                puts("#batch_gate_columns\tslot\tcandidate\toperator_revision\tframes\tmisses\tmax_ms\tgate");
+                for (int i=0;i<QFT_REVIEW_BATCH_SIZE;++i) {
+                    unsigned id=qft_review_batch_ids[i];
+                    printf("#batch_gate\t%d\t%s\t%s\t%d\t%d\t%.6f\t%s\n",i+1,
+                           qft_model_info(id)->operator_tag,qft_candidate_revision(id),
+                           frames[i],misses[i],peak[i],misses[i]?"FAIL":"PASS");
+                }
+                puts("#baseline\tfull-grid GPU evaluation at the identical slot, view, controls and clock tick");
+            } else printf("#baseline\tindependent full-grid %s GPU evaluation at identical graphics and controls\n",
+                          qft_model_info(candidate)->operator_tag);
             puts("#pixel_equivalence\tall candidate cases matched packed RGB at native size, plus odd, rectangular and one-dimensional axis grids");
             if (candidate==QFT_BASE_LINKED_TWIST)
                 puts("#reversal_only\tchanged native RGB pixels versus the preceding reversal value at the same depth and view; this separate check holds every other control and time neutral; zero is the comparison origin");
@@ -536,6 +574,8 @@ int main(int argc,char **argv) {
                 puts("#talbot_frames\tstationary grid; changing only the loop time by one 2.5 ms clock tick changed the reported number of native RGB pixels; both frames matched the full-grid reference");
             if (candidate==QFT_BASE_GGH_TORUS)
                 puts("#ggh_frames\tall 18 native frames were nonuniform, distinct and pixel-identical on repeat. Each changed after one 2.5 ms loop tick. Both ticks matched the full-grid reference. Full-display parity also passed.");
+            if (batch)
+                puts("#batch_frames\tall candidate cases were nonuniform, distinct within their slot, and pixel-identical on repeat. Each changed after one 2.5 ms clock tick. Packed RGB matched the full-grid evaluator at both native ticks and at full display size.");
             if (candidate==QFT_BASE_QQRH_WEDGE)
                 puts("#qqrh_frames\tall 18 native frames were nonuniform, distinct and pixel-identical on repeat. Each changed after one 2.5 ms clock tick. Antipodal evaluation matched the full-grid evaluator at both native ticks and on the full physical display.");
             puts("#criterion\tall 48 uninstrumented synchronized candidate frames in each case at or below 2.50 ms; every overrun counts");
@@ -563,6 +603,7 @@ int main(int argc,char **argv) {
         puts("#ggh_profile\tCPU preparation covers validation, buffer checks and construction of kernel arguments; the optimized HIP dispatch span runs from the first line-prepass command start to the pixel kernel finish; loop sampling is included in the frame total");
     puts("#device_validity\tnegative, nonfinite or unavailable event spans are omitted per metric; paired stage differences require both spans; empty numeric cells mean no valid samples");
     puts("#paired\ttest minus adjacent baseline; plain CI is the pointwise binomial 95% interval for the median paired difference; no multiple-comparison adjustment");
+    if (batch) fputs("slot\tcandidate\t",stdout);
     fputs(sweep_time?"view\tradius\tturn\ttau_re\ttau_im":"view\tcontrol\ttarget\tencoder_tick\tparameter_u\tphysical",stdout);
     if (candidate) fputs("\tphase\tlinear_gain\tquadratic_gain\tdual_gain\thue\texposure",stdout);
     if (candidate==QFT_BASE_LINKED_TWIST) fputs("\tshear_reversal\tneutral_reversal_changed_pixels",stdout);
@@ -578,7 +619,10 @@ int main(int argc,char **argv) {
     }
     if (candidate) fputs("\tmax_ms",stdout);
     putchar('\n');
-    for (int i=0;i<n;++i) report(&cases[i],sweep_time,candidate);
+    for (int i=0;i<n;++i) {
+        if (batch) printf("%d\t%s\t",cases[i].batch_slot,qft_model_info(cases[i].settings.base_fractal)->operator_tag);
+        report(&cases[i],sweep_time,candidate?cases[i].settings.base_fractal:0);
+    }
     render_gpu_close(gpu);
     free(pixels);
     return gate_misses?EXIT_FAILURE:EXIT_SUCCESS;

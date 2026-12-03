@@ -108,6 +108,7 @@ int qft_compile_amdgpu(const char *source_name,const char *source,size_t source_
     REQUIRE(add_header(input,"logic/qft_talbot.h","qft_talbot.h"));
     REQUIRE(add_header(input,"logic/qft_ggh.h","qft_ggh.h"));
     REQUIRE(add_header(input,"logic/qft_qqrh.h","qft_qqrh.h"));
+    REQUIRE(add_header(input,"logic/qft_wedge_batch.h","qft_wedge_batch.h"));
     diagnostics=reloc;
     REQUIRE(amd_comgr_do_action(COMPILE_SOURCE_TO_RELOCATABLE,info,input,reloc));
     REQUIRE(amd_comgr_action_info_set_option_list(info,NULL,0));

@@ -28,6 +28,21 @@ static inline const QftCandidateInfo *qft_candidate_info(unsigned id) {
             "On T^3, u=(A(y),B(z),C(x)) is a sum of dyadic Fourier shears. Time redistributes the mode amplitudes, "
             "with Parseval normalization to unit homogeneous H^(1/2) norm. Sample z=x+y+offset and observe critical density, "
             "signed helicity, or enstrophy. The zero reference gives gamma0=4 beta0 ||a||_H."},
+        [QFT_BASE_WEDGE_CLOVER]={L"Wedge Clover","wedge-clover-v1","logic/qft_wedge_batch.h",
+            "Multiply both shifted squares: W'=(W^2+K0)(W^2+K1)+g. The active observation chart alternates. "
+            "Kj=g^2*(1-cj^2)-g*c_(1-j), cj=(1-mj^2)/(1+mj^2)."},
+        [QFT_BASE_WEDGE_MIRROR]={L"Wedge Mirror","wedge-mirror-v1","logic/qft_wedge_batch.h",
+            "Conjugate the square before the alternating QQRH shift: W'=conj(W)^2+Kj. "
+            "Kj=g^2*(1-cj^2)-g*c_(1-j), cj=(1-mj^2)/(1+mj^2)."},
+        [QFT_BASE_WEDGE_ECHO]={L"Wedge Echo","wedge-echo-v1","logic/qft_wedge_batch.h",
+            "Use W'=W^2+Kj-(7/16)P. The one-step delay begins after the first image, with initially empty memory. "
+            "Kj=g^2*(1-cj^2)-g*c_(1-j), cj=(1-mj^2)/(1+mj^2)."},
+        [QFT_BASE_WEDGE_FOLD]={L"Wedge Fold","wedge-fold-v1","logic/qft_wedge_batch.h",
+            "Reflect both coordinates before squaring: W'=(abs(Re W)+i abs(Im W))^2+conj(Kj). "
+            "Kj=g^2*(1-cj^2)-g*c_(1-j), cj=(1-mj^2)/(1+mj^2)."},
+        [QFT_BASE_WEDGE_GATE]={L"Wedge Gate","wedge-gate-v1","logic/qft_wedge_batch.h",
+            "Test W^2 against the open slope-m0 sector. Inside uses W'=W^2+K0, outside uses W'=W^2+K1. "
+            "Kj=g^2*(1-cj^2)-g*c_(1-j), cj=(1-mj^2)/(1+mj^2)."},
         [QFT_BASE_QQRH_WEDGE]={L"QQRH Wedge","qqrh-wedge-v1","logic/qft_qqrh.h",
             "Set m0=1+linear_gain, m1=5+6*quadratic_gain and c_j=(1-m_j^2)/(1+m_j^2). "
             "Alternate the quadratic factors w -> g*(1-2*c_j*w+w^2) at the sampled complex time. "
@@ -99,6 +114,26 @@ static inline const QftModelInfo *qft_model_info(unsigned id) {
             QFT_VIEW("ggh_critical_density","GGH critical density"),
             QFT_VIEW("ggh_helicity","GGH signed helicity"),
             QFT_VIEW("ggh_enstrophy","GGH enstrophy") }},
+        [QFT_BASE_WEDGE_CLOVER]={"wedge_clover",{
+            QFT_VIEW("clover_root_approach","Clover - Factor roots"),
+            QFT_VIEW("clover_escape","Clover - Escape"),
+            QFT_VIEW("clover_wedge_visits","Clover - Wedge visits") }},
+        [QFT_BASE_WEDGE_MIRROR]={"wedge_mirror",{
+            QFT_VIEW("mirror_wedge_visits","Mirror - Wedge visits"),
+            QFT_VIEW("mirror_root_approach","Mirror - Factor roots"),
+            QFT_VIEW("mirror_escape","Mirror - Escape") }},
+        [QFT_BASE_WEDGE_ECHO]={"wedge_echo",{
+            QFT_VIEW("echo_return","Echo - Orbit returns"),
+            QFT_VIEW("echo_escape","Echo - Escape"),
+            QFT_VIEW("echo_root_approach","Echo - Factor roots") }},
+        [QFT_BASE_WEDGE_FOLD]={"wedge_fold",{
+            QFT_VIEW("fold_escape","Fold - Escape"),
+            QFT_VIEW("fold_wedge_visits","Fold - Wedge visits"),
+            QFT_VIEW("fold_root_approach","Fold - Factor roots") }},
+        [QFT_BASE_WEDGE_GATE]={"wedge_gate",{
+            QFT_VIEW("gate_switches","Gate - Factor switches"),
+            QFT_VIEW("gate_root_approach","Gate - Factor roots"),
+            QFT_VIEW("gate_escape","Gate - Escape") }},
         [QFT_BASE_QQRH_WEDGE]={"qqrh_wedge",{
             QFT_VIEW("qqrh_escape","QQRH escape"),
             QFT_VIEW("qqrh_wedge_visits","QQRH wedge visits"),

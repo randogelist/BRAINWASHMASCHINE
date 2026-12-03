@@ -11,6 +11,7 @@
 #include "qft_talbot.h"
 #include "qft_ggh.h"
 #include "qft_qqrh.h"
+#include "qft_wedge_batch.h"
 
 static __attribute__((device)) inline float decay(float x) {
     // exp(-x) from the GPU's native base-2 instruction; only the palette uses FP32.
@@ -569,6 +570,18 @@ static __attribute__((device)) inline Ink qqrh_ink(QftQqrhSample p,unsigned view
 static __attribute__((device)) inline unsigned qqrh_pixel(const QftQqrhMap *map,Pair z,unsigned depth,
                         unsigned view,float gain,float hue_cos,float hue_sin,float exposure) {
     double x=z.re*map->zoom,y=z.im*map->zoom;
+    if (map->candidate>=QFT_BASE_WEDGE_CLOVER) {
+        unsigned observer=qft_wedge_observer(map->candidate,view);
+        QftQqrhSample sample=qft_wedge_evaluate(map,map->candidate,x,y,depth,observer);
+        if (observer==QFT_WEDGE_RETURN) {
+            if (sample.steps<2) return display_rgb((Ink){.032f,.037f,.085f},hue_cos,hue_sin,exposure);
+            observer=QFT_QQRH_ROOT;
+        } else if (observer==QFT_WEDGE_SWITCHES) {
+            if (sample.steps>1) --sample.steps;
+            observer=QFT_QQRH_WEDGE;
+        }
+        return display_rgb(qqrh_ink(sample,observer,gain),hue_cos,hue_sin,exposure);
+    }
     QftQqrhSample p;
     if (view==QFT_QQRH_ESCAPE) p=qft_qqrh_evaluate(map,x,y,depth,QFT_QQRH_ESCAPE);
     else if (view==QFT_QQRH_WEDGE) p=qft_qqrh_evaluate(map,x,y,depth,QFT_QQRH_WEDGE);

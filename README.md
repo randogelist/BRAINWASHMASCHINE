@@ -37,9 +37,27 @@ Each row contains a rail and a switch. **Blue** spans the full normalized dyadic
 
 Click the rail to jump to a position. Dragging a thumb moves it one pixel per horizontal mouse pixel in both modes. Hold **Shift** when starting a drag for finer control. Each logical pixel then moves one part in 1,048,576 of the active range, the same as one **Left** or **Right** arrow press. Depth moves continuously on screen and rounds to a whole kick at the operator.
 
-## Explore the QQRH wedge pair
+## Review five candidates
 
-Open `run_explorer.cmd` for an orbit portrait built from the two angular cutoffs in the QQRH project. The squared coordinate $z=(s-1/2)^2$ sends the slope-$m$ wedge boundary to $\cos(\arg z)=(1-m^2)/(1+m^2)$. At the default settings the two slopes are 2 and 11. Their boundary cosines are exactly $-3/5$ and $-60/61$. [QQRH wedge geometry](https://github.com/randogelist/QUASIQUASI-RIEMANN-HYPOTHESIS/blob/ae2d1401c94fa8d4c3c2d178d8a2965df0010718/QQRH_FULL_X_ANCHOR_2_LEAN_v0_1_0/QQRH_FULL_X_ANCHOR_2_LEAN_v0_1_0/AngularMaster/QQRHGeometry.lean)
+Open `run_explorer.cmd` to review five QQRH wedge operators in one window. **Mark** or **M** saves the current frame. **Next** opens the following candidate immediately. **Finish** ends the fifth presentation. Closing the window ends the batch at the current item. Click the image to cycle its three views. Each candidate starts at depth 16, with its own sliders and a 16-second time loop.
+
+| Candidate | Change to the orbit | Opening view |
+|---|---|---|
+| Clover | Multiplies the two shifted squares to form a quartic | Closest approach to the factor roots |
+| Mirror | Conjugates the square at every step | Visits to the open wedge |
+| Echo | Subtracts 7/16 of a previous iterate | Closest return between consecutive post-step points |
+| Fold | Reflects both coordinates into the first quadrant before squaring | Escape |
+| Gate | Uses the sector containing the squared iterate to select the next factor | Frequency of factor switches |
+
+The operators share the two slope anchors from QQRH Wedge. The complex gain changes during the time loop. Each pixel supplies a seed. The diagnostics observe both seeds of each antipodal pair after their shared first image. [Five native operators](logic/qft_wedge_batch.h)
+
+Each visited item has a separate B-Tier text and JSON record with its batch ID, position, explicit marks and first-to-last slider interval. A skip leaves the score unchanged. Each saved image refers to its own presentation, including when you press **Mark** and immediately press **Next**. [Snapshot records](snapshots/README.md)
+
+Run `build.cmd control-bench --batch` to measure the five candidates at native 1080 square. Each candidate passed an entire 864-frame run within the 2.50 ms budget. The fourth batch run passed all 4,320 frames with a maximum of 1.2184 ms. Across all four runs, 17,277 of 17,280 frames met the deadline. The three overruns ranged from 2.5852 to 3.1937 ms. The test includes GPU synchronization and host readback. [Measurements by candidate and view](visual/benchmarks/qqrh-batch-01-400fps)
+
+## Revisit QQRH Wedge
+
+Open `run_explorer.cmd --qqrh-wedge` for an orbit portrait built from the two angular cutoffs in the QQRH project. The squared coordinate $z=(s-1/2)^2$ sends the slope-$m$ wedge boundary to $\cos(\arg z)=(1-m^2)/(1+m^2)$. At the default settings the two slopes are 2 and 11. Their boundary cosines are exactly $-3/5$ and $-60/61$. [QQRH wedge geometry](https://github.com/randogelist/QUASIQUASI-RIEMANN-HYPOTHESIS/blob/ae2d1401c94fa8d4c3c2d178d8a2965df0010718/QQRH_FULL_X_ANCHOR_2_LEAN_v0_1_0/QQRH_FULL_X_ANCHOR_2_LEAN_v0_1_0/AngularMaster/QQRHGeometry.lean)
 
 Place conjugate points on the unit circle at each boundary angle. Their quadratic factor is $H_c(w)=1-2cw+w^2$. The new iteration alternates the two factors, $w_{n+1}=g H_{c_j}(w_n)$ with $j=n\bmod 2$. The complex-time loop changes $g$ and hence the orbit itself. The runner opens on wedge visits. Click once for closest approach to a factor root and again for escape. **M** saves the displayed frame. The points are chosen from the wedge geometry. Inferring zeros of the zeta function would require separate evidence. [Source factor](https://github.com/randogelist/QUASIQUASI-RIEMANN-HYPOTHESIS/blob/ae2d1401c94fa8d4c3c2d178d8a2965df0010718/QQRH_FULL_X_ANCHOR_2_LEAN_v0_1_0/QQRH_FULL_X_ANCHOR_2_LEAN_v0_1_0/AngularMaster/ConjugateFactor.lean) and [native operator](logic/qft_qqrh.h)
 

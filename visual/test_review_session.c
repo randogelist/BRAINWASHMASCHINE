@@ -45,6 +45,10 @@ int main(void) {
         ReviewSession *s=&sessions[i];
         unsigned candidate=cases[i].id;
         check(review_session_open(s,candidate),"open review");
+        if(i<2) {
+            snprintf(s->batch_id,sizeof s->batch_id,"%s",sessions[0].id);
+            s->batch_index=i+1;s->batch_size=5;
+        }
         check(swprintf(folder,MAX_PATH,L"%ls\\%ls\\session-",root,cases[i].folder)>0 && !wcsncmp(s->path,folder,wcslen(folder)),
               "absolute candidate review path");
         check(GetFileAttributesW(s->path)==INVALID_FILE_ATTRIBUTES,"in-progress review has no closed record");
@@ -82,7 +86,8 @@ int main(void) {
             check(strstr(text,"[latest]\n") && strstr(text,"view_name=twist_return\n") &&
                   strstr(text,"[marks]\ncount=2\nmark=mark-first\nmark=mark-second\n"),"live mark publication");
         }
-        review_session_end(s);
+        if(i==0) review_session_end_as(s,"next");
+        else review_session_end(s);
         uint64_t closed=s->closed_utc;
         review_session_input(s,(LARGE_INTEGER){.QuadPart=49999});
         if (cases[i].inputs==3) {
@@ -96,6 +101,9 @@ int main(void) {
         }
         check(review_session_close(s) && review_session_close(s) && s->closed_utc==closed,"atomic idempotent close");
         read_record(s->path,text,sizeof text);
+        if(i<2) check(strstr(text,sessions[0].id) && strstr(text,"\"batch_size\": 5") &&
+            strstr(text,i?"\"batch_index\": 2":"\"batch_index\": 1") &&
+            strstr(text,i?"\"close_reason\": \"closed\"":"\"close_reason\": \"next\""),"batch membership and departure");
         char identity[120];
         snprintf(identity,sizeof identity,"\"candidate\": \"%s\", \"candidate_id\": %u",cases[i].tag,candidate);
         check(strstr(text,s->id) && strstr(text,identity) &&
@@ -114,6 +122,8 @@ int main(void) {
                        "input span includes intervening idle time and excludes closure");
         }
         read_record(s->tier_path,text,sizeof text);
+        if(i<2) check(strstr(text,i?"close_reason=closed\n":"close_reason=next\n") &&
+            strstr(text,sessions[0].id) && strstr(text,"batch_size=5\n"),"b-tier batch membership");
         check(strstr(text,"status=closed\n") && strstr(text,cases[i].revision) &&
               strstr(text,cases[i].header) && strstr(text,"[initial]\n") && strstr(text,cases[i].first_view) &&
               strstr(text,"[final]\n") && !strstr(text,"[latest]\n"),"closed b-tier retains initial and final states");

@@ -18,7 +18,9 @@ typedef struct {
 /* Access from the explorer UI thread. The published path is absolute and
    remains available after close so a later response can refer to this run. */
 typedef struct {
-    char id[96];
+    char id[96],batch_id[96];
+    unsigned batch_index,batch_size;
+    const char *close_reason;
     wchar_t path[32768];
     wchar_t tier_path[32768];
     unsigned candidate_id;
@@ -32,6 +34,9 @@ typedef struct {
 } ReviewSession;
 
 int review_session_open(ReviewSession *s,unsigned candidate_id);
+/* Set the UTC/QPC origin after preflighting a batch item's output directory,
+   before presenting it or making its observer visible to another thread. */
+void review_session_start_now(ReviewSession *s);
 /* Call present at the first displayed state, then update as the visible setup
    changes. Updates have no I/O. Only committed snapshot IDs go to mark. */
 int review_session_present(ReviewSession *s,const ReviewState *state);
@@ -42,6 +47,8 @@ double review_session_span_ms(const ReviewSession *s);
 /* Capture closure before teardown or a feedback dialog. Close also calls end
    when needed. A retry preserves the observed close time. */
 void review_session_end(ReviewSession *s);
+/* reason is a string literal, latched with the first close timestamp. */
+void review_session_end_as(ReviewSession *s,const char *reason);
 int review_session_close(ReviewSession *s);
 
 #endif

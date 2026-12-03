@@ -196,6 +196,9 @@ static int save_mark(const CandidateMarks *store,const CandidateMark *m,IWICImag
 
 static DWORD WINAPI write_jobs(void *context) {
     CandidateMarks *s=context;
+    /* A short-lived desktop can release its own codec references during a
+       queued save. Keep the system PNG codec loaded through COM teardown. */
+    HMODULE codecs=LoadLibraryExW(L"windowscodecs.dll",NULL,LOAD_LIBRARY_SEARCH_SYSTEM32);
     HRESULT com=CoInitializeEx(NULL,COINIT_MULTITHREADED);
     IWICImagingFactory *factory=NULL;
     RenderGpu *gpu=NULL;
@@ -209,7 +212,7 @@ static DWORD WINAPI write_jobs(void *context) {
         }
         ReleaseSRWLockExclusive(&s->lock);
         if (!job) break;
-        if (!factory && SUCCEEDED(com))
+        if (!factory && codecs && SUCCEEDED(com))
             CoCreateInstance(&CLSID_WICImagingFactory,NULL,CLSCTX_INPROC_SERVER,&IID_IWICImagingFactory,(void **)&factory);
         if (!gpu) gpu=render_gpu_open();
         char id[96];
@@ -217,11 +220,12 @@ static DWORD WINAPI write_jobs(void *context) {
         if (ok && job->saved) job->saved(job->context,id);
         if (!ok) {render_gpu_close(gpu);gpu=NULL;}
         free(job);
-        PostMessageW(s->notify,INSPECTOR_MARK_RESULT,(WPARAM)ok,0);
+        PostMessageW(s->notify,INSPECTOR_MARK_RESULT,(WPARAM)ok,(LPARAM)s->candidate_id);
     }
     render_gpu_close(gpu);
     if (factory) IWICImagingFactory_Release(factory);
     if (SUCCEEDED(com)) CoUninitialize();
+    if (codecs) FreeLibrary(codecs);
     return 0;
 }
 

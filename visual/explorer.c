@@ -1,21 +1,41 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <wchar.h>
+#include <string.h>
 #include "../sliders/inspector.h"
 #include "live_preview.h"
 #include "model_catalogue.h"
 #include "review_feedback.h"
 #include "review_session.h"
+#include "review_batch.h"
 
-static ReviewSession review;
-static int ready,presented;
-static unsigned starting_view;
+typedef struct {
+    ReviewSession review;
+    CandidateMarks *marks;
+    HANDLE closing;
+} ReviewItem;
+static ReviewItem items[QFT_REVIEW_BATCH_SIZE];
+static int ready,presented,in_batch;
+static unsigned starting_view,slot;
+static const char *last_reason="closed";
+
+static int open_item(unsigned index,unsigned candidate) {
+    ReviewSession *review=&items[index].review;
+    if(!review_session_open(review,candidate)) return 0;
+    if(in_batch) {
+        memmove(review->batch_id,items[0].review.id,sizeof review->batch_id);
+        review->batch_index=index+1;
+        review->batch_size=QFT_REVIEW_BATCH_SIZE;
+    }
+    return 1;
+}
 
 static void begin_presentation(HWND preview) {
     if(!ready || presented) return;
+    ReviewSession *review=&items[slot].review;
+    if(!review->ready && !open_item(slot,qft_preview_base_ids[0])) return;
     presented=1;
-    review_session_open(&review,qft_preview_base_ids[0]);
-    if(review.id[0]) qft_preview_begin_review(preview,&review);
+    qft_preview_begin_review(preview,review);
 }
 
 static void preview_ready(HWND preview) {
@@ -29,15 +49,54 @@ static void preview_visible(HWND preview,int visible) {
     if(visible) begin_presentation(preview);
 }
 
+static DWORD WINAPI save_item(void *context) {
+    ReviewItem *item=context;
+    candidate_marks_close(item->marks);
+    item->marks=NULL;
+    return review_session_close(&item->review)?0:1;
+}
+
+static void leave_item(HWND preview,const char *reason) {
+    if(!presented) return;
+    ReviewItem *item=&items[slot];
+    qft_preview_capture_review(preview);
+    review_session_end_as(&item->review,reason);
+    item->marks=qft_preview_detach_review(preview);
+    presented=0;
+    /* A queued PNG can still be rendering. Its observer and session stay
+       alive until that writer has drained, even after the next image opens. */
+    item->closing=CreateThread(NULL,0,save_item,item,0,NULL);
+    if(!item->closing) save_item(item);
+}
+
 static void preview_closing(HWND preview) {
-    if(presented) {
-        qft_preview_capture_review(preview);
-        review_session_end(&review);
+    leave_item(preview,last_reason);
+}
+
+static int advance_batch(HWND preview,unsigned next) {
+    if(!in_batch || next!=slot+1 || next>QFT_REVIEW_BATCH_SIZE) return 0;
+    if(next==QFT_REVIEW_BATCH_SIZE) {
+        last_reason="finish";
+        return 1;
     }
+    unsigned candidate=qft_review_batch_ids[next];
+    if(!open_item(next,candidate)) {
+        MessageBoxW(GetParent(preview),L"The next presentation record could not be opened. Check the review folder and try again.",
+                    L"QFT explorer",MB_OK|MB_ICONERROR);
+        return 0;
+    }
+    leave_item(preview,"next");
+    slot=next;
+    qft_preview_base_ids[0]=candidate;
+    qft_preview_reset_item(preview,candidate,0);
+    qft_inspector_reset_rails();
+    review_session_start_now(&items[next].review);
+    begin_presentation(preview);
+    return 1;
 }
 
 static void apply_controls(HWND preview,const double values[KNOBS],const InspectorEdit *edit) {
-    if(edit && presented) review_session_input(&review,edit->entered);
+    if(edit && presented) review_session_input(&items[slot].review,edit->entered);
     QftVisualSettings state={
         .depth=(unsigned)values[DEPTH],
         .phase=values[PHASE],
@@ -69,6 +128,7 @@ static int enter_project_directory(void) {
 int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show) {
     (void)previous;
     int start_fullscreen=1;
+    unsigned archive=0;
     while(command && *command) {
         command+=wcsspn(command,L" \t");
         size_t token=wcscspn(command,L" \t"),length=token;
@@ -76,15 +136,17 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show
         if(length>=2 && arg[0]==L'"' && arg[length-1]==L'"') {++arg;length-=2;}
         if(length==6 && !wcsncmp(arg,L"--loop",length)) knobs[TIME_RADIUS].value=.5;
         if(length==wcslen(L"--return-islands") && !wcsncmp(arg,L"--return-islands",length))
-            qft_preview_base_ids[0]=QFT_BASE_LINKED_TWIST;
+            archive=QFT_BASE_LINKED_TWIST;
         if(length==wcslen(L"--pascal-carry") && !wcsncmp(arg,L"--pascal-carry",length))
-            qft_preview_base_ids[0]=QFT_BASE_PASCAL_CARRY;
+            archive=QFT_BASE_PASCAL_CARRY;
         if(length==wcslen(L"--forced-logistic") && !wcsncmp(arg,L"--forced-logistic",length))
-            qft_preview_base_ids[0]=QFT_BASE_FORCED_LOGISTIC;
+            archive=QFT_BASE_FORCED_LOGISTIC;
         if(length==wcslen(L"--talbot-diffraction") && !wcsncmp(arg,L"--talbot-diffraction",length))
-            qft_preview_base_ids[0]=QFT_BASE_TALBOT;
+            archive=QFT_BASE_TALBOT;
         if(length==wcslen(L"--ggh-torus") && !wcsncmp(arg,L"--ggh-torus",length))
-            qft_preview_base_ids[0]=QFT_BASE_GGH_TORUS;
+            archive=QFT_BASE_GGH_TORUS;
+        if(length==wcslen(L"--qqrh-wedge") && !wcsncmp(arg,L"--qqrh-wedge",length))
+            archive=QFT_BASE_QQRH_WEDGE;
         if(length==12 && !wcsncmp(arg,L"--fullscreen",length)) start_fullscreen=1;
         if(length==10 && !wcsncmp(arg,L"--windowed",length)) start_fullscreen=0;
         command+=token;
@@ -94,8 +156,10 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show
                     L"QFT explorer",MB_OK|MB_ICONERROR);
         return 1;
     }
-    knobs[DEPTH].value=8.;
-    if(qft_preview_base_ids[0]==QFT_BASE_TALBOT || qft_preview_base_ids[0]==QFT_BASE_GGH_TORUS ||
+    in_batch=!archive;
+    qft_preview_base_ids[0]=in_batch?qft_review_batch_ids[0]:archive;
+    knobs[DEPTH].value=in_batch?16.:8.;
+    if(in_batch || qft_preview_base_ids[0]==QFT_BASE_TALBOT || qft_preview_base_ids[0]==QFT_BASE_GGH_TORUS ||
        qft_preview_base_ids[0]==QFT_BASE_QQRH_WEDGE) {
         knobs[TIME_RADIUS].value=.5;
         knobs[TIME_FREQUENCY].value=.0625;
@@ -110,13 +174,21 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show
         .create=qft_preview_create,.update=apply_controls,
         .transport=qft_preview_transport,.visible=preview_visible,
         .base_ids=qft_preview_base_ids,.base_count=qft_preview_base_count,.select_base=qft_preview_select_base,
-        .ready=preview_ready,.closing=preview_closing
+        .ready=preview_ready,.closing=preview_closing,
+        .batch_size=in_batch?QFT_REVIEW_BATCH_SIZE:0,.advance=in_batch?advance_batch:NULL
     };
     int status=qft_inspector_run_marking(instance,show,qft_model_info(qft_preview_base_ids[0])->views[starting_view].title,&canvas,
                                          start_fullscreen,qft_preview_fullscreen,qft_preview_mark);
-    if(presented && !status) {
-        int saved=review_session_close(&review);
-        qft_review_feedback(instance,qft_candidate_name(qft_preview_base_ids[0]),saved?review.path:NULL);
+    for(unsigned i=0;i<=slot;++i) {
+        ReviewItem *item=&items[i];
+        if(item->closing) {
+            WaitForSingleObject(item->closing,INFINITE);
+            CloseHandle(item->closing);
+        }
+        if(item->review.ready && !item->review.saved && !review_session_close(&item->review)) status=1;
     }
+    ReviewSession *last=&items[slot].review;
+    if(last->saved && !status)
+        qft_review_feedback(instance,in_batch?L"this batch":qft_candidate_name(qft_preview_base_ids[0]),last->path);
     return status;
 }

@@ -312,6 +312,11 @@ static int live_frame(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings
         if (fabs(s.time_re_offset)>1. || fabs(s.time_im_offset)>1.) return 0;
         kernel=reference?g->ggh_reference:g->ggh_kernel;
         break;
+    case QFT_BASE_WEDGE_CLOVER:
+    case QFT_BASE_WEDGE_MIRROR:
+    case QFT_BASE_WEDGE_ECHO:
+    case QFT_BASE_WEDGE_FOLD:
+    case QFT_BASE_WEDGE_GATE:
     case QFT_BASE_QQRH_WEDGE:
         /* Bound components before squaring. Allow the desktop loop's
            binary64 rounding at points on the unit circle. */
@@ -371,9 +376,10 @@ static int live_frame(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings
         }
         map_params[12]=&g->ggh_axes;
         arguments=map_params;
-    } else if (s.base_fractal==QFT_BASE_QQRH_WEDGE) {
+    } else if (s.base_fractal>=QFT_BASE_QQRH_WEDGE && s.base_fractal<=QFT_BASE_WEDGE_GATE) {
         qqrh=qft_qqrh_map(s.linear_gain,s.quadratic_gain,cos_phase,sin_phase,
                           s.time_re_offset,s.time_im_offset);
+        qqrh.candidate=s.base_fractal;
         map_params[5]=&qqrh;
         arguments=map_params;
     } else if (s.base_fractal>=QFT_BASE_JULIA && s.base_fractal<=QFT_BASE_FORCED_LOGISTIC) {
@@ -428,6 +434,11 @@ int render_gpu_candidate_reference(RenderGpu *g,unsigned w,unsigned h,const QftV
     case QFT_BASE_FORCED_LOGISTIC:
     case QFT_BASE_TALBOT:
     case QFT_BASE_GGH_TORUS:
+    case QFT_BASE_WEDGE_CLOVER:
+    case QFT_BASE_WEDGE_MIRROR:
+    case QFT_BASE_WEDGE_ECHO:
+    case QFT_BASE_WEDGE_FOLD:
+    case QFT_BASE_WEDGE_GATE:
     case QFT_BASE_QQRH_WEDGE:
         break;
     default:

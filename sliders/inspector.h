@@ -22,10 +22,11 @@ typedef struct {
     InspectorMarkRail rails[KNOBS];
 } InspectorMark;
 void qft_inspector_read_rails(InspectorMarkRail output[KNOBS]);
+void qft_inspector_reset_rails(void);
 enum { INSPECTOR_MARK_RESULT = WM_APP + 45 };
 /* NULL reads the confirmed count. A non-NULL mark queues one record and returns
    the count already confirmed, or a negative value on failure. After writing,
-   post INSPECTOR_MARK_RESULT to the parent with wParam=success (0 or 1). */
+   post INSPECTOR_MARK_RESULT with wParam=success and lParam=candidate ID. */
 typedef int64_t (*InspectorMarkCallback)(HWND preview,const InspectorMark *mark);
 
 typedef struct {
@@ -38,6 +39,8 @@ typedef struct {
     int (*select_base)(HWND child,unsigned id);
     void (*ready)(HWND child);
     void (*closing)(HWND child);
+    unsigned batch_size;
+    int (*advance)(HWND child,unsigned next_index);
 } InspectorCanvas;
 
 int qft_inspector_run(HINSTANCE instance,int show,const wchar_t *title,const InspectorCanvas *canvas);
