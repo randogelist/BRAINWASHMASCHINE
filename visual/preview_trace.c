@@ -1,5 +1,6 @@
 #define WIN32_LEAN_AND_MEAN
 #include "preview_trace.h"
+#include "model_catalogue.h"
 #include <errno.h>
 #include <float.h>
 #include <stdio.h>
@@ -71,8 +72,7 @@ static void write_row(PreviewTrace *t,const Row *row) {
             (unsigned long long)row->metrics.clock_frames,(unsigned long long)row->metrics.clock_deadline_misses,
             (unsigned long long)row->metrics.clock_ticks,(unsigned long long)row->metrics.clock_frames_skipped,
             (unsigned long long)row->metrics.clock_painted_frames);
-    const char *operator_name=s->base_fractal==QFT_BASE_HALLEY?"cubic_halley":"critical_dual";
-    if (s->base_fractal==QFT_BASE_SEXTIC) operator_name="lifted_sextic";
+    const char *operator_name=qft_model_info(s->base_fractal)->operator_tag;
     fprintf(f,"\t%u\t%s\t%u\n",s->base_fractal,operator_name,s->root_sheet_swap);
 }
 

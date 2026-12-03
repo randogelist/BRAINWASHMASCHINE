@@ -5,11 +5,12 @@
 #include <stdlib.h>
 #include <string.h>
 #include "bench_hip.h"
+#include "model_catalogue.h"
 #include "../logic/qft_critical_dual.h"
 #include "../sliders/inspector_model.h"
 
 enum { SIDE=512, VIEWS=3, RAW=48, PROFILE=24, ROUNDS=RAW+PROFILE,
-       MAX_CASES=FIELD_KNOBS*5*VIEWS };
+       MAX_CASES=5*2*5*VIEWS }; /* five candidates, two depths, five time samples */
 enum { TOTAL, SUBMIT, WAIT, HOST_COPY, DISPATCH, READBACK, METRICS };
 typedef struct { double ms[METRICS]; } Frame;
 typedef struct {
@@ -22,10 +23,6 @@ typedef struct {
 static Case cases[MAX_CASES];
 static uint32_t pixels[SIDE*SIDE];
 static const char *names[FIELD_KNOBS]={"depth","phase","dual_gain","linear_gain","quadratic_gain","hue","exposure"};
-static const char *views[VIEWS]={"drift","phase_response","contours"};
-static const char *forced_views[VIEWS]={"forcing_demand","forcing_phase_response","forcing_contours"};
-static const char *halley_views[VIEWS]={"root_basins","halley_correction","capture_time"};
-static const char *sextic_views[VIEWS]={"six_root_basins","cubic_root_pairs","sextic_capture_time"};
 static double ms_per_tick;
 static uint32_t rng=0x5ca1ab1eu;
 
@@ -178,13 +175,10 @@ static void stage_time(double ms) {
 static void report(const Case *c,int loop) {
     Stats test=describe(c,TOTAL,TEST,0,RAW),base=describe(c,TOTAL,BASE,0,RAW);
     Stats diff=describe(c,TOTAL,PAIRED,0,RAW);
-    const char *view=c->settings.base_fractal==QFT_BASE_FORCED_ADMISSION?
-                     forced_views[c->settings.view]:views[c->settings.view];
-    if (c->settings.base_fractal==QFT_BASE_HALLEY) view=halley_views[c->settings.view];
-    if (c->settings.base_fractal==QFT_BASE_SEXTIC) view=sextic_views[c->settings.view];
+    const char *view=qft_model_info(c->settings.base_fractal)->views[c->settings.view].tag;
     if(loop) printf("%s\t%.2f\t%.2f\t%.2f\t%.2f",view,c->loop_radius,c->loop_turn,
                     1+c->settings.time_re_offset,c->settings.time_im_offset);
-    else printf("%s\t%s\t%.17g\t%d\t%.17g\t%.17g",views[c->settings.view],names[c->knob],
+    else printf("%s\t%s\t%.17g\t%d\t%.17g\t%.17g",view,names[c->knob],
                 c->target,c->tick,c->unit,c->physical);
     printf("\t%u\t%d\t%.6f\t%.6f\t%d\t%.6f\t%.6f\t%d\t%.6f\t%.6f\t%.6f\t%d",
            c->settings.depth,RAW,test.median,test.p95,test.misses,base.median,base.p95,base.misses,
@@ -205,20 +199,36 @@ static void report(const Case *c,int loop) {
 
 int main(int argc,char **argv) {
     int loop=argc==2 && !strcmp(argv[1],"--loop");
+    int candidates=argc==2 && !strcmp(argv[1],"--candidates");
+    int cayley=argc==2 && !strcmp(argv[1],"--cayley");
     unsigned comparison_model=0;
     if (argc==2 && !strcmp(argv[1],"--forced")) comparison_model=QFT_BASE_FORCED_ADMISSION;
     if (argc==2 && !strcmp(argv[1],"--halley")) comparison_model=QFT_BASE_HALLEY;
     if (argc==2 && !strcmp(argv[1],"--sextic")) comparison_model=QFT_BASE_SEXTIC;
-    if(argc!=1 && !loop && !comparison_model) {
-        fputs("Usage: qft_control_bench [--loop | --halley | --sextic | --forced]\n",stderr);return 2;
+    if(argc!=1 && !loop && !comparison_model && !candidates && !cayley) {
+        fputs("Usage: qft_control_bench [--loop | --halley | --sextic | --forced | --candidates | --cayley]\n",stderr);return 2;
     }
     QftVisualSettings base={.base_fractal=QFT_BASE_CRITICAL_DUAL};
     for (int k=0;k<FIELD_KNOBS;++k) set_control(&base,k,knobs[k].value);
-    int sweep_time=loop || comparison_model;
-    int n=sweep_time?make_loop_cases(cases,base,comparison_model):make_cases(base);
-    if (comparison_model) {
-        base.depth=QFT_CRITICAL_MAX_DEPTH;
-        n+=make_loop_cases(cases+n,base,comparison_model);
+    int sweep_time=loop || comparison_model || candidates || cayley;
+    int n=0;
+    if (candidates || cayley) {
+        unsigned depths[]={base.depth,QFT_CRITICAL_MAX_DEPTH};
+        unsigned first=cayley?QFT_BASE_CAYLEY:QFT_BASE_JULIA;
+        unsigned last=cayley?QFT_BASE_CAYLEY:QFT_BASE_LATTES;
+        for (unsigned id=first;id<=last;++id) {
+            base.base_fractal=id;
+            for (int d=0;d<2;++d) {
+                base.depth=depths[d];
+                n+=make_loop_cases(cases+n,base,0);
+            }
+        }
+    } else {
+        n=sweep_time?make_loop_cases(cases,base,comparison_model):make_cases(base);
+        if (comparison_model) {
+            base.depth=QFT_CRITICAL_MAX_DEPTH;
+            n+=make_loop_cases(cases+n,base,comparison_model);
+        }
     }
     unsigned order[MAX_CASES];
     for (int i=0;i<n;++i) order[i]=(unsigned)i;
@@ -253,7 +263,9 @@ int main(int argc,char **argv) {
            render_gpu_name(gpu),cpu?cpu:"unknown",(unsigned long)GetActiveProcessorCount(ALL_PROCESSOR_GROUPS),
            __VERSION__,(long long)hz.QuadPart);
     printf("#grid\t%dx%d\n#deadline_ms\t2.5\n#encoder_ticks\t%d\n#shuffle_seed\t0x5ca1ab1e\n",SIDE,SIDE,INSPECTOR_TICKS);
-    if(comparison_model==QFT_BASE_SEXTIC) puts("#baseline\tlifted sextic versus cubic Halley at the same depth, time, controls and view index");
+    if(cayley) puts("#baseline\tslot 9 Cayley at each frozen time sample versus Cayley at neutral time 1+0i; depth, field controls and view match within each pair");
+    else if(candidates) puts("#baseline\tslots 4 through 8 at each time sample versus the same operator, depth and view at time 1");
+    else if(comparison_model==QFT_BASE_SEXTIC) puts("#baseline\tlifted sextic versus cubic Halley at the same depth, time, controls and view index");
     else if(comparison_model) printf("#baseline\t%s versus critical dual at the same depth, time, controls and view index\n",
                                 comparison_model==QFT_BASE_HALLEY?"cubic Halley":"archived forced admission");
     else if(loop) puts("#baseline\tfrozen time 1+0i, seven field defaults, paired within the same view");

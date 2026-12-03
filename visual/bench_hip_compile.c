@@ -97,6 +97,11 @@ int qft_compile_amdgpu(const char *source_name,const char *source,size_t source_
     REQUIRE(add_header(input,"logic/qft_critical_dual.h","qft_critical_dual.h"));
     REQUIRE(add_header(input,"logic/qft_halley.h","qft_halley.h"));
     REQUIRE(add_header(input,"logic/qft_sextic.h","qft_sextic.h"));
+    REQUIRE(add_header(input,"logic/qft_base.h","qft_base.h"));
+    REQUIRE(add_header(input,"logic/qft_field.h","qft_field.h"));
+    REQUIRE(add_header(input,"logic/qft_escape.h","qft_escape.h"));
+    REQUIRE(add_header(input,"logic/qft_fold.h","qft_fold.h"));
+    REQUIRE(add_header(input,"logic/qft_cayley.h","qft_cayley.h"));
     diagnostics=reloc;
     REQUIRE(amd_comgr_do_action(COMPILE_SOURCE_TO_RELOCATABLE,info,input,reloc));
     REQUIRE(amd_comgr_action_info_set_option_list(info,NULL,0));

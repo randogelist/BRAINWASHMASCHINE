@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "bench_hip.h"
+#include "model_catalogue.h"
 
 enum { EVENT, ACTION, REQUEST, SOURCE, GESTURE, VIEW, WARMUP, BEFORE, AFTER, BASE, OPERATOR,
        CLOCK_TICKS, CLOCK_FRAMES, CLOCK_MISSES, CLOCK_PAINTS, CLOCK_SKIPPED,
@@ -229,16 +229,10 @@ static void member(Session *s,const char *scope,const char *source,const char *g
     g->members[g->count++]=index;
 }
 static void group_inputs(Session *s) {
-    static const char *const view_names[]={"drift","phase_response","contours"};
-    static const char *const forced_views[]={"forcing_demand","forcing_phase_response","forcing_contours"};
-    static const char *const halley_views[]={"root_basins","halley_correction","capture_time"};
-    static const char *const sextic_views[]={"six_root_basins","cubic_root_pairs","sextic_capture_time"};
     for(size_t i=0;i<s->count;++i) {
         Input *in=&s->inputs[i];
         Origin *o=&s->origins[in->origin];
-        const char *view=in->base==QFT_BASE_FORCED_ADMISSION ? forced_views[in->view] : view_names[in->view];
-        if (in->base==QFT_BASE_HALLEY) view=halley_views[in->view];
-        if (in->base==QFT_BASE_SEXTIC) view=sextic_views[in->view];
+        const char *view=qft_model_info((unsigned)in->base)->views[in->view].tag;
         if(!strcmp(o->source,"clock")) {
             member(s,"clock_sample","clock",o->gesture,"all",i,1);
             member(s,"clock_sample","clock",o->gesture,view,i,1);

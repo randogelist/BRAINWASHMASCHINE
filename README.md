@@ -4,9 +4,9 @@ The native C migration starts with the frozen QFT kick. The default executable e
 
 | Directory | Owns | Build status |
 |---|---|---|
-| `logic/` | Projective kick, radial drift, analytic phase derivative, cubic Halley iteration and numerical tests | Active |
+| `logic/` | Projective kick and derivative, root solvers, escape maps, gasket and elliptic operators, numerical tests | Active |
 | `sliders/` | Logarithmic octave selection, linear fine control and parameter bindings | Standalone Windows inspector and headless tests |
-| `visual/` | QFT orbit views, cubic root basins, correction size and capture time | Optional Windows explorer and CPU / AMD HIP benchmark |
+| `visual/` | Three views for each of the nine base operators, live traces and GPU timing | Optional Windows explorer and CPU / AMD HIP benchmark |
 | `audio/` | Windowing samples and calculating their spectrum | Off |
 
 ## Logic boundary
@@ -41,13 +41,24 @@ Click the rail to jump to a position. Dragging a thumb moves it one pixel per ho
 
 Open `run_explorer.cmd` to see the image beside the sliders. The first run builds the native application. To rebuild after source changes, run `build.cmd explorer`. The explorer uses the installed AMD HIP 7 runtime and COMGR compiler.
 
-The round numbered buttons above the sliders select the base fractal. Click **1** for the QFT critical-dual kick, **2** for the cubic Halley basins, or **3** for the six-root lift of that cubic. You can also Tab to a button and press Space. Switching bases preserves the view index, slider positions and loop phase.
+The nine round buttons above the sliders select the base fractal. Click a number, or Tab to it and press Space. Switching bases preserves the view index, slider positions and loop phase.
 
 Click the image to cycle through three views of the selected base. For **1**, **Contours** traces levels of radial drift and emphasizes its zero crossing. **Drift** shows the sign and magnitude of the radial change. **Phase response** shows how that drift changes with output phase for a fixed seed.
 
 For **2**, each pixel follows repeated Halley corrections for a cubic polynomial. **Root basins** colors the first root reached within a radius of 1/16. At neutral hue the three colors are coral, teal and violet. Gray seeds have yet to reach a root at the selected depth. **Halley correction** shows the size of the last applied step. **Capture time** shows how many steps each captured seed needed, from light for early capture to blue for late capture. [Cubic and capture rule](logic/QFT_CRITICAL_DUAL_RESPONSE.md#candidate-2--cubic-halley-basins)
 
 For **3**, the same cubic is evaluated at a squared and shifted coordinate. **Six-root basins** shows the two roots above each cubic root. At nonzero loop radius the colors of the central pair follow them as they trade places over one lap and return over two. Click once for **Cubic root pairs**, which colors each pair alike, and again for **Sextic capture time**. Setting the loop radius to zero merges the central pair into a double root. [Sextic operator and root exchange](logic/QFT_CRITICAL_DUAL_RESPONSE.md#candidate-3--the-six-root-lift)
+
+| Dial | Operator | Views in click order |
+|---|---|---|
+| **4** | Quadratic Julia | Escape time, exit quadrant, closest approach to the unit circle |
+| **5** | McMullen pole map | Escape time through the sixfold pattern, exit quadrant, closest approach to the unit circle |
+| **6** | Phoenix map with one-step memory | Escape time, exit quadrant, closest approach to the unit circle |
+| **7** | Triangular gasket | Depth at which a gap opens, sequence of visited corners, distance to a triangle or subdivision boundary |
+| **8** | Elliptic doubling | Nearest branch value after doubling, proximity to that branch value, closest return to the starting point |
+| **9** | Cayley tree of three circle inversions | Tree edges and vertices, tiles by reduced word, inversion circles |
+
+For **8**, start at depth 1 to see the four branch regions. Raise depth one step at a time to see how repeated doubling folds those regions across the image. For **9**, depth 1 draws three edges from the root. Higher depths reveal the two forward branches available at each subsequent vertex. [Maps, slider bindings and view definitions](logic/CANDIDATES_04_09.md)
 
 The upper seven rows control depth, phase, linear gain, quadratic gain, colour gain, hue and exposure. In **2**, phase rotates the seed plane, linear gain shifts the first root horizontally, quadratic gain changes the separation of the other two, and colour gain adjusts the shading. Complex time moves the first root along the loop. Changes render on a worker thread. Every image uses the same 512 × 512 cell centres over the seed square from −3 to +3 on each axis. Resizing the window scales the completed image.
 
@@ -72,6 +83,10 @@ build.cmd control-bench > build\control-sweep.tsv
 Run `build.cmd control-bench --halley` to compare bases **2** and **1** at the same slider settings, time and view index. It samples unit duration and four points on the time loop at depths 3 and 16, reporting frame times, deadline misses and GPU dispatch and readback timings.
 
 Run `build.cmd control-bench --sextic` for the same paired measurement of base **3** against base **2**. On the RX 9070 XT the sextic completed all 1,440 uninstrumented frames within 2.50 ms. Median render and readback across the 15 settings took 0.67–0.69 ms at depth 3 and 0.89–0.91 ms at depth 16. [Sextic reference measurements](visual/benchmarks/rx9070xt-lifted-sextic.tsv)
+
+Run `build.cmd control-bench --candidates` to benchmark bases **4–8** at depths 3 and 16. It tests each view at five frozen complex-time samples, pairing each frame with the same operator and view at neutral time. On the RX 9070 XT, all 7,200 timed candidate frames met the 2.50 ms budget including synchronized readback and host copy. Elliptic doubling had the highest case median, 2.05 ms at depth 16. GPU dispatch took 1.79 ms in the corresponding instrumented run. [Full candidate measurements](visual/benchmarks/rx9070xt-candidates-04-08.tsv)
+
+Run `build.cmd control-bench --cayley` for the same sweep on **9**. Across all three views, case medians ranged from 0.60 to 0.63 ms. All 1,440 timed Cayley frames met the 2.50 ms budget. The highest median occurred in **Inversion circles** at depth 16. [Full Cayley measurements](visual/benchmarks/rx9070xt-cayley.tsv)
 
 On the RX 9070 XT, the Halley renderer met the 2.50 ms budget in all 1,440 uninstrumented 512 × 512 samples. Median render and readback across the 15 settings ranged from 0.68 to 0.70 ms at depth 3 and from 0.78 to 0.80 ms at depth 16. Pixels stop iterating at first capture. [Halley reference measurements](visual/benchmarks/rx9070xt-cubic-halley.tsv)
 

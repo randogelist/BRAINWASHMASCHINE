@@ -2,6 +2,9 @@
 #include "qft_orbit_internal.h"
 #include "qft_halley.h"
 #include "qft_sextic.h"
+#include "qft_escape.h"
+#include "qft_fold.h"
+#include "qft_cayley.h"
 
 static __attribute__((device)) inline float decay(float x) {
     // exp(-x) from the GPU's native base-2 instruction; only the palette uses FP32.
@@ -218,4 +221,85 @@ void qft_render_sextic(unsigned width,unsigned height,unsigned depth,double cos_
     int merged=map.roots[0].re==0. && map.roots[0].im==0.;
     Ink color=sextic_palette(s,gain,view,sheet_swap,merged);
     packed_rgb[y*width+x]=display_rgb(color,hue_cos,hue_sin,exposure);
+}
+
+static __attribute__((device)) inline Ink field_ramp(float x) {
+    Ink night={.065f,.070f,.19f}, lagoon={.09f,.64f,.65f}, sand={1.f,.82f,.47f};
+    return x<.5f ? mix_ink(night,lagoon,2.f*x) : mix_ink(lagoon,sand,2.f*x-1.f);
+}
+
+static __attribute__((device)) inline Ink cayley_ink(QftFieldSample s,unsigned view,float gain) {
+    const Ink ground={.035f,.055f,.085f},ivory={1.f,.94f,.78f};
+    const Ink generators[3]={{.98f,.38f,.20f},{.16f,.80f,.76f},{.62f,.48f,.99f}};
+    unsigned suffix_count=1,word=0;
+    Ink family=ivory;
+    if (s.steps>0) {
+        suffix_count=1u<<(s.steps-1);
+        word=(unsigned)s.label-(3u*suffix_count-2u);
+        family=generators[word/suffix_count];
+    }
+    float edge=(float)s.strength,mirror=(float)s.detail;
+    float contrast=.7f+.3f*gain;
+    if (view==0) {
+        float ink=(contrast*edge)/(1.f-edge+contrast*edge);
+        return mix_ink(ground,mix_ink(family,ivory,.40f),ink);
+    }
+    if (view==1) {
+        if (!s.steps) return mix_ink(ground,ivory,.065f*mirror);
+        unsigned suffix=word%suffix_count;
+        // Smaller tiles with a common first letter share its hue.
+        float rank=((float)suffix+.5f)/(float)suffix_count;
+        float value=.30f+.40f*rank+.18f/(1.f+.25f*(float)s.steps);
+        return mix_ink(ground,family,value+.09f*mirror*contrast/(1.f+contrast));
+    }
+    float rim=(contrast*mirror)/(1.f-mirror+contrast*mirror);
+    return mix_ink(ground,mix_ink(family,ivory,.18f),rim);
+}
+
+static __attribute__((device)) inline Ink field_ink(QftFieldSample s,unsigned id,unsigned view,float gain) {
+    const Ink dark={.026f,.035f,.055f},light={.97f,.92f,.77f};
+    const Ink sectors[4]={{.95f,.37f,.21f},{.16f,.74f,.60f},{.55f,.42f,.89f},{.96f,.71f,.24f}};
+    if (!s.valid) return (Ink){0.f,0.f,0.f};
+    if (id==QFT_BASE_CAYLEY) return cayley_ink(s,view,gain);
+    float steps=(float)s.steps,detail=(float)s.detail,strength=(float)s.strength;
+    float scale=.8f+.3f*gain;
+    if (id<=QFT_BASE_PHOENIX) {
+        if (view==2) return field_ramp(1.f/(1.f+scale*6.f*(1.f-detail)));
+        if (!s.resolved) return mix_ink(dark,(Ink){.18f,.21f,.31f},.65f*detail);
+        if (s.label==4) return light;
+        if (view==1) return mix_ink(dark,sectors[s.label],.45f+.55f/(1.f+.10f*scale*steps));
+        float dwell=steps+1.f-strength;
+        return field_ramp(dwell/(dwell+3.f/scale));
+    }
+    if (id==QFT_BASE_GASKET) {
+        if (s.label==4) return dark;
+        if (view==1) return field_ramp(strength);
+        if (view==2) return field_ramp(1.f/(1.f+4.f*scale*detail));
+        if (!s.resolved) return light;
+        float layer=steps/(steps+2.f/scale);
+        return mix_ink(field_ramp(layer),light,.22f*(1.f-detail));
+    }
+    // Chordal distances on the Riemann sphere are bounded by one.
+    float proximity=1.f/(1.f+(8.f+6.f*gain)*(1.f-strength));
+    if (view==1) return field_ramp(proximity);
+    if (view==2) return field_ramp(1.f/(1.f+(12.f+8.f*gain)*(1.f-detail)));
+    return mix_ink(dark,sectors[s.label],.32f+.68f*proximity);
+}
+
+extern "C" __attribute__((global))
+void qft_render_field(unsigned width,unsigned height,unsigned depth,double cos_phase,double sin_phase,
+                      QftFieldMap map,float gain,float hue_cos,float hue_sin,float exposure,
+                      unsigned view,unsigned *packed_rgb,unsigned model) {
+    unsigned x=8*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
+    unsigned y=8*__builtin_amdgcn_workgroup_id_y()+__builtin_amdgcn_workitem_id_y();
+    if (x>=width || y>=height) return;
+    double re=6.*((x+.5)/width-.5), im=6.*((y+.5)/height-.5);
+    QftFieldSample s;
+    if (model<=QFT_BASE_PHOENIX)
+        s=qft_escape_evaluate(&map,model,re,im,(int)depth,cos_phase,sin_phase);
+    else if (model==QFT_BASE_CAYLEY)
+        s=qft_cayley_evaluate(&map,re,im,(int)depth,cos_phase,sin_phase);
+    else
+        s=qft_fold_evaluate(&map,model,re,im,(int)depth,cos_phase,sin_phase);
+    packed_rgb[y*width+x]=display_rgb(field_ink(s,model,view,gain),hue_cos,hue_sin,exposure);
 }

@@ -4,29 +4,18 @@
 #define WIN32_LEAN_AND_MEAN
 #include "live_preview.h"
 #include "preview_trace.h"
+#include "model_catalogue.h"
 #include "../logic/qft_time_loop.h"
 #include <stdio.h>
 #include <stdlib.h>
 
 enum { PREVIEW_READY = WM_APP + 31, PIXELS = QFT_PREVIEW_SIZE * QFT_PREVIEW_SIZE };
 static const wchar_t preview_class[] = L"QftLivePreview";
-static const wchar_t *const titles[] = {
-    L"QFT explorer \u00b7 Drift", L"QFT explorer \u00b7 Phase response", L"QFT explorer \u00b7 Contours"
-};
-static const wchar_t *const halley_titles[] = {
-    L"QFT explorer \u00b7 Root basins", L"QFT explorer \u00b7 Halley correction",
-    L"QFT explorer \u00b7 Capture time"
-};
-static const wchar_t *const sextic_titles[] = {
-    L"QFT explorer \u00b7 Six-root basins", L"QFT explorer \u00b7 Cubic root pairs",
-    L"QFT explorer \u00b7 Sextic capture time"
-};
-static const wchar_t *view_title(unsigned base,unsigned view) {
-    if (base==QFT_BASE_SEXTIC) return sextic_titles[view];
-    return base==QFT_BASE_HALLEY ? halley_titles[view] : titles[view];
-}
 static const COLORREF background = RGB(27,30,35);
-const unsigned qft_preview_base_ids[] = { QFT_BASE_CRITICAL_DUAL, QFT_BASE_HALLEY, QFT_BASE_SEXTIC };
+const unsigned qft_preview_base_ids[] = {
+    QFT_BASE_CRITICAL_DUAL,QFT_BASE_HALLEY,QFT_BASE_SEXTIC,QFT_BASE_JULIA,
+    QFT_BASE_MCMULLEN,QFT_BASE_PHOENIX,QFT_BASE_GASKET,QFT_BASE_LATTES,QFT_BASE_CAYLEY
+};
 const unsigned qft_preview_base_count = sizeof qft_preview_base_ids / sizeof qft_preview_base_ids[0];
 
 typedef struct {
@@ -288,7 +277,7 @@ int qft_preview_select_base(HWND preview,unsigned id) {
         p->pending.settings.base_fractal=id;
     }
     ReleaseSRWLockExclusive(&p->lock);
-    if (accepted) SetWindowTextW(GetParent(preview),view_title(id,view));
+    if (accepted) SetWindowTextW(GetParent(preview),qft_model_info(id)->views[view].title);
     return accepted;
 }
 
@@ -310,7 +299,7 @@ static void choose_view(Preview *p,int choice,const char *gesture,LARGE_INTEGER 
         if (!p->has_settings) p->pending.settings.view=view;
     }
     ReleaseSRWLockExclusive(&p->lock);
-    SetWindowTextW(GetParent(p->window),view_title(base,view));
+    SetWindowTextW(GetParent(p->window),qft_model_info(base)->views[view].title);
 }
 
 void qft_preview_select_view(HWND preview,unsigned view) {
@@ -437,7 +426,7 @@ static LRESULT CALLBACK preview_proc(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
             p->worker=CreateThread(NULL,0,run_preview,p,0,NULL);
         }
         if (!p->worker) p->error=L"Could not start the preview worker. Close and reopen the QFT explorer.";
-        SetWindowTextW(GetParent(w),titles[2]);
+        SetWindowTextW(GetParent(w),qft_model_info(p->pending.settings.base_fractal)->views[2].title);
         return 0;
     case PREVIEW_READY:
         if (p) {

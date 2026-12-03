@@ -1,13 +1,9 @@
 #ifndef BENCH_HIP_H
 #define BENCH_HIP_H
 #include <stdint.h>
+#include "../logic/qft_base.h"
 
 typedef struct RenderGpu RenderGpu;
-enum {
-    QFT_BASE_CRITICAL_DUAL = 1, QFT_BASE_HALLEY = 2, QFT_BASE_SEXTIC = 3,
-    /* The previous slot-2 operator is still available to the --forced benchmark. */
-    QFT_BASE_FORCED_ADMISSION = 0x10002
-};
 typedef struct {
     unsigned depth;
     double phase,linear_gain,quadratic_gain,dual_gain,hue,exposure;
