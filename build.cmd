@@ -111,6 +111,18 @@ if errorlevel 1 exit /b 1
 "%qft_cc%" %qft_flags% logic\test_admission_shell.c -o build\qft_admission_shell_test.exe
 if errorlevel 1 exit /b 1
 build\qft_admission_shell_test.exe
+if errorlevel 1 exit /b 1
+"%qft_cc%" %qft_flags% logic\test_dynamic_shear.c -o build\qft_dynamic_shear_test.exe
+if errorlevel 1 exit /b 1
+build\qft_dynamic_shear_test.exe
+if errorlevel 1 exit /b 1
+"%qft_cc%" %qft_flags% logic\test_dynamic_wave.c -o build\qft_dynamic_wave_test.exe
+if errorlevel 1 exit /b 1
+build\qft_dynamic_wave_test.exe
+if errorlevel 1 exit /b 1
+"%qft_cc%" %qft_flags% logic\test_dynamic_substitution.c -o build\qft_dynamic_substitution_test.exe
+if errorlevel 1 exit /b 1
+build\qft_dynamic_substitution_test.exe
 exit /b %errorlevel%
 :benchmark
 if "%~2"=="" goto bench_build

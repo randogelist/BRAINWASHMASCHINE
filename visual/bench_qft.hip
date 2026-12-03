@@ -313,6 +313,57 @@ static __attribute__((device)) inline Ink field_ink(QftFieldSample s,unsigned id
 #include "sponge_device.h"
 #include "admission_orbit_device.h"
 #include "admission_shell_device.h"
+#include "dynamic_shear_device.h"
+#include "dynamic_wave_device.h"
+#include "dynamic_substitution_device.h"
+
+/* Each family passes only its own operator arguments. The second tile shape
+   checks a full independent grid traversal, including both ragged edges. */
+#define QFT_DYNAMIC_RENDER(NAME,MAP,PIXEL,BX) \
+extern "C" __attribute__((global)) \
+void NAME(unsigned w,unsigned h,unsigned depth,double cos_phase,double sin_phase, \
+          MAP map,float gain,float hue_cos,float hue_sin,float exposure, \
+          unsigned view,unsigned *packed_rgb) { \
+    (void)cos_phase;(void)sin_phase; \
+    unsigned x=(BX)*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x(); \
+    unsigned y=(64/(BX))*__builtin_amdgcn_workgroup_id_y()+__builtin_amdgcn_workitem_id_y(); \
+    if (x>=w || y>=h) return; \
+    Pair z=live_seed(x,y,w,h); \
+    Ink ink=PIXEL(&map,z.re,z.im,depth,view,gain); \
+    packed_rgb[y*w+x]=display_rgb(ink,hue_cos,hue_sin,exposure); \
+}
+QFT_DYNAMIC_RENDER(qft_render_dynamic_shear,QftDynamicShearMap,qft_dynamic_shear_pixel,16)
+QFT_DYNAMIC_RENDER(qft_render_dynamic_shear_reference,QftDynamicShearMap,qft_dynamic_shear_pixel,8)
+QFT_DYNAMIC_RENDER(qft_render_dynamic_wave,QftDynamicWaveMap,qft_dynamic_wave_pixel,16)
+QFT_DYNAMIC_RENDER(qft_render_dynamic_wave_reference,QftDynamicWaveMap,qft_dynamic_wave_pixel,8)
+QFT_DYNAMIC_RENDER(qft_render_dynamic_substitution,QftDynamicSubstitutionMap,qft_dynamic_substitution_pixel,16)
+QFT_DYNAMIC_RENDER(qft_render_dynamic_substitution_reference,QftDynamicSubstitutionMap,qft_dynamic_substitution_pixel,8)
+#undef QFT_DYNAMIC_RENDER
+
+/* The rotor commutes with (q,p) -> (-q,-p). Its initial-momentum tangent
+   and closest-return distance agree, while accumulated impulse changes sign. */
+extern "C" __attribute__((global))
+void qft_render_rotor_pairs(unsigned w,unsigned h,unsigned depth,double cos_phase,double sin_phase,
+                            QftDynamicShearMap map,float gain,float hue_cos,float hue_sin,float exposure,
+                            unsigned view,unsigned *packed_rgb) {
+    (void)cos_phase;(void)sin_phase;
+    unsigned x=16*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
+    unsigned y=4*__builtin_amdgcn_workgroup_id_y()+__builtin_amdgcn_workitem_id_y();
+    if (x>=w || y>=(h+1)/2) return;
+    unsigned mx=w-1-x,my=h-1-y;
+    if (y==my && x>mx) return;
+    Pair z=live_seed(x,y,w,h);
+    QftDynamicShearSample sample=qft_ds_rotor(&map,z.re*map.scale,z.im*map.scale,depth,view);
+    float contrast=.55f+.48f*gain;
+    unsigned rgb=display_rgb(qft_ds_rotor_color(sample,view,contrast),hue_cos,hue_sin,exposure);
+    packed_rgb[y*w+x]=rgb;
+    if (x==mx && y==my) return;
+    if (view==QFT_DS_ROTOR_TRANSPORT) {
+        sample.impulse=-sample.impulse;
+        rgb=display_rgb(qft_ds_rotor_color(sample,view,contrast),hue_cos,hue_sin,exposure);
+    }
+    packed_rgb[my*w+mx]=rgb;
+}
 
 static __attribute__((device)) inline Ink structure_ink(const QftStructureMap *map,Pair z,
                                                         unsigned depth,unsigned view,float gain) {

@@ -16,4 +16,9 @@ static const QftReviewBatch qft_review_structures={4,{
 
 static const QftReviewBatch qft_review_admission={2,{QFT_BASE_ADMISSION_ORBIT,QFT_BASE_ADMISSION_SHELL}};
 
+static const QftReviewBatch qft_review_dynamics={5,{
+    QFT_BASE_KICKED_ROTOR,QFT_BASE_BLINKING_VORTEX,QFT_BASE_SCATTERING_WALK,
+    QFT_BASE_KICKED_SPIN,QFT_BASE_ECHO_LATTICE
+}};
+
 #endif

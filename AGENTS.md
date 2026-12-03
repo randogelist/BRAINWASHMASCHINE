@@ -12,7 +12,7 @@ Use the algebraic kick and its analytic derivative directly. Keep numerical inte
 
 ## Live candidate reviews
 
-During an active Codex review, present up to five structurally different candidates in order, one at a time. Choose distinct mathematical constructions for the batch. Give the user a Next button and finish on the last candidate. Reduce its operator to native scalar arithmetic and verify the full-resolution image and the 2.50 ms synchronized frame budget. Open the candidate fullscreen on Desktop 2 as soon as it is ready.
+During an active Codex review, present five structurally different candidates by default, in order, one at a time. Follow the user's requested count when they choose another batch size. Choose distinct mathematical constructions for the batch. Give the user a Next button and finish on the last candidate. Reduce its operator to native scalar arithmetic and verify the full-resolution image and the 2.50 ms synchronized frame budget. Open the candidate fullscreen on Desktop 2 as soon as it is ready.
 
 For a Codex-led launch, set `QFT_REVIEW_PROMPT=0` for the renderer child and follow that particular process and presentation ID until the renderer closes. When the batch closes, read the B-Tier texts for the visited items and ask the user for their subjective impression and next instruction in chat. Report first-to-last slider intervals when available. Wait for their direction before opening another batch. Keep this workflow attached to the active Codex conversation. Independent launches use the native post-close question.
 

@@ -40,6 +40,16 @@ static inline const QftCandidateInfo *qft_candidate_info(unsigned id) {
             "At each QFT kick, test the unnormalised homogeneous endpoint H against ||B(H)||=||H||^2<1. Continue from the projected endpoint only while the fixed unit witness admits it."},
         [QFT_BASE_ADMISSION_SHELL]={L"Shear Witness Lens","admission-shell-v2","logic/qft_admission_shell.h",
             "On a finite transverse shear slice of T^3, compare two open witness balls in units R=1/(4||Q||). Squared scores are p^2+q^2+tail and 4*((p-1)^2+q^2+tail). The second uses a sufficient inverse bound. Each Fourier mode contributes its nonnegative homogeneous H^(1/2) energy."},
+        [QFT_BASE_KICKED_ROTOR]={L"Kicked Rotor","kicked-rotor-v1","logic/qft_dynamic_shear.h",
+            "Iterate a periodically driven kick and drift on the phase torus. Observe initial-momentum tangent stretch, closest return distance and net unwrapped impulse."},
+        [QFT_BASE_BLINKING_VORTEX]={L"Blinking Vortex","blinking-vortex-v1","logic/qft_dynamic_shear.h",
+            "Alternate radius-dependent Cayley rotations around two distinct centres. Track how their composition deforms a dye field, exchanges material and returns to a seed."},
+        [QFT_BASE_SCATTERING_WALK]={L"Scattering Walk","scattering-walk-v1","logic/qft_dynamic_wave.h",
+            "Propagate left- and right-moving amplitudes on a periodic lattice, with lossless local scattering. Read the resulting field in a local Fourier window."},
+        [QFT_BASE_KICKED_SPIN]={L"Kicked Spin","kicked-spin-v1","logic/qft_dynamic_wave.h",
+            "Evolve a spin on the unit sphere under rigid rotations and a state-dependent twist. Measure final latitude, final overlap with the seed and mean squared local shear along the trajectory."},
+        [QFT_BASE_ECHO_LATTICE]={L"Echo Lattice","echo-lattice-v1","logic/qft_dynamic_substitution.h",
+            "Alternate the even and odd reversible Rule 54 half-steps on a ring. Compare colliding packets with their separate evolutions. The display interpolates between exact generations."},
         [QFT_BASE_WEDGE_CLOVER]={L"Wedge Clover","wedge-clover-v1","logic/qft_wedge_batch.h",
             "Multiply both shifted squares: W'=(W^2+K0)(W^2+K1)+g. The active observation chart alternates. "
             "Kj=g^2*(1-cj^2)-g*c_(1-j), cj=(1-mj^2)/(1+mj^2)."},
@@ -150,6 +160,26 @@ static inline const QftModelInfo *qft_model_info(unsigned id) {
             QFT_VIEW("shear_admission","Shear Witness Lens - Strict admission"),
             QFT_VIEW("shear_handoff","Shear Witness Lens - Critical handoff"),
             QFT_VIEW("shear_cutoff","Shear Witness Lens - First failing shell") }},
+        [QFT_BASE_KICKED_ROTOR]={"kicked_rotor",{
+            QFT_VIEW("rotor_stretch","Kicked Rotor - Stretch"),
+            QFT_VIEW("rotor_return","Kicked Rotor - Return"),
+            QFT_VIEW("rotor_transport","Kicked Rotor - Momentum transport") }},
+        [QFT_BASE_BLINKING_VORTEX]={"blinking_vortex",{
+            QFT_VIEW("vortex_dye","Blinking Vortex - Material folds"),
+            QFT_VIEW("vortex_exchange","Blinking Vortex - Core exchange"),
+            QFT_VIEW("vortex_return","Blinking Vortex - Return") }},
+        [QFT_BASE_SCATTERING_WALK]={"scattering_walk",{
+            QFT_VIEW("walk_intensity","Scattering Walk - Intensity"),
+            QFT_VIEW("walk_current","Scattering Walk - Current"),
+            QFT_VIEW("walk_coherence","Scattering Walk - Coherence") }},
+        [QFT_BASE_KICKED_SPIN]={"kicked_spin",{
+            QFT_VIEW("spin_latitude","Kicked Spin - Latitude"),
+            QFT_VIEW("spin_return","Kicked Spin - Return"),
+            QFT_VIEW("spin_stretch","Kicked Spin - Stretch") }},
+        [QFT_BASE_ECHO_LATTICE]={"echo_lattice",{
+            QFT_VIEW("echo_occupation","Echo Lattice - Occupations"),
+            QFT_VIEW("echo_collision","Echo Lattice - Collisions"),
+            QFT_VIEW("echo_memory","Echo Lattice - Memory") }},
         [QFT_BASE_WEDGE_CLOVER]={"wedge_clover",{
             QFT_VIEW("clover_root_approach","Clover - Factor roots"),
             QFT_VIEW("clover_escape","Clover - Escape"),

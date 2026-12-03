@@ -251,8 +251,9 @@ int wmain(void) {
     desktop=CreateDesktopW(desktop_name,NULL,NULL,0,GENERIC_ALL,NULL);
     if (!desktop || !SetThreadDesktop(desktop)) return 1;
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
-    run_review(L"complete",&qft_review_admission,L"",0);
-    run_review(L"early",&qft_review_admission,L"",1);
+    run_review(L"complete",&qft_review_dynamics,L"",0);
+    run_review(L"early",&qft_review_dynamics,L"",1);
+    run_review(L"archive-03",&qft_review_admission,L"--batch-03",0);
     run_review(L"archive-02",&qft_review_structures,L"--batch-02",0);
     SetThreadDesktop(original);CloseDesktop(desktop);
     printf("%s batch GUI, isolated records in %ls\n",failures?"FAIL":"PASS",run_dir);

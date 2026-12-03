@@ -115,12 +115,18 @@ int qft_compile_amdgpu(const char *source_name,const char *source,size_t source_
     REQUIRE(add_header(input,"logic/qft_sponge.h","qft_sponge.h"));
     REQUIRE(add_header(input,"logic/qft_admission_orbit.h","qft_admission_orbit.h"));
     REQUIRE(add_header(input,"logic/qft_admission_shell.h","qft_admission_shell.h"));
+    REQUIRE(add_header(input,"logic/qft_dynamic_shear.h","qft_dynamic_shear.h"));
+    REQUIRE(add_header(input,"logic/qft_dynamic_wave.h","qft_dynamic_wave.h"));
+    REQUIRE(add_header(input,"logic/qft_dynamic_substitution.h","qft_dynamic_substitution.h"));
     REQUIRE(add_header(input,"visual/packing_device.h","packing_device.h"));
     REQUIRE(add_header(input,"visual/golay_device.h","golay_device.h"));
     REQUIRE(add_header(input,"visual/baker_device.h","baker_device.h"));
     REQUIRE(add_header(input,"visual/sponge_device.h","sponge_device.h"));
     REQUIRE(add_header(input,"visual/admission_orbit_device.h","admission_orbit_device.h"));
     REQUIRE(add_header(input,"visual/admission_shell_device.h","admission_shell_device.h"));
+    REQUIRE(add_header(input,"visual/dynamic_shear_device.h","dynamic_shear_device.h"));
+    REQUIRE(add_header(input,"visual/dynamic_wave_device.h","dynamic_wave_device.h"));
+    REQUIRE(add_header(input,"visual/dynamic_substitution_device.h","dynamic_substitution_device.h"));
     REQUIRE(add_header(input,"logic/qft_structure_map.h","qft_structure_map.h"));
     diagnostics=reloc;
     REQUIRE(amd_comgr_do_action(COMPILE_SOURCE_TO_RELOCATABLE,info,input,reloc));
