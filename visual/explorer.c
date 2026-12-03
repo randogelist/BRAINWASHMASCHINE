@@ -81,6 +81,8 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show
             qft_preview_base_ids[0]=QFT_BASE_PASCAL_CARRY;
         if(length==wcslen(L"--forced-logistic") && !wcsncmp(arg,L"--forced-logistic",length))
             qft_preview_base_ids[0]=QFT_BASE_FORCED_LOGISTIC;
+        if(length==wcslen(L"--talbot-diffraction") && !wcsncmp(arg,L"--talbot-diffraction",length))
+            qft_preview_base_ids[0]=QFT_BASE_TALBOT;
         if(length==12 && !wcsncmp(arg,L"--fullscreen",length)) start_fullscreen=1;
         if(length==10 && !wcsncmp(arg,L"--windowed",length)) start_fullscreen=0;
         command+=token;
@@ -91,7 +93,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show
         return 1;
     }
     knobs[DEPTH].value=8.;
-    if(qft_preview_base_ids[0]==QFT_BASE_TALBOT) {
+    if(qft_preview_base_ids[0]==QFT_BASE_TALBOT || qft_preview_base_ids[0]==QFT_BASE_GGH_TORUS) {
         knobs[TIME_RADIUS].value=.5;
         knobs[TIME_FREQUENCY].value=.0625;
     }

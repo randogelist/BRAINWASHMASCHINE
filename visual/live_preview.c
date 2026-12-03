@@ -14,7 +14,7 @@
 enum { PREVIEW_READY = WM_APP + 31, PREVIEW_RESIZE = WM_APP + 32 };
 static const wchar_t preview_class[] = L"QftLivePreview";
 static const COLORREF background = RGB(27,30,35);
-unsigned qft_preview_base_ids[] = {QFT_BASE_TALBOT};
+unsigned qft_preview_base_ids[] = {QFT_BASE_GGH_TORUS};
 const unsigned qft_preview_base_count = sizeof qft_preview_base_ids / sizeof qft_preview_base_ids[0];
 
 typedef struct {

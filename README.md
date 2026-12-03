@@ -37,15 +37,25 @@ Each row contains a rail and a switch. **Blue** spans the full normalized dyadic
 
 Click the rail to jump to a position. Dragging a thumb moves it one pixel per horizontal mouse pixel in both modes. Hold **Shift** when starting a drag for finer control. Each logical pixel then moves one part in 1,048,576 of the active range, the same as one **Left** or **Right** arrow press. Depth moves continuously on screen and rounds to a whole kick at the operator.
 
-## Explore Talbot diffraction
+## Explore the GGH critical shell on the three-torus
 
-Open `run_explorer.cmd` to see a finite wave grating evolve on a fixed grid. The runner starts in motion at depth 8, loop radius 0.5 and one loop every 16 seconds. **Space** pauses or resumes it. Click the image to cycle through intensity, wave phase and probability current. **Mark** or **M** saves the displayed state and its sampled time.
+Open `run_explorer.cmd` to inspect a moving oblique section of a periodic three-dimensional velocity field. Click the image to cycle through critical-energy density, signed helicity and enstrophy. The first view draws a pale contour where the local critical density equals its spatial mean. **Space** pauses time, and **M** or **Mark** saves the displayed state. The radius and frequency rails start at 0.5 and one cycle per 16 seconds. [Native operator](logic/qft_ggh.h)
+
+For the zero reference, the GGH gauge reduces to $4\beta_0\|a\|_{\dot H^{1/2}}$. We take the critical norm as one in seed-space units. Calibration of $\beta_0$ would determine the physical amplitude at admission. Time redistributes the Fourier amplitudes along the normalized shell. The observer samples prescribed seeds at each instant. [GGH construction](https://github.com/randogelist/attack-on-stokes/blob/c5ed3080066b76bcacc094572cfbae3ab3be6d84/B-Tier-Major/GGH.txt) and [periodic critical energy](https://github.com/randogelist/attack-on-stokes/blob/c5ed3080066b76bcacc094572cfbae3ab3be6d84/B-Tier-Major-Major/T3_CriticalTransfer.txt)
+
+The field has three transverse shears, $a=(A(y),B(z),C(x))$, sampled at $z=x+y+z_0$ in turns. Depth selects up to sixteen wavenumbers $2^j$. The zero and one depth settings both select the fundamental. Shape controls set the field of view and the decay of energy across shells. In the depth-five arithmetic test, the fundamental shell carries 40.63% of the energy at one time sample and 33.70% at the opposite sample. Both have unit total critical energy to binary64 precision. [Arithmetic test](logic/test_ggh.c)
+
+`build.cmd control-bench --candidate` times coefficient preparation, rendering and synchronized readback on the running loop. The GPU evaluates each distinct row, column and diagonal once, then combines three cached samples per pixel. The benchmark checks its packed pixels against a direct full-frame evaluation. On the RX 9070 XT, the second and third runs passed all 864 deadlines each, with maxima of 1.4909 and 1.3429 ms. One frame in the first run took 2.7873 ms. [1080-square measurements](visual/benchmarks/ggh-torus-400fps)
+
+## Revisit Talbot diffraction
+
+Open `run_explorer.cmd --talbot-diffraction` to see a finite wave grating evolve on a fixed grid. The runner starts in motion at depth 8, loop radius 0.5 and one loop every 16 seconds. **Space** pauses or resumes it. Click the image to cycle through intensity, wave phase and probability current. **Mark** or **M** saves the displayed state and its sampled time.
 
 Each standing wave carries a temporal phase $\exp(-i|k|^2 T)$, where $k$ is its spatial wavevector and $T$ follows the imaginary coordinate of the time loop, scaled by $2\pi$. Doubling a spatial frequency multiplies its temporal phase rate by four. Interference redistributes intensity across the fixed grating and the periodic phases produce revivals. This runner uses a finite two-dimensional spectrum. For background on grating revivals, see [Berry and Klein, *Integer, fractional and fractal Talbot effects*](https://research-information.bris.ac.uk/en/publications/integer-fractional-and-fractal-talbot-effects/).
 
 On a resolved periodic grid, the magnitude of the first horizontal Fourier component of intensity changes from 0.18139648 to 0.03338370 at 3/32 of a revival and returns to 0.18139648 at one revival. A rigid translation preserves that magnitude. The total intensity stays constant through all three measurements. [Native arithmetic check](logic/test_talbot.c)
 
-`build.cmd control-bench --candidate` advances the same loop by 2.50 ms for each paired measurement. It includes time sampling, coefficient preparation, rendering, GPU synchronization and host readback. At 1080 × 1080, 2,590 of 2,592 frames met the deadline. The third run passed all 864 frames with a maximum of 1.7523 ms. The two overruns in the other runs took 3.8551 and 3.2289 ms. [Timing reports](visual/benchmarks/talbot-diffraction-400fps)
+`build.cmd control-bench --talbot` advances the same loop by 2.50 ms for each paired measurement. It includes time sampling, coefficient preparation, rendering, GPU synchronization and host readback. At 1080 × 1080, 2,590 of 2,592 frames met the deadline. The third run passed all 864 frames with a maximum of 1.7523 ms. The two overruns in the other runs took 3.8551 and 3.2289 ms. [Timing reports](visual/benchmarks/talbot-diffraction-400fps)
 
 ## Revisit forced logistic stability
 

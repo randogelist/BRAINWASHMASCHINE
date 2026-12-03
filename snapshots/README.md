@@ -11,7 +11,7 @@ Candidates use ten rails by default. Linked Twist revision `linked-twist-v2` add
 
 The mark uses the last painted frame when its operator, view, viewport and transport settings still match the controls. When an edit is waiting to render, it samples the new settings at the time of the press. The JSON identifies the choice as `painted` or `at_press`. A background worker reproduces that sample and commits the image and JSON together before the GUI updates the count.
 
-Talbot Diffraction opens with its time loop running. To reproduce a marked image, use the saved view, slider values and complex offsets under `loop` for that frame.
+GGH Torus stores marks in `ggh_torus/` under revision `ggh-torus-v1`. Its three views show critical density, signed helicity and enstrophy on the same torus section. GGH Torus and Talbot Diffraction open with their time loops running. To reproduce a marked image, use the saved view, slider values and complex offsets under `loop` for that frame.
 
 Completed directories are ordinary local files that can be reviewed and committed to GitHub together later. Each runner instance uses a unique mark ID. For an isolated trial, set `QFT_SNAPSHOT_DIR` to a separate directory before starting the runner. The same candidate subdirectory is used beneath it.
 

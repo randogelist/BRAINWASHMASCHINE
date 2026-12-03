@@ -35,7 +35,8 @@ int main(void) {
         {QFT_BASE_PASCAL_CARRY,0,"pascal_carry","pascal-carry-v1","logic/qft_carry.h","carry_lace",L"pascal_carry"},
         {QFT_BASE_FORCED_LOGISTIC,1,"forced_logistic","forced-logistic-v1","logic/qft_logistic.h","logistic_multiplier",L"forced_logistic"},
         {QFT_BASE_LINKED_TWIST,3,"linked_twist","linked-twist-v2","logic/qft_twist.h","twist_winding",L"linked_twist"},
-        {QFT_BASE_TALBOT,0,"talbot_diffraction","talbot-diffraction-v1","logic/qft_talbot.h","talbot_intensity",L"talbot_diffraction"}
+        {QFT_BASE_TALBOT,0,"talbot_diffraction","talbot-diffraction-v1","logic/qft_talbot.h","talbot_intensity",L"talbot_diffraction"},
+        {QFT_BASE_GGH_TORUS,1,"ggh_torus","ggh-torus-v1","logic/qft_ggh.h","ggh_critical_density",L"ggh_torus"}
     };
     static ReviewSession sessions[sizeof cases/sizeof cases[0]];
     char text[20000];

@@ -74,6 +74,10 @@ if errorlevel 1 exit /b 1
 "%qft_cc%" %qft_flags% logic\test_talbot.c -o build\qft_talbot_test.exe
 if errorlevel 1 exit /b 1
 build\qft_talbot_test.exe
+if errorlevel 1 exit /b 1
+"%qft_cc%" %qft_flags% logic\test_ggh.c -o build\qft_ggh_test.exe
+if errorlevel 1 exit /b 1
+build\qft_ggh_test.exe
 exit /b %errorlevel%
 :benchmark
 if "%~2"=="" goto bench_build

@@ -23,6 +23,8 @@ typedef struct {
    unavailable or invalid device span is NAN; the frame is still usable. */
 typedef struct {
     double submit_ms,wait_ms,host_copy_ms,dispatch_ms,readback_span_ms;
+    /* Host validation and preparation of the kernel arguments before submission. */
+    double prepare_ms;
 } QftGpuTiming;
 RenderGpu *render_gpu_open(void);
 const char *render_gpu_name(RenderGpu *gpu);

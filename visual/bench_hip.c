@@ -13,6 +13,7 @@
 #include "../logic/qft_sextic.h"
 #include "../logic/qft_field.h"
 #include "../logic/qft_talbot.h"
+#include "../logic/qft_ggh.h"
 
 /* Windows x64 projection of the public, versioned hipDeviceProp_tR0600
    record (ROCm HIP/include/hip/hip_runtime_api.h). Only fields used below
@@ -59,7 +60,7 @@ __declspec(dllimport) int hipMemcpyDtoHAsync(void *,void *,size_t,void *);
 struct RenderGpu {
     void *stream,*start,*finish,*module,*kernel,*live_kernel,*time_kernel,*forced_kernel,*halley_kernel,*sextic_kernel,*field_kernel;
     void *mcmullen_kernel,*twist_kernel,*carry_kernel,*logistic_kernel,*pixels,*staging,*copy_start,*copy_finish;
-    void *talbot_kernel,*talbot_reference;
+    void *talbot_kernel,*talbot_reference,*ggh_prepass,*ggh_kernel,*ggh_reference,*ggh_axes;
     int copy_events_tried,copy_recorded;
     unsigned width,height;
     size_t pending;
@@ -156,7 +157,10 @@ static int prepare_kernel(RenderGpu *g,const char *arch) {
            ok(hipModuleGetFunction(&g->carry_kernel,g->module,"qft_render_carry"),"hipModuleGetFunction(carry)") &&
            ok(hipModuleGetFunction(&g->logistic_kernel,g->module,"qft_render_logistic"),"hipModuleGetFunction(logistic)") &&
            ok(hipModuleGetFunction(&g->talbot_kernel,g->module,"qft_render_talbot"),"hipModuleGetFunction(talbot)") &&
-           ok(hipModuleGetFunction(&g->talbot_reference,g->module,"qft_render_talbot_reference"),"hipModuleGetFunction(talbot_reference)");
+           ok(hipModuleGetFunction(&g->talbot_reference,g->module,"qft_render_talbot_reference"),"hipModuleGetFunction(talbot_reference)") &&
+           ok(hipModuleGetFunction(&g->ggh_prepass,g->module,"qft_prepare_ggh"),"hipModuleGetFunction(ggh_prepass)") &&
+           ok(hipModuleGetFunction(&g->ggh_kernel,g->module,"qft_render_ggh"),"hipModuleGetFunction(ggh)") &&
+           ok(hipModuleGetFunction(&g->ggh_reference,g->module,"qft_render_ggh_reference"),"hipModuleGetFunction(ggh_reference)");
 }
 
 RenderGpu *render_gpu_open(void) {
@@ -179,9 +183,10 @@ double render_gpu_module_load_ms(RenderGpu *g) { return g->module_load_ms; }
 double render_gpu_dispatch_ms(RenderGpu *g) { return g->dispatch_ms; }
 
 static void release_buffers(RenderGpu *g) {
+    if (g->ggh_axes) hipFree(g->ggh_axes);
     if (g->staging) hipHostFree(g->staging);
     if (g->pixels) hipFree(g->pixels);
-    g->staging=g->pixels=NULL;
+    g->ggh_axes=g->staging=g->pixels=NULL;
     g->width=g->height=0;
 }
 
@@ -209,9 +214,13 @@ static int submit(RenderGpu *g,void *kernel,unsigned w,unsigned rows,size_t byte
     /* HIP dispatch events are attached directly to the kernel command. Their
        interval excludes readback and host synchronization. */
     unsigned block_x=uses_antipodal_pairs(g,kernel) || kernel==g->talbot_kernel?16:8,block_y=64/block_x;
+    void *start=kernel==g->ggh_kernel?NULL:g->start;
     if (!ok(hipExtModuleLaunchKernel(kernel,(w+block_x-1)/block_x*block_x,(rows+block_y-1)/block_y*block_y,1,
-                                     block_x,block_y,1,0,g->stream,params,NULL,g->start,g->finish,0),
-            "hipExtModuleLaunchKernel")) return 0;
+                                     block_x,block_y,1,0,g->stream,params,NULL,start,g->finish,0),
+            "hipExtModuleLaunchKernel")) {
+        if (kernel==g->ggh_kernel) hipStreamSynchronize(g->stream);
+        return 0;
+    }
     int started=time_copy && g->copy_start && !hipEventRecord(g->copy_start,g->stream);
     if (!ok(hipMemcpyDtoHAsync(g->staging,g->pixels,bytes,g->stream),"hipMemcpyDtoHAsync")) {
         hipStreamSynchronize(g->stream);
@@ -257,6 +266,8 @@ int render_gpu_read(RenderGpu *g,uint32_t *output) {
 static int live_frame(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings *settings,
                       uint32_t *rgb,QftGpuTiming *timing,int reference) {
     if (!g || !settings || !rgb) return 0;
+    LARGE_INTEGER start_prepare,before,submitted;
+    if (timing) QueryPerformanceCounter(&start_prepare);
     QftVisualSettings s=*settings;
     if (!s.base_fractal) s.base_fractal=QFT_BASE_CRITICAL_DUAL;
     double tau_re=1.+s.time_re_offset;
@@ -291,6 +302,11 @@ static int live_frame(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings
     case QFT_BASE_TALBOT:
         kernel=reference?g->talbot_reference:g->talbot_kernel;
         break;
+    case QFT_BASE_GGH_TORUS:
+        /* GGH amplitudes and their normalization are defined for the GUI time loop. */
+        if (fabs(s.time_re_offset)>1. || fabs(s.time_im_offset)>1.) return 0;
+        kernel=reference?g->ggh_reference:g->ggh_kernel;
+        break;
     case QFT_BASE_JULIA:
     case QFT_BASE_PHOENIX:
     case QFT_BASE_GASKET:
@@ -315,6 +331,7 @@ static int live_frame(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings
     QftHalleyMap map;
     QftSexticMap sextic;
     QftTalbotMap talbot;
+    QftGghMap ggh;
     QftFieldMap field;
     void *map_params[]={&w,&h,&s.depth,&cos_phase,&sin_phase,NULL,
                          &dual_gain,&hue_cos,&hue_sin,&exposure,&s.view,&g->pixels,&s.root_sheet_swap};
@@ -331,6 +348,16 @@ static int live_frame(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings
         talbot=qft_talbot_map(s.linear_gain,s.quadratic_gain,cos_phase,sin_phase,s.time_im_offset);
         map_params[5]=&talbot;
         arguments=map_params;
+    } else if (s.base_fractal==QFT_BASE_GGH_TORUS) {
+        ggh=qft_ggh_map(s.depth,s.linear_gain,s.quadratic_gain,cos_phase,sin_phase,
+                        s.time_re_offset,s.time_im_offset);
+        map_params[5]=&ggh;
+        if (!reference && !g->ggh_axes) {
+            size_t entries=2*((size_t)w+h)-1;
+            if (!ok(hipMalloc(&g->ggh_axes,entries*sizeof(QftGghAxis)),"hipMalloc(ggh_axes)")) return 0;
+        }
+        map_params[12]=&g->ggh_axes;
+        arguments=map_params;
     } else if (s.base_fractal>=QFT_BASE_JULIA && s.base_fractal<=QFT_BASE_FORCED_LOGISTIC) {
         field=qft_field_map(s.base_fractal,s.linear_gain,s.quadratic_gain,s.time_re_offset,s.time_im_offset);
         if (s.base_fractal==QFT_BASE_LINKED_TWIST) field.a=s.shear_reversal;
@@ -338,16 +365,23 @@ static int live_frame(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings
         map_params[12]=&s.base_fractal;
         arguments=map_params;
     }
-    LARGE_INTEGER before,submitted;
     if (timing) {
         if (!g->copy_events_tried) {
             create_event_pair(&g->copy_start,&g->copy_finish);
             g->copy_events_tried=1;
         }
         QueryPerformanceCounter(&before);
+        timing->prepare_ms=(before.QuadPart-start_prepare.QuadPart)*g->ms_per_tick;
     }
     unsigned cols=kernel==g->talbot_kernel?(w+1)/2:w;
     unsigned rows=uses_antipodal_pairs(g,kernel) || kernel==g->talbot_kernel?(h+1)/2:h;
+    if (kernel==g->ggh_kernel) {
+        unsigned diagonals=w+h-1;
+        void *line_args[]={&w,&h,&s.depth,&ggh,&g->ggh_axes};
+        if (!ok(hipExtModuleLaunchKernel(g->ggh_prepass,(diagonals+63)/64*64,1,1,64,1,1,0,
+                                         g->stream,line_args,NULL,g->start,NULL,0),
+                "hipExtModuleLaunchKernel(ggh_prepass)")) return 0;
+    }
     if (!submit(g,kernel,cols,rows,(size_t)w*h*sizeof *rgb,arguments,timing!=NULL)) return 0;
     if (timing) {
         QueryPerformanceCounter(&submitted);
@@ -375,6 +409,7 @@ int render_gpu_candidate_reference(RenderGpu *g,unsigned w,unsigned h,const QftV
     case QFT_BASE_PASCAL_CARRY:
     case QFT_BASE_FORCED_LOGISTIC:
     case QFT_BASE_TALBOT:
+    case QFT_BASE_GGH_TORUS:
         break;
     default:
         return 0;

@@ -23,7 +23,11 @@ static inline const QftCandidateInfo *qft_candidate_info(unsigned id) {
             "Iterate x -> r*x*(1-x) with rates A,A,B repeating. After burn-in, measure tangent growth, same-phase return, or visits above x=0.5."},
         [QFT_BASE_TALBOT]={L"Talbot Diffraction","talbot-diffraction-v1","logic/qft_talbot.h",
             "psi = DC + sum_n {a_n [U cos(kx) + V cos(ky)] exp(-i k^2 T) + b_n cos(kx) cos(ky) exp(-2 i k^2 T)}. "
-            "k=2^n and T=2 pi Im(loop offset). Observe intensity |psi|^2, complex phase, or current 2 Im(conj(psi) grad(psi))."}
+            "k=2^n and T=2 pi Im(loop offset). Observe intensity |psi|^2, complex phase, or current 2 Im(conj(psi) grad(psi))."},
+        [QFT_BASE_GGH_TORUS]={L"GGH Torus","ggh-torus-v1","logic/qft_ggh.h",
+            "On T^3, u=(A(y),B(z),C(x)) is a sum of dyadic Fourier shears. Time redistributes the mode amplitudes, "
+            "with Parseval normalization to unit homogeneous H^(1/2) norm. Sample z=x+y+offset and observe critical density, "
+            "signed helicity, or enstrophy. The zero reference gives gamma0=4 beta0 ||a||_H."}
     };
     static const QftCandidateInfo unknown={.name=L"this candidate"};
     return id<sizeof candidates/sizeof candidates[0] && candidates[id].name?&candidates[id]:&unknown;
@@ -87,6 +91,10 @@ static inline const QftModelInfo *qft_model_info(unsigned id) {
             QFT_VIEW("talbot_intensity","Talbot intensity"),
             QFT_VIEW("talbot_phase","Talbot phase"),
             QFT_VIEW("talbot_current","Talbot current") }},
+        [QFT_BASE_GGH_TORUS]={"ggh_torus",{
+            QFT_VIEW("ggh_critical_density","GGH critical density"),
+            QFT_VIEW("ggh_helicity","GGH signed helicity"),
+            QFT_VIEW("ggh_enstrophy","GGH enstrophy") }},
     };
     static const QftModelInfo archived={"forced_admission",{
         QFT_VIEW("forcing_demand","Forcing demand"),QFT_VIEW("forcing_phase_response","Forcing phase response"),

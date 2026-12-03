@@ -9,6 +9,7 @@
 #include "qft_carry.h"
 #include "qft_logistic.h"
 #include "qft_talbot.h"
+#include "qft_ggh.h"
 
 static __attribute__((device)) inline float decay(float x) {
     // exp(-x) from the GPU's native base-2 instruction; only the palette uses FP32.
@@ -449,6 +450,84 @@ void qft_render_logistic(unsigned width,unsigned height,unsigned depth,double co
     else if (view==QFT_L_RETURN) p=qft_logistic_observe(r,depth,QFT_L_RETURN);
     else p=qft_logistic_observe(r,depth,QFT_L_ITINERARY);
     packed_rgb[y*width+x]=r.valid?display_rgb(logistic_ink(p,depth,view,gain),hue_cos,hue_sin,exposure):0u;
+}
+
+
+/* Equal-index diagonals sample the same z=x+y+z0 on the unit torus.
+   Form the centered numerator before division to keep rectangular crops
+   and direct and cached samples on exactly the same FP64 lattice. */
+static __attribute__((device)) inline double ggh_turn(unsigned axis,unsigned i,unsigned w,unsigned h,
+                                                       const QftGghMap *map) {
+    unsigned side=w<h?w:h;
+    double centered=axis==2 ? (double)i+1.-.5*((double)w+h)
+                            : (double)i+.5-.5*(axis==0?w:h);
+    double turn=(6.*centered/side)*map->zoom;
+    return axis==2 ? turn+map->z_offset : turn;
+}
+
+extern "C" __attribute__((global))
+void qft_prepare_ggh(unsigned w,unsigned h,unsigned depth,QftGghMap map,QftGghAxis *lines) {
+    unsigned i=64*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
+    (void)depth;
+    if (i<w) lines[i]=qft_ggh_axis(&map,0,ggh_turn(0,i,w,h,&map));
+    if (i<h) lines[w+i]=qft_ggh_axis(&map,1,ggh_turn(1,i,w,h,&map));
+    if (i<w+h-1) lines[w+h+i]=qft_ggh_axis(&map,2,ggh_turn(2,i,w,h,&map));
+}
+
+static __attribute__((device)) inline Ink ggh_ink(double observed,const QftGghMap *map,unsigned view,float gain) {
+    const Ink deep={.021f,.046f,.084f},jade={.035f,.43f,.42f},ice={.56f,.95f,.84f};
+    const Ink red={.80f,.17f,.20f},copper={.99f,.56f,.24f},bone={.98f,.95f,.75f};
+    float contrast=.45f+.55f*gain;
+    if (view==QFT_GGH_HELICITY) {
+        float value=(float)(observed/map->helicity_scale);
+        float strength=contrast*__builtin_fabsf(value);
+        float t=strength/(.37f+strength);
+        Ink flank=value<0.f ? jade : red;
+        Ink end=value<0.f ? ice : copper;
+        return t<.58f ? mix_ink(deep,flank,t/.58f) : mix_ink(flank,end,(t-.58f)/.42f);
+    }
+    if (view==QFT_GGH_ENSTROPHY) {
+        float power=(float)(observed/map->enstrophy_scale)*contrast;
+        float t=power/(1.f+power);
+        const Ink violet={.28f,.17f,.51f};
+        if (t<.42f) return mix_ink(deep,violet,t/.42f);
+        if (t<.72f) return mix_ink(violet,copper,(t-.42f)/.30f);
+        return mix_ink(copper,bone,(t-.72f)/.28f);
+    }
+    float density=(float)observed;
+    float t=density/(1.f+density);
+    Ink background=t<.5f ? mix_ink(deep,jade,2.f*t) : mix_ink(jade,copper,2.f*t-1.f);
+    /* The contour stays at the spatial mean even while gain changes. */
+    float distance=contrast*__builtin_fabsf(density-1.f);
+    float contour=1.f/(1.f+620.f*distance*distance);
+    return mix_ink(background,bone,.86f*contour);
+}
+
+extern "C" __attribute__((global))
+void qft_render_ggh_reference(unsigned w,unsigned h,unsigned depth,double cos_phase,double sin_phase,
+                              QftGghMap map,float gain,float hue_cos,float hue_sin,float exposure,
+                              unsigned view,unsigned *packed_rgb) {
+    unsigned x=8*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
+    unsigned y=8*__builtin_amdgcn_workgroup_id_y()+__builtin_amdgcn_workitem_id_y();
+    if (x>=w || y>=h) return;
+    (void)depth;(void)cos_phase;(void)sin_phase;
+    QftGghAxis ax=qft_ggh_axis(&map,0,ggh_turn(0,x,w,h,&map));
+    QftGghAxis ay=qft_ggh_axis(&map,1,ggh_turn(1,y,w,h,&map));
+    QftGghAxis az=qft_ggh_axis(&map,2,ggh_turn(2,x+y,w,h,&map));
+    double observed=qft_ggh_observe(view,ax,ay,az);
+    packed_rgb[y*w+x]=display_rgb(ggh_ink(observed,&map,view,gain),hue_cos,hue_sin,exposure);
+}
+
+extern "C" __attribute__((global))
+void qft_render_ggh(unsigned w,unsigned h,unsigned depth,double cos_phase,double sin_phase,
+                    QftGghMap map,float gain,float hue_cos,float hue_sin,float exposure,
+                    unsigned view,unsigned *packed_rgb,const QftGghAxis *lines) {
+    unsigned x=8*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
+    unsigned y=8*__builtin_amdgcn_workgroup_id_y()+__builtin_amdgcn_workitem_id_y();
+    if (x>=w || y>=h) return;
+    (void)depth;(void)cos_phase;(void)sin_phase;
+    double observed=qft_ggh_observe(view,lines[x],lines[w+y],lines[w+h+x+y]);
+    packed_rgb[y*w+x]=display_rgb(ggh_ink(observed,&map,view,gain),hue_cos,hue_sin,exposure);
 }
 
 static __attribute__((device)) inline Ink talbot_ink(QftTalbotSample p,unsigned view,float gain,
