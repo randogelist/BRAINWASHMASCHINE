@@ -8,6 +8,7 @@ for %%C in ("%qft_cc%") do if exist "%%~fC" set "PATH=%%~dpC;%PATH%"
 if not exist build mkdir build
 if not exist build exit /b 1
 set "qft_flags=-std=c17 -O2 -Wall -Wextra -Wpedantic -Werror"
+if /i "%~1"=="render-bench" goto render_benchmark
 if /i "%~1"=="bench" goto benchmark
 if /i "%~1"=="test" goto test
 "%qft_cc%" %qft_flags% logic\main.c logic\qft_critical_dual.c logic\qft_batch.c -o build\qft_logic.exe
@@ -34,3 +35,19 @@ if errorlevel 1 exit /b 1
 if errorlevel 1 exit /b 1
 build\qft_bench.exe
 exit /b %errorlevel%
+:render_benchmark
+if not "%~3"=="" (
+    echo Usage: build.cmd render-bench [CPU_WORKERS] 1>&2
+    exit /b 2
+)
+if not exist "%SystemRoot%\System32\amdhip64_7.dll" goto missing_hip
+if not exist "%SystemRoot%\System32\amd_comgr_3.dll" goto missing_hip
+call :test 1>&2
+if errorlevel 1 exit /b 1
+"%qft_cc%" %qft_flags% visual\bench_render.c visual\bench_cpu.c visual\bench_hip.c visual\bench_hip_compile.c visual\qft_palette.c logic\qft_batch.c logic\qft_critical_dual.c "%SystemRoot%\System32\amdhip64_7.dll" "%SystemRoot%\System32\amd_comgr_3.dll" -o build\qft_render_bench.exe
+if errorlevel 1 exit /b 1
+build\qft_render_bench.exe %2
+exit /b %errorlevel%
+:missing_hip
+echo The render benchmark requires the AMD Windows HIP 7 runtime and COMGR 3 compiler DLLs. 1>&2
+exit /b 1

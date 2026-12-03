@@ -1,0 +1,203 @@
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <limits.h>
+#include <stddef.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "bench_hip.h"
+#include "bench_hip_compile.h"
+
+/* Windows x64 projection of the public, versioned hipDeviceProp_tR0600
+   record (ROCm HIP/include/hip/hip_runtime_api.h). Only fields used below
+   are named. Load the matching R0600 function symbol explicitly. */
+typedef struct {
+    char name[256];
+    unsigned char uuid_and_luid[32];
+    uint64_t total_memory;
+    unsigned char before_integrated[100];
+    int integrated;
+    unsigned char before_arch[760];
+    char arch[256];
+    unsigned char suffix[56];
+} HipProperties;
+_Static_assert(sizeof(void *)==8 && sizeof(HipProperties)==1472 &&
+               offsetof(HipProperties,integrated)==396 && offsetof(HipProperties,arch)==1160,
+               "requires the x64 HIP R0600 ABI");
+
+/* Direct C imports from the installed AMD HIP 7 runtime. The opaque HIP
+   handles are pointers in the Windows x64 public ABI. */
+__declspec(dllimport) int hipInit(unsigned);
+__declspec(dllimport) int hipGetDeviceCount(int *);
+__declspec(dllimport) int hipGetDevicePropertiesR0600(HipProperties *,int);
+__declspec(dllimport) int hipSetDevice(int);
+__declspec(dllimport) const char *hipGetErrorString(int);
+__declspec(dllimport) int hipModuleLoadData(void **,const void *);
+__declspec(dllimport) int hipModuleGetFunction(void **,void *,const char *);
+__declspec(dllimport) int hipModuleUnload(void *);
+__declspec(dllimport) int hipStreamCreateWithFlags(void **,unsigned);
+__declspec(dllimport) int hipStreamDestroy(void *);
+__declspec(dllimport) int hipStreamSynchronize(void *);
+__declspec(dllimport) int hipEventCreate(void **);
+__declspec(dllimport) int hipEventDestroy(void *);
+__declspec(dllimport) int hipEventElapsedTime(float *,void *,void *);
+__declspec(dllimport) int hipMalloc(void **,size_t);
+__declspec(dllimport) int hipFree(void *);
+__declspec(dllimport) int hipHostMalloc(void **,size_t,unsigned);
+__declspec(dllimport) int hipHostFree(void *);
+__declspec(dllimport) int hipExtModuleLaunchKernel(void *,unsigned,unsigned,unsigned,
+                     unsigned,unsigned,unsigned,size_t,void *,void **,void **,void *,void *,unsigned);
+__declspec(dllimport) int hipMemcpyDtoHAsync(void *,void *,size_t,void *);
+
+struct RenderGpu {
+    void *stream,*start,*finish,*module,*kernel;
+    void *pixels,*staging;
+    unsigned width,height;
+    size_t pending;
+    char name[530];
+    double compile_ms, module_load_ms, dispatch_ms;
+};
+
+static int ok(int status,const char *op) {
+    if (!status) return 1;
+    fprintf(stderr,"%s: %s (%d)\n",op,hipGetErrorString(status),status);
+    return 0;
+}
+
+static int choose_device(RenderGpu *g,HipProperties *selected) {
+    int count=0,best=-1;
+    if (!ok(hipInit(0),"hipInit") ||
+        !ok(hipGetDeviceCount(&count),"hipGetDeviceCount")) return 0;
+    for (int i=0;i<count;++i) {
+        HipProperties p;
+        if (!ok(hipGetDevicePropertiesR0600(&p,i),"hipGetDevicePropertiesR0600")) continue;
+        if (best<0 || p.integrated<selected->integrated ||
+            (p.integrated==selected->integrated && p.total_memory>selected->total_memory)) {
+            best=i; *selected=p;
+        }
+    }
+    if (best<0) { fputs("No compatible HIP device found\n",stderr); return 0; }
+    snprintf(g->name,sizeof g->name,"%s (%s)",selected->name,selected->arch);
+    return ok(hipSetDevice(best),"hipSetDevice");
+}
+
+static char *read_source(const char *path,size_t *size) {
+    FILE *f=fopen(path,"rb");
+    if (!f) { perror(path); return NULL; }
+    long length=-1;
+    if (fseek(f,0,SEEK_END)==0) length=ftell(f);
+    if (length<1 || fseek(f,0,SEEK_SET)!=0) { fclose(f); return NULL; }
+    char *source=malloc((size_t)length+1);
+    if (!source || fread(source,1,(size_t)length,f)!=(size_t)length) {
+        free(source); fclose(f); return NULL;
+    }
+    fclose(f); source[length]='\0'; *size=(size_t)length;
+    return source;
+}
+
+static int prepare_kernel(RenderGpu *g,const char *arch) {
+    const char *path="visual/bench_qft.hip";
+    size_t source_size=0, elf_size=0;
+    char *source=read_source(path,&source_size);
+    if (!source) return 0;
+    LARGE_INTEGER hz, before, after;
+    QueryPerformanceFrequency(&hz);
+    void *elf=NULL;
+    QueryPerformanceCounter(&before);
+    int compiled=qft_compile_amdgpu("bench_qft.hip",source,source_size,arch,&elf,&elf_size);
+    QueryPerformanceCounter(&after);
+    g->compile_ms=1000.*(after.QuadPart-before.QuadPart)/hz.QuadPart;
+    free(source);
+    if (!compiled || !elf || !elf_size) { free(elf); return 0; }
+    QueryPerformanceCounter(&before);
+    int loaded=hipModuleLoadData(&g->module,elf);
+    QueryPerformanceCounter(&after);
+    g->module_load_ms=1000.*(after.QuadPart-before.QuadPart)/hz.QuadPart;
+    free(elf);
+    return ok(loaded,"hipModuleLoadData") &&
+           ok(hipModuleGetFunction(&g->kernel,g->module,"qft_render_band"),"hipModuleGetFunction");
+}
+
+RenderGpu *render_gpu_open(void) {
+    RenderGpu *g=calloc(1,sizeof *g);
+    HipProperties selected={0};
+    if (!g) return NULL;
+    if (choose_device(g,&selected) && prepare_kernel(g,selected.arch) &&
+        ok(hipStreamCreateWithFlags(&g->stream,1),"hipStreamCreateWithFlags") &&
+        ok(hipEventCreate(&g->start),"hipEventCreate(start)") &&
+        ok(hipEventCreate(&g->finish),"hipEventCreate(finish)")) {
+        g->dispatch_ms=-1.;
+        return g;
+    }
+    render_gpu_close(g);
+    return NULL;
+}
+
+const char *render_gpu_name(RenderGpu *g) { return g->name; }
+double render_gpu_compile_ms(RenderGpu *g) { return g->compile_ms; }
+double render_gpu_module_load_ms(RenderGpu *g) { return g->module_load_ms; }
+double render_gpu_dispatch_ms(RenderGpu *g) { return g->dispatch_ms; }
+
+static void release_buffers(RenderGpu *g) {
+    if (g->staging) hipHostFree(g->staging);
+    if (g->pixels) hipFree(g->pixels);
+    g->staging=g->pixels=NULL;
+    g->width=g->height=0;
+}
+
+int render_gpu_resize(RenderGpu *g,unsigned w,unsigned h) {
+    if (!w || !h || (uint64_t)w*h>UINT_MAX/2u || g->pending) return 0;
+    if (w==g->width && h==g->height) return 1;
+    release_buffers(g);
+    size_t bytes=(size_t)w*h*2*sizeof(uint32_t);
+    if (!ok(hipMalloc(&g->pixels,bytes),"hipMalloc") ||
+        !ok(hipHostMalloc(&g->staging,bytes,0),"hipHostMalloc")) {
+        release_buffers(g);
+        return 0;
+    }
+    g->width=w; g->height=h;
+    return 1;
+}
+
+int render_gpu_submit(RenderGpu *g,unsigned w,unsigned h,unsigned first,unsigned rows,
+                      unsigned depth,double cos_phase,double sin_phase) {
+    if (g->pending || w!=g->width || h!=g->height ||
+        first>=h || !rows || rows>h-first) return 0;
+    size_t bytes=(size_t)w*rows*2*sizeof(uint32_t);
+    void *params[]={&w,&h,&first,&rows,&depth,&cos_phase,&sin_phase,&g->pixels};
+    g->dispatch_ms=-1.;
+    /* HIP dispatch events are attached directly to the kernel command. Their
+       interval excludes readback and host synchronization. */
+    if (!ok(hipExtModuleLaunchKernel(g->kernel,(w+7)/8*8,(rows+7)/8*8,1,
+                                     8,8,1,0,g->stream,params,NULL,g->start,g->finish,0),
+            "hipExtModuleLaunchKernel") ||
+        !ok(hipMemcpyDtoHAsync(g->staging,g->pixels,bytes,g->stream),"hipMemcpyDtoHAsync")) {
+        hipStreamSynchronize(g->stream);
+        return 0;
+    }
+    g->pending=bytes;
+    return 1;
+}
+
+int render_gpu_read(RenderGpu *g,uint32_t *output) {
+    if (!output || !g->pending) return 0;
+    if (!ok(hipStreamSynchronize(g->stream),"hipStreamSynchronize")) return 0;
+    memcpy(output,g->staging,g->pending);
+    g->pending=0;
+    float elapsed;
+    if (!ok(hipEventElapsedTime(&elapsed,g->start,g->finish),"hipEventElapsedTime"))
+        return 0;
+    g->dispatch_ms=elapsed;
+    return 1;
+}
+
+void render_gpu_close(RenderGpu *g) {
+    if (!g) return;
+    if (g->stream) hipStreamSynchronize(g->stream);
+    release_buffers(g);
+    if (g->finish) hipEventDestroy(g->finish);
+    if (g->start) hipEventDestroy(g->start);
+    if (g->stream) hipStreamDestroy(g->stream);
+    if (g->module) hipModuleUnload(g->module);
+    free(g);
+}

@@ -1,0 +1,11 @@
+# qft-hip-v1; adapter=AMD Radeon RX 9070 XT (gfx1201); gcc=16.2.0; cpu_workers=16; probes=1024; rounds=9; frames_per_round=4; compile_ms=54.878; module_load_ms=108.905
+seed_grid	depth	mode	median_ms_frame	min_ms_frame	max_ms_frame	equivalent_fps	speedup_vs_cpu	cpu_logic_ms	submit_ms	finish_read_ms	dispatch_ms	dispatch_rounds	max_channel_error
+129x97	3	cpu	0.2572	0.2452	0.2700	3887.65	1.000	0.0467	0.0000	0.0000	NA	0	0
+129x97	3	gpu_serial	0.3338	0.3189	0.3427	2996.03	0.771	0.0345	0.0059	0.2919	0.1172	9	1
+129x97	3	gpu_overlap	0.3182	0.2996	0.3412	3142.92	0.808	0.0358	0.0087	0.2704	0.1161	9	1
+512x512	3	cpu	2.2346	2.1901	2.3064	447.50	1.000	0.0372	0.0000	0.0000	NA	0	0
+512x512	3	gpu_serial	1.0490	0.9484	1.1191	953.29	2.130	0.0354	0.0083	1.0010	0.1719	9	1
+512x512	3	gpu_overlap	1.0037	0.9283	1.0913	996.31	2.226	0.0367	0.0091	0.9545	0.1754	9	1
+512x512	16	cpu	5.5248	5.4343	5.6223	181.00	1.000	0.1542	0.0000	0.0000	NA	0	0
+512x512	16	gpu_serial	3.1236	3.0199	3.2614	320.15	1.769	0.1539	0.0139	2.9632	0.2217	9	1
+512x512	16	gpu_overlap	2.9224	2.5987	6.5801	342.18	1.890	0.1520	0.0131	2.7453	0.2125	9	1

@@ -6,7 +6,7 @@ The native C migration starts with the frozen QFT kick. The headless executable 
 |---|---|---|
 | `logic/` | Projective kick, radial drift, analytic phase derivative, input validation and numerical tests | Active |
 | `sliders/` | Control ranges, labels and mappings from one slider position to parameter values | Off |
-| `visual/` | Mapping the computed drift and derivative to colours | Off |
+| `visual/` | Offscreen drift and derivative colours, CPU and AMD HIP render benchmark | Explicit benchmark only |
 | `audio/` | Windowing samples and calculating their spectrum | Off |
 
 ## Logic boundary
@@ -56,6 +56,31 @@ An untimed pass counts completed kicks, kicks ending in the reciprocal chart and
 Pass a power of two from 1 through 256 to try a different tile size. Tile 1 retains the shared rotation and removes interleaving across seeds. Compare it with the default on the same machine and workload. The reference run used a Ryzen 9 9950X3D, Windows x64, native GCC 16.2.0 and `-O2`. [Reference timings](logic/benchmarks/9950x3d.tsv)
 
 For the 512×512 grid at depth 16, the tile sweep measured 218 ns/seed with one orbit and 134–141 ns/seed with blocks of 8, 16, 32, 64 or 128. We selected 32 for its small working set and performance in that group. The subsequent default run measured 136 ns/seed, with a paired speedup of 1.82× over scalar execution.
+
+## CPU logic and GPU rendering
+
+The CPU owns the simulation state. At startup it compiles the HIP kernel for the selected AMD device and loads the resulting code object. For each frame it sends the grid dimensions, kick count and phase rotation. Each GPU work item evaluates one seed and writes two RGB values to memory. CPU and GPU use the same double-precision orbit and derivative arithmetic. The GPU uses single precision for the final colours.
+
+The host is C17. The optional benchmark calls the AMD HIP 7 runtime and COMGR 3 compiler C interfaces provided by the Windows driver. The ordinary CPU executable needs only the C runtime. The device source uses a HIP kernel entry point, thread indices, basic arithmetic and a base-2 exponential for the palette. The RX 9070 XT is AMD target `gfx1201`. [AMD Windows GPU support](https://rocm.docs.amd.com/projects/install-on-windows/en/latest/reference/system-requirements.html)
+
+The host computes the next phase from 1,024 CPU probe seeds. For this benchmark the update in radians is `phase + 0.03 + 0.02 × mean(dual / (1 + abs(dual)))`. This is a timing workload for the handoff, separate from the analytic control laws in the derivation. A four-frame sequence starts at 0.31 radians with unit kick gains.
+
+```bat
+build.cmd render-bench
+build.cmd render-bench 1
+```
+
+The optional number sets the worker count for the CPU rendering baseline. The default uses up to 16 workers. The benchmark runs three schedules for the same phase sequence.
+
+| Schedule | Work within one synchronized frame |
+|---|---|
+| `cpu` | CPU workers render the full frame. The controlling CPU thread evaluates the probes. |
+| `gpu_serial` | The CPU submits the operator, waits for the full RGB buffer in host memory, then evaluates the probes. |
+| `gpu_overlap` | The CPU submits the operator and evaluates the probes while the GPU runs. It joins the GPU and completes readback before advancing the frame. |
+
+Initialization, compilation and module loading precede the timed frames. The output reports compilation and loading times separately. Frame times include submission, control arithmetic, synchronization and readback. HIP events supply a separate driver-reported dispatch interval that can overlap host work. After each frame the benchmark compares every colour channel with a CPU reference, accepting a difference of one 8-bit level. It also checks the full phase sequence. After warm-up, nine rounds rotate the three schedules. Each reported frame time is the median of the four-frame round averages. The frames stay in memory.
+
+On the Ryzen 9 9950X3D and Radeon RX 9070 XT, the 512×512 grid at depth 16 took 5.52 ms per frame on 16 CPU workers, 3.12 ms with a serial GPU handoff and 2.92 ms with CPU control work overlapped. On the smaller 129×97 grid at depth 3 the CPU finished first, at 0.26 ms compared with 0.32 ms for the overlapped GPU schedule. [Measured timings](visual/benchmarks/rx9070xt.tsv)
 
 ## Migration baseline
 
