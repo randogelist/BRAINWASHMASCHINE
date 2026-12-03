@@ -9,6 +9,12 @@
 
 enum { PROBE_SIDE=32, PROBES=PROBE_SIDE*PROBE_SIDE, FRAMES=4, ROUNDS=9, MODES=3 };
 enum { CPU_ONLY, GPU_SERIAL, GPU_OVERLAP };
+enum { TARGET_FPS=400 };
+static const double frame_budget_ms=1000.0/TARGET_FPS;
+typedef struct {
+    unsigned on_time, frames;
+    double worst_ms;
+} FrameBudget;
 typedef struct {
     double total,logic,submit,finish,dispatch;
 } Timing;
@@ -109,7 +115,7 @@ static double median(double *v,unsigned n) {
     return n%2?v[n/2]:(v[n/2-1]+v[n/2])*.5;
 }
 static double report(const Scene *s,int mode,const Timing samples[ROUNDS],
-                     unsigned worst,double cpu_median) {
+                     unsigned worst,double cpu_median,const FrameBudget *budget) {
     double total[ROUNDS],logic[ROUNDS],submit[ROUNDS],finish[ROUNDS],dispatch[ROUNDS];
     unsigned timed=0;
     for(unsigned i=0;i<ROUNDS;++i) {
@@ -123,7 +129,8 @@ static double report(const Scene *s,int mode,const Timing samples[ROUNDS],
            1000./frame_median,mode==CPU_ONLY?1.:cpu_median/frame_median,
            median(logic,ROUNDS),median(submit,ROUNDS),median(finish,ROUNDS));
     if(timed) printf("%.4f",median(dispatch,timed)); else fputs("NA",stdout);
-    printf("\t%u\t%u\n",timed,worst);
+    printf("\t%u\t%u\t%u\t%u\t%.2f\t%.6f\n",timed,worst,budget->on_time,budget->frames,
+           100.0*budget->on_time/budget->frames,budget->worst_ms);
     return frame_median;
 }
 
@@ -139,6 +146,7 @@ static void benchmark(RenderCpu *cpu,RenderGpu *gpu,unsigned w,unsigned h,unsign
     }
     Timing samples[MODES][ROUNDS]={0};
     unsigned worst[MODES]={0};
+    FrameBudget budget[MODES]={0};
     for(int r=-1;r<ROUNDS;++r) {
         for(int p=0;p<MODES;++p) {
             int mode=(p+r+1)%MODES;
@@ -147,6 +155,11 @@ static void benchmark(RenderCpu *cpu,RenderGpu *gpu,unsigned w,unsigned h,unsign
             int dispatch_available=1;
             for(int f=0;f<FRAMES;++f) {
                 Timing t=frame(mode,cpu,gpu,&s,&phase);
+                if(r>=0) {
+                    ++budget[mode].frames;
+                    budget[mode].on_time+=(t.total<=frame_budget_ms);
+                    if(t.total>budget[mode].worst_ms) budget[mode].worst_ms=t.total;
+                }
                 if(phase!=s.phase[f+1]) fail("control paths diverged");
                 unsigned delta=compare(s.reference+(size_t)f*s.words,s.out,s.words);
                 if(delta>worst[mode]) worst[mode]=delta;
@@ -163,7 +176,7 @@ static void benchmark(RenderCpu *cpu,RenderGpu *gpu,unsigned w,unsigned h,unsign
     }
     double base=0.;
     for(int mode=0;mode<MODES;++mode) {
-        double med=report(&s,mode,samples[mode],worst[mode],base);
+        double med=report(&s,mode,samples[mode],worst[mode],base,&budget[mode]);
         if(mode==CPU_ONLY) base=med;
     }
     free(s.reference);free(s.out);
@@ -189,12 +202,14 @@ int main(int argc,char **argv) {
     RenderCpu *cpu=render_cpu_open(workers);
     RenderGpu *gpu=render_gpu_open();
     if(!cpu||!gpu) fail("could not initialize requested renderer");
-    printf("# qft-hip-v1; adapter=%s; gcc=%s; cpu_workers=%u; probes=%d; "
-           "rounds=%d; frames_per_round=%d; compile_ms=%.3f; module_load_ms=%.3f\n",
+    printf("# qft-hip-v2; adapter=%s; gcc=%s; cpu_workers=%u; probes=%d; "
+           "rounds=%d; frames_per_round=%d; target_fps=%d; frame_budget_ms=%.2f; "
+           "compile_ms=%.3f; module_load_ms=%.3f\n",
            render_gpu_name(gpu),__VERSION__,workers,PROBES,
-           ROUNDS,FRAMES,render_gpu_compile_ms(gpu),render_gpu_module_load_ms(gpu));
+           ROUNDS,FRAMES,TARGET_FPS,frame_budget_ms,render_gpu_compile_ms(gpu),render_gpu_module_load_ms(gpu));
     puts("seed_grid\tdepth\tmode\tmedian_ms_frame\tmin_ms_frame\tmax_ms_frame\tequivalent_fps\t"
-         "speedup_vs_cpu\tcpu_logic_ms\tsubmit_ms\tfinish_read_ms\tdispatch_ms\tdispatch_rounds\tmax_channel_error");
+         "speedup_vs_cpu\tcpu_logic_ms\tsubmit_ms\tfinish_read_ms\tdispatch_ms\tdispatch_rounds\tmax_channel_error\t"
+         "on_time_frames\tmeasured_frames\ton_time_pct\tworst_frame_ms");
     benchmark(cpu,gpu,129,97,3);
     benchmark(cpu,gpu,512,512,3);
     benchmark(cpu,gpu,512,512,16);

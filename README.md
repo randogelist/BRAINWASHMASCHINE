@@ -5,11 +5,13 @@ The native C migration starts with the frozen QFT kick. The headless executable 
 | Directory | Owns | Build status |
 |---|---|---|
 | `logic/` | Projective kick, radial drift, analytic phase derivative, input validation and numerical tests | Active |
-| `sliders/` | Control ranges, labels and mappings from one slider position to parameter values | Off |
+| `sliders/` | Logarithmic octave selection, linear fine control and parameter bindings | Headless tests only |
 | `visual/` | Offscreen drift and derivative colours, CPU and AMD HIP render benchmark | Explicit benchmark only |
 | `audio/` | Windowing samples and calculating their spectrum | Off |
 
 ## Logic boundary
+
+The planned controls use one normalized coordinate per parameter. Dyadic mode explores orders of magnitude and Linear uses the selected octave as its range. Resolution, sampling and arithmetic precision are fixed. The performance target is 400 FPS, or 2.50 ms per synchronized frame. [Slider design](sliders/DESIGN.md)
 
 A call to `qft_critical_evaluate` takes the complex seed as two doubles, the number of kicks, the common phase in radians, and the linear and quadratic kick gains. It returns the signed drift, its phase derivative at fixed seed, and a validity flag. A pole can be represented in the reciprocal chart. A vanishing homogeneous pair has no projective direction and yields an invalid result.
 

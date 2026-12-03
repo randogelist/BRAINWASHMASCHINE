@@ -9,6 +9,7 @@ if not exist build mkdir build
 if not exist build exit /b 1
 set "qft_flags=-std=c17 -O2 -Wall -Wextra -Wpedantic -Werror"
 if /i "%~1"=="render-bench" goto render_benchmark
+if /i "%~1"=="slider-test" goto slider_test
 if /i "%~1"=="bench" goto benchmark
 if /i "%~1"=="test" goto test
 "%qft_cc%" %qft_flags% logic\main.c logic\qft_critical_dual.c logic\qft_batch.c -o build\qft_logic.exe
@@ -51,3 +52,8 @@ exit /b %errorlevel%
 :missing_hip
 echo The render benchmark requires the AMD Windows HIP 7 runtime and COMGR 3 compiler DLLs. 1>&2
 exit /b 1
+:slider_test
+"%qft_cc%" %qft_flags% sliders\test_regime.c sliders\qft_regime.c -o build\qft_slider_test.exe
+if errorlevel 1 exit /b 1
+build\qft_slider_test.exe
+exit /b %errorlevel%
