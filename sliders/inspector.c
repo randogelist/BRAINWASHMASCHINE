@@ -208,7 +208,7 @@ int WINAPI wWinMain(HINSTANCE inst,HINSTANCE prev,PWSTR cmd,int show) {
     if(!RegisterClassW(&cls)) return 1;
     RECT work;SystemParametersInfoW(SPI_GETWORKAREA,0,&work,0);dpi=GetDpiForSystem();
     int width=min(dip(720),work.right-work.left),height=min(dip(360),work.bottom-work.top);
-    HWND w=CreateWindowExW(0,class_name,L"QFT slider inspector",WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,
+    HWND w=CreateWindowExW(WS_EX_DLGMODALFRAME,class_name,L"QFT slider inspector",WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,
         work.left+((work.right-work.left)-width)/2,work.top+((work.bottom-work.top)-height)/2,
         width,height,NULL,NULL,inst,NULL);
     if(!w) return 1;
