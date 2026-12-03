@@ -24,6 +24,7 @@ static uint32_t pixels[SIDE*SIDE];
 static const char *names[FIELD_KNOBS]={"depth","phase","dual_gain","linear_gain","quadratic_gain","hue","exposure"};
 static const char *views[VIEWS]={"drift","phase_response","contours"};
 static const char *forced_views[VIEWS]={"forcing_demand","forcing_phase_response","forcing_contours"};
+static const char *halley_views[VIEWS]={"root_basins","halley_correction","capture_time"};
 static double ms_per_tick;
 static uint32_t rng=0x5ca1ab1eu;
 
@@ -75,7 +76,7 @@ static int make_cases(QftVisualSettings base) {
     return n;
 }
 
-static int make_loop_cases(Case *out,QftVisualSettings base,int forced) {
+static int make_loop_cases(Case *out,QftVisualSettings base,unsigned comparison_model) {
     /* Identity and the four cardinal samples of a radius-1/2 circle about 1+0i. */
     const double offsets[][2]={{0,0},{.5,0},{0,.5},{-.5,0},{0,-.5}};
     int n=0;
@@ -86,9 +87,9 @@ static int make_loop_cases(Case *out,QftVisualSettings base,int forced) {
         c->baseline=c->settings;
         c->settings.time_re_offset=offsets[i][0];
         c->settings.time_im_offset=offsets[i][1];
-        if (forced) {
+        if (comparison_model) {
             c->baseline=c->settings;
-            c->settings.base_fractal=QFT_BASE_FORCED_ADMISSION;
+            c->settings.base_fractal=comparison_model;
         }
         c->loop_radius=i?.5:0;
         c->loop_turn=i?(i-1)*.25:0;
@@ -173,6 +174,7 @@ static void report(const Case *c,int loop) {
     Stats diff=describe(c,TOTAL,PAIRED,0,RAW);
     const char *view=c->settings.base_fractal==QFT_BASE_FORCED_ADMISSION?
                      forced_views[c->settings.view]:views[c->settings.view];
+    if (c->settings.base_fractal==QFT_BASE_HALLEY) view=halley_views[c->settings.view];
     if(loop) printf("%s\t%.2f\t%.2f\t%.2f\t%.2f",view,c->loop_radius,c->loop_turn,
                     1+c->settings.time_re_offset,c->settings.time_im_offset);
     else printf("%s\t%s\t%.17g\t%d\t%.17g\t%.17g",views[c->settings.view],names[c->knob],
@@ -196,14 +198,19 @@ static void report(const Case *c,int loop) {
 
 int main(int argc,char **argv) {
     int loop=argc==2 && !strcmp(argv[1],"--loop");
-    int forced=argc==2 && !strcmp(argv[1],"--forced");
-    if(argc!=1 && !loop && !forced) {fputs("Usage: qft_control_bench [--loop | --forced]\n",stderr);return 2;}
+    unsigned comparison_model=0;
+    if (argc==2 && !strcmp(argv[1],"--forced")) comparison_model=QFT_BASE_FORCED_ADMISSION;
+    if (argc==2 && !strcmp(argv[1],"--halley")) comparison_model=QFT_BASE_HALLEY;
+    if(argc!=1 && !loop && !comparison_model) {
+        fputs("Usage: qft_control_bench [--loop | --halley | --forced]\n",stderr);return 2;
+    }
     QftVisualSettings base={.base_fractal=QFT_BASE_CRITICAL_DUAL};
     for (int k=0;k<FIELD_KNOBS;++k) set_control(&base,k,knobs[k].value);
-    int n=(loop || forced)?make_loop_cases(cases,base,forced):make_cases(base);
-    if (forced) {
+    int sweep_time=loop || comparison_model;
+    int n=sweep_time?make_loop_cases(cases,base,comparison_model):make_cases(base);
+    if (comparison_model) {
         base.depth=QFT_CRITICAL_MAX_DEPTH;
-        n+=make_loop_cases(cases+n,base,1);
+        n+=make_loop_cases(cases+n,base,comparison_model);
     }
     unsigned order[MAX_CASES];
     for (int i=0;i<n;++i) order[i]=(unsigned)i;
@@ -214,7 +221,7 @@ int main(int argc,char **argv) {
     if (!gpu || !render_gpu_resize(gpu,SIDE,SIDE)) fail("GPU initialization failed");
     /* Exercise every setting before collecting samples, including event creation. */
     for (int i=0;i<n;++i) {
-        if (forced) (void)measure(gpu,&cases[i].baseline,i%2);
+        if (comparison_model) (void)measure(gpu,&cases[i].baseline,i%2);
         (void)measure(gpu,&cases[i].settings,i%2);
     }
     for (int r=0;r<ROUNDS;++r) {
@@ -238,16 +245,17 @@ int main(int argc,char **argv) {
            render_gpu_name(gpu),cpu?cpu:"unknown",(unsigned long)GetActiveProcessorCount(ALL_PROCESSOR_GROUPS),
            __VERSION__,(long long)hz.QuadPart);
     printf("#grid\t%dx%d\n#deadline_ms\t2.5\n#encoder_ticks\t%d\n#shuffle_seed\t0x5ca1ab1e\n",SIDE,SIDE,INSPECTOR_TICKS);
-    if(forced) puts("#baseline\ttest base 2 forced admission versus base 1 critical dual; each pair shares depth, time, field settings and view index");
+    if(comparison_model) printf("#baseline\t%s versus critical dual at the same depth, time, controls and view index\n",
+                                comparison_model==QFT_BASE_HALLEY?"cubic Halley":"archived forced admission");
     else if(loop) puts("#baseline\tfrozen time 1+0i, seven field defaults, paired within the same view");
     else puts("#baseline\tseven field defaults at time 1+0i, paired within the same view");
-    if(loop || forced) puts("#time_samples\tstatic identity and radius 0.5 at quarter turns; timings measure one frozen sample. Frequency controls traversal, in cycles per second.");
+    if(sweep_time) puts("#time_samples\tstatic unit duration and radius 0.5 at quarter turns; timings measure one frozen sample. Frequency controls traversal, in cycles per second.");
     puts("#samples\t48 plain and 24 instrumented paired rounds per case, interleaved 2:1, balanced AB/BA");
     puts("#times\tms; end-to-end includes synchronous GPU readback and host copy, excludes paint and UI input");
     puts("#profile\tseparate rounds; host submit, wait and memcpy are disjoint, HIP dispatch and stream readback spans overlap host time");
     puts("#device_validity\tnegative, nonfinite or unavailable event spans are omitted per metric; paired stage differences require both spans; empty numeric cells mean no valid samples");
     puts("#paired\ttest minus adjacent baseline; plain CI is the pointwise binomial 95% interval for the median paired difference; no multiple-comparison adjustment");
-    fputs((loop || forced)?"view\tradius\tturn\ttau_re\ttau_im":"view\tcontrol\ttarget\tencoder_tick\tparameter_u\tphysical",stdout);
+    fputs(sweep_time?"view\tradius\tturn\ttau_re\ttau_im":"view\tcontrol\ttarget\tencoder_tick\tparameter_u\tphysical",stdout);
     printf("\tdepth\tplain_pairs\tmedian_ms\tp95_ms\tmisses\tbase_median_ms\tbase_p95_ms\tbase_misses\tpaired_median_ms\tpaired_ci95_lo_ms\tpaired_ci95_hi_ms\tprofile_pairs");
     const char *stage[METRICS]={"profile_frame","host_submit","host_wait","host_memcpy","hip_dispatch","hip_readback_span"};
     for (int i=0;i<METRICS;++i) {
@@ -256,7 +264,7 @@ int main(int argc,char **argv) {
             printf("\t%s_valid\t%s_base_valid\t%s_paired_valid",stage[i],stage[i],stage[i]);
     }
     putchar('\n');
-    for (int i=0;i<n;++i) report(&cases[i],loop || forced);
+    for (int i=0;i<n;++i) report(&cases[i],sweep_time);
     render_gpu_close(gpu);
     return 0;
 }

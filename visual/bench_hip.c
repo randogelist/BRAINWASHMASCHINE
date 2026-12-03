@@ -9,6 +9,7 @@
 #include "bench_hip.h"
 #include "bench_hip_compile.h"
 #include "../logic/qft_critical_dual.h"
+#include "../logic/qft_halley.h"
 
 /* Windows x64 projection of the public, versioned hipDeviceProp_tR0600
    record (ROCm HIP/include/hip/hip_runtime_api.h). Only fields used below
@@ -53,7 +54,7 @@ __declspec(dllimport) int hipExtModuleLaunchKernel(void *,unsigned,unsigned,unsi
 __declspec(dllimport) int hipMemcpyDtoHAsync(void *,void *,size_t,void *);
 
 struct RenderGpu {
-    void *stream,*start,*finish,*module,*kernel,*live_kernel,*time_kernel,*forced_kernel;
+    void *stream,*start,*finish,*module,*kernel,*live_kernel,*time_kernel,*forced_kernel,*halley_kernel;
     void *pixels,*staging,*copy_start,*copy_finish;
     int copy_events_tried,copy_recorded;
     unsigned width,height;
@@ -142,7 +143,8 @@ static int prepare_kernel(RenderGpu *g,const char *arch) {
            ok(hipModuleGetFunction(&g->kernel,g->module,"qft_render_band"),"hipModuleGetFunction(band)") &&
            ok(hipModuleGetFunction(&g->live_kernel,g->module,"qft_render_live"),"hipModuleGetFunction(live)") &&
            ok(hipModuleGetFunction(&g->time_kernel,g->module,"qft_render_time"),"hipModuleGetFunction(time)") &&
-           ok(hipModuleGetFunction(&g->forced_kernel,g->module,"qft_render_forced"),"hipModuleGetFunction(forced)");
+           ok(hipModuleGetFunction(&g->forced_kernel,g->module,"qft_render_forced"),"hipModuleGetFunction(forced)") &&
+           ok(hipModuleGetFunction(&g->halley_kernel,g->module,"qft_render_halley"),"hipModuleGetFunction(halley)");
 }
 
 RenderGpu *render_gpu_open(void) {
@@ -249,6 +251,9 @@ int render_gpu_live_timed(RenderGpu *g,unsigned w,unsigned h,const QftVisualSett
     case QFT_BASE_FORCED_ADMISSION:
         kernel=g->forced_kernel;
         break;
+    case QFT_BASE_HALLEY:
+        kernel=g->halley_kernel;
+        break;
     default:
         return 0;
     }
@@ -263,6 +268,11 @@ int render_gpu_live_timed(RenderGpu *g,unsigned w,unsigned h,const QftVisualSett
     /* The original kernel consumes only the prefix through g->pixels. */
     void *params[]={&w,&h,&s.depth,&cos_phase,&sin_phase,&s.linear_gain,&s.quadratic_gain,
                     &dual_gain,&hue_cos,&hue_sin,&exposure,&s.view,&g->pixels,&tau_re,&s.time_im_offset};
+    QftHalleyMap map;
+    void *halley_params[]={&w,&h,&s.depth,&cos_phase,&sin_phase,&map,
+                           &dual_gain,&hue_cos,&hue_sin,&exposure,&s.view,&g->pixels};
+    if (s.base_fractal==QFT_BASE_HALLEY)
+        map=qft_halley_map(s.linear_gain,s.quadratic_gain,tau_re,s.time_im_offset);
     LARGE_INTEGER before,submitted;
     if (timing) {
         if (!g->copy_events_tried) {
@@ -271,7 +281,8 @@ int render_gpu_live_timed(RenderGpu *g,unsigned w,unsigned h,const QftVisualSett
         }
         QueryPerformanceCounter(&before);
     }
-    if (!submit(g,kernel,w,h,(size_t)w*h*sizeof *rgb,params,timing!=NULL)) return 0;
+    void **arguments=s.base_fractal==QFT_BASE_HALLEY ? halley_params : params;
+    if (!submit(g,kernel,w,h,(size_t)w*h*sizeof *rgb,arguments,timing!=NULL)) return 0;
     if (timing) {
         QueryPerformanceCounter(&submitted);
         timing->submit_ms=(submitted.QuadPart-before.QuadPart)*g->ms_per_tick;

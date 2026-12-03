@@ -4,9 +4,9 @@ The native C migration starts with the frozen QFT kick. The default executable e
 
 | Directory | Owns | Build status |
 |---|---|---|
-| `logic/` | Projective kick, radial drift, analytic phase derivative, input validation and numerical tests | Active |
+| `logic/` | Projective kick, radial drift, analytic phase derivative, cubic Halley iteration and numerical tests | Active |
 | `sliders/` | Logarithmic octave selection, linear fine control and parameter bindings | Standalone Windows inspector and headless tests |
-| `visual/` | Drift, phase response and contours computed from the QFT orbit | Optional Windows explorer and CPU / AMD HIP benchmark |
+| `visual/` | QFT orbit views, cubic root basins, correction size and capture time | Optional Windows explorer and CPU / AMD HIP benchmark |
 | `audio/` | Windowing samples and calculating their spectrum | Off |
 
 ## Logic boundary
@@ -41,13 +41,13 @@ Click the rail to jump to a position. Dragging a thumb moves it one pixel per ho
 
 Open `run_explorer.cmd` to see the image beside the sliders. The first run builds the native application. To rebuild after source changes, run `build.cmd explorer`. The explorer uses the installed AMD HIP 7 runtime and COMGR compiler.
 
-The round numbered buttons above the sliders select the base fractal. Click **1** for the original QFT critical-dual kick or **2** for the forced-admission candidate. You can also Tab to either button and press Space. Switching bases preserves the view, slider positions and loop phase.
+The round numbered buttons above the sliders select the base fractal. Click **1** for the QFT critical-dual kick or **2** for the cubic Halley basins. You can also Tab to either button and press Space. Switching bases preserves the view index, slider positions and loop phase.
 
 Click the image to cycle through three views of the selected base. For **1**, **Contours** traces levels of radial drift and emphasizes its zero crossing. **Drift** shows the sign and magnitude of the radial change. **Phase response** shows how that drift changes with output phase for a fixed seed.
 
-For **2**, the kick damps its two components unequally whenever its proposed radius exceeds 15/16. **Forcing contours** highlights where damping starts. **Forcing demand** shows signed excess above the threshold, with warm colours for intervention and cool colours for spare room at neutral hue. **Forcing phase response** shows how sensitive that excess is to the common phase. The window title follows the selected view. [Forcing rule and worked example](logic/QFT_CRITICAL_DUAL_RESPONSE.md#candidate-2--forced-admission)
+For **2**, each pixel follows repeated Halley corrections for a cubic polynomial. **Root basins** colors the first root reached within a radius of 1/16. At neutral hue the three colors are coral, teal and violet. Gray seeds have yet to reach a root at the selected depth. **Halley correction** shows the size of the last applied step. **Capture time** shows how many steps each captured seed needed, from light for early capture to blue for late capture. [Cubic and capture rule](logic/QFT_CRITICAL_DUAL_RESPONSE.md#candidate-2--cubic-halley-basins)
 
-The upper seven rows control kick depth, output phase, linear kick gain, quadratic kick gain, dual colour gain, hue and exposure. Changes render on a worker thread. Every image uses the same 512 × 512 cell centres over the seed square from −3 to +3 on each axis. Resizing the window scales the completed image.
+The upper seven rows control depth, phase, linear gain, quadratic gain, colour gain, hue and exposure. In **2**, phase rotates the seed plane, linear gain shifts the first root horizontally, quadratic gain changes the separation of the other two, and colour gain adjusts the shading. Complex time moves the first root along the loop. Changes render on a worker thread. Every image uses the same 512 × 512 cell centres over the seed square from −3 to +3 on each axis. Resizing the window scales the completed image.
 
 The lower three rows control **frequency**, **radius** and **angle** in that order. Open `run_explorer.cmd --loop` for an eight-second traversal of a radius-0.5 circle centred at complex time 1. The ordinary launcher starts with zero radius. Positive frequency runs counterclockwise, negative frequency reverses the traversal, and angle changes the starting point. Press **Space** with a rail or the picture focused to pause or resume. Press **Home** with the picture focused to return to the selected starting angle. The static or paused explorer renders on edit. [Complex-time operator plan](logic/COMPLEX_TIME_LOOPS.md)
 
@@ -67,9 +67,11 @@ build.cmd trace-report
 build.cmd control-bench > build\control-sweep.tsv
 ```
 
-Run `build.cmd control-bench --forced` to compare bases **2** and **1** at the same slider settings, time and view. It samples the unit kick and four points on the time loop at depths 3 and 16, reporting frame times, deadline misses and GPU dispatch and readback timings.
+Run `build.cmd control-bench --halley` to compare bases **2** and **1** at the same slider settings, time and view index. It samples unit duration and four points on the time loop at depths 3 and 16, reporting frame times, deadline misses and GPU dispatch and readback timings.
 
-On the RX 9070 XT, base 2 completed all 720 depth-3 samples within 2.50 ms at 512 × 512. Across the 15 settings, median render and readback took 0.91–0.99 ms. At depth 16 those medians rose to 3.14–3.50 ms and all 720 samples missed the deadline. The GPU kernel alone took 2.81–3.15 ms across the depth-16 medians. [Paired reference measurements](visual/benchmarks/rx9070xt-forced-admission.tsv)
+On the RX 9070 XT, the Halley renderer met the 2.50 ms budget in all 1,440 uninstrumented 512 × 512 samples. Median render and readback across the 15 settings ranged from 0.68 to 0.70 ms at depth 3 and from 0.78 to 0.80 ms at depth 16. Pixels stop iterating at first capture. [Halley reference measurements](visual/benchmarks/rx9070xt-cubic-halley.tsv)
+
+The earlier radial-feedback experiment remains available for comparison with `build.cmd control-bench --forced`. [Radial-feedback reference measurements](visual/benchmarks/rx9070xt-forced-admission.tsv)
 
 The sweep changes one slider at a time through the same encoder as the UI. It alternates each setting with the catalogue defaults in the same view. All 90 cases use 512 × 512 seeds. Each case has 48 warmed pairs for the full render time and 24 further pairs for the individual stages. Submission, waiting and the final host memory copy occupy successive CPU intervals. GPU dispatch and readback occur during that host work. The timing target is 2.50 ms.
 

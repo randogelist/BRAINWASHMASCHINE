@@ -118,7 +118,29 @@ The doubling counts inverse images under a fixed map. It does not count forward 
 
 At depth zero the evaluator returns the initial drift. Unit linear and quadratic gains select the benchmark. Adjusting either gain changes the numerator and recomputes drift and its derivative for the resulting homogeneous lift. The output phase rotates the whole quotient after each kick. Adaptive phase feedback and tilt remain analytic proposals. [C implementation](qft_critical_dual.c)
 
-## Candidate 2 · forced admission
+## Candidate 2 · cubic Halley basins
+
+For a pixel at $z$, start at $w_0=e^{-i\theta}z$. The controls specify a monic cubic $P(w)=(w-r_0)(w-r_1)(w-r_2)$ with roots
+
+$$
+r_0=\frac{1+L}{2}+\frac{\tau-1}{4},\qquad
+r_1=-\frac12+i\frac{1+B}{2},\qquad
+r_2=-\frac12-i\frac{1+B}{2}.
+$$
+
+Here $L$ and $B$ are the two gain sliders and $\tau$ is the current complex-time sample. The moving root follows a circle one quarter the radius of the time loop. With the UI ranges the horizontal separation from the other two roots is at least $3/4$, and those two are at least one unit apart. Their admission disks of radius $1/16$ are therefore disjoint.
+
+The corrective force is the Halley displacement. Each step samples the cubic and its first two derivatives at the current point.
+
+$$
+\Delta(w)=\frac{P(w)P'(w)}{P'(w)^2-P(w)P''(w)/2},\qquad w_{n+1}=w_n-\Delta(w_n).
+$$
+
+For example, at unit gains, unit time and zero phase, $P(w)=w^3+w/4-5/4$. The seed $w=0$ takes a first step to $5$. The force can take a seed far from its starting neighborhood before it approaches a root.
+
+A pixel receives a root label the first time $|w_n-r_j|^2<1/256$, including the starting point. The depth slider limits the number of corrections. Uncaptured seeds keep a separate shade, so a low depth shows the evidence available at that depth. Capture time counts applied corrections, and the correction view measures the last applied $|\Delta|^2$. A pole without a finite next iterate is shown in black. Both host and device use binary64 for the orbit. [Shared evaluator](qft_halley.h)
+
+## Earlier experiment · forced admission
 
 The strict model admission test is $R<1$, where $R=\|h\|^2$ is the sphere radius of the raw homogeneous kick $h=(a,b)$ from a unit input pair. Choose the fixed dyadic threshold $T=15/16$ to leave a reserve of $1/16$. The actuator damps the numerator more strongly than the denominator whenever the proposed radius exceeds this threshold.
 

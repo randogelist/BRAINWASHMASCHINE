@@ -7,12 +7,12 @@
 #include <string.h>
 #include "bench_hip.h"
 
-enum { EVENT, ACTION, REQUEST, SOURCE, GESTURE, VIEW, WARMUP, BEFORE, AFTER, BASE,
+enum { EVENT, ACTION, REQUEST, SOURCE, GESTURE, VIEW, WARMUP, BEFORE, AFTER, BASE, OPERATOR,
        CLOCK_TICKS, CLOCK_FRAMES, CLOCK_MISSES, CLOCK_PAINTS, CLOCK_SKIPPED,
        HANDLER, QUEUE, WORKER_QUEUE, INIT, GPU, SUBMIT, WAIT, COPY, DISPATCH, READBACK,
        READY_TO_PAINT, GDI, INPUT_TO_PAINT, COLUMNS };
 static const char *const names[COLUMNS]={
-    "event","action","request","source","gesture","view","warmup","before_physical","after_physical","base_fractal",
+    "event","action","request","source","gesture","view","warmup","before_physical","after_physical","base_fractal","base_operator",
     "clock_ticks","clock_frames","clock_deadline_misses","clock_painted_frames","clock_frames_skipped",
     "handler_ms","queue_ms","worker_queue_ms","init_ms","gpu_ms","submit_ms","wait_ms","host_copy_ms",
     "dispatch_ms","readback_span_ms","ready_to_paint_ms","gdi_ms","input_to_paint_ms"
@@ -106,6 +106,8 @@ static int parse_row(Session *s,const char **f) {
        !uint_field(f[ACTION],&action) || !action || !uint_field(f[REQUEST],&request) ||
        !uint_field(f[VIEW],&view) || view>2 || !*f[SOURCE] || !*f[GESTURE] ||
        strlen(f[SOURCE])>=LABEL_SIZE || strlen(f[GESTURE])>=LABEL_SIZE) return 0;
+    /* Before operator names were recorded, slot 2 held the radial feedback experiment. */
+    if(base==QFT_BASE_HALLEY && !*f[OPERATOR]) base=QFT_BASE_FORCED_ADMISSION;
     Input *in;
     const char *event=f[EVENT];
     unsigned flag=0;
@@ -229,10 +231,12 @@ static void member(Session *s,const char *scope,const char *source,const char *g
 static void group_inputs(Session *s) {
     static const char *const view_names[]={"drift","phase_response","contours"};
     static const char *const forced_views[]={"forcing_demand","forcing_phase_response","forcing_contours"};
+    static const char *const halley_views[]={"root_basins","halley_correction","capture_time"};
     for(size_t i=0;i<s->count;++i) {
         Input *in=&s->inputs[i];
         Origin *o=&s->origins[in->origin];
         const char *view=in->base==QFT_BASE_FORCED_ADMISSION ? forced_views[in->view] : view_names[in->view];
+        if (in->base==QFT_BASE_HALLEY) view=halley_views[in->view];
         if(!strcmp(o->source,"clock")) {
             member(s,"clock_sample","clock",o->gesture,"all",i,1);
             member(s,"clock_sample","clock",o->gesture,view,i,1);

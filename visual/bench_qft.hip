@@ -1,5 +1,6 @@
 // AMD HIP code object for one offscreen band. Host and device share the FP64 orbit.
 #include "qft_orbit_internal.h"
+#include "qft_halley.h"
 
 static __attribute__((device)) inline float decay(float x) {
     // exp(-x) from the GPU's native base-2 instruction; only the palette uses FP32.
@@ -55,6 +56,14 @@ static __attribute__((device)) inline Ink mix_ink(Ink a,Ink b,float t) {
     return (Ink){a.r+t*(b.r-a.r),a.g+t*(b.g-a.g),a.b+t*(b.b-a.b)};
 }
 
+static __attribute__((device)) inline unsigned display_rgb(Ink color,float hue_cos,float hue_sin,float exposure) {
+    float mean=(color.r+color.g+color.b)/3.f;
+    unsigned red=channel(exposure*(mean+hue_cos*(color.r-mean)+hue_sin*(color.b-color.g)));
+    unsigned green=channel(exposure*(mean+hue_cos*(color.g-mean)+hue_sin*(color.r-color.b)));
+    unsigned blue=channel(exposure*(mean+hue_cos*(color.b-mean)+hue_sin*(color.g-color.r)));
+    return (red<<16)|(green<<8)|blue;
+}
+
 static __attribute__((device)) inline unsigned live_palette(QftCriticalResponse p,float gain,
                                    float hue_cos,float hue_sin,float exposure,unsigned view) {
     float drift=(float)p.drift;
@@ -90,11 +99,7 @@ static __attribute__((device)) inline unsigned live_palette(QftCriticalResponse 
         color=mix_ink(color,light,zero*(.80f+.16f*strength));
     }
     // Rotate RGB around its neutral axis. Exact neutrals survive every hue.
-    float mean=(color.r+color.g+color.b)/3.f;
-    unsigned red=channel(exposure*(mean+hue_cos*(color.r-mean)+hue_sin*(color.b-color.g)));
-    unsigned green=channel(exposure*(mean+hue_cos*(color.g-mean)+hue_sin*(color.r-color.b)));
-    unsigned blue=channel(exposure*(mean+hue_cos*(color.b-mean)+hue_sin*(color.g-color.r)));
-    return (red<<16)|(green<<8)|blue;
+    return display_rgb(color,hue_cos,hue_sin,exposure);
 }
 
 extern "C" __attribute__((global))
@@ -144,4 +149,41 @@ void qft_render_forced(unsigned width,unsigned height,unsigned depth,double cos_
     QftCriticalResponse p=orbit_forced_evaluate(o,(int)depth,(Pair){cos_phase,sin_phase},
                                                 linear,quadratic,(Pair){tau_re,tau_im});
     packed_rgb[y*width+x]=p.valid ? live_palette(p,dual_gain,hue_cos,hue_sin,exposure,view) : 0u;
+}
+
+static __attribute__((device)) inline Ink halley_palette(QftHalleySample s,float gain,unsigned view) {
+    Ink dark={.032f,.045f,.070f}, ivory={.97f,.92f,.77f};
+    if (!s.valid) return (Ink){0.f,0.f,0.f};
+    float steps=(float)s.steps;
+    if (view==1) {
+        // A bounded display of the last applied |delta|^2, including very large steps near a pole.
+        float amount=1.f-1.f/(1.f+(1.f+gain)*(float)s.correction2);
+        Ink blue={.20f,.38f,.76f}, amber={.99f,.63f,.24f};
+        return amount<.5f ? mix_ink(dark,blue,2.f*amount) : mix_ink(blue,amber,2.f*amount-1.f);
+    }
+    if (!s.admitted) {
+        float proximity=1.f/(1.f+(4.f+gain)*(float)s.distance2);
+        return mix_ink(dark,(Ink){.16f,.18f,.21f},proximity);
+    }
+    if (view==2) {
+        // Absolute first capture step, comparable when the depth limit changes.
+        float late=steps/(steps+2.f+gain*.25f);
+        return mix_ink(ivory,(Ink){.12f,.18f,.58f},late);
+    }
+    Ink root=s.root==0 ? (Ink){.98f,.39f,.21f} :
+             s.root==1 ? (Ink){.10f,.77f,.70f} : (Ink){.64f,.48f,.94f};
+    float shade=.48f+.52f/(1.f+steps*(.20f+.06f*gain));
+    return mix_ink(dark,root,shade);
+}
+
+extern "C" __attribute__((global))
+void qft_render_halley(unsigned width,unsigned height,unsigned depth,double cos_phase,double sin_phase,
+                       QftHalleyMap map,float gain,float hue_cos,float hue_sin,float exposure,
+                       unsigned view,unsigned *packed_rgb) {
+    unsigned x=8*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
+    unsigned y=8*__builtin_amdgcn_workgroup_id_y()+__builtin_amdgcn_workitem_id_y();
+    if (x>=width || y>=height) return;
+    QftHalleySample s=qft_halley_evaluate(&map,6.*((x+.5)/width-.5),6.*((y+.5)/height-.5),
+                                          (int)depth,cos_phase,sin_phase);
+    packed_rgb[y*width+x]=display_rgb(halley_palette(s,gain,view),hue_cos,hue_sin,exposure);
 }

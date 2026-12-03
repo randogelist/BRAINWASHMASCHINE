@@ -13,15 +13,15 @@ static const wchar_t preview_class[] = L"QftLivePreview";
 static const wchar_t *const titles[] = {
     L"QFT explorer \u00b7 Drift", L"QFT explorer \u00b7 Phase response", L"QFT explorer \u00b7 Contours"
 };
-static const wchar_t *const forced_titles[] = {
-    L"QFT explorer \u00b7 Forcing demand", L"QFT explorer \u00b7 Forcing phase response",
-    L"QFT explorer \u00b7 Forcing contours"
+static const wchar_t *const halley_titles[] = {
+    L"QFT explorer \u00b7 Root basins", L"QFT explorer \u00b7 Halley correction",
+    L"QFT explorer \u00b7 Capture time"
 };
 static const wchar_t *view_title(unsigned base,unsigned view) {
-    return base==QFT_BASE_FORCED_ADMISSION ? forced_titles[view] : titles[view];
+    return base==QFT_BASE_HALLEY ? halley_titles[view] : titles[view];
 }
 static const COLORREF background = RGB(27,30,35);
-const unsigned qft_preview_base_ids[] = { QFT_BASE_CRITICAL_DUAL, QFT_BASE_FORCED_ADMISSION };
+const unsigned qft_preview_base_ids[] = { QFT_BASE_CRITICAL_DUAL, QFT_BASE_HALLEY };
 const unsigned qft_preview_base_count = sizeof qft_preview_base_ids / sizeof qft_preview_base_ids[0];
 
 typedef struct {

@@ -3,7 +3,11 @@
 #include <stdint.h>
 
 typedef struct RenderGpu RenderGpu;
-enum { QFT_BASE_CRITICAL_DUAL = 1, QFT_BASE_FORCED_ADMISSION = 2 };
+enum {
+    QFT_BASE_CRITICAL_DUAL = 1, QFT_BASE_HALLEY = 2,
+    /* The previous slot-2 operator is still available to the --forced benchmark. */
+    QFT_BASE_FORCED_ADMISSION = 0x10002
+};
 typedef struct {
     unsigned depth;
     double phase,linear_gain,quadratic_gain,dual_gain,hue,exposure;
@@ -31,7 +35,7 @@ int render_gpu_submit(RenderGpu *gpu,unsigned width,unsigned height,
                       double cos_phase,double sin_phase);
 /* Complete one submitted band and copy its interleaved uint32 RGB pairs. */
 int render_gpu_read(RenderGpu *gpu,uint32_t *output);
-/* Complete one top-down 0x00RRGGBB frame. Views: drift, phase response, contours. */
+/* Complete one top-down 0x00RRGGBB frame in the selected model's view (0..2). */
 int render_gpu_live(RenderGpu *gpu,unsigned width,unsigned height,
                     const QftVisualSettings *settings,uint32_t *rgb);
 int render_gpu_live_timed(RenderGpu *gpu,unsigned width,unsigned height,
