@@ -56,7 +56,7 @@ static void write_row(PreviewTrace *t,const Row *row) {
             s->linear_gain,s->quadratic_gain,s->dual_gain,s->hue,s->exposure);
     if (a->warmup>=0) fprintf(f,"%d",a->warmup);
     interval(f,a->entered,a->started,scale);
-    interval(f,a->warmup ? a->started : a->initialized,a->initialized,scale);
+    interval(f,a->started,a->initialized,scale);
     interval(f,a->initialized,a->finished,scale);
     gpu_duration(f,a->has_gpu_timing,a->gpu.submit_ms); gpu_duration(f,a->has_gpu_timing,a->gpu.wait_ms);
     gpu_duration(f,a->has_gpu_timing,a->gpu.host_copy_ms); gpu_duration(f,a->has_gpu_timing,a->gpu.dispatch_ms);
@@ -64,7 +64,7 @@ static void write_row(PreviewTrace *t,const Row *row) {
     interval(f,a->gdi,a->painted,scale); interval(f,a->entered,a->painted,scale);
     fprintf(f,"\t%llu\t%llu\t%llu\t%u\t%u",(unsigned long long)row->metrics.frames,
             (unsigned long long)row->metrics.deadline_misses,(unsigned long long)row->metrics.painted_frames,
-            (unsigned)QFT_PREVIEW_SIZE,(unsigned)QFT_PREVIEW_SIZE);
+            a->width,a->height);
     interval(f,a->entered,a->queued,scale); interval(f,a->queued,a->started,scale);
     interval(f,a->published,a->gdi,scale); interval(f,t->origin,row->stamp,scale);
     fprintf(f,"\t%.17g\t%.17g\t%.17g\t%.17g\t%.17g\t%.17g\t%d\t%llu\t%llu\t%llu\t%llu\t%llu",
@@ -73,7 +73,8 @@ static void write_row(PreviewTrace *t,const Row *row) {
             (unsigned long long)row->metrics.clock_ticks,(unsigned long long)row->metrics.clock_frames_skipped,
             (unsigned long long)row->metrics.clock_painted_frames);
     const char *operator_name=qft_model_info(s->base_fractal)->operator_tag;
-    fprintf(f,"\t%u\t%s\t%u\n",s->base_fractal,operator_name,s->root_sheet_swap);
+    fprintf(f,"\t%u\t%s\t%u\t%d\t%llu\n",s->base_fractal,operator_name,s->root_sheet_swap,
+            a->fullscreen,(unsigned long long)a->viewport_generation);
 }
 
 /* A full batch wakes the writer immediately. A partial batch is flushed after
@@ -127,7 +128,8 @@ PreviewTrace *preview_trace_open(void) {
           "\tdispatch_ms\treadback_span_ms\tgdi_ms\tinput_to_paint_ms\tframes\tdeadline_misses\tpainted_frames"
           "\twidth\theight\thandler_ms\tworker_queue_ms\tready_to_paint_ms\tsession_ms"
           "\tfrequency_hz\tradius\tangle_rad\tloop_turn\ttau_re\ttau_im\ttransport_running"
-          "\tclock_frames\tclock_deadline_misses\tclock_ticks\tclock_frames_skipped\tclock_painted_frames\tbase_fractal\tbase_operator\troot_sheet_swap\n",t->file);
+          "\tclock_frames\tclock_deadline_misses\tclock_ticks\tclock_frames_skipped\tclock_painted_frames\tbase_fractal\tbase_operator\troot_sheet_swap"
+          "\tfullscreen\tviewport_generation\n",t->file);
     fflush(t->file);
     InitializeSRWLock(&t->lock);
     InitializeConditionVariable(&t->work);

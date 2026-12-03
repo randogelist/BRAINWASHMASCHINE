@@ -34,12 +34,15 @@ static int enter_project_directory(void) {
 
 int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show) {
     (void)previous;
-    if(command) {
+    int start_fullscreen=0;
+    while(command && *command) {
         command+=wcsspn(command,L" \t");
-        size_t length=wcslen(command);
-        while(length && (command[length-1]==L' ' || command[length-1]==L'\t')) --length;
-        if(length==wcslen(L"--loop") && wcsncmp(command,L"--loop",length)==0)
-            knobs[TIME_RADIUS].value=.5;
+        size_t token=wcscspn(command,L" \t"),length=token;
+        const wchar_t *arg=command;
+        if(length>=2 && arg[0]==L'"' && arg[length-1]==L'"') {++arg;length-=2;}
+        if(length==6 && !wcsncmp(arg,L"--loop",length)) knobs[TIME_RADIUS].value=.5;
+        if(length==12 && !wcsncmp(arg,L"--fullscreen",length)) start_fullscreen=1;
+        command+=token;
     }
     if(!enter_project_directory()) {
         MessageBoxW(NULL,L"Open the explorer from the project's build folder so it can load the GPU source.",
@@ -51,5 +54,6 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show
         .transport=qft_preview_transport,.visible=qft_preview_visible,
         .base_ids=qft_preview_base_ids,.base_count=qft_preview_base_count,.select_base=qft_preview_select_base
     };
-    return qft_inspector_run(instance,show,L"QFT explorer \u00b7 Contours",&canvas);
+    return qft_inspector_run_ex(instance,show,L"QFT explorer \u00b7 Contours",&canvas,
+                                start_fullscreen,qft_preview_fullscreen);
 }

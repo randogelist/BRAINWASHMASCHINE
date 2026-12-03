@@ -22,5 +22,7 @@ typedef struct {
 } InspectorCanvas;
 
 int qft_inspector_run(HINSTANCE instance,int show,const wchar_t *title,const InspectorCanvas *canvas);
+int qft_inspector_run_ex(HINSTANCE instance,int show,const wchar_t *title,const InspectorCanvas *canvas,
+                         int start_fullscreen,void (*fullscreen_changed)(HWND preview,int enabled));
 
 #endif

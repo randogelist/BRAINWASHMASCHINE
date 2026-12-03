@@ -11,7 +11,7 @@ The native C migration starts with the frozen QFT kick. The default executable e
 
 ## Logic boundary
 
-The controls use one normalized coordinate per parameter. Dyadic mode explores orders of magnitude and Linear uses the selected octave as its range. Resolution, sampling and arithmetic precision are fixed. The performance target is 400 FPS, or 2.50 ms per synchronized frame. [Slider design](sliders/DESIGN.md)
+The controls use one normalized coordinate per parameter. Dyadic mode explores orders of magnitude and Linear uses the selected octave as its range. Display mode determines resolution. Sampling and arithmetic precision are fixed. The performance target is 400 FPS, or 2.50 ms per synchronized frame. [Slider design](sliders/DESIGN.md)
 
 A call to `qft_critical_evaluate` takes the complex seed as two doubles, the number of kicks, the common phase in radians, and the linear and quadratic kick gains. It returns the signed drift, its phase derivative at fixed seed, and a validity flag. A pole can be represented in the reciprocal chart. A vanishing homogeneous pair has no projective direction and yields an invalid result.
 
@@ -41,6 +41,8 @@ Click the rail to jump to a position. Dragging a thumb moves it one pixel per ho
 
 Open `run_explorer.cmd` to see the image beside the sliders. The first run builds the native application. To rebuild after source changes, run `build.cmd explorer`. The explorer uses the installed AMD HIP 7 runtime and COMGR compiler.
 
+Press **F11** for borderless fullscreen on the current monitor, or start with `run_explorer.cmd --fullscreen`. The GPU renders one sample per physical monitor pixel. Move the pointer to the right edge or press **Tab** to reveal the dial and sliders. Move back onto the image or press **Ctrl+Tab** to hide them. Clicking the image cycles views. **Esc** or **F11** restores the window and its previous placement.
+
 The nine round buttons above the sliders select the base fractal. Click a number, or Tab to it and press Space. Switching bases preserves the view index, slider positions and loop phase.
 
 Click the image to cycle through three views of the selected base. For **1**, **Contours** traces levels of radial drift and emphasizes its zero crossing. **Drift** shows the sign and magnitude of the radial change. **Phase response** shows how that drift changes with output phase for a fixed seed.
@@ -60,7 +62,7 @@ For **3**, the same cubic is evaluated at a squared and shifted coordinate. **Si
 
 For **8**, start at depth 1 to see the four branch regions. Raise depth one step at a time to see how repeated doubling folds those regions across the image. For **9**, depth 1 draws three edges from the root. Higher depths reveal the two forward branches available at each subsequent vertex. [Maps, slider bindings and view definitions](logic/CANDIDATES_04_09.md)
 
-The upper seven rows control depth, phase, linear gain, quadratic gain, colour gain, hue and exposure. In **2**, phase rotates the seed plane, linear gain shifts the first root horizontally, quadratic gain changes the separation of the other two, and colour gain adjusts the shading. Complex time moves the first root along the loop. Changes render on a worker thread. Every image uses the same 512 × 512 cell centres over the seed square from −3 to +3 on each axis. Resizing the window scales the completed image.
+The upper seven rows control depth, phase, linear gain, quadratic gain, colour gain, hue and exposure. In **2**, phase rotates the seed plane, linear gain shifts the first root horizontally, quadratic gain changes the separation of the other two, and colour gain adjusts the shading. Complex time moves the first root along the loop. Changes render on a worker thread. The windowed preview uses 512 × 512 cell centres in the square from −3 to +3. Fullscreen keeps the six-unit span on the shorter axis and extends the longer axis at the same pixel pitch. A 1920 × 1080 monitor therefore covers 10⅔ × 6 units. The controls overlay the image, so opening them preserves its framing and resolution.
 
 The lower three rows control **frequency**, **radius** and **angle** in that order. Open `run_explorer.cmd --loop` for an eight-second traversal of a radius-0.5 circle centred at complex time 1. The ordinary launcher starts with zero radius. Positive frequency runs counterclockwise, negative frequency reverses the traversal, and angle changes the starting point. Press **Space** with a rail or the picture focused to pause or resume. Press **Home** with the picture focused to return to the selected starting angle. The static or paused explorer renders on edit. [Complex-time operator plan](logic/COMPLEX_TIME_LOOPS.md)
 
@@ -69,6 +71,8 @@ The lower three rows control **frequency**, **radius** and **angle** in that ord
 The explorer writes one local TSV file per session in `build/`. Each slider input records its row, gesture, editing mode, previous and new normalized values, and previous and new effective operator or palette values. Each row includes the active base-fractal number. The session also records dial presses and view changes. Request IDs link edits to GPU completion and the first GDI paint. A rounded depth adjustment or a mode switch can produce an input without a frame. A drag can replace intermediate requests before the worker picks them up. Set `QFT_PREVIEW_METRICS=0` before launching to disable the trace and the extra GPU timing events.
 
 Run the session report for the most recently updated recording, or pass a specific TSV filename after `trace-report`. It groups timings and misses by control, gesture and view. Input-to-paint starts in the application's edit handler and ends after the first GDI paint and flush. Desktop composition and physical display scanout follow that measurement.
+
+Each trace row records the target width, height and fullscreen state. A change of viewport starts a new generation. The worker retires frames from an older generation before they can be painted at the new size.
 
 ```bat
 build.cmd trace-report
@@ -87,6 +91,8 @@ Run `build.cmd control-bench --sextic` for the same paired measurement of base *
 Run `build.cmd control-bench --candidates` to benchmark bases **4–8** at depths 3 and 16. It tests each view at five frozen complex-time samples, pairing each frame with the same operator and view at neutral time. On the RX 9070 XT, all 7,200 timed candidate frames met the 2.50 ms budget including synchronized readback and host copy. Elliptic doubling had the highest case median, 2.05 ms at depth 16. GPU dispatch took 1.79 ms in the corresponding instrumented run. [Full candidate measurements](visual/benchmarks/rx9070xt-candidates-04-08.tsv)
 
 Run `build.cmd control-bench --cayley` for the same sweep on **9**. Across all three views, case medians ranged from 0.60 to 0.63 ms. All 1,440 timed Cayley frames met the 2.50 ms budget. The highest median occurred in **Inversion circles** at depth 16. [Full Cayley measurements](visual/benchmarks/rx9070xt-cayley.tsv)
+
+Run `build.cmd control-bench --fullscreen` for all nine operators at the current primary display resolution. The sweep measures the first view at depths 3 and 16, pairing complex time 1.5 with time 1. On the 1920 × 1080 RX 9070 XT display, the depth-16 Julia and Cayley medians were 3.15 and 3.12 ms including readback. The triangular gasket met the 2.50 ms budget on all 96 timed frames. The other eight operators missed it on all 768 timed frames at time 1.5. GDI painting and display scanout follow the measured interval. Run `build.cmd viewport-test` to verify that landscape and portrait renders reproduce the central square at exactly the same sampling pitch. [Native fullscreen measurements](visual/benchmarks/rx9070xt-1920x1080.tsv)
 
 On the RX 9070 XT, the Halley renderer met the 2.50 ms budget in all 1,440 uninstrumented 512 × 512 samples. Median render and readback across the 15 settings ranged from 0.68 to 0.70 ms at depth 3 and from 0.78 to 0.80 ms at depth 16. Pixels stop iterating at first capture. [Halley reference measurements](visual/benchmarks/rx9070xt-cubic-halley.tsv)
 

@@ -14,6 +14,7 @@
 
 enum { TRACK, TOGGLE, PARTS };
 enum { ID_BASE=1000, ID_DIAL=3000, DIAL_COLUMNS=3, DIAL_KEY=40, DIAL_PITCH=44 };
+enum { ID_PANEL=2600, FULLSCREEN_COMMAND=0x1f10, HINT_TIMER=73 };
 static const int order[KNOBS]={DEPTH,PHASE,LINEAR_GAIN,QUADRATIC_GAIN,DUAL_GAIN,HUE,EXPOSURE,
                               TIME_FREQUENCY,TIME_RADIUS,TIME_ANGLE};
 static const wchar_t *names[KNOBS]={
@@ -34,6 +35,15 @@ static int dial_count,selected_dial;
 static HFONT dial_font;
 static InspectorRail rails[KNOBS];
 static UINT dpi=96;
+static void (*fullscreen_changed)(HWND,int);
+static struct {
+    int active,open,hint;
+    HWND panel,prior_focus;
+    WINDOWPLACEMENT placement;
+    LONG_PTR style,exstyle;
+    int panel_left;
+    POINT last_pointer;
+} screen;
 static struct {
     HWND track;
     int start_x,last_x,fine;
@@ -234,10 +244,21 @@ static void layout(void) {
     int w=MulDiv(r.right,96,(int)dpi),h=MulDiv(r.bottom,96,(int)dpi);
     int group_gap=canvas?12:0;
     int pad=dial_height();
-    int pitch=min(52,(h-pad-24-group_gap)/rows);
-    int first_center=pad+(h-pad-group_gap-pitch*(rows-1))/2;
+    int header=screen.active?36:0;
+    int pitch=max(1,min(52,(h-header-pad-24-group_gap)/rows));
+    int first_center=header+pad+(h-header-pad-group_gap-pitch*(rows-1))/2;
     int controls_left=0;
-    if(canvas_window) {
+    if(screen.active) {
+        int width=min(w,max(240,min(384,w*2/5)));
+        controls_left=w-width;
+        screen.panel_left=dip(controls_left);
+        if(screen.open)
+            SetWindowPos(screen.panel,HWND_BOTTOM,screen.panel_left,0,r.right-screen.panel_left,r.bottom,SWP_NOACTIVATE);
+        else
+            SetWindowPos(screen.panel,HWND_BOTTOM,r.right-dip(148),dip(14),dip(148),dip(32),SWP_NOACTIVATE);
+        /* Physical pixels cover the monitor, including the area beneath the controls. */
+        SetWindowPos(canvas_window,HWND_BOTTOM,0,0,r.right,r.bottom,SWP_NOACTIVATE);
+    } else if(canvas_window) {
         int side=max(1,min(h-36,w-max(250,w/3)-44));
         place(canvas_window,18,(h-side)/2,side,side);
         controls_left=side+24;
@@ -258,6 +279,133 @@ static void layout(void) {
         place(controls[i][TOGGLE],toggle_x,y-16,48,32);
     }
 }
+static void controls_visible(int visible) {
+    int show=visible?SW_SHOWNA:SW_HIDE;
+    for(int i=0;i<dial_count;++i) ShowWindow(GetDlgItem(main_window,ID_DIAL+i),show);
+    for(int i=0;i<rows;++i) for(int j=0;j<PARTS;++j) ShowWindow(controls[order[i]][j],show);
+}
+static void show_panel(int open,int keyboard) {
+    if(!screen.active) return;
+    if(!open && GetCapture()) return;
+    if(screen.open!=open || screen.hint) {
+        KillTimer(main_window,HINT_TIMER);
+        screen.open=open;screen.hint=0;
+        if(!open && IsChild(main_window,GetFocus()) && GetFocus()!=canvas_window) SetFocus(canvas_window);
+        layout();
+        controls_visible(open);
+        ShowWindow(screen.panel,open?SW_SHOWNA:SW_HIDE);
+        InvalidateRect(screen.panel,NULL,TRUE);
+    }
+    if(open && keyboard)
+        SetFocus(dial_count?GetDlgItem(main_window,ID_DIAL):controls[order[0]][TRACK]);
+}
+static void fit_monitor(HMONITOR monitor) {
+    MONITORINFO info={.cbSize=sizeof(info)};
+    if(GetMonitorInfoW(monitor,&info)) {
+        RECT m=info.rcMonitor;
+        SetWindowPos(main_window,NULL,m.left,m.top,m.right-m.left,m.bottom-m.top,
+                     SWP_NOZORDER|SWP_NOOWNERZORDER|SWP_NOACTIVATE|SWP_FRAMECHANGED);
+    }
+}
+static void set_fullscreen(int enabled) {
+    if(!fullscreen_changed || !canvas_window || screen.active==enabled) return;
+    HWND captor=GetCapture();
+    if(captor && IsChild(main_window,captor)) SendMessageW(captor,WM_CANCELMODE,0,0);
+    if(enabled) {
+        screen.placement.length=sizeof screen.placement;
+        if(!GetWindowPlacement(main_window,&screen.placement)) return;
+        HMONITOR monitor=MonitorFromWindow(main_window,MONITOR_DEFAULTTONEAREST);
+        screen.prior_focus=GetFocus();
+        screen.style=GetWindowLongPtrW(main_window,GWL_STYLE);
+        screen.exstyle=GetWindowLongPtrW(main_window,GWL_EXSTYLE);
+        screen.active=1;screen.open=0;screen.hint=1;
+        SetWindowLongPtrW(main_window,GWL_STYLE,
+            (screen.style & ~(LONG_PTR)(WS_OVERLAPPEDWINDOW|WS_MAXIMIZE|WS_MINIMIZE))|WS_POPUP);
+        SetWindowLongPtrW(main_window,GWL_EXSTYLE,
+            screen.exstyle & ~(LONG_PTR)(WS_EX_DLGMODALFRAME|WS_EX_WINDOWEDGE|WS_EX_CLIENTEDGE|WS_EX_STATICEDGE));
+        SetFocus(canvas_window);
+        controls_visible(0);
+        fit_monitor(monitor);
+        GetCursorPos(&screen.last_pointer);
+        ScreenToClient(main_window,&screen.last_pointer);
+        layout();
+        ShowWindow(screen.panel,SW_SHOWNA);
+        SetTimer(main_window,HINT_TIMER,2400,NULL);
+    } else {
+        KillTimer(main_window,HINT_TIMER);
+        screen.active=screen.open=screen.hint=0;
+        ShowWindow(screen.panel,SW_HIDE);
+        SetWindowLongPtrW(main_window,GWL_STYLE,screen.style);
+        SetWindowLongPtrW(main_window,GWL_EXSTYLE,screen.exstyle);
+        SetWindowPlacement(main_window,&screen.placement);
+        SetWindowPos(main_window,NULL,0,0,0,0,SWP_NOMOVE|SWP_NOSIZE|SWP_NOZORDER|
+                     SWP_NOOWNERZORDER|SWP_NOACTIVATE|SWP_FRAMECHANGED);
+        layout();
+        controls_visible(1);
+        if(IsWindow(screen.prior_focus) && IsChild(main_window,screen.prior_focus))
+            SetFocus(screen.prior_focus);
+        else SetFocus(canvas_window);
+    }
+    fullscreen_changed(canvas_window,enabled);
+}
+static int fullscreen_key(HWND target,WPARAM key,LPARAM flags) {
+    if(!fullscreen_changed) return 0;
+    int repeated=(flags & ((LPARAM)1<<30))!=0;
+    if(key==VK_F11 || (key==VK_ESCAPE && screen.active)) {
+        if(!repeated) set_fullscreen(!screen.active);
+        return 1;
+    }
+    if(key!=VK_TAB || !screen.active) return 0;
+    int toggle=GetKeyState(VK_CONTROL)<0;
+    if(toggle || !screen.open || target==canvas_window) {
+        if(!repeated) show_panel(toggle?!screen.open:1,1);
+        return 1;
+    }
+    HWND first=dial_count?GetDlgItem(main_window,ID_DIAL):controls[order[0]][TRACK];
+    HWND last=controls[order[rows-1]][TOGGLE];
+    if((GetKeyState(VK_SHIFT)<0 && target==first) || (GetKeyState(VK_SHIFT)>=0 && target==last)) {
+        if(!repeated) show_panel(0,0);
+        return 1;
+    }
+    return 0;
+}
+static void fullscreen_pointer(HWND target,WPARAM keys,LPARAM position) {
+    if(!screen.active || GetCapture() || (keys&(MK_LBUTTON|MK_MBUTTON|MK_RBUTTON))) return;
+    POINT point={GET_X_LPARAM(position),GET_Y_LPARAM(position)};
+    MapWindowPoints(target,main_window,&point,1);
+    if(point.x==screen.last_pointer.x && point.y==screen.last_pointer.y) return;
+    screen.last_pointer=point;
+    RECT r;GetClientRect(main_window,&r);
+    if(!screen.open && point.x>=r.right-dip(8)) show_panel(1,0);
+    else if(screen.open && target==canvas_window && point.x<screen.panel_left-dip(4)) show_panel(0,0);
+}
+static LRESULT CALLBACK screen_input(HWND w,UINT msg,WPARAM wp,LPARAM lp,UINT_PTR id,DWORD_PTR data) {
+    (void)data;
+    if(msg==WM_KEYDOWN && fullscreen_key(w,wp,lp)) return 0;
+    if(msg==WM_MOUSEMOVE) fullscreen_pointer(w,wp,lp);
+    if(w==screen.panel) {
+        if(msg==WM_NCHITTEST) return HTCLIENT;
+        if(msg==WM_LBUTTONUP && screen.hint) {show_panel(1,0);return 0;}
+        if(msg==WM_ERASEBKGND) return 1;
+        if(msg==WM_PAINT) {
+            PAINTSTRUCT ps;HDC dc=BeginPaint(w,&ps);
+            RECT r;GetClientRect(w,&r);
+            SetDCBrushColor(dc,QFT_PANEL_COLOR);FillRect(dc,&r,(HBRUSH)GetStockObject(DC_BRUSH));
+            r.bottom=min(r.bottom,dip(32));
+            HGDIOBJ old=SelectObject(dc,dial_font?(HGDIOBJ)dial_font:GetStockObject(DEFAULT_GUI_FONT));
+            SetTextColor(dc,RGB(187,194,204));SetBkMode(dc,TRANSPARENT);
+            DrawTextW(dc,screen.open?L"Ctrl+Tab   Hide controls     Esc   Exit":L"Controls   Tab",-1,&r,
+                      DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_END_ELLIPSIS|DT_NOPREFIX);
+            SelectObject(dc,old);EndPaint(w,&ps);return 0;
+        }
+    }
+    if(msg==WM_NCDESTROY) RemoveWindowSubclass(w,screen_input,id);
+    return DefSubclassProc(w,msg,wp,lp);
+}
+static BOOL CALLBACK add_screen_input(HWND w,LPARAM ok) {
+    if(SetWindowSubclass(w,screen_input,2,0)) return TRUE;
+    *(int *)ok=0;return FALSE;
+}
 static void paint_button(const DRAWITEMSTRUCT *d) {
     int i=((int)d->CtlID-ID_BASE)/10;
     int focus=(d->itemState&ODS_FOCUS) && !(d->itemState&ODS_NOFOCUSRECT);
@@ -272,20 +420,53 @@ static LRESULT CALLBACK procedure(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
         if(canvas) {
             canvas_window=canvas->create(w);
             if(!canvas_window) return -1;
+            if(fullscreen_changed) {
+                screen.panel=CreateWindowExW(0,L"STATIC",L"Fullscreen controls",WS_CHILD|WS_CLIPSIBLINGS,
+                    0,0,1,1,w,(HMENU)(INT_PTR)ID_PANEL,GetModuleHandleW(NULL),NULL);
+                if(!screen.panel) return -1;
+                SetWindowLongPtrW(canvas_window,GWL_STYLE,
+                    GetWindowLongPtrW(canvas_window,GWL_STYLE)|WS_CLIPSIBLINGS);
+                int ok=1;
+                EnumChildWindows(w,add_screen_input,(LPARAM)&ok);
+                if(!ok) return -1;
+                HMENU menu=GetSystemMenu(w,FALSE);
+                AppendMenuW(menu,MF_SEPARATOR,0,NULL);
+                AppendMenuW(menu,MF_STRING,FULLSCREEN_COMMAND,L"Full screen\tF11");
+            }
             if(dial_count) select_dial(0);
             update_canvas(NULL);
         }
         return 0;
     case WM_GETMINMAXINFO:{
         MINMAXINFO *m=(MINMAXINFO*)lp;
-        m->ptMinTrackSize=(POINT){dip(canvas?640:480),dip(canvas?402+dial_height():318)};return 0;
+        m->ptMinTrackSize=screen.active?(POINT){1,1}:
+            (POINT){dip(canvas?640:480),dip(canvas?402+dial_height():318)};
+        return 0;
     }
     case WM_DPICHANGED:{
         dpi=HIWORD(wp);RECT *r=(RECT*)lp;
         if(dial_count) set_dial_font();
-        SetWindowPos(w,NULL,r->left,r->top,r->right-r->left,r->bottom-r->top,SWP_NOZORDER|SWP_NOACTIVATE);
+        if(screen.active) fit_monitor(MonitorFromRect(r,MONITOR_DEFAULTTONEAREST));
+        else SetWindowPos(w,NULL,r->left,r->top,r->right-r->left,r->bottom-r->top,SWP_NOZORDER|SWP_NOACTIVATE);
         layout();return 0;
     }
+    case WM_DISPLAYCHANGE:
+        if(screen.active) {fit_monitor(MonitorFromWindow(w,MONITOR_DEFAULTTONEAREST));return 0;}
+        break;
+    case WM_SYSCOMMAND:
+        if((wp&0xfff0)==FULLSCREEN_COMMAND && fullscreen_changed) {set_fullscreen(!screen.active);return 0;}
+        break;
+    case WM_KEYDOWN:
+        if(fullscreen_key(w,wp,lp)) return 0;
+        break;
+    case WM_TIMER:
+        if(wp==HINT_TIMER && screen.active && screen.hint) {
+            KillTimer(w,HINT_TIMER);
+            screen.hint=0;
+            ShowWindow(screen.panel,SW_HIDE);
+            return 0;
+        }
+        break;
     case WM_SIZE:
         if(wp!=SIZE_MINIMIZED && controls[order[rows-1]][TOGGLE]) layout();
         if(canvas_window) canvas->visible(canvas_window,wp!=SIZE_MINIMIZED && IsWindowVisible(w));
@@ -332,8 +513,12 @@ static LRESULT CALLBACK procedure(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
     }
     return DefWindowProcW(w,msg,wp,lp);
 }
-int qft_inspector_run(HINSTANCE inst,int show,const wchar_t *title,const InspectorCanvas *content) {
+int qft_inspector_run_ex(HINSTANCE inst,int show,const wchar_t *title,const InspectorCanvas *content,
+                         int start_fullscreen,void (*on_fullscreen)(HWND,int)) {
     canvas=content;
+    fullscreen_changed=content?on_fullscreen:NULL;
+    screen.active=screen.open=screen.hint=0;
+    screen.panel=NULL;
     if(canvas && canvas->base_count &&
        (!canvas->base_ids || !canvas->select_base || canvas->base_count>65536u-ID_DIAL)) return 1;
     dial_count=canvas?(int)canvas->base_count:0;
@@ -364,9 +549,13 @@ int qft_inspector_run(HINSTANCE inst,int show,const wchar_t *title,const Inspect
     COLORREF caption=QFT_PANEL_COLOR;
     DwmSetWindowAttribute(w,DWMWA_USE_IMMERSIVE_DARK_MODE,&dark,sizeof(dark));
     DwmSetWindowAttribute(w,DWMWA_CAPTION_COLOR,&caption,sizeof(caption));
-    ShowWindow(w,show); UpdateWindow(w); SetForegroundWindow(w); SetFocus(controls[DEPTH][TRACK]);
+    ShowWindow(w,show); SetForegroundWindow(w); SetFocus(controls[DEPTH][TRACK]);
+    if(start_fullscreen && !IsIconic(w)) set_fullscreen(1);
+    UpdateWindow(w);
     MSG m;
     while(GetMessageW(&m,NULL,0,0)>0) {
+        if(m.message==WM_KEYDOWN && (m.hwnd==w || IsChild(w,m.hwnd)) &&
+           fullscreen_key(m.hwnd,m.wParam,m.lParam)) continue;
         if(canvas_window && m.message==WM_KEYDOWN && m.wParam==VK_SPACE &&
            (m.hwnd==canvas_window || (GetParent(m.hwnd)==w &&
             is_slider_control(GetDlgCtrlID(m.hwnd),TRACK)))) {
@@ -377,4 +566,8 @@ int qft_inspector_run(HINSTANCE inst,int show,const wchar_t *title,const Inspect
     }
     UnregisterClassW(class_name,inst);
     return 0;
+}
+
+int qft_inspector_run(HINSTANCE inst,int show,const wchar_t *title,const InspectorCanvas *content) {
+    return qft_inspector_run_ex(inst,show,title,content,0,NULL);
 }

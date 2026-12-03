@@ -21,7 +21,8 @@ typedef struct {
     Frame test[ROUNDS],base[ROUNDS];
 } Case;
 static Case cases[MAX_CASES];
-static uint32_t pixels[SIDE*SIDE];
+static unsigned width=SIDE,height=SIDE;
+static uint32_t *pixels;
 static const char *names[FIELD_KNOBS]={"depth","phase","dual_gain","linear_gain","quadratic_gain","hue","exposure"};
 static double ms_per_tick;
 static uint32_t rng=0x5ca1ab1eu;
@@ -100,6 +101,28 @@ static int make_loop_cases(Case *out,QftVisualSettings base,unsigned comparison_
     return n;
 }
 
+static int make_fullscreen_cases(QftVisualSettings defaults) {
+    DEVMODEW mode={.dmSize=sizeof(DEVMODEW)};
+    if (!EnumDisplaySettingsW(NULL,ENUM_CURRENT_SETTINGS,&mode) || !mode.dmPelsWidth || !mode.dmPelsHeight)
+        fail("cannot read the primary display's current pixel dimensions");
+    width=mode.dmPelsWidth;
+    height=mode.dmPelsHeight;
+    const unsigned depths[]={defaults.depth,QFT_CRITICAL_MAX_DEPTH};
+    int n=0;
+    for (unsigned id=QFT_BASE_CRITICAL_DUAL;id<=QFT_BASE_CAYLEY;++id) {
+        for (size_t d=0;d<sizeof depths/sizeof depths[0];++d) {
+            Case *c=&cases[n++];
+            c->baseline=defaults;
+            c->baseline.base_fractal=id;
+            c->baseline.depth=depths[d];
+            c->settings=c->baseline;
+            c->loop_radius=.5;
+            c->settings.time_re_offset=c->loop_radius;
+        }
+    }
+    return n;
+}
+
 static void shuffle(unsigned *order,int n) {
     for (int i=n-1;i>0;--i) {
         rng^=rng<<13; rng^=rng>>17; rng^=rng<<5;
@@ -112,7 +135,7 @@ static Frame measure(RenderGpu *gpu,const QftVisualSettings *s,int profile) {
     LARGE_INTEGER a,b;
     QftGpuTiming stages;
     QueryPerformanceCounter(&a);
-    int ok=render_gpu_live_timed(gpu,SIDE,SIDE,s,pixels,profile?&stages:NULL);
+    int ok=render_gpu_live_timed(gpu,width,height,s,pixels,profile?&stages:NULL);
     QueryPerformanceCounter(&b);
     if (!ok) fail("HIP frame did not complete");
     Frame result={{(b.QuadPart-a.QuadPart)*ms_per_tick}};
@@ -201,18 +224,21 @@ int main(int argc,char **argv) {
     int loop=argc==2 && !strcmp(argv[1],"--loop");
     int candidates=argc==2 && !strcmp(argv[1],"--candidates");
     int cayley=argc==2 && !strcmp(argv[1],"--cayley");
+    int fullscreen=argc==2 && !strcmp(argv[1],"--fullscreen");
     unsigned comparison_model=0;
     if (argc==2 && !strcmp(argv[1],"--forced")) comparison_model=QFT_BASE_FORCED_ADMISSION;
     if (argc==2 && !strcmp(argv[1],"--halley")) comparison_model=QFT_BASE_HALLEY;
     if (argc==2 && !strcmp(argv[1],"--sextic")) comparison_model=QFT_BASE_SEXTIC;
-    if(argc!=1 && !loop && !comparison_model && !candidates && !cayley) {
-        fputs("Usage: qft_control_bench [--loop | --halley | --sextic | --forced | --candidates | --cayley]\n",stderr);return 2;
+    if(argc!=1 && !loop && !comparison_model && !candidates && !cayley && !fullscreen) {
+        fputs("Usage: qft_control_bench [--loop | --halley | --sextic | --forced | --candidates | --cayley | --fullscreen]\n",stderr);return 2;
     }
     QftVisualSettings base={.base_fractal=QFT_BASE_CRITICAL_DUAL};
     for (int k=0;k<FIELD_KNOBS;++k) set_control(&base,k,knobs[k].value);
-    int sweep_time=loop || comparison_model || candidates || cayley;
+    int sweep_time=loop || comparison_model || candidates || cayley || fullscreen;
     int n=0;
-    if (candidates || cayley) {
+    if (fullscreen) {
+        n=make_fullscreen_cases(base);
+    } else if (candidates || cayley) {
         unsigned depths[]={base.depth,QFT_CRITICAL_MAX_DEPTH};
         unsigned first=cayley?QFT_BASE_CAYLEY:QFT_BASE_JULIA;
         unsigned last=cayley?QFT_BASE_CAYLEY:QFT_BASE_LATTES;
@@ -236,10 +262,12 @@ int main(int argc,char **argv) {
     if (!QueryPerformanceFrequency(&hz)) fail("no performance counter");
     ms_per_tick=1000./hz.QuadPart;
     RenderGpu *gpu=render_gpu_open();
-    if (!gpu || !render_gpu_resize(gpu,SIDE,SIDE)) fail("GPU initialization failed");
+    if (!gpu || !render_gpu_resize(gpu,width,height)) fail("GPU initialization failed");
+    pixels=malloc((size_t)width*height*sizeof *pixels);
+    if (!pixels) fail("cannot allocate host frame");
     /* Exercise every setting before collecting samples, including event creation. */
     for (int i=0;i<n;++i) {
-        if (comparison_model) (void)measure(gpu,&cases[i].baseline,i%2);
+        if (comparison_model || fullscreen) (void)measure(gpu,&cases[i].baseline,i%2);
         (void)measure(gpu,&cases[i].settings,i%2);
     }
     for (int r=0;r<ROUNDS;++r) {
@@ -262,15 +290,17 @@ int main(int argc,char **argv) {
     printf("#gpu\t%s\n#cpu\t%s\n#logical_processors\t%lu\n#compiler\t%s\n#qpc_hz\t%lld\n",
            render_gpu_name(gpu),cpu?cpu:"unknown",(unsigned long)GetActiveProcessorCount(ALL_PROCESSOR_GROUPS),
            __VERSION__,(long long)hz.QuadPart);
-    printf("#grid\t%dx%d\n#deadline_ms\t2.5\n#encoder_ticks\t%d\n#shuffle_seed\t0x5ca1ab1e\n",SIDE,SIDE,INSPECTOR_TICKS);
-    if(cayley) puts("#baseline\tslot 9 Cayley at each frozen time sample versus Cayley at neutral time 1+0i; depth, field controls and view match within each pair");
+    printf("#grid\t%ux%u\n#deadline_ms\t2.5\n#encoder_ticks\t%d\n#shuffle_seed\t0x5ca1ab1e\n",width,height,INSPECTOR_TICKS);
+    if(fullscreen) puts("#baseline\tprimary display pixels; first view of each operator at the same depth and field defaults, paired against neutral time 1+0i");
+    else if(cayley) puts("#baseline\tslot 9 Cayley at each frozen time sample versus Cayley at neutral time 1+0i; depth, field controls and view match within each pair");
     else if(candidates) puts("#baseline\tslots 4 through 8 at each time sample versus the same operator, depth and view at time 1");
     else if(comparison_model==QFT_BASE_SEXTIC) puts("#baseline\tlifted sextic versus cubic Halley at the same depth, time, controls and view index");
     else if(comparison_model) printf("#baseline\t%s versus critical dual at the same depth, time, controls and view index\n",
                                 comparison_model==QFT_BASE_HALLEY?"cubic Halley":"archived forced admission");
     else if(loop) puts("#baseline\tfrozen time 1+0i, seven field defaults, paired within the same view");
     else puts("#baseline\tseven field defaults at time 1+0i, paired within the same view");
-    if(sweep_time) puts("#time_samples\tstatic unit duration and radius 0.5 at quarter turns; timings measure one frozen sample. Frequency controls traversal, in cycles per second.");
+    if(fullscreen) puts("#time_samples\tstatic unit duration and the rightmost sample of a radius-0.5 circle");
+    else if(sweep_time) puts("#time_samples\tstatic unit duration and radius 0.5 at quarter turns; timings measure one frozen sample. Frequency controls traversal, in cycles per second.");
     puts("#samples\t48 plain and 24 instrumented paired rounds per case, interleaved 2:1, balanced AB/BA");
     puts("#times\tms; end-to-end includes synchronous GPU readback and host copy, excludes paint and UI input");
     puts("#profile\tseparate rounds; host submit, wait and memcpy are disjoint, HIP dispatch and stream readback spans overlap host time");
@@ -287,5 +317,6 @@ int main(int argc,char **argv) {
     putchar('\n');
     for (int i=0;i<n;++i) report(&cases[i],sweep_time);
     render_gpu_close(gpu);
+    free(pixels);
     return 0;
 }

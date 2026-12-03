@@ -26,6 +26,8 @@ void qft_preview_controls(HWND preview,const QftVisualSettings *settings,double 
 /* Space toggles transport; Home restarts its phase while retaining the pause state. */
 void qft_preview_transport(HWND preview,int restart);
 void qft_preview_visible(HWND preview,int visible);
+/* Fullscreen renders in the child canvas's physical client pixels. */
+void qft_preview_fullscreen(HWND preview,int enabled);
 int qft_preview_metrics(HWND preview, QftPreviewMetrics *metrics);
 
 #endif

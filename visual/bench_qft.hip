@@ -56,6 +56,13 @@ void qft_render_band(unsigned width,unsigned height,unsigned first_row,unsigned 
 
 typedef struct { float r,g,b; } Ink;
 
+// Six units across the short side. A centred crop has the same cell centres
+// in portrait, landscape and square live frames.
+static __attribute__((device)) inline Pair live_seed(unsigned x,unsigned y,unsigned width,unsigned height) {
+    unsigned side=width<height?width:height;
+    return (Pair){(6.*(x+.5-.5*width))/side,(6.*(y+.5-.5*height))/side};
+}
+
 static __attribute__((device)) inline Ink mix_ink(Ink a,Ink b,float t) {
     return (Ink){a.r+t*(b.r-a.r),a.g+t*(b.g-a.g),a.b+t*(b.b-a.b)};
 }
@@ -113,7 +120,8 @@ void qft_render_live(unsigned width,unsigned height,unsigned depth,double cos_ph
     unsigned x=8*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
     unsigned y=8*__builtin_amdgcn_workgroup_id_y()+__builtin_amdgcn_workitem_id_y();
     if (x>=width || y>=height) return;
-    Orbit o=initial_orbit(6.*((x+.5)/width-.5),6.*((y+.5)/height-.5));
+    Pair seed=live_seed(x,y,width,height);
+    Orbit o=initial_orbit(seed.re,seed.im);
     Pair rotation={cos_phase,sin_phase};
     unsigned color=0;
     for (unsigned step=0;step<=depth;++step) {
@@ -136,7 +144,8 @@ void qft_render_time(unsigned width,unsigned height,unsigned depth,double cos_ph
     unsigned x=8*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
     unsigned y=8*__builtin_amdgcn_workgroup_id_y()+__builtin_amdgcn_workitem_id_y();
     if (x>=width || y>=height) return;
-    Orbit o=initial_orbit(6.*((x+.5)/width-.5),6.*((y+.5)/height-.5));
+    Pair seed=live_seed(x,y,width,height);
+    Orbit o=initial_orbit(seed.re,seed.im);
     QftCriticalResponse p=orbit_time_evaluate(o,(int)depth,(Pair){cos_phase,sin_phase},
                                               linear,quadratic,(Pair){tau_re,tau_im});
     packed_rgb[y*width+x]=p.valid ? live_palette(p,dual_gain,hue_cos,hue_sin,exposure,view) : 0u;
@@ -149,7 +158,8 @@ void qft_render_forced(unsigned width,unsigned height,unsigned depth,double cos_
     unsigned x=8*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
     unsigned y=8*__builtin_amdgcn_workgroup_id_y()+__builtin_amdgcn_workitem_id_y();
     if (x>=width || y>=height) return;
-    Orbit o=initial_orbit(6.*((x+.5)/width-.5),6.*((y+.5)/height-.5));
+    Pair seed=live_seed(x,y,width,height);
+    Orbit o=initial_orbit(seed.re,seed.im);
     QftCriticalResponse p=orbit_forced_evaluate(o,(int)depth,(Pair){cos_phase,sin_phase},
                                                 linear,quadratic,(Pair){tau_re,tau_im});
     packed_rgb[y*width+x]=p.valid ? live_palette(p,dual_gain,hue_cos,hue_sin,exposure,view) : 0u;
@@ -187,7 +197,8 @@ void qft_render_halley(unsigned width,unsigned height,unsigned depth,double cos_
     unsigned x=8*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
     unsigned y=8*__builtin_amdgcn_workgroup_id_y()+__builtin_amdgcn_workitem_id_y();
     if (x>=width || y>=height) return;
-    QftHalleySample s=qft_halley_evaluate(&map,6.*((x+.5)/width-.5),6.*((y+.5)/height-.5),
+    Pair seed=live_seed(x,y,width,height);
+    QftHalleySample s=qft_halley_evaluate(&map,seed.re,seed.im,
                                           (int)depth,cos_phase,sin_phase);
     packed_rgb[y*width+x]=display_rgb(halley_palette(s,gain,view),hue_cos,hue_sin,exposure);
 }
@@ -216,7 +227,8 @@ void qft_render_sextic(unsigned width,unsigned height,unsigned depth,double cos_
     unsigned x=8*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
     unsigned y=8*__builtin_amdgcn_workgroup_id_y()+__builtin_amdgcn_workitem_id_y();
     if (x>=width || y>=height) return;
-    QftHalleySample s=qft_sextic_evaluate(&map,6.*((x+.5)/width-.5),6.*((y+.5)/height-.5),
+    Pair seed=live_seed(x,y,width,height);
+    QftHalleySample s=qft_sextic_evaluate(&map,seed.re,seed.im,
                                           (int)depth,cos_phase,sin_phase);
     int merged=map.roots[0].re==0. && map.roots[0].im==0.;
     Ink color=sextic_palette(s,gain,view,sheet_swap,merged);
@@ -293,13 +305,13 @@ void qft_render_field(unsigned width,unsigned height,unsigned depth,double cos_p
     unsigned x=8*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
     unsigned y=8*__builtin_amdgcn_workgroup_id_y()+__builtin_amdgcn_workitem_id_y();
     if (x>=width || y>=height) return;
-    double re=6.*((x+.5)/width-.5), im=6.*((y+.5)/height-.5);
+    Pair seed=live_seed(x,y,width,height);
     QftFieldSample s;
     if (model<=QFT_BASE_PHOENIX)
-        s=qft_escape_evaluate(&map,model,re,im,(int)depth,cos_phase,sin_phase);
+        s=qft_escape_evaluate(&map,model,seed.re,seed.im,(int)depth,cos_phase,sin_phase);
     else if (model==QFT_BASE_CAYLEY)
-        s=qft_cayley_evaluate(&map,re,im,(int)depth,cos_phase,sin_phase);
+        s=qft_cayley_evaluate(&map,seed.re,seed.im,(int)depth,cos_phase,sin_phase);
     else
-        s=qft_fold_evaluate(&map,model,re,im,(int)depth,cos_phase,sin_phase);
+        s=qft_fold_evaluate(&map,model,seed.re,seed.im,(int)depth,cos_phase,sin_phase);
     packed_rgb[y*width+x]=display_rgb(field_ink(s,model,view,gain),hue_cos,hue_sin,exposure);
 }

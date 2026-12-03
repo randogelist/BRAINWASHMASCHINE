@@ -1,6 +1,6 @@
 # Base operators 4–9
 
-A pixel starts at a cell centre $z=x+iy$ in the fixed seed square $[-3,3]^2$. The phase control rotates the initial point by $e^{-i\theta}$. Bases 4–6 also scale the seed by $5/8$ to fit their escape regions in this square. Depth $N$ allows 0 to 16 applications of the operator. Colour gain, hue and exposure act after the orbit has been measured.
+A pixel starts at a cell centre $z=x+iy$. The windowed seed square is $[-3,3]^2$. In fullscreen the shorter axis still spans six units and the longer axis extends with equal spacing in both directions. The phase control rotates the initial point by $e^{-i\theta}$. Bases 4–6 also scale the seed by $5/8$. Depth $N$ allows 0 to 16 applications of the operator. Colour gain, hue and exposure act after the orbit has been measured.
 
 Write $l=L-1$ and $b=B-1$ for the offsets of the linear and quadratic gains. Write $u+iv=\tau-1$ for the position on the complex-time circle. The CPU computes one coefficient packet from these inputs for the whole frame. Each GPU work item evaluates one orbit in double precision using sums, products and divisions. The fractional coefficients below are dyadic and exactly representable in binary. The orbit itself is subject to floating-point rounding. [Coefficient definitions](qft_field.h)
 

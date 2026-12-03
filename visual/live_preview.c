@@ -6,10 +6,11 @@
 #include "preview_trace.h"
 #include "model_catalogue.h"
 #include "../logic/qft_time_loop.h"
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 
-enum { PREVIEW_READY = WM_APP + 31, PIXELS = QFT_PREVIEW_SIZE * QFT_PREVIEW_SIZE };
+enum { PREVIEW_READY = WM_APP + 31, PREVIEW_RESIZE = WM_APP + 32 };
 static const wchar_t preview_class[] = L"QftLivePreview";
 static const COLORREF background = RGB(27,30,35);
 const unsigned qft_preview_base_ids[] = {
@@ -17,6 +18,11 @@ const unsigned qft_preview_base_ids[] = {
     QFT_BASE_MCMULLEN,QFT_BASE_PHOENIX,QFT_BASE_GASKET,QFT_BASE_LATTES,QFT_BASE_CAYLEY
 };
 const unsigned qft_preview_base_count = sizeof qft_preview_base_ids / sizeof qft_preview_base_ids[0];
+
+typedef struct {
+    uint32_t *pixels;
+    size_t count;
+} PixelBuffer;
 
 typedef struct {
     HWND window;
@@ -29,7 +35,10 @@ typedef struct {
     QftTimeLoop loop;
     int trace_all_ticks;
     int64_t cadence_epoch,last_slot,last_trace_tick;
-    uint32_t *storage, *front, *back;
+    unsigned width,height;
+    uint64_t viewport_generation;
+    int fullscreen,resize_notice;
+    PixelBuffer front;
     const wchar_t *error;
     QftPreviewMetrics metrics;
     PreviewTrace *trace;
@@ -89,9 +98,22 @@ static void wait_for_request(Preview *p) {
     }
 }
 
+/* The back buffer belongs exclusively to the worker. The UI can keep using
+   the last completed front buffer while either CPU or GPU allocations change. */
+static int prepare_pixels(PixelBuffer *buffer,unsigned width,unsigned height) {
+    uint64_t count=(uint64_t)width*height;
+    if (!count || count>UINT_MAX/2u || count>SIZE_MAX/sizeof *buffer->pixels) return 0;
+    if (count==buffer->count) return 1;
+    free(buffer->pixels);
+    buffer->pixels=malloc((size_t)count*sizeof *buffer->pixels);
+    buffer->count=buffer->pixels?(size_t)count:0;
+    return buffer->pixels!=NULL;
+}
+
 static DWORD WINAPI run_preview(void *context) {
     Preview *p=context;
     RenderGpu *gpu=NULL;
+    PixelBuffer back={0};
     AcquireSRWLockExclusive(&p->lock);
     while (!p->stopping) {
         wait_for_request(p);
@@ -101,19 +123,20 @@ static DWORD WINAPI run_preview(void *context) {
         action.warmup=gpu==NULL;
         QueryPerformanceCounter(&action.started);
         record(p,"render_start",&action);
-        uint32_t *dest=p->back;
         ReleaseSRWLockExclusive(&p->lock);
 
         const wchar_t *error=NULL;
-        if (!gpu) {
+        if (!prepare_pixels(&back,action.width,action.height))
+            error=L"Preview memory unavailable at this size. Leave fullscreen or free memory, then click to retry.";
+        if (!error && !gpu) {
             gpu=render_gpu_open();
             if (!gpu) error=L"GPU preview unavailable. Check the AMD HIP driver and the kernel source in visual, then click to retry.";
-            else if (!render_gpu_resize(gpu,QFT_PREVIEW_SIZE,QFT_PREVIEW_SIZE))
-                error=L"GPU preview buffers could not be allocated. Free GPU memory, then click to retry.";
         }
+        if (!error && !render_gpu_resize(gpu,action.width,action.height))
+            error=L"GPU memory unavailable at this size. Leave fullscreen or free GPU memory, then click to retry.";
         QueryPerformanceCounter(&action.initialized);
         if (!error) {
-            if (!render_gpu_live_timed(gpu,QFT_PREVIEW_SIZE,QFT_PREVIEW_SIZE,&action.settings,dest,
+            if (!render_gpu_live_timed(gpu,action.width,action.height,&action.settings,back.pixels,
                                        p->trace && (!action.clock_tick || action.trace_tick) ? &action.gpu : NULL))
                 error=L"GPU rendering failed. Check the AMD device, then click to retry.";
             QueryPerformanceCounter(&action.finished);
@@ -129,13 +152,20 @@ static DWORD WINAPI run_preview(void *context) {
             record(p,"cancelled",&action);
             break;
         }
-        p->error=error;
+        /* Within the same viewport, show the newest completed sample while its
+           successor renders. Fast pointer input must not starve presentation. */
+        int present=action.viewport_generation==p->viewport_generation &&
+                    (!error || action.request==p->pending.request);
+        if (present) p->error=error;
         if (!error) {
-            retire_front(p);
-            p->back=p->front;
-            p->front=dest;
-            QueryPerformanceCounter(&action.published);
-            p->display=action;
+            if (present) {
+                retire_front(p);
+                PixelBuffer previous=p->front;
+                p->front=back;
+                back=previous;
+                QueryPerformanceCounter(&action.published);
+                p->display=action;
+            }
             p->metrics.last_gpu_ms=elapsed_ms(p,action.initialized,action.finished);
             ++p->metrics.frames;
             if (p->metrics.last_gpu_ms>2.5) ++p->metrics.deadline_misses;
@@ -144,21 +174,31 @@ static DWORD WINAPI run_preview(void *context) {
                 if (p->metrics.last_gpu_ms>2.5) ++p->metrics.clock_deadline_misses;
             }
             record(p,"gpu",&action);
+            if (!present) record(p,"unpainted",&action);
         } else {
             record(p,"error",&action);
         }
         /* At most one notification is outstanding while the UI processes input. */
-        if (!p->notice_pending)
+        if (present && !p->notice_pending)
             p->notice_pending=PostMessageW(p->window,PREVIEW_READY,0,0)!=FALSE;
+        if (present && !error && back.count>p->front.count) {
+            ReleaseSRWLockExclusive(&p->lock);
+            free(back.pixels);
+            back=(PixelBuffer){0};
+            AcquireSRWLockExclusive(&p->lock);
+        }
     }
     ReleaseSRWLockExclusive(&p->lock);
     render_gpu_close(gpu);
+    free(back.pixels);
     return 0;
 }
 
 static void accept_action(Preview *p,PreviewAction *action,int redraw,LARGE_INTEGER sample_time) {
     action->warmup=-1;
     action->action=++p->next_action;
+    action->width=p->width;action->height=p->height;
+    action->fullscreen=p->fullscreen;action->viewport_generation=p->viewport_generation;
     QueryPerformanceCounter(&action->queued);
     QftTimePoint point=qft_time_loop_sample(&p->loop,sample_time.QuadPart);
     action->frequency_hz=p->loop.frequency_hz;action->radius=p->loop.radius;
@@ -309,6 +349,41 @@ void qft_preview_select_view(HWND preview,unsigned view) {
     if (p && view<3) choose_view(p,(int)view,"programmatic",now);
 }
 
+static void set_viewport(Preview *p,int fullscreen) {
+    RECT client;
+    if (!GetClientRect(p->window,&client)) return;
+    unsigned width=QFT_PREVIEW_SIZE,height=QFT_PREVIEW_SIZE;
+    if (fullscreen) {
+        /* A minimized child has no drawable size. Its restore WM_SIZE
+           supplies the next physical pixel dimensions. */
+        width=client.right>0 && client.bottom>0?(unsigned)client.right:p->width;
+        height=client.right>0 && client.bottom>0?(unsigned)client.bottom:p->height;
+    }
+    AcquireSRWLockExclusive(&p->lock);
+    int mode_change=p->fullscreen!=fullscreen;
+    if (!p->stopping && (mode_change || width!=p->width || height!=p->height)) {
+        LARGE_INTEGER now;
+        QueryPerformanceCounter(&now);
+        p->width=width;p->height=height;p->fullscreen=fullscreen;
+        ++p->viewport_generation;
+        if (p->worker) p->error=NULL;
+        if (p->has_settings) {
+            PreviewAction action={.source="viewport",.entered=now,.before_mode=-1,.after_mode=-1,
+                                  .settings=p->pending.settings};
+            snprintf(action.gesture,sizeof action.gesture,"%s",mode_change?(fullscreen?"fullscreen":"windowed"):"resize");
+            accept_action(p,&action,1,now);
+        }
+    }
+    ReleaseSRWLockExclusive(&p->lock);
+}
+
+void qft_preview_fullscreen(HWND preview,int enabled) {
+    Preview *p=(Preview *)GetWindowLongPtrW(preview,GWLP_USERDATA);
+    if (!p) return;
+    set_viewport(p,!!enabled);
+    InvalidateRect(preview,NULL,FALSE);
+}
+
 void qft_preview_visible(HWND preview,int visible) {
     Preview *p=(Preview *)GetWindowLongPtrW(preview,GWLP_USERDATA);
     if (!p) return;
@@ -353,7 +428,9 @@ static void paint_preview(Preview *p, HDC dc, int report_paint) {
     SetDCBrushColor(dc,background);
     HBRUSH brush=(HBRUSH)GetStockObject(DC_BRUSH);
     AcquireSRWLockExclusive(&p->lock);
-    if (p->error || !p->display.request) {
+    int mismatch=p->display.viewport_generation!=p->viewport_generation ||
+                 (p->fullscreen && (p->display.width!=(unsigned)width || p->display.height!=(unsigned)height));
+    if (p->error || !p->display.request || mismatch) {
         FillRect(dc,&bounds,brush);
         if (p->error) {
             RECT area=bounds;
@@ -364,21 +441,25 @@ static void paint_preview(Preview *p, HDC dc, int report_paint) {
             DrawTextW(dc,p->error,-1,&area,DT_CENTER|DT_WORDBREAK|DT_NOPREFIX);
         }
     } else {
-        if (width!=height) {
+        if (!p->fullscreen && width!=height) {
             RECT before={0,0,width>height?left:width,width>height?height:top};
             RECT after={width>height?left+side:0,width>height?0:top+side,width,height};
             FillRect(dc,&before,brush);
             FillRect(dc,&after,brush);
         }
         BITMAPINFO info={0};
-        info.bmiHeader=(BITMAPINFOHEADER){sizeof(BITMAPINFOHEADER),QFT_PREVIEW_SIZE,-QFT_PREVIEW_SIZE,
+        int src_width=(int)p->display.width,src_height=(int)p->display.height;
+        info.bmiHeader=(BITMAPINFOHEADER){sizeof(BITMAPINFOHEADER),src_width,-src_height,
                                           1,32,BI_RGB,0,0,0,0,0};
         SetStretchBltMode(dc,COLORONCOLOR);
         int first_paint=report_paint && p->last_painted_id!=p->display.request;
         LARGE_INTEGER gdi={0};
         if (first_paint) QueryPerformanceCounter(&gdi);
-        int lines=StretchDIBits(dc,left,top,side,side,0,0,QFT_PREVIEW_SIZE,QFT_PREVIEW_SIZE,p->front,
-                                &info,DIB_RGB_COLORS,SRCCOPY);
+        int lines=p->fullscreen ?
+            SetDIBitsToDevice(dc,0,0,p->display.width,p->display.height,0,0,0,p->display.height,p->front.pixels,
+                              &info,DIB_RGB_COLORS) :
+            StretchDIBits(dc,left,top,side,side,0,0,src_width,src_height,p->front.pixels,
+                          &info,DIB_RGB_COLORS,SRCCOPY);
         /* Finish using front before the worker can acquire it as its next back buffer. */
         GdiFlush();
         if (first_paint && lines>0) {
@@ -404,6 +485,8 @@ static LRESULT CALLBACK preview_proc(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
         p=calloc(1,sizeof *p);
         if (!p) return -1;
         p->window=w;
+        p->width=p->height=QFT_PREVIEW_SIZE;
+        p->viewport_generation=1;
         InitializeSRWLock(&p->lock);
         p->pending.settings.base_fractal=qft_preview_base_ids[0];
         p->pending.settings.view=2;
@@ -412,7 +495,6 @@ static LRESULT CALLBACK preview_proc(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
         p->trace_all_ticks=GetEnvironmentVariableW(L"QFT_PREVIEW_CLOCK_TRACE",trace_option,8)==3 &&
                            wcscmp(trace_option,L"all")==0;
         SetWindowLongPtrW(w,GWLP_USERDATA,(LONG_PTR)p);
-        p->storage=malloc(2u*PIXELS*sizeof *p->storage);
         p->wake=CreateEventW(NULL,FALSE,FALSE,NULL);
         p->timer=CreateWaitableTimerExW(NULL,NULL,CREATE_WAITABLE_TIMER_HIGH_RESOLUTION,TIMER_ALL_ACCESS);
         if (!p->timer) p->timer=CreateWaitableTimerW(NULL,FALSE,NULL);
@@ -420,9 +502,7 @@ static LRESULT CALLBACK preview_proc(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
             LARGE_INTEGER now;QueryPerformanceCounter(&now);
             qft_time_loop_init(&p->loop,p->frequency.QuadPart,now.QuadPart);
         }
-        if (p->storage && p->wake && p->timer && p->frequency.QuadPart) {
-            p->front=p->storage;
-            p->back=p->storage+PIXELS;
+        if (p->wake && p->timer && p->frequency.QuadPart) {
             p->worker=CreateThread(NULL,0,run_preview,p,0,NULL);
         }
         if (!p->worker) p->error=L"Could not start the preview worker. Close and reopen the QFT explorer.";
@@ -437,7 +517,20 @@ static LRESULT CALLBACK preview_proc(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
         }
         return 0;
     case WM_SIZE:
+#ifdef WM_DPICHANGED_AFTERPARENT
+    case WM_DPICHANGED_AFTERPARENT:
+#endif
+        /* Mode switches can trigger WM_SIZE before the host sets the new
+           mode. Defer allocation until all synchronous layout work completes. */
+        if (p && p->fullscreen && !p->resize_notice)
+            p->resize_notice=PostMessageW(w,PREVIEW_RESIZE,0,0)!=FALSE;
         InvalidateRect(w,NULL,FALSE);
+        return 0;
+    case PREVIEW_RESIZE:
+        if (p) {
+            p->resize_notice=0;
+            if (p->fullscreen) set_viewport(p,1);
+        }
         return 0;
     case WM_ERASEBKGND:
         return 1;
@@ -487,15 +580,16 @@ static LRESULT CALLBACK preview_proc(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
             if (p->wake) CloseHandle(p->wake);
             if (p->timer) CloseHandle(p->timer);
             if (p->metrics.clock_ticks) {
+                const PreviewAction *last=p->display.request?&p->display:&p->pending;
                 PreviewAction summary={.source="clock",.gesture="summary",.before_mode=-1,.after_mode=-1,
-                                       .warmup=-1,.settings=p->display.request?p->display.settings:p->pending.settings,
-                                       .frequency_hz=p->display.frequency_hz,
-                                       .radius=p->display.radius,.angle_rad=p->display.angle_rad,
-                                       .loop_turn=p->display.loop_turn,.running=p->display.running};
+                                       .warmup=-1,.settings=last->settings,.width=last->width,.height=last->height,
+                                       .fullscreen=last->fullscreen,.viewport_generation=last->viewport_generation,
+                                       .frequency_hz=last->frequency_hz,.radius=last->radius,.angle_rad=last->angle_rad,
+                                       .loop_turn=last->loop_turn,.running=last->running};
                 record(p,"clock_summary",&summary);
             }
             preview_trace_close(p->trace);
-            free(p->storage);
+            free(p->front.pixels);
             SetWindowLongPtrW(w,GWLP_USERDATA,0);
             free(p);
         }

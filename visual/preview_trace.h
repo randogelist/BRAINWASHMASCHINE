@@ -6,6 +6,9 @@
 typedef struct PreviewTrace PreviewTrace;
 typedef struct {
     uint64_t action,request;
+    uint64_t viewport_generation;
+    unsigned width,height;
+    int fullscreen;
     char source[20],gesture[20];
     int before_mode,after_mode,has_units,has_physical,warmup,has_gpu_timing;
     double before_unit,after_unit,before_physical,after_physical;
