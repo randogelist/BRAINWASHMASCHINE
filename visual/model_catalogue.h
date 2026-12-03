@@ -36,7 +36,7 @@ static inline const QftCandidateInfo *qft_candidate_info(unsigned id) {
             "Keep two affine strips, stretch each along x and stack it in y. A variable central hole removes points. Count survival forward and backward in a sheared coordinate chart."},
         [QFT_BASE_MENGER_SECTION]={L"Menger Section","menger-section-v1","logic/qft_sponge.h",
             "At each ternary level remove a voxel with two or more middle digits. Sample an oblique plane whose height and slopes change with the complex-time loop."},
-        [QFT_BASE_ADMISSION_ORBIT]={L"Frozen Witness","admission-orbit-v1","logic/qft_admission_orbit.h",
+        [QFT_BASE_ADMISSION_ORBIT]={L"Frozen Witness","admission-orbit-v2","logic/qft_admission_orbit.h",
             "At each QFT kick, test the unnormalised homogeneous endpoint H against ||B(H)||=||H||^2<1. Continue from the projected endpoint only while the fixed unit witness admits it."},
         [QFT_BASE_ADMISSION_SHELL]={L"Shear Witness Lens","admission-shell-v2","logic/qft_admission_shell.h",
             "On a finite transverse shear slice of T^3, compare two open witness balls in units R=1/(4||Q||). Squared scores are p^2+q^2+tail and 4*((p-1)^2+q^2+tail). The second uses a sufficient inverse bound. Each Fourier mode contributes its nonnegative homogeneous H^(1/2) energy."},

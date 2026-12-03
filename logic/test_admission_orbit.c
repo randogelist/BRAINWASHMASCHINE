@@ -57,6 +57,38 @@ int main(void) {
     QftAdmissionOrbit equality=qft_admission_orbit(&neutral,0.,1.,16);
     check(equality.valid && equality.admitted==0 && equality.margin==0. && equality.y==1.,
           "threshold equality at i exits on the first proposal");
+    /* At w=i and L=B=l the raw radius is 1+(l^2-1)/4.
+       On the imaginary chart at neutral gains C=-Z(2+Z)/4. Factoring
+       these formulas exposes the signed margin one ULP on either side. */
+    for(unsigned side=0;side<2;++side) {
+        double neighbor=nextafter(1.,side?2.:0.);
+        long double epsilon=((long double)neighbor-1.L)*((long double)neighbor+1.L);
+        long double delta=epsilon/4.L;
+        long double z=epsilon/(2.L+epsilon),c=-z*(2.L+z)/4.L;
+        QftAdmissionOrbitMap gains=qft_admission_orbit_map(neighbor,neighbor,1.,0.,1.,0.);
+        for(int sign=-1;sign<=1;sign+=2) {
+            QftAdmissionOrbit gain_side=qft_admission_orbit(&gains,0.,sign,1);
+            QftAdmissionOrbit chart_side=qft_admission_orbit(&neutral,0.,sign*neighbor,1);
+            check(gain_side.valid && gain_side.admitted==!side && (gain_side.margin>0.)==!side &&
+                  fabsl((long double)gain_side.margin+delta*(2.L+delta))<1e-30L,
+                  "one-ULP gain neighbor has the analytic strict sign and margin");
+            check(chart_side.valid && chart_side.admitted==side && (chart_side.margin>0.)==side &&
+                  fabsl((long double)chart_side.margin+c*(2.L+c))<1e-30L,
+                  "one-ULP chart neighbor has the analytic strict sign and margin");
+        }
+    }
+    /* At w=1, L=0, B=2 both components equal -i*Im(tau). Their
+       quotient remains exactly one even when their norm rounds to zero. */
+    const double imaginary[]={0x1p-500,0x1p-700,0x1p-1000,0x1p-1074};
+    const unsigned horizons[]={1,16,31};
+    for(unsigned k=0;k<sizeof imaginary/sizeof imaginary[0];++k) {
+        QftAdmissionOrbitMap small=qft_admission_orbit_map(0.,2.,1.,0.,1.,imaginary[k]);
+        for(unsigned j=0;j<sizeof horizons/sizeof horizons[0];++j) {
+            QftAdmissionOrbit r=qft_admission_orbit(&small,1.,0.,horizons[j]);
+            check(r.valid && r.admitted==horizons[j] && r.margin==1. &&
+                  r.x==1. && r.y==0. && r.z==0.,"nonzero tiny lift retains its projective point");
+        }
+    }
     QftAdmissionOrbit pole=qft_admission_orbit(&neutral,1.,0.,16);
     check(pole.valid && pole.admitted==16 && pole.margin==.9375 && pole.z==1.,
           "the pole at one and its continuation at infinity");
