@@ -33,7 +33,9 @@ The two run commands evaluate the same example. Output is one JSON object. The f
 
 Open `run_sliders.cmd` to launch the native Windows panel. The launcher builds it on first use. To rebuild after source changes, close the panel and run `build.cmd sliders`. Values live in the panel for the current session. Audio and the QFT renderer stay off.
 
-Each parameter reads from 0 inclusive to 1 exclusive. Drag with the switch **blue** to explore the full range in Dyadic mode. Click it **red** to spread the selected octave across the track in Linear mode. The value stays fixed when you switch, and the endpoints under the track show which part of the normalized range you can reach. Switching at physical zero opens a band around zero. Kick depth still selects whole kicks.
+Each row shows a rail, its normalized value in `[0,1)`, and a switch. **Blue** spans the full dyadic range. **Red** expands the selected octave for linear editing. Switching preserves the value. At physical zero, red opens a band around zero.
+
+Click the rail to jump to a position. Drag the thumb for slower adjustment. On every row, dragging horizontally by one track width moves one eighth of the active range. Hold **Shift** when starting a drag for finer control. Each logical pixel then moves one part in 1,048,576 of the active range, the same as one **Left** or **Right** arrow press. Depth moves continuously on screen and rounds to a whole kick at the operator.
 
 ## Batch arithmetic
 

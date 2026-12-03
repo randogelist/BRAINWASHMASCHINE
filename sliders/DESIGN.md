@@ -41,15 +41,15 @@ Finite values on the signed axis occupy the open interval `(0,1)`. Infinity labe
 2. Press **Linear** to freeze the current band. At $x=3/8$ with $s=1$, the band is $[1/4,1/2]$. Its logarithmic local position is $\log_2(3/2)$. The same value is exactly halfway along the linear rail.
 3. Drag within that band. If its allowed magnitude endpoints are $a,b$, a local fraction $t$ selects $a+(b-a)t$. On a negative ray, apply the minus sign after interpolation. At $t=3/4$ in the example, the result is $7/16$. Press **Dyadic** to return to the overview with that value selected.
 
-The authoritative state is the physical value and selected band. For a finite physical domain with projected endpoints $a,b$, the inspector displays $(u-a)/(b-a)$, capped at the greatest binary64 value below one. This represents both allowed physical endpoints. Linear mode keeps that same readout and displays the projected ends of the selected band under the thumb. A switch at physical zero selects the band from zero to one on a nonnegative control or from minus one to one on a signed control. Binary powers and representable dyadic linear choices are exact. Fractional logarithms, exponentials and general orbit results require rounding in binary64.
+The inspector keeps a continuous cursor in native units and its selected band. For a finite physical domain with projected endpoints $a,b$, the inspector displays $(u-a)/(b-a)$, capped at the greatest binary64 value below one. This represents both allowed physical endpoints. Both modes use that same readout. A switch at physical zero selects the band from zero to one on a nonnegative control or from minus one to one on a signed control. Binary powers and representable dyadic linear choices are exact. Fractional logarithms, exponentials and general orbit results require rounding in binary64.
 
 ## Inspector controls
 
 | Control | Allowed physical values | Fine behaviour |
 |---|---|---|
 | Linear and quadratic kick gains | Independent gains in `[0,2]`, both neutral at 1 | Use the positive ray with unit scale. Expose both finite endpoints; clip any selected band to the allowed range. |
-| Output phase | Signed radians from $-\pi$ to $+\pi$ | Use zero phase as origin; show sign and units. The two native endpoints describe the same rotation. |
-| Kick depth | Integers from 0 to 16 | Explore powers of two, then select whole counts in the band. Depth is part of the mathematical map. |
+| Output phase | Signed radians from $-\pi$ to $+\pi$ | Zero phase sits at the centre of the normalized overview. The two native endpoints describe the same rotation. |
+| Kick depth | Integers from 0 to 16 | The cursor moves continuously. Its operator value rounds to the nearest whole kick, with ties rounded upward. |
 | Dual colour gain, hue and exposure | Existing display-only ranges | Optional appearance controls. They affect presentation and use the same domain and mode rules. |
 
 For a future binding, apply the gesture to the source slider first, then map its physical position to the bound targets as one edit. Finite control bounds remain authoritative. If a band contains just one allowed value, show that value. The testable chart uses $s=1$; a control specifying another unit scale supplies its own conversion at the boundary.

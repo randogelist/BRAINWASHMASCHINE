@@ -6,17 +6,22 @@ static double clip(double value, double minimum, double maximum) {
     return value;
 }
 
-static double physical_value(int knob, double value) {
+static double bounded_value(int knob, double value) {
     const Knob *control = &knobs[knob];
-    value = clip(value, control->lo, control->hi);
-    if (knob == DEPTH) value = (double)(int)(value + 0.5);
-    return value;
+    return clip(value, control->lo, control->hi);
+}
+
+double inspector_physical_value(const InspectorRail *rail) {
+    double value = rail->regime.value;
+    if (rail->knob != DEPTH) return value;
+    int whole = (int)value;
+    return whole + (value - whole >= 0.5);
 }
 
 void inspector_init(InspectorRail *rail, int knob) {
     rail->knob = knob;
     rail->zero_band = 0;
-    qft_regime_init(&rail->regime, physical_value(knob, knobs[knob].value));
+    qft_regime_init(&rail->regime, bounded_value(knob, knobs[knob].value));
 }
 
 void inspector_bounds(const InspectorRail *rail, double *left, double *right) {
@@ -65,8 +70,7 @@ int inspector_restore(InspectorRail *rail, int knob, const QftRegime *snapshot, 
         return 0;
     const Knob *control = &knobs[knob];
     double value = snapshot->value;
-    if (!(value >= control->lo && value <= control->hi) || physical_value(knob, value) != value)
-        return 0;
+    if (!(value >= control->lo && value <= control->hi)) return 0;
     QftRegime canonical;
     qft_regime_init(&canonical, value);
     if (snapshot->octave != canonical.octave) {
@@ -128,7 +132,7 @@ void inspector_drag(InspectorRail *rail, double unit_fraction) {
             return;
         value = point.value;
     }
-    value = physical_value(rail->knob, value);
+    value = bounded_value(rail->knob, value);
     if (rail->regime.mode == QFT_LINEAR && !rail->zero_band)
         rail->regime.value = value;
     else {
@@ -142,7 +146,7 @@ void inspector_drag(InspectorRail *rail, double unit_fraction) {
 int inspector_step(InspectorRail *rail, int direction) {
     InspectorRail next = *rail;
     if (!qft_regime_step(&next.regime, direction)) return 0;
-    double value = physical_value(rail->knob, next.regime.value);
+    double value = bounded_value(rail->knob, next.regime.value);
     if (value == rail->regime.value) return 0;
     next.zero_band = 0;
     if (value != next.regime.value) {

@@ -11,6 +11,38 @@ static void check_restore(const InspectorRail *source) {
     assert(copy.zero_band == source->zero_band);
     assert(inspector_parameter_unit(&copy) == inspector_parameter_unit(source));
     assert(inspector_position(&copy) == inspector_position(source));
+    assert(inspector_physical_value(&copy) == inspector_physical_value(source));
+}
+
+static void check_operator_value(const InspectorRail *rail) {
+    double value = inspector_physical_value(rail);
+    if (rail->knob == DEPTH) {
+        assert(value == (double)(int)value);
+        assert(value >= 0.0 && value <= 16.0);
+        double difference = value - rail->regime.value;
+        assert(difference > -0.5 && difference <= 0.5);
+    } else {
+        assert(value == rail->regime.value);
+    }
+}
+
+static void check_adjacent_ticks(int knob) {
+    const int ticks = INSPECTOR_TICKS;
+    for (int linear = 0; linear <= 1; ++linear) {
+        InspectorRail rail;
+        inspector_init(&rail, knob);
+        if (linear) assert(inspector_set_mode(&rail, QFT_LINEAR));
+        inspector_drag(&rail, 0.0);
+        for (int i = 1; i <= ticks; ++i) {
+            double previous = rail.regime.value;
+            double previous_unit = inspector_parameter_unit(&rail);
+            inspector_drag(&rail, (double)i / ticks);
+            assert((int)(inspector_position(&rail) * ticks + 0.5) == i);
+            assert(rail.regime.value > previous);
+            assert(inspector_parameter_unit(&rail) > previous_unit);
+            check_operator_value(&rail);
+        }
+    }
 }
 
 static void check_range(int knob) {
@@ -23,7 +55,7 @@ static void check_range(int knob) {
         double unit = inspector_parameter_unit(&rail);
         assert(unit >= previous && unit < 1.0);
         assert(value >= knobs[knob].lo && value <= knobs[knob].hi);
-        assert(knob != DEPTH || value == (double)(int)value);
+        check_operator_value(&rail);
         if (i == 0) assert(value == knobs[knob].lo && unit == 0.0);
         if (i == 1024) assert(value == knobs[knob].hi && unit == 0x1.fffffffffffffp-1);
         previous = unit;
@@ -57,8 +89,8 @@ static void check_zero_band(int knob) {
     for (int i = 0; i <= 4; ++i) {
         inspector_drag(&rail, i / 4.0);
         double expected = left + (right - left) * (i / 4.0);
-        if (knob == DEPTH) expected = (double)(int)(expected + 0.5);
         assert(rail.regime.value == expected);
+        check_operator_value(&rail);
         check_restore(&rail);
         assert(inspector_set_mode(&rail, QFT_DYADIC));
         assert(inspector_set_mode(&rail, QFT_LINEAR));
@@ -73,18 +105,29 @@ static void check_zero_band(int knob) {
 int main(void) {
     for (int i = 0; i < KNOBS; ++i) {
         check_range(i);
+        check_adjacent_ticks(i);
         if (knobs[i].lo <= 0.0) check_zero_band(i);
     }
     InspectorRail rail;
     inspector_init(&rail, DEPTH);
     const QftRegime invalid[] = {
-        {17.0, 4, QFT_DYADIC}, {1.5, 0, QFT_LINEAR}, {2.0, -900, QFT_LINEAR},
+        {17.0, 4, QFT_DYADIC}, {1.5, 1, QFT_LINEAR}, {2.0, -900, QFT_LINEAR},
         {0.0, -1, QFT_LINEAR}, {1.0, 0, (QftRegimeMode)3}
     };
     for (size_t i = 0; i < sizeof invalid / sizeof *invalid; ++i) {
         assert(!inspector_restore(&rail, DEPTH, &invalid[i], 0));
         assert(rail.regime.value == 3.0 && rail.regime.mode == QFT_DYADIC);
     }
-    puts("Seven bounded [0,1) parameter maps, zero bands and exact snapshot round trips passed.");
+    const double depth_cursor[] = {0x1.fffffffffffffp-2, 0.5, 1.5, 3.0, 16.0};
+    const double kick_count[] = {0.0, 1.0, 2.0, 3.0, 16.0};
+    for (size_t i = 0; i < sizeof depth_cursor / sizeof *depth_cursor; ++i) {
+        QftRegime snapshot;
+        assert(qft_regime_init(&snapshot, depth_cursor[i]));
+        assert(inspector_restore(&rail, DEPTH, &snapshot, 0));
+        assert(rail.regime.value == depth_cursor[i]);
+        assert(inspector_physical_value(&rail) == kick_count[i]);
+        check_restore(&rail);
+    }
+    puts("All seven rails resolve adjacent ticks in both modes; depth output, zero bands and snapshot round trips passed.");
     return 0;
 }
