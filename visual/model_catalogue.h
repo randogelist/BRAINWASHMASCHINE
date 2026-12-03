@@ -6,14 +6,28 @@
 typedef struct { const char *tag; const wchar_t *title; } QftViewInfo;
 typedef struct { const char *operator_tag; QftViewInfo views[3]; } QftModelInfo;
 
-static inline const char *qft_candidate_revision(unsigned candidate_id) {
-    static const char *const revisions[]={
-        [QFT_BASE_MCMULLEN]="mcmullen-pole-v1",
-        [QFT_BASE_LINKED_TWIST]="linked-twist-v2",
-        [QFT_BASE_PASCAL_CARRY]="pascal-carry-v1"
+typedef struct {
+    const wchar_t *name;
+    const char *revision,*source,*formula;
+} QftCandidateInfo;
+
+static inline const QftCandidateInfo *qft_candidate_info(unsigned id) {
+    static const QftCandidateInfo candidates[]={
+        [QFT_BASE_MCMULLEN]={L"McMullen","mcmullen-pole-v1","logic/qft_escape.h",
+            "McMullen pole map z -> z^3 + c/z^3."},
+        [QFT_BASE_LINKED_TWIST]={L"Linked Twist","linked-twist-v2","logic/qft_twist.h",
+            "Horizontal shear A*f(y)*(1-2*lambda*abs(y)), then vertical shear B*f(x), on the period-two torus. f(t)=t*(1-abs(t))."},
+        [QFT_BASE_PASCAL_CARRY]={L"Pascal Carry","pascal-carry-v1","logic/qft_carry.h",
+            "Add the two d-bit oblique lattice coordinates x and y. The number of binary carries, including the final carry out, equals the exponent of two in binom(x+y,x)."},
+        [QFT_BASE_FORCED_LOGISTIC]={L"Forced Logistic","forced-logistic-v1","logic/qft_logistic.h",
+            "Iterate x -> r*x*(1-x) with rates A,A,B repeating. After burn-in, measure tangent growth, same-phase return, or visits above x=0.5."}
     };
-    return candidate_id<sizeof revisions/sizeof revisions[0]?revisions[candidate_id]:NULL;
+    static const QftCandidateInfo unknown={.name=L"this candidate"};
+    return id<sizeof candidates/sizeof candidates[0] && candidates[id].name?&candidates[id]:&unknown;
 }
+
+static inline const char *qft_candidate_revision(unsigned id) {return qft_candidate_info(id)->revision;}
+static inline const wchar_t *qft_candidate_name(unsigned id) {return qft_candidate_info(id)->name;}
 
 #define QFT_VIEW(tag,caption) {tag,L"QFT explorer \u00b7 " L##caption}
 static inline const QftModelInfo *qft_model_info(unsigned id) {
@@ -62,6 +76,10 @@ static inline const QftModelInfo *qft_model_info(unsigned id) {
             QFT_VIEW("carry_lace","Pascal carry lace"),
             QFT_VIEW("carry_chains","Pascal carry chains"),
             QFT_VIEW("carry_scales","Pascal carry scales") }},
+        [QFT_BASE_FORCED_LOGISTIC]={"forced_logistic",{
+            QFT_VIEW("logistic_multiplier","Forced logistic multiplier"),
+            QFT_VIEW("logistic_return","Forced logistic return"),
+            QFT_VIEW("logistic_itinerary","Forced logistic itinerary") }},
     };
     static const QftModelInfo archived={"forced_admission",{
         QFT_VIEW("forcing_demand","Forcing demand"),QFT_VIEW("forcing_phase_response","Forcing phase response"),

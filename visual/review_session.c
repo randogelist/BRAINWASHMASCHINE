@@ -164,18 +164,13 @@ static int write_tier(ReviewSession *s,int final) {
     if (swprintf(pending,PATH_CAP,L"%ls.tmp",s->tier_path)<=0) return 0;
     FILE *f=_wfopen(pending,L"wbx");
     if (!f) return 0;
-    const char *revision=qft_candidate_revision(s->candidate_id);
+    const QftCandidateInfo *candidate=qft_candidate_info(s->candidate_id);
     fprintf(f,"b-Tier presentation\nschema_version=1\nstatus=%s\npresentation_id=%s\ncandidate=%s\n"
             "candidate_id=%u\noperator_revision=%s\nopened_utc=%s\nfirst_slider_input_utc=%s\nlast_slider_input_utc=%s\n"
             "closed_utc=%s\nslider_input_count=%llu\nslider_span_ms=%s\n",
             final?"closed":closed?"closing":"open",s->id,qft_model_info(s->candidate_id)->operator_tag,s->candidate_id,
-            revision?revision:"unknown",start,first,last,end,(unsigned long long)count,span);
-    if (s->candidate_id==QFT_BASE_LINKED_TWIST)
-        fputs("operator_source=logic/qft_twist.h\noperator=Horizontal shear A*f(y)*(1-2*lambda*abs(y)), then vertical shear B*f(x), on the period-two torus. f(t)=t*(1-abs(t)).\n",f);
-    else if (s->candidate_id==QFT_BASE_MCMULLEN)
-        fputs("operator_source=logic/qft_escape.h\noperator=McMullen pole map z -> z^3 + c/z^3.\n",f);
-    else if (s->candidate_id==QFT_BASE_PASCAL_CARRY)
-        fputs("operator_source=logic/qft_carry.h\noperator=Add the two d-bit oblique lattice coordinates x and y. The number of binary carries, including the final carry out, equals the exponent of two in binom(x+y,x).\n",f);
+            candidate->revision?candidate->revision:"unknown",start,first,last,end,(unsigned long long)count,span);
+    if (candidate->source) fprintf(f,"operator_source=%s\noperator=%s\n",candidate->source,candidate->formula);
     write_state(f,"initial",&initial,presented,s->candidate_id);
     write_state(f,final?"final":"latest",&current,presented,s->candidate_id);
     fprintf(f,"\n[marks]\ncount=%zu\n",s->mark_count);

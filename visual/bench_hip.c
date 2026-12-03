@@ -57,7 +57,7 @@ __declspec(dllimport) int hipMemcpyDtoHAsync(void *,void *,size_t,void *);
 
 struct RenderGpu {
     void *stream,*start,*finish,*module,*kernel,*live_kernel,*time_kernel,*forced_kernel,*halley_kernel,*sextic_kernel,*field_kernel;
-    void *mcmullen_kernel,*twist_kernel,*carry_kernel,*pixels,*staging,*copy_start,*copy_finish;
+    void *mcmullen_kernel,*twist_kernel,*carry_kernel,*logistic_kernel,*pixels,*staging,*copy_start,*copy_finish;
     int copy_events_tried,copy_recorded;
     unsigned width,height;
     size_t pending;
@@ -151,7 +151,8 @@ static int prepare_kernel(RenderGpu *g,const char *arch) {
            ok(hipModuleGetFunction(&g->field_kernel,g->module,"qft_render_field"),"hipModuleGetFunction(field)") &&
            ok(hipModuleGetFunction(&g->mcmullen_kernel,g->module,"qft_render_mcmullen"),"hipModuleGetFunction(mcmullen)") &&
            ok(hipModuleGetFunction(&g->twist_kernel,g->module,"qft_render_twist"),"hipModuleGetFunction(twist)") &&
-           ok(hipModuleGetFunction(&g->carry_kernel,g->module,"qft_render_carry"),"hipModuleGetFunction(carry)");
+           ok(hipModuleGetFunction(&g->carry_kernel,g->module,"qft_render_carry"),"hipModuleGetFunction(carry)") &&
+           ok(hipModuleGetFunction(&g->logistic_kernel,g->module,"qft_render_logistic"),"hipModuleGetFunction(logistic)");
 }
 
 RenderGpu *render_gpu_open(void) {
@@ -280,6 +281,9 @@ static int live_frame(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings
     case QFT_BASE_PASCAL_CARRY:
         kernel=reference?g->field_kernel:g->carry_kernel;
         break;
+    case QFT_BASE_FORCED_LOGISTIC:
+        kernel=reference?g->field_kernel:g->logistic_kernel;
+        break;
     case QFT_BASE_JULIA:
     case QFT_BASE_PHOENIX:
     case QFT_BASE_GASKET:
@@ -315,7 +319,7 @@ static int live_frame(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings
         sextic=qft_sextic_map_offset(s.linear_gain,s.quadratic_gain,s.time_re_offset,s.time_im_offset);
         map_params[5]=&sextic;
         arguments=map_params;
-    } else if (kernel==g->field_kernel || kernel==g->carry_kernel || uses_antipodal_pairs(g,kernel)) {
+    } else if (s.base_fractal>=QFT_BASE_JULIA && s.base_fractal<=QFT_BASE_FORCED_LOGISTIC) {
         field=qft_field_map(s.base_fractal,s.linear_gain,s.quadratic_gain,s.time_re_offset,s.time_im_offset);
         if (s.base_fractal==QFT_BASE_LINKED_TWIST) field.a=s.shear_reversal;
         map_params[5]=&field;
@@ -356,6 +360,7 @@ int render_gpu_candidate_reference(RenderGpu *g,unsigned w,unsigned h,const QftV
     case QFT_BASE_MCMULLEN:
     case QFT_BASE_LINKED_TWIST:
     case QFT_BASE_PASCAL_CARRY:
+    case QFT_BASE_FORCED_LOGISTIC:
         break;
     default:
         return 0;

@@ -47,6 +47,11 @@ static inline QftFieldMap qft_field_map(unsigned id,double linear,double quadrat
         map.a=.09375*(1.+.625*l);
         map.c=(QftHalleyComplex){.25+.09375*b+.1875*off_re,.25-.09375*b+.1875*off_im};
         break;
+    case QFT_BASE_FORCED_LOGISTIC:
+        /* Zoom and diagonal displacement through the (A,B) parameter plane. */
+        map.a=.234375*(1.+.625*l);
+        map.c=(QftHalleyComplex){3.28125+.3125*b+.25*off_re,3.28125-.1875*b+.25*off_im};
+        break;
     }
     return map;
 }

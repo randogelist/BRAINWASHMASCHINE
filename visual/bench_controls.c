@@ -132,7 +132,7 @@ static PrimaryDisplay fullscreen_grid(int wide) {
 static int make_fullscreen_cases(QftVisualSettings defaults) {
     const unsigned depths[]={defaults.depth,QFT_CRITICAL_MAX_DEPTH};
     int n=0;
-    for (unsigned id=QFT_BASE_CRITICAL_DUAL;id<=QFT_BASE_PASCAL_CARRY;++id) {
+    for (unsigned id=QFT_BASE_CRITICAL_DUAL;id<=QFT_BASE_FORCED_LOGISTIC;++id) {
         for (size_t d=0;d<sizeof depths/sizeof depths[0];++d) {
             Case *c=&cases[n++];
             c->baseline=defaults;
@@ -147,7 +147,7 @@ static int make_fullscreen_cases(QftVisualSettings defaults) {
 }
 
 static int make_candidate_cases(QftVisualSettings defaults,unsigned model) {
-    const unsigned depths[]={model==QFT_BASE_PASCAL_CARRY?8:3,16};
+    const unsigned depths[]={model>=QFT_BASE_PASCAL_CARRY?8:3,16};
     const double reversal[]={0.,.5,0x1.fffffffffffffp-1};
     int n=0;
     for (unsigned view=0;view<VIEWS;view++) for (unsigned d=0;d<2;d++) for (int preset=0;preset<3;preset++) {
@@ -187,16 +187,19 @@ static void check_reversal_effect(RenderGpu *gpu,int n,uint32_t *reference) {
     }
 }
 
-static void check_candidate_frames(RenderGpu *gpu,int n,size_t capacity) {
-    const unsigned grids[][2]={{width,height},{129,129},{127,64},{64,127},{1,15},{15,1}};
+static void check_candidate_frames(RenderGpu *gpu,int n,size_t capacity,PrimaryDisplay display) {
+    const unsigned grids[][2]={{width,height},{129,129},{127,64},{64,127},{1,15},{15,1},
+        {(unsigned)display.width,(unsigned)display.height}};
+    size_t display_grid=sizeof grids/sizeof *grids-1;
+    size_t grid_count=display_grid+(cases[0].settings.base_fractal==QFT_BASE_FORCED_LOGISTIC);
     uint32_t *reference=malloc(capacity*sizeof *reference);
     if (!reference) fail("cannot allocate a comparison frame");
-    for (size_t grid=0;grid<sizeof grids/sizeof *grids;grid++) {
+    for (size_t grid=0;grid<grid_count;grid++) {
         unsigned w=grids[grid][0],h=grids[grid][1];
         size_t count=(size_t)w*h;
         for (int i=0;i<n;i++) {
             QftVisualSettings s=cases[i].settings;
-            if (grid>0 && i%3==1) {
+            if (grid>0 && grid<display_grid && i%3==1) {
                 /* Include exact pole/axis samples, depth zero, and slider endpoints. */
                 s.depth=grid%2?0:1;s.phase=0.;s.time_re_offset=-1.;
                 s.linear_gain=0.;s.quadratic_gain=1.;
@@ -216,19 +219,20 @@ static void check_candidate_frames(RenderGpu *gpu,int n,size_t capacity) {
                         i,s.depth,s.view,pixels[k],reference[k]);
                 fail("candidate pixels differ from the full-grid reference");
             }
-            if (!grid && s.depth==QFT_CRITICAL_MAX_DEPTH && cases[i].loop_radius==0.) {
+            if (!grid && (s.base_fractal==QFT_BASE_FORCED_LOGISTIC ||
+                          (s.depth==QFT_CRITICAL_MAX_DEPTH && cases[i].loop_radius==0.))) {
                 size_t k=1;
                 while (k<count && pixels[k]==pixels[0]) ++k;
-                if (k==count) fail("a maximum-depth default view produced a uniform frame");
+                if (k==count) fail("the candidate produced a uniform native frame");
             }
-            if (!grid && s.base_fractal==QFT_BASE_PASCAL_CARRY) {
+            if (!grid && s.base_fractal>=QFT_BASE_PASCAL_CARRY) {
                 uint64_t hash=UINT64_C(14695981039346656037);
                 for (size_t k=0;k<count;++k) hash=(hash^pixels[k])*UINT64_C(1099511628211);
                 for (int j=0;j<i;++j)
-                    if (cases[j].rgb_signature==hash) fail("two Pascal view, depth or control presets had the same image signature");
+                    if (cases[j].rgb_signature==hash) fail("two view, depth or control presets had the same image signature");
                 cases[i].rgb_signature=hash;
                 if (!render_gpu_live(gpu,w,h,&s,pixels) || memcmp(reference,pixels,count*sizeof *reference))
-                    fail("Pascal repeated frame differed at fixed controls");
+                    fail("a repeated frame differed at fixed controls");
             }
         }
     }
@@ -323,7 +327,7 @@ static void report(const Case *c,int loop,int candidate) {
                           c->settings.hue,c->settings.exposure);
     if (candidate==QFT_BASE_LINKED_TWIST)
         printf("\t%.17g\t%zu",c->settings.shear_reversal,c->neutral_reversal_changed);
-    if (candidate==QFT_BASE_PASCAL_CARRY) printf("\t%016llx",(unsigned long long)c->rgb_signature);
+    if (candidate>=QFT_BASE_PASCAL_CARRY) printf("\t%016llx",(unsigned long long)c->rgb_signature);
     printf("\t%u\t%d\t%.6f\t%.6f\t%d\t%.6f\t%.6f\t%d\t%.6f\t%.6f\t%.6f\t%d",
            c->settings.depth,RAW,test.median,test.p95,test.misses,base.median,base.p95,base.misses,
            diff.median,diff.lo,diff.hi,PROFILE);
@@ -346,7 +350,8 @@ int main(int argc,char **argv) {
     int loop=argc==2 && !strcmp(argv[1],"--loop");
     int candidates=argc==2 && !strcmp(argv[1],"--candidates");
     unsigned candidate=0;
-    if (argc==2 && !strcmp(argv[1],"--candidate")) candidate=QFT_BASE_PASCAL_CARRY;
+    if (argc==2 && !strcmp(argv[1],"--candidate")) candidate=QFT_BASE_FORCED_LOGISTIC;
+    if (argc==2 && !strcmp(argv[1],"--pascal")) candidate=QFT_BASE_PASCAL_CARRY;
     if (argc==2 && !strcmp(argv[1],"--linked-twist")) candidate=QFT_BASE_LINKED_TWIST;
     if (argc==2 && !strcmp(argv[1],"--mcmullen")) candidate=QFT_BASE_MCMULLEN;
     int cayley=argc==2 && !strcmp(argv[1],"--cayley");
@@ -357,7 +362,7 @@ int main(int argc,char **argv) {
     if (argc==2 && !strcmp(argv[1],"--halley")) comparison_model=QFT_BASE_HALLEY;
     if (argc==2 && !strcmp(argv[1],"--sextic")) comparison_model=QFT_BASE_SEXTIC;
     if(argc!=1 && !loop && !comparison_model && !candidates && !candidate && !cayley && !fullscreen) {
-        fputs("Usage: qft_control_bench [--loop | --halley | --sextic | --forced | --candidates | --candidate | --linked-twist | --mcmullen | --cayley | --fullscreen | --fullscreen-wide]\n",stderr);return 2;
+        fputs("Usage: qft_control_bench [--loop | --halley | --sextic | --forced | --candidates | --candidate | --pascal | --linked-twist | --mcmullen | --cayley | --fullscreen | --fullscreen-wide]\n",stderr);return 2;
     }
     QftVisualSettings base={.base_fractal=QFT_BASE_CRITICAL_DUAL};
     for (int k=0;k<FIELD_KNOBS;++k) set_control(&base,k,knobs[k].value);
@@ -394,9 +399,13 @@ int main(int argc,char **argv) {
     if (!gpu || !render_gpu_resize(gpu,width,height)) fail("GPU initialization failed");
     size_t pixel_count=(size_t)width*height;
     if (candidate && pixel_count<129u*129u) pixel_count=129u*129u;
+    if (candidate==QFT_BASE_FORCED_LOGISTIC) {
+        size_t display_count=(size_t)display.width*display.height;
+        if (pixel_count<display_count) pixel_count=display_count;
+    }
     pixels=malloc(pixel_count*sizeof *pixels);
     if (!pixels) fail("cannot allocate host frame");
-    if (candidate) check_candidate_frames(gpu,n,pixel_count);
+    if (candidate) check_candidate_frames(gpu,n,pixel_count,display);
     /* Exercise every setting before collecting samples, including event creation. */
     for (int i=0;i<n;++i) {
         if (comparison_model || fullscreen || candidate) (void)measure(gpu,&cases[i].baseline,i%2,candidate);
@@ -439,6 +448,8 @@ int main(int argc,char **argv) {
                 puts("#reversal_only\tchanged native RGB pixels versus the preceding reversal value at the same depth and view; this separate check holds every other control and time neutral; zero is the comparison origin");
             if (candidate==QFT_BASE_PASCAL_CARRY)
                 puts("#pascal_frames\tserial full-adder reference matched the word-parallel evaluator; all 18 native view/depth/preset images were distinct and pixel-identical on repeat");
+            if (candidate==QFT_BASE_FORCED_LOGISTIC)
+                puts("#logistic_frames\tall 18 native view/depth/preset images were distinct and pixel-identical on repeat; full physical display frames also matched the independent reference");
             puts("#criterion\tall 48 uninstrumented synchronized candidate frames in each case at or below 2.50 ms; every overrun counts");
             printf("#gate\t%s\n#gate_misses\t%d\n#gate_frames\t%d\n",gate_misses?"FAIL":"PASS",gate_misses,n*RAW);
         } else puts("#baseline\tfirst view of each operator at the same depth and field defaults, paired against neutral time 1+0i");
@@ -461,7 +472,7 @@ int main(int argc,char **argv) {
     fputs(sweep_time?"view\tradius\tturn\ttau_re\ttau_im":"view\tcontrol\ttarget\tencoder_tick\tparameter_u\tphysical",stdout);
     if (candidate) fputs("\tphase\tlinear_gain\tquadratic_gain\tdual_gain\thue\texposure",stdout);
     if (candidate==QFT_BASE_LINKED_TWIST) fputs("\tshear_reversal\tneutral_reversal_changed_pixels",stdout);
-    if (candidate==QFT_BASE_PASCAL_CARRY) fputs("\tnative_rgb_signature",stdout);
+    if (candidate>=QFT_BASE_PASCAL_CARRY) fputs("\tnative_rgb_signature",stdout);
     printf("\tdepth\tplain_pairs\tmedian_ms\tp95_ms\tmisses\tbase_median_ms\tbase_p95_ms\tbase_misses\tpaired_median_ms\tpaired_ci95_lo_ms\tpaired_ci95_hi_ms\tprofile_pairs");
     const char *stage[METRICS]={"profile_frame","host_submit","host_wait","host_memcpy","hip_dispatch","hip_readback_span"};
     for (int i=0;i<METRICS;++i) {

@@ -37,15 +37,23 @@ Each row contains a rail and a switch. **Blue** spans the full normalized dyadic
 
 Click the rail to jump to a position. Dragging a thumb moves it one pixel per horizontal mouse pixel in both modes. Hold **Shift** when starting a drag for finer control. Each logical pixel then moves one part in 1,048,576 of the active range, the same as one **Left** or **Right** arrow press. Depth moves continuously on screen and rounds to a whole kick at the operator.
 
-## Mark the Pascal carry candidate
+## Explore forced logistic stability
 
-Open `run_explorer.cmd` to see the binary carry pattern at depth 8. The image uses two integer coordinates per pixel. Add them in binary and inspect the carries. Where the operands have no set bit in common, their sum needs no carry. Each binary digit then admits three pairs, `00`, `01` and `10`. Repeating those three choices at each finer scale produces the triangular pattern.
+Open `run_explorer.cmd` to explore a pair of alternating growth rates. Each pixel supplies two rates, $A$ and $B$. Each step applies $x'=r x(1-x)$ for the next rate $r$ in a repeating sequence. The first view follows the product of the derivatives $r(1-2x)$ along the sampled orbit. A magnitude below one means a sufficiently small perturbation contracts over the measured steps. Click the image to cycle through the views. **Mark** or **M** saves a frame in this candidate's registry. [Local marks](snapshots/README.md)
+
+The sequence repeats $A,A,B$ from a starting value of $5/16$. The first four cycles settle the orbit. Depth counts subsequent cycles. **Multiplier** colours the measured contraction or expansion, **return** compares endpoints one and two cycles apart, and **itinerary** colours the final cycle's three visits above or below $1/2$ together with the total number of upper-half visits. [Operator](logic/qft_logistic.h)
+
+Run `build.cmd control-bench --candidate` to compare each view with the independent step-by-step calculation. All 18 tested settings matched at 1080 × 1080 and 1920 × 1080. In three timed square runs, 2,554 of 2,592 frames met 2.50 ms. The second run passed every frame with a maximum of 2.084 ms. The first and third runs had one and 37 overruns respectively. The third overlapped the live explorer launch. [All three runs](visual/benchmarks/forced-logistic-400fps)
+
+## Revisit Pascal Carry
+
+Open `run_explorer.cmd --pascal-carry` to see the binary carry pattern at depth 8. The image uses two integer coordinates per pixel. Add them in binary and inspect the carries. Where the operands have no set bit in common, their sum needs no carry. Each binary digit then admits three pairs, `00`, `01` and `10`. Repeating those three choices at each finer scale produces the triangular pattern.
 
 Click the image to change views. **Mark** or **M** saves that image, its slider settings and the presentation ID. Pascal Carry has its own preference score. On a 1920 × 1080 monitor the runner opens fullscreen with a native 1080 × 1080 image and ten sliders. [Local marks](snapshots/README.md)
 
 **Lace** colours cells by the number of carries. **Chains** shows the longest run of consecutive carries. **Scales** shows the highest binary place that emitted a carry and the transitions between carried and uncarried places. Phase rotates the oblique sampling grid, the two shape sliders change its zoom and lateral position, and the complex-time loop translates it. Once the GPU selects the two integer coordinates, it computes all carry bits using `(x & y) | ((x | y) & ~(x + y))`. [Integer operator](logic/qft_carry.h)
 
-Run `build.cmd control-bench --candidate` for the serial-adder comparison and native-resolution timing. At depths 8 and 16, all 2,592 timed frames over three runs met the 2.50 ms budget on the RX 9070 XT. The slowest took 1.4991 ms. [Three benchmark runs](visual/benchmarks/pascal-carry-400fps)
+Run `build.cmd control-bench --pascal` for the serial-adder comparison and native-resolution timing. At depths 8 and 16, all 2,592 timed frames over three runs met the 2.50 ms budget on the RX 9070 XT. The slowest took 1.4991 ms. [Three benchmark runs](visual/benchmarks/pascal-carry-400fps)
 
 ## Revisit Linked Twist
 

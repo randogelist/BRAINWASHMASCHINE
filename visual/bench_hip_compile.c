@@ -104,6 +104,7 @@ int qft_compile_amdgpu(const char *source_name,const char *source,size_t source_
     REQUIRE(add_header(input,"logic/qft_cayley.h","qft_cayley.h"));
     REQUIRE(add_header(input,"logic/qft_twist.h","qft_twist.h"));
     REQUIRE(add_header(input,"logic/qft_carry.h","qft_carry.h"));
+    REQUIRE(add_header(input,"logic/qft_logistic.h","qft_logistic.h"));
     diagnostics=reloc;
     REQUIRE(amd_comgr_do_action(COMPILE_SOURCE_TO_RELOCATABLE,info,input,reloc));
     REQUIRE(amd_comgr_action_info_set_option_list(info,NULL,0));

@@ -28,12 +28,21 @@ int main(void) {
     check(SetEnvironmentVariableW(L"QFT_REVIEW_DIR",root) && SetEnvironmentVariableW(L"QFT_PREVIEW_METRICS",L"0"),
           "isolated registry with tracing disabled");
     static ReviewSession sessions[3];
+    static const struct {
+        unsigned id;
+        const char *tag,*revision,*header,*first_view;
+        const wchar_t *folder;
+    } cases[]={
+        {QFT_BASE_PASCAL_CARRY,"pascal_carry","pascal-carry-v1","logic/qft_carry.h","carry_lace",L"pascal_carry"},
+        {QFT_BASE_FORCED_LOGISTIC,"forced_logistic","forced-logistic-v1","logic/qft_logistic.h","logistic_multiplier",L"forced_logistic"},
+        {QFT_BASE_LINKED_TWIST,"linked_twist","linked-twist-v2","logic/qft_twist.h","twist_winding",L"linked_twist"}
+    };
     char text[20000];
     for (unsigned i=0;i<3;i++) {
         ReviewSession *s=&sessions[i];
-        unsigned candidate=i?QFT_BASE_LINKED_TWIST:QFT_BASE_PASCAL_CARRY;
+        unsigned candidate=cases[i].id;
         check(review_session_open(s,candidate),"open review");
-        check(!wcsncmp(s->path,root,wcslen(root)) && wcsstr(s->path,i?L"\\linked_twist\\session-":L"\\pascal_carry\\session-"),
+        check(swprintf(folder,MAX_PATH,L"%ls\\%ls\\session-",root,cases[i].folder)>0 && !wcsncmp(s->path,folder,wcslen(folder)),
               "absolute candidate review path");
         check(GetFileAttributesW(s->path)==INVALID_FILE_ATTRIBUTES,"in-progress review has no closed record");
         if (i) check(wcscmp(sessions[i-1].path,s->path)!=0,"independent session paths");
@@ -80,8 +89,9 @@ int main(void) {
         }
         check(review_session_close(s) && review_session_close(s) && s->closed_utc==closed,"atomic idempotent close");
         read_record(s->path,text,sizeof text);
-        check(strstr(text,s->id) && strstr(text,i?"\"candidate\": \"linked_twist\", \"candidate_id\": 10":
-                                                 "\"candidate\": \"pascal_carry\", \"candidate_id\": 11") &&
+        char identity[120];
+        snprintf(identity,sizeof identity,"\"candidate\": \"%s\", \"candidate_id\": %u",cases[i].tag,candidate);
+        check(strstr(text,s->id) && strstr(text,identity) &&
               strstr(text,"\"opened_utc\": \"2020-02-03T04:05:06.0000000Z\"") && strstr(text,"\"closed_utc\": \""),
               "candidate, session and UTC metadata");
         if (!i) {
@@ -97,19 +107,19 @@ int main(void) {
                        "input span includes intervening idle time and excludes closure");
         }
         read_record(s->tier_path,text,sizeof text);
-        check(strstr(text,"status=closed\n") && strstr(text,i?"operator_revision=linked-twist-v2\n":"operator_revision=pascal-carry-v1\n") &&
-              strstr(text,i?"operator_source=logic/qft_twist.h\n":"operator_source=logic/qft_carry.h\n") && strstr(text,"[initial]\n") &&
+        check(strstr(text,"status=closed\n") && strstr(text,cases[i].revision) &&
+              strstr(text,cases[i].header) && strstr(text,"[initial]\n") && strstr(text,cases[i].first_view) &&
               strstr(text,"[final]\n") && !strstr(text,"[latest]\n"),"closed b-tier retains initial and final states");
-        if (!i) check(strstr(text,"view_name=carry_lace\n") && strstr(text,"rail.angle.mode=dyadic\n") &&
-                     !strstr(text,"shear_reversal"),"Pascal presentation has its own view and ten rails");
+        if (candidate!=QFT_BASE_LINKED_TWIST)
+            check(strstr(text,"rail.angle.mode=dyadic\n") && !strstr(text,"shear_reversal"),"ten-rail presentation");
         if (i==2) check(strstr(text,"rail.shear_reversal.value=0.75\nrail.shear_reversal.unit=0.875\n") &&
               strstr(text,"rail.shear_reversal.mode=linear\nrail.shear_reversal.octave=-1\n") &&
               strstr(text,"[marks]\ncount=2\nmark=mark-first\nmark=mark-second\n"),"closed rails and mark membership");
         check(DeleteFileW(s->path) && DeleteFileW(s->tier_path),"remove private test records");
+        check(swprintf(folder,MAX_PATH,L"%ls\\%ls",root,cases[i].folder)>0 && RemoveDirectoryW(folder),
+              "candidate directory contains no temporary records");
     }
-    check(swprintf(folder,MAX_PATH,L"%ls\\pascal_carry",root)>0 && RemoveDirectoryW(folder) &&
-          swprintf(folder,MAX_PATH,L"%ls\\linked_twist",root)>0 && RemoveDirectoryW(folder) && RemoveDirectoryW(root),
-          "no temporary records remain");
+    check(RemoveDirectoryW(root),"clean isolated registry");
     puts("PASS review sessions: zero, one and several slider inputs, UTC timestamps, independent records and atomic retry");
     return 0;
 }

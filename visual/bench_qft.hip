@@ -7,6 +7,7 @@
 #include "qft_cayley.h"
 #include "qft_twist.h"
 #include "qft_carry.h"
+#include "qft_logistic.h"
 
 static __attribute__((device)) inline float decay(float x) {
     // exp(-x) from the GPU's native base-2 instruction; only the palette uses FP32.
@@ -364,6 +365,38 @@ static __attribute__((device)) inline Ink carry_ink(QftCarries p,unsigned depth,
     return mix_ink(night,scale_inks[(depth-p.top)&3u],.20f+.77f*edges/(edges+1.5f));
 }
 
+static __attribute__((device)) inline Ink logistic_ink(QftLogisticSample p,unsigned depth,unsigned view,float gain) {
+    const Ink night={.024f,.026f,.066f},plum={.48f,.16f,.43f},honey={1.f,.72f,.28f};
+    const Ink teal={.13f,.87f,.82f},pearl={1.f,.93f,.74f};
+    if (!depth) return night;
+    float contrast=.7f+.3f*gain;
+    if (view==QFT_L_MULTIPLIER) {
+        if (p.multiplier==0.) return pearl;
+        double m=p.multiplier;
+        int exponent=p.exponent;
+        if (m>=0x1p112) {m*=0x1p-160;exponent+=160;}
+        else if (m<0x1p-112) {m*=0x1p160;exponent-=160;}
+        /* Signed doublings per measured step; the log is display-only. */
+        float bits=(__builtin_amdgcn_logf((float)m)+(float)exponent)/(3.f*(float)depth);
+        float magnitude=__builtin_fabsf(bits),amount=contrast*magnitude/(.22f+contrast*magnitude);
+        if (bits>=0.f) return mix_ink(night,teal,amount);
+        float band=4.f*magnitude;
+        band-=(float)(int)(band+.5f);
+        float glint=1.f/(1.f+64.f*band*band);
+        return mix_ink(night,mix_ink(plum,honey,amount),amount*(.68f+.30f*glint));
+    }
+    if (view==QFT_L_RETURN) {
+        float one=1.f/(1.f+(40.f+65.f*contrast)*(float)p.one_word);
+        float two=depth<2?0.f:1.f/(1.f+(40.f+65.f*contrast)*(float)p.two_words);
+        Ink ground=mix_ink(night,(Ink){.69f,.32f,.92f},.84f*two);
+        return mix_ink(ground,teal,.90f*one);
+    }
+    const Ink words[]={{.18f,.28f,.51f},{.88f,.30f,.39f},{.14f,.72f,.69f},{.98f,.65f,.25f},
+                       {.49f,.31f,.83f},{.99f,.41f,.59f},{.30f,.67f,1.f},{.90f,.83f,.63f}};
+    float visits=(float)p.right_visits/(3.f*(float)depth);
+    return mix_ink(night,words[p.word],.24f+.73f*contrast*visits/(.23f+contrast*visits));
+}
+
 extern "C" __attribute__((global))
 void qft_render_field(unsigned width,unsigned height,unsigned depth,double cos_phase,double sin_phase,
                       QftFieldMap map,float gain,float hue_cos,float hue_sin,float exposure,
@@ -372,6 +405,12 @@ void qft_render_field(unsigned width,unsigned height,unsigned depth,double cos_p
     unsigned y=8*__builtin_amdgcn_workgroup_id_y()+__builtin_amdgcn_workitem_id_y();
     if (x>=width || y>=height) return;
     Pair seed=live_seed(x,y,width,height);
+    if (model==QFT_BASE_FORCED_LOGISTIC) {
+        QftLogisticRates r=qft_logistic_rates(&map,seed.re,seed.im,cos_phase,sin_phase);
+        Ink color=logistic_ink(qft_logistic_reference(r,depth),depth,view,gain);
+        packed_rgb[y*width+x]=r.valid?display_rgb(color,hue_cos,hue_sin,exposure):0u;
+        return;
+    }
     if (model==QFT_BASE_PASCAL_CARRY) {
         QftCarryCell cell=qft_carry_cell(&map,seed.re,seed.im,depth,cos_phase,sin_phase);
         Ink color=carry_ink(qft_carry_reference(cell),depth,view,gain);
@@ -393,6 +432,22 @@ void qft_render_field(unsigned width,unsigned height,unsigned depth,double cos_p
     else
         s=qft_fold_evaluate(&map,model,seed.re,seed.im,(int)depth,cos_phase,sin_phase);
     packed_rgb[y*width+x]=display_rgb(field_ink(s,model,view,gain),hue_cos,hue_sin,exposure);
+}
+
+extern "C" __attribute__((global))
+void qft_render_logistic(unsigned width,unsigned height,unsigned depth,double cos_phase,double sin_phase,
+                         QftFieldMap map,float gain,float hue_cos,float hue_sin,float exposure,
+                         unsigned view,unsigned *packed_rgb) {
+    unsigned x=8*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
+    unsigned y=8*__builtin_amdgcn_workgroup_id_y()+__builtin_amdgcn_workitem_id_y();
+    if (x>=width || y>=height) return;
+    Pair z=live_seed(x,y,width,height);
+    QftLogisticRates r=qft_logistic_rates(&map,z.re,z.im,cos_phase,sin_phase);
+    QftLogisticSample p;
+    if (view==QFT_L_MULTIPLIER) p=qft_logistic_observe(r,depth,QFT_L_MULTIPLIER);
+    else if (view==QFT_L_RETURN) p=qft_logistic_observe(r,depth,QFT_L_RETURN);
+    else p=qft_logistic_observe(r,depth,QFT_L_ITINERARY);
+    packed_rgb[y*width+x]=r.valid?display_rgb(logistic_ink(p,depth,view,gain),hue_cos,hue_sin,exposure):0u;
 }
 
 extern "C" __attribute__((global))

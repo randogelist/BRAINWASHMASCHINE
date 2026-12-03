@@ -69,19 +69,16 @@ static int enter_project_directory(void) {
 int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show) {
     (void)previous;
     int start_fullscreen=1;
-    knobs[DEPTH].value=8.;
     while(command && *command) {
         command+=wcsspn(command,L" \t");
         size_t token=wcscspn(command,L" \t"),length=token;
         const wchar_t *arg=command;
         if(length>=2 && arg[0]==L'"' && arg[length-1]==L'"') {++arg;length-=2;}
         if(length==6 && !wcsncmp(arg,L"--loop",length)) knobs[TIME_RADIUS].value=.5;
-        if(length==wcslen(L"--return-islands") && !wcsncmp(arg,L"--return-islands",length)) {
+        if(length==wcslen(L"--return-islands") && !wcsncmp(arg,L"--return-islands",length))
             qft_preview_base_ids[0]=QFT_BASE_LINKED_TWIST;
-            starting_view=2;
-            knobs[DEPTH].value=16.;
-            knobs[SHEAR_REVERSAL].value=.75;
-        }
+        if(length==wcslen(L"--pascal-carry") && !wcsncmp(arg,L"--pascal-carry",length))
+            qft_preview_base_ids[0]=QFT_BASE_PASCAL_CARRY;
         if(length==12 && !wcsncmp(arg,L"--fullscreen",length)) start_fullscreen=1;
         if(length==10 && !wcsncmp(arg,L"--windowed",length)) start_fullscreen=0;
         command+=token;
@@ -90,6 +87,12 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show
         MessageBoxW(NULL,L"Open the explorer from the project's build folder so it can load the GPU source.",
                     L"QFT explorer",MB_OK|MB_ICONERROR);
         return 1;
+    }
+    knobs[DEPTH].value=8.;
+    if(qft_preview_base_ids[0]==QFT_BASE_LINKED_TWIST) {
+        starting_view=2;
+        knobs[DEPTH].value=16.;
+        knobs[SHEAR_REVERSAL].value=.75;
     }
     const InspectorCanvas canvas={
         .create=qft_preview_create,.update=apply_controls,
@@ -101,8 +104,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show
                                          start_fullscreen,qft_preview_fullscreen,qft_preview_mark);
     if(presented && !status) {
         int saved=review_session_close(&review);
-        const wchar_t *name=qft_preview_base_ids[0]==QFT_BASE_LINKED_TWIST?L"Linked Twist":L"Pascal Carry";
-        qft_review_feedback(instance,name,saved?review.path:NULL);
+        qft_review_feedback(instance,qft_candidate_name(qft_preview_base_ids[0]),saved?review.path:NULL);
     }
     return status;
 }
