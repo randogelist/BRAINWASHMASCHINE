@@ -9,7 +9,8 @@
 #include "inspector_model.h"
 #include "qft_live_controls.h"
 
-enum { TRACK, DYADIC, LINEAR, HALF, TWICE, VALUE, RANGE, LABEL, PARTS };
+enum { TRACK, TOGGLE, VALUE, RANGE, LABEL, PARTS };
+static const int control_ids[PARTS]={0,1,5,6,7};
 enum { STEPS=65536, ID_BASE=1000 };
 static const int order[KNOBS]={DEPTH,PHASE,LINEAR_GAIN,QUADRATIC_GAIN,DUAL_GAIN,HUE,EXPOSURE};
 static const wchar_t *names[KNOBS]={
@@ -49,29 +50,33 @@ static HWND child(const wchar_t *type,const wchar_t *caption,DWORD style,int id)
     return CreateWindowExW(0,type,caption,WS_CHILD|WS_VISIBLE|style,0,0,1,1,main_window,
         (HMENU)(INT_PTR)id,GetModuleHandleW(NULL),NULL);
 }
-static void number(wchar_t *buf,size_t cap,double x) {
-    swprintf(buf,cap,L"%.12g",x);
+static void unit_text(wchar_t *buffer,size_t size,double unit) {
+    /* A rounded decimal at the upper edge must still read strictly below one. */
+    swprintf(buffer,size,unit>0.9999999999?L"%.17g":L"%.10g",unit);
 }
 static void sync_row(int i) {
     InspectorRail *r=&rails[i];
     HWND *c=controls[i];
-    double lo,hi;
-    inspector_bounds(r,&lo,&hi);
-    wchar_t a[36],b[36],text[108];
-    number(a,36,r->regime.value);
-    swprintf(text,108,L"%ls%ls",a,(i==PHASE||i==HUE)?L" rad":L"");
+    wchar_t text[108];
+    unit_text(text,108,inspector_parameter_unit(r));
     SetWindowTextW(c[VALUE],text);
-    number(a,36,lo); number(b,36,hi);
-    swprintf(text,108,L"%ls   \u2192   %ls",a,b);
-    SetWindowTextW(c[RANGE],text);
+    if(r->regime.mode==QFT_DYADIC) {
+        SetWindowTextW(c[RANGE],L"[0, 1)");
+    } else {
+        double left,right;
+        wchar_t a[36],b[36];
+        InspectorRail edge=*r;
+        inspector_bounds(r,&left,&right);
+        edge.regime.value=left;
+        unit_text(a,36,inspector_parameter_unit(&edge));
+        edge.regime.value=right;
+        unit_text(b,36,inspector_parameter_unit(&edge));
+        swprintf(text,108,L"%ls   \u2192   %ls",a,b);
+        SetWindowTextW(c[RANGE],text);
+    }
     int position=(int)(STEPS*inspector_position(r)+0.5);
     SendMessageW(c[TRACK],TBM_SETPOS,TRUE,position);
-    EnableWindow(c[LINEAR],r->regime.value!=0.);
-    for(int j=HALF;j<=TWICE;++j) {
-        InspectorRail trial=*r;
-        EnableWindow(c[j],inspector_step(&trial,j==HALF?-1:1));
-    }
-    for(int j=DYADIC;j<=TWICE;++j) InvalidateRect(c[j],NULL,TRUE);
+    InvalidateRect(c[TOGGLE],NULL,FALSE);
 }
 static int create_controls(void) {
     const wchar_t *groups[]={L"Operator",L"Appearance"};
@@ -80,17 +85,15 @@ static int create_controls(void) {
         rules[g]=child(L"STATIC",L"",SS_ETCHEDHORZ,102+g);
         if(!header[g]||!rules[g]) return 0;
     }
-    const wchar_t *buttons[]={L"Dyadic",L"Linear",L"\u00f72",L"\u00d72"};
     for(int n=0;n<KNOBS;++n) {
         int i=order[n],base=ID_BASE+10*i;
         inspector_init(&rails[i],i);
         HWND *c=controls[i];
-        c[TRACK]=child(TRACKBAR_CLASSW,names[i],WS_TABSTOP|TBS_HORZ|TBS_NOTICKS,base+TRACK);
-        for(int j=DYADIC;j<=TWICE;++j)
-            c[j]=child(L"BUTTON",buttons[j-DYADIC],WS_TABSTOP|BS_OWNERDRAW,base+j);
-        c[VALUE]=child(L"STATIC",L"",SS_LEFT,base+VALUE);
-        c[RANGE]=child(L"STATIC",L"",SS_CENTER,base+RANGE);
-        c[LABEL]=child(L"STATIC",names[i],SS_LEFT,base+LABEL);
+        c[TRACK]=child(TRACKBAR_CLASSW,names[i],WS_TABSTOP|TBS_HORZ|TBS_NOTICKS,base+control_ids[TRACK]);
+        c[TOGGLE]=child(L"BUTTON",L"",WS_TABSTOP|BS_OWNERDRAW,base+control_ids[TOGGLE]);
+        c[VALUE]=child(L"STATIC",L"",SS_LEFT,base+control_ids[VALUE]);
+        c[RANGE]=child(L"STATIC",L"",SS_CENTER,base+control_ids[RANGE]);
+        c[LABEL]=child(L"STATIC",names[i],SS_LEFT,base+control_ids[LABEL]);
         for(int j=0;j<PARTS;++j) if(!c[j]) return 0;
         SendMessageW(c[TRACK],TBM_SETRANGEMAX,FALSE,STEPS);
         SendMessageW(c[TRACK],TBM_SETLINESIZE,0,STEPS/256);
@@ -110,37 +113,42 @@ static void layout(void) {
         if(n==0||n==4) {
             int g=n!=0;
             if(g)y+=8;
-            place(header[g],20,y,111,28);
-            place(rules[g],134,y+15,w-154,2);
+            place(header[g],20,y,128,28);
+            place(rules[g],151,y+15,w-171,2);
             y+=34;
         }
-        int i=order[n],bx=w-223,rx=182,rw=bx-rx-14,top=y+(pitch-40)/2;
+        int i=order[n],bx=w-77,rx=188,rw=bx-rx-14,top=y+(pitch-40)/2;
         place(controls[i][LABEL],22,top,153,22);
-        place(controls[i][VALUE],22,top+22,158,19);
+        place(controls[i][VALUE],22,top+22,164,19);
         place(controls[i][TRACK],rx,top,rw,24);
         place(controls[i][RANGE],rx,top+24,rw,18);
-        place(controls[i][DYADIC],bx,top+5,57,29);
-        place(controls[i][LINEAR],bx+58,top+5,55,29);
-        place(controls[i][HALF],bx+124,top+5,36,29);
-        place(controls[i][TWICE],bx+162,top+5,36,29);
+        place(controls[i][TOGGLE],bx,top+2,55,34);
         y+=pitch;
     }
 }
 static void paint_button(const DRAWITEMSTRUCT *d) {
-    int i=((int)d->CtlID-ID_BASE)/10,j=((int)d->CtlID-ID_BASE)%10;
-    int chosen=(j==DYADIC && rails[i].regime.mode==QFT_DYADIC) ||
-               (j==LINEAR && rails[i].regime.mode==QFT_LINEAR);
-    int disabled=(d->itemState&ODS_DISABLED)!=0;
-    COLORREF bg=disabled?RGB(241,242,239):chosen?RGB(27,91,97):RGB(230,236,234);
-    if(d->itemState&ODS_SELECTED) bg=RGB(65,118,123);
+    int i=((int)d->CtlID-ID_BASE)/10;
+    int linear=rails[i].regime.mode==QFT_LINEAR;
+    COLORREF color=linear?RGB(198,53,66):RGB(41,98,195);
     HDC dc=d->hDC;
     int saved=SaveDC(dc);
-    SetDCBrushColor(dc,bg); FillRect(dc,&d->rcItem,(HBRUSH)GetStockObject(DC_BRUSH));
-    SelectObject(dc,normal_font); SetBkMode(dc,TRANSPARENT);
-    SetTextColor(dc,disabled?RGB(132,143,142):chosen?RGB(255,255,255):ink);
-    wchar_t s[24];GetWindowTextW(d->hwndItem,s,24);
-    RECT rect=d->rcItem;DrawTextW(dc,s,-1,&rect,DT_CENTER|DT_VCENTER|DT_SINGLELINE);
-    if(d->itemState&ODS_FOCUS) {InflateRect(&rect,-3,-3);DrawFocusRect(dc,&rect);}
+    RECT pill=d->rcItem;
+    FillRect(dc,&pill,paper);
+    InflateRect(&pill,-dip(4),-dip(5));
+    SelectObject(dc,GetStockObject(NULL_PEN));
+    SelectObject(dc,GetStockObject(DC_BRUSH));
+    SetDCBrushColor(dc,color);
+    int h=pill.bottom-pill.top;
+    RoundRect(dc,pill.left,pill.top,pill.right,pill.bottom,h,h);
+    int pad=dip((d->itemState&ODS_SELECTED)?5:4);
+    int diameter=h-2*pad;
+    int x=linear?pill.right-pad-diameter:pill.left+pad;
+    SetDCBrushColor(dc,RGB(255,255,255));
+    Ellipse(dc,x,pill.top+pad,x+diameter,pill.bottom-pad);
+    if((d->itemState&ODS_FOCUS) && !(d->itemState&ODS_NOFOCUSRECT)) {
+        InflateRect(&pill,dip(2),dip(2));
+        DrawFocusRect(dc,&pill);
+    }
     RestoreDC(dc,saved);
 }
 static LRESULT CALLBACK procedure(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
@@ -159,18 +167,16 @@ static LRESULT CALLBACK procedure(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
     case WM_SIZE:if(wp!=SIZE_MINIMIZED && controls[EXPOSURE][LABEL]) layout();return 0;
     case WM_CTLCOLORSTATIC:{
         HDC dc=(HDC)wp;int id=GetDlgCtrlID((HWND)lp);
-        SetTextColor(dc,id>=ID_BASE && (id-ID_BASE)%10==RANGE?muted:ink);
+        SetTextColor(dc,id>=ID_BASE && (id-ID_BASE)%10==control_ids[RANGE]?muted:ink);
         SetBkColor(dc,background);return (LRESULT)paper;
     }
     case WM_DRAWITEM:
         if(wp>=ID_BASE) {paint_button((DRAWITEMSTRUCT*)lp);return TRUE;}break;
     case WM_COMMAND:{
         int id=LOWORD(wp)-ID_BASE;
-        if(id<0 || id/10>=KNOBS || HIWORD(wp)!=BN_CLICKED) break;
-        int i=id/10,j=id%10;
-        if(j==DYADIC||j==LINEAR) inspector_set_mode(&rails[i],j==DYADIC?QFT_DYADIC:QFT_LINEAR);
-        else if(j==HALF||j==TWICE) inspector_step(&rails[i],j==HALF?-1:1);
-        else break;
+        if(id<0 || id/10>=KNOBS || id%10!=control_ids[TOGGLE] || HIWORD(wp)!=BN_CLICKED) break;
+        int i=id/10;
+        inspector_set_mode(&rails[i],rails[i].regime.mode==QFT_DYADIC?QFT_LINEAR:QFT_DYADIC);
         sync_row(i);return 0;
     }
     case WM_HSCROLL:{

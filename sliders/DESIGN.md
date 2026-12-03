@@ -1,6 +1,6 @@
 # Dyadic exploration and linear fine control
 
-Each scalar parameter has a domain, a unit and a neutral value. The overview gives it an address on a half-open rail, `[0,1)`. The readout shows the physical value and the current octave. **Linear** turns that octave into a full-width fine control. Changing mode leaves the stored parameter and the rendered state alone until the next edit.
+Each scalar parameter has a physical domain, a unit and a neutral value. The inspector shows its normalized address in `[0,1)`. The blue switch selects the dyadic overview. The red switch expands the selected octave into a full-width linear control. Switching preserves the physical value and its normalized readout.
 
 ## A logarithmic coordinate with finite endpoints
 
@@ -37,13 +37,13 @@ Finite values on the signed axis occupy the open interval `(0,1)`. Infinity labe
 
 ## Gesture and precision
 
-1. In **Dyadic** mode, move on the overview or step by one octave. One octave doubles or halves the magnitude. Zero is a dedicated selection with no intrinsic octave.
+1. In **Dyadic** mode, move on the overview. One octave spans a factor of two in magnitude. Zero is a dedicated selection with no intrinsic octave.
 2. Press **Linear** to freeze the current band. At $x=3/8$ with $s=1$, the band is $[1/4,1/2]$. Its logarithmic local position is $\log_2(3/2)$. The same value is exactly halfway along the linear rail.
 3. Drag within that band. If its allowed magnitude endpoints are $a,b$, a local fraction $t$ selects $a+(b-a)t$. On a negative ray, apply the minus sign after interpolation. At $t=3/4$ in the example, the result is $7/16$. Press **Dyadic** to return to the overview with that value selected.
 
-The authoritative state is the physical value and selected octave. A button press writes neither a reconstructed value nor a rounded display coordinate back into the operator. A finite thumb has fewer distinguishable positions near zero and the infinite limits than the physical number system has values there. Keep the physical readout and octave-step buttons available when a projected thumb saturates. Binary powers and representable dyadic linear choices are exact. Fractional logarithms, exponentials and general orbit results require rounding in binary64.
+The authoritative state is the physical value and selected band. For a finite physical domain with projected endpoints $a,b$, the inspector displays $(u-a)/(b-a)$, capped at the greatest binary64 value below one. This represents both allowed physical endpoints. Linear mode keeps that same readout and displays the projected ends of the selected band under the thumb. A switch at physical zero selects the band from zero to one on a nonnegative control or from minus one to one on a signed control. Binary powers and representable dyadic linear choices are exact. Fractional logarithms, exponentials and general orbit results require rounding in binary64.
 
-## Planned controls
+## Inspector controls
 
 | Control | Allowed physical values | Fine behaviour |
 |---|---|---|

@@ -57,6 +57,10 @@ exit /b 1
 "%qft_cc%" %qft_flags% sliders\test_regime.c sliders\qft_regime.c -o build\qft_slider_test.exe
 if errorlevel 1 exit /b 1
 build\qft_slider_test.exe
+if errorlevel 1 exit /b 1
+"%qft_cc%" %qft_flags% sliders\test_inspector.c sliders\inspector_model.c sliders\qft_regime.c sliders\qft_live_controls.c -o build\qft_inspector_test.exe
+if errorlevel 1 exit /b 1
+build\qft_inspector_test.exe
 exit /b %errorlevel%
 :sliders
 "%qft_cc%" %qft_flags% -municode -mwindows sliders\inspector.c sliders\inspector_model.c sliders\qft_regime.c sliders\qft_live_controls.c -lcomctl32 -lgdi32 -o build\qft_sliders.exe

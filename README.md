@@ -33,7 +33,7 @@ The two run commands evaluate the same example. Output is one JSON object. The f
 
 Open `run_sliders.cmd` to launch the native Windows panel. The launcher builds it on first use. To rebuild after source changes, close the panel and run `build.cmd sliders`. Values live in the panel for the current session. Audio and the QFT renderer stay off.
 
-Drag a thumb in **Dyadic** to find a magnitude, then press **Linear** to spread its octave across the track. The readout keeps its value as you switch. Each track shows its current endpoints. At zero, move the thumb away from zero to select an octave. The **÷2** and **×2** buttons halve or double the magnitude within the parameter's limits. Kick depth rounds to a whole number.
+Each parameter reads from 0 inclusive to 1 exclusive. Drag with the switch **blue** to explore the full range in Dyadic mode. Click it **red** to spread the selected octave across the track in Linear mode. The value stays fixed when you switch, and the endpoints under the track show which part of the normalized range you can reach. Switching at physical zero opens a band around zero. Kick depth still selects whole kicks.
 
 ## Batch arithmetic
 
