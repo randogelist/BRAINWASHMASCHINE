@@ -6,13 +6,14 @@
 #include <windowsx.h>
 #include <commctrl.h>
 #include <dwmapi.h>
+#include <wchar.h>
 #include "inspector.h"
 #include "inspector_model.h"
 #include "inspector_paint.h"
 #include "qft_live_controls.h"
 
 enum { TRACK, TOGGLE, PARTS };
-enum { ID_BASE=1000 };
+enum { ID_BASE=1000, ID_DIAL=3000, DIAL_COLUMNS=3, DIAL_KEY=40, DIAL_PITCH=44 };
 static const int order[KNOBS]={DEPTH,PHASE,LINEAR_GAIN,QUADRATIC_GAIN,DUAL_GAIN,HUE,EXPOSURE,
                               TIME_FREQUENCY,TIME_RADIUS,TIME_ANGLE};
 static const wchar_t *names[KNOBS]={
@@ -29,6 +30,8 @@ static HWND main_window, controls[KNOBS][PARTS];
 static HWND canvas_window;
 static const InspectorCanvas *canvas;
 static int rows;
+static int dial_count,selected_dial;
+static HFONT dial_font;
 static InspectorRail rails[KNOBS];
 static UINT dpi=96;
 static struct {
@@ -44,6 +47,35 @@ static void place(HWND w,int x,int y,int width,int height) {
 static HWND child(const wchar_t *type,const wchar_t *caption,DWORD style,int id) {
     return CreateWindowExW(0,type,caption,WS_CHILD|WS_VISIBLE|style,0,0,1,1,main_window,
         (HMENU)(INT_PTR)id,GetModuleHandleW(NULL),NULL);
+}
+static int dial_height(void) {
+    return dial_count ? ((dial_count+DIAL_COLUMNS-1)/DIAL_COLUMNS)*DIAL_PITCH+8 : 0;
+}
+static void set_dial_font(void) {
+    HFONT font=CreateFontW(-dip(16),0,0,0,FW_SEMIBOLD,FALSE,FALSE,FALSE,DEFAULT_CHARSET,
+                           OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,
+                           DEFAULT_PITCH,L"Segoe UI");
+    if(dial_font) DeleteObject(dial_font);
+    dial_font=font;
+}
+static void caption_dial(int index) {
+    wchar_t caption[48];
+    swprintf(caption,sizeof caption/sizeof *caption,
+             selected_dial==index?L"Base %u, selected":L"Select base %u",canvas->base_ids[index]);
+    HWND key=GetDlgItem(main_window,ID_DIAL+index);
+    SetWindowTextW(key,caption);
+    InvalidateRect(key,NULL,FALSE);
+}
+static void select_dial(int index) {
+    if(!canvas->select_base(canvas_window,canvas->base_ids[index]) || index==selected_dial) return;
+    int old=selected_dial;
+    selected_dial=index;
+    if(old>=0) caption_dial(old);
+    caption_dial(index);
+}
+static int is_slider_control(int id,int part) {
+    int offset=id-ID_BASE;
+    return offset>=0 && offset/10<rows && offset%10==part;
 }
 static void update_canvas(const InspectorEdit *edit) {
     if(!canvas_window) return;
@@ -177,6 +209,11 @@ static LRESULT CALLBACK track_input(HWND track,UINT msg,WPARAM wp,LPARAM lp,
     return DefSubclassProc(track,msg,wp,lp);
 }
 static int create_controls(void) {
+    if(dial_count) set_dial_font();
+    for(int n=0;n<dial_count;++n) {
+        if(!child(L"BUTTON",L"",WS_TABSTOP|BS_OWNERDRAW,ID_DIAL+n)) return 0;
+        caption_dial(n);
+    }
     for(int n=0;n<rows;++n) {
         int i=order[n],base=ID_BASE+10*i;
         inspector_init(&rails[i],i);
@@ -196,13 +233,23 @@ static void layout(void) {
     RECT r; GetClientRect(main_window,&r);
     int w=MulDiv(r.right,96,(int)dpi),h=MulDiv(r.bottom,96,(int)dpi);
     int group_gap=canvas?12:0;
-    int pitch=min(52,(h-24-group_gap)/rows);
-    int first_center=(h-group_gap-pitch*(rows-1))/2;
+    int pad=dial_height();
+    int pitch=min(52,(h-pad-24-group_gap)/rows);
+    int first_center=pad+(h-pad-group_gap-pitch*(rows-1))/2;
     int controls_left=0;
     if(canvas_window) {
         int side=max(1,min(h-36,w-max(250,w/3)-44));
         place(canvas_window,18,(h-side)/2,side,side);
         controls_left=side+24;
+    }
+    if(dial_count) {
+        int cols=min(DIAL_COLUMNS,dial_count);
+        int width=DIAL_KEY+(cols-1)*DIAL_PITCH;
+        int x=controls_left+(w-controls_left-width)/2;
+        int y=max(0,first_center-pitch/2-pad);
+        for(int n=0;n<dial_count;++n)
+            place(GetDlgItem(main_window,ID_DIAL+n),x+(n%DIAL_COLUMNS)*DIAL_PITCH,
+                  y+(n/DIAL_COLUMNS)*DIAL_PITCH,DIAL_KEY,DIAL_KEY);
     }
     for(int n=0;n<rows;++n) {
         int i=order[n],y=first_center+n*pitch+(n>=FIELD_KNOBS?group_gap:0);
@@ -225,14 +272,17 @@ static LRESULT CALLBACK procedure(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
         if(canvas) {
             canvas_window=canvas->create(w);
             if(!canvas_window) return -1;
+            if(dial_count) select_dial(0);
             update_canvas(NULL);
         }
         return 0;
     case WM_GETMINMAXINFO:{
-        MINMAXINFO *m=(MINMAXINFO*)lp;m->ptMinTrackSize=(POINT){dip(canvas?640:480),dip(canvas?402:318)};return 0;
+        MINMAXINFO *m=(MINMAXINFO*)lp;
+        m->ptMinTrackSize=(POINT){dip(canvas?640:480),dip(canvas?402+dial_height():318)};return 0;
     }
     case WM_DPICHANGED:{
         dpi=HIWORD(wp);RECT *r=(RECT*)lp;
+        if(dial_count) set_dial_font();
         SetWindowPos(w,NULL,r->left,r->top,r->right-r->left,r->bottom-r->top,SWP_NOZORDER|SWP_NOACTIVATE);
         layout();return 0;
     }
@@ -243,12 +293,26 @@ static LRESULT CALLBACK procedure(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
     case WM_SHOWWINDOW:
         if(canvas_window) canvas->visible(canvas_window,wp && !IsIconic(w));
         break;
-    case WM_DRAWITEM:
-        if(wp>=ID_BASE) {paint_button((DRAWITEMSTRUCT*)lp);return TRUE;}break;
+    case WM_DRAWITEM:{
+        const DRAWITEMSTRUCT *d=(const DRAWITEMSTRUCT*)lp;
+        if(!d || d->CtlType!=ODT_BUTTON || d->CtlID!=(UINT)wp) break;
+        int id=(int)d->CtlID;
+        if(id>=ID_DIAL && id<ID_DIAL+dial_count) {
+            int n=id-ID_DIAL;
+            int focus=(d->itemState&ODS_FOCUS) && !(d->itemState&ODS_NOFOCUSRECT);
+            inspector_paint_base(d->hDC,d->rcItem,dpi,canvas->base_ids[n],dial_font,
+                                 selected_dial==n,focus,(d->itemState&ODS_SELECTED)!=0);
+            return TRUE;
+        }
+        if(is_slider_control(id,TOGGLE)) {paint_button(d);return TRUE;}
+        break;
+    }
     case WM_COMMAND:{
-        int id=LOWORD(wp)-ID_BASE;
-        if(id<0 || id/10>=KNOBS || id%10!=TOGGLE || HIWORD(wp)!=BN_CLICKED) break;
-        int i=id/10;
+        int id=LOWORD(wp);
+        if(HIWORD(wp)!=BN_CLICKED || !lp || (HWND)lp!=GetDlgItem(w,id)) break;
+        if(id>=ID_DIAL && id<ID_DIAL+dial_count) {select_dial(id-ID_DIAL);return 0;}
+        if(!is_slider_control(id,TOGGLE)) break;
+        int i=(id-ID_BASE)/10;
         InspectorEdit edit=begin_edit(i,"mode");
         inspector_set_mode(&rails[i],rails[i].regime.mode==QFT_DYADIC?QFT_LINEAR:QFT_DYADIC);
         InvalidateRect(controls[i][TOGGLE],NULL,FALSE);
@@ -262,12 +326,19 @@ static LRESULT CALLBACK procedure(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
             position=inspector_position(&rails[i])+(action==TB_LINEUP?-1.0:1.0)/INSPECTOR_TICKS;
         edit_position(i,position,scroll_gesture);return 0;
     }
-    case WM_DESTROY:PostQuitMessage(0);return 0;
+    case WM_DESTROY:
+        if(dial_font) {DeleteObject(dial_font);dial_font=NULL;}
+        PostQuitMessage(0);return 0;
     }
     return DefWindowProcW(w,msg,wp,lp);
 }
 int qft_inspector_run(HINSTANCE inst,int show,const wchar_t *title,const InspectorCanvas *content) {
     canvas=content;
+    if(canvas && canvas->base_count &&
+       (!canvas->base_ids || !canvas->select_base || canvas->base_count>65536u-ID_DIAL)) return 1;
+    dial_count=canvas?(int)canvas->base_count:0;
+    selected_dial=-1;
+    canvas_window=NULL;
     rows=canvas?KNOBS:FIELD_KNOBS;
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     INITCOMMONCONTROLSEX init={sizeof(init),ICC_BAR_CLASSES};
@@ -280,7 +351,7 @@ int qft_inspector_run(HINSTANCE inst,int show,const wchar_t *title,const Inspect
     int width=min(dip(720),work.right-work.left),height=min(dip(360),work.bottom-work.top);
     DWORD style=WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN;
     if(canvas) {
-        RECT size={0,0,dip(1040),dip(548)};
+        RECT size={0,0,dip(1040),dip(max(548,380+dial_height()))};
         AdjustWindowRectExForDpi(&size,style,FALSE,WS_EX_DLGMODALFRAME,dpi);
         width=min(size.right-size.left,work.right-work.left);
         height=min(size.bottom-size.top,work.bottom-work.top);
@@ -298,7 +369,7 @@ int qft_inspector_run(HINSTANCE inst,int show,const wchar_t *title,const Inspect
     while(GetMessageW(&m,NULL,0,0)>0) {
         if(canvas_window && m.message==WM_KEYDOWN && m.wParam==VK_SPACE &&
            (m.hwnd==canvas_window || (GetParent(m.hwnd)==w &&
-            GetDlgCtrlID(m.hwnd)>=ID_BASE && (GetDlgCtrlID(m.hwnd)-ID_BASE)%10==TRACK))) {
+            is_slider_control(GetDlgCtrlID(m.hwnd),TRACK)))) {
             if(!(m.lParam & (1L<<30))) canvas->transport(canvas_window,0);
             continue;
         }

@@ -41,6 +41,8 @@ Click the rail to jump to a position. Dragging a thumb moves it one pixel per ho
 
 Open `run_explorer.cmd` to see the image beside the sliders. The first run builds the native application. To rebuild after source changes, run `build.cmd explorer`. The explorer uses the installed AMD HIP 7 runtime and COMGR compiler.
 
+The numbered dial above the sliders selects the base fractal. **1** selects the QFT critical-dual kick. Each base has a stable number. You can click its button or Tab to it and press Space. Selecting the active number preserves the current view, slider positions and loop phase.
+
 Click the image to cycle through three views of the same seeds and parameter values. **Contours** traces levels of radial drift and emphasizes its zero crossing. **Drift** shows the sign and magnitude of the radial change. **Phase response** shows how that drift changes with output phase for a fixed seed. The title identifies the view.
 
 The upper seven rows control kick depth, output phase, linear kick gain, quadratic kick gain, dual colour gain, hue and exposure. Changes render on a worker thread. Every image uses the same 512 × 512 cell centres over the seed square from −3 to +3 on each axis. Resizing the window scales the completed image.
@@ -49,7 +51,7 @@ The lower three rows control **frequency**, **radius** and **angle** in that ord
 
 ### Trace real edits
 
-The explorer writes one local TSV file per session in `build/`. Each slider input records its row, gesture, editing mode, previous and new normalized values, and previous and new effective operator or palette values. The session also records view changes. Request IDs link edits to GPU completion and the first GDI paint. A rounded depth adjustment or a mode switch can produce an input without a frame. A drag can replace intermediate requests before the worker picks them up. Set `QFT_PREVIEW_METRICS=0` before launching to disable the trace and the extra GPU timing events.
+The explorer writes one local TSV file per session in `build/`. Each slider input records its row, gesture, editing mode, previous and new normalized values, and previous and new effective operator or palette values. Each row includes the active base-fractal number. The session also records dial presses and view changes. Request IDs link edits to GPU completion and the first GDI paint. A rounded depth adjustment or a mode switch can produce an input without a frame. A drag can replace intermediate requests before the worker picks them up. Set `QFT_PREVIEW_METRICS=0` before launching to disable the trace and the extra GPU timing events.
 
 Run the session report for the most recently updated recording, or pass a specific TSV filename after `trace-report`. It groups timings and misses by control, gesture and view. Input-to-paint starts in the application's edit handler and ends after the first GDI paint and flush. Desktop composition and physical display scanout follow that measurement.
 

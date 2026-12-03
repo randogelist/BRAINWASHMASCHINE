@@ -13,8 +13,11 @@ typedef struct {
 } QftPreviewMetrics;
 typedef InspectorEdit QftPreviewEdit;
 
-/* Call on the window thread. The preview owns its view selection. */
+/* Call on the window thread. The preview owns its base and view selections. */
+extern const unsigned qft_preview_base_ids[];
+extern const unsigned qft_preview_base_count;
 HWND qft_preview_create(HWND parent);
+int qft_preview_select_base(HWND preview,unsigned id);
 void qft_preview_update(HWND preview, const QftVisualSettings *settings);
 void qft_preview_edit(HWND preview, const QftVisualSettings *settings, const QftPreviewEdit *edit);
 void qft_preview_select_view(HWND preview, unsigned view);

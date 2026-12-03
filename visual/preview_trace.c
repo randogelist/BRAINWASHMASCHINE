@@ -71,7 +71,7 @@ static void write_row(PreviewTrace *t,const Row *row) {
             (unsigned long long)row->metrics.clock_frames,(unsigned long long)row->metrics.clock_deadline_misses,
             (unsigned long long)row->metrics.clock_ticks,(unsigned long long)row->metrics.clock_frames_skipped,
             (unsigned long long)row->metrics.clock_painted_frames);
-    fputc('\n',f);
+    fprintf(f,"\t%u\n",s->base_fractal);
 }
 
 /* A full batch wakes the writer immediately. A partial batch is flushed after
@@ -125,7 +125,7 @@ PreviewTrace *preview_trace_open(void) {
           "\tdispatch_ms\treadback_span_ms\tgdi_ms\tinput_to_paint_ms\tframes\tdeadline_misses\tpainted_frames"
           "\twidth\theight\thandler_ms\tworker_queue_ms\tready_to_paint_ms\tsession_ms"
           "\tfrequency_hz\tradius\tangle_rad\tloop_turn\ttau_re\ttau_im\ttransport_running"
-          "\tclock_frames\tclock_deadline_misses\tclock_ticks\tclock_frames_skipped\tclock_painted_frames\n",t->file);
+          "\tclock_frames\tclock_deadline_misses\tclock_ticks\tclock_frames_skipped\tclock_painted_frames\tbase_fractal\n",t->file);
     fflush(t->file);
     InitializeSRWLock(&t->lock);
     InitializeConditionVariable(&t->work);

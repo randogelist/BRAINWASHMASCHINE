@@ -3,12 +3,15 @@
 #include <stdint.h>
 
 typedef struct RenderGpu RenderGpu;
+enum { QFT_BASE_CRITICAL_DUAL = 1 };
 typedef struct {
     unsigned depth;
     double phase,linear_gain,quadratic_gain,dual_gain,hue,exposure;
     unsigned view;
     /* Complex offset from the original unit kick duration. */
     double time_re_offset,time_im_offset;
+    /* A zero-initialized settings record uses the original critical-dual base. */
+    unsigned base_fractal;
 } QftVisualSettings;
 /* Exclusive host QPC intervals for queue submission, stream wait and staging
    memcpy. HIP dispatch and copy-event spans overlap these host intervals.

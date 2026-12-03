@@ -14,6 +14,8 @@ static const wchar_t *const titles[] = {
     L"QFT explorer \u00b7 Drift", L"QFT explorer \u00b7 Phase response", L"QFT explorer \u00b7 Contours"
 };
 static const COLORREF background = RGB(27,30,35);
+const unsigned qft_preview_base_ids[] = { QFT_BASE_CRITICAL_DUAL };
+const unsigned qft_preview_base_count = sizeof qft_preview_base_ids / sizeof qft_preview_base_ids[0];
 
 typedef struct {
     HWND window;
@@ -211,6 +213,7 @@ void qft_preview_controls(HWND preview,const QftVisualSettings *settings,double 
         PreviewAction action={0};
         action.settings=*settings;
         action.settings.view=p->pending.settings.view;
+        action.settings.base_fractal=p->pending.settings.base_fractal;
         action.before_mode=action.after_mode=-1;
         const char *source=p->has_settings?"programmatic":"startup";
         const char *gesture=p->has_settings?"update":"startup";
@@ -248,6 +251,30 @@ int qft_preview_metrics(HWND preview, QftPreviewMetrics *out) {
     *out=p->metrics;
     ReleaseSRWLockShared(&p->lock);
     return 1;
+}
+
+int qft_preview_select_base(HWND preview,unsigned id) {
+    Preview *p=(Preview *)GetWindowLongPtrW(preview,GWLP_USERDATA);
+    if (!p) return 0;
+    unsigned index=0;
+    while (index<qft_preview_base_count && qft_preview_base_ids[index]!=id) ++index;
+    if (index==qft_preview_base_count) return 0;
+    LARGE_INTEGER entered;
+    QueryPerformanceCounter(&entered);
+    AcquireSRWLockExclusive(&p->lock);
+    int accepted=!p->stopping;
+    if (accepted && p->has_settings) {
+        unsigned previous=p->pending.settings.base_fractal;
+        PreviewAction action={.source="base_fractal",.gesture="dial",.entered=entered,
+                              .before_mode=-1,.after_mode=-1,.has_physical=1,
+                              .before_physical=previous,.after_physical=id,.settings=p->pending.settings};
+        action.settings.base_fractal=id;
+        accept_action(p,&action,previous!=id || p->error,entered);
+    } else if (accepted) {
+        p->pending.settings.base_fractal=id;
+    }
+    ReleaseSRWLockExclusive(&p->lock);
+    return accepted;
 }
 
 static void choose_view(Preview *p,int choice,const char *gesture,LARGE_INTEGER entered) {
@@ -373,6 +400,7 @@ static LRESULT CALLBACK preview_proc(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
         if (!p) return -1;
         p->window=w;
         InitializeSRWLock(&p->lock);
+        p->pending.settings.base_fractal=qft_preview_base_ids[0];
         p->pending.settings.view=2;
         p->trace=preview_trace_open();
         wchar_t trace_option[8];
@@ -455,7 +483,8 @@ static LRESULT CALLBACK preview_proc(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
             if (p->timer) CloseHandle(p->timer);
             if (p->metrics.clock_ticks) {
                 PreviewAction summary={.source="clock",.gesture="summary",.before_mode=-1,.after_mode=-1,
-                                       .warmup=-1,.settings=p->display.settings,.frequency_hz=p->display.frequency_hz,
+                                       .warmup=-1,.settings=p->display.request?p->display.settings:p->pending.settings,
+                                       .frequency_hz=p->display.frequency_hz,
                                        .radius=p->display.radius,.angle_rad=p->display.angle_rad,
                                        .loop_turn=p->display.loop_turn,.running=p->display.running};
                 record(p,"clock_summary",&summary);

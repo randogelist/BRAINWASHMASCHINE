@@ -1,6 +1,7 @@
 #include "inspector_paint.h"
 #include <limits.h>
 #include <stdint.h>
+#include <wchar.h>
 
 /* A top-down 32-bit Windows DIB stores colors as 0x00RRGGBB. */
 typedef struct {
@@ -136,4 +137,31 @@ void inspector_paint_switch(HDC dc, RECT bounds, UINT dpi, int linear, int focus
     double thumb = linear ? b : a;
     capsule(&s, thumb, thumb, cy, radius * 0.68, 0xf3f4f4);
     end_surface(&s, dc);
+}
+
+void inspector_paint_base(HDC dc, RECT bounds, UINT dpi, unsigned number, HFONT font,
+                          int active, int focus, int pressed) {
+    Surface s;
+    if (!begin_surface(&s, dc, bounds)) return;
+    double scale = (dpi ? dpi : 96) / 96.0;
+    double cx = (bounds.left + (double)bounds.right) * .5;
+    double cy = (bounds.top + (double)bounds.bottom) * .5;
+    double radius = min(bounds.right - bounds.left, bounds.bottom - bounds.top) * .5 - 4.0 * scale;
+    if (focus) {
+        capsule(&s, cx, cx, cy, radius + 3.0 * scale, focus_color);
+        capsule(&s, cx, cx, cy, radius + 1.5 * scale, panel);
+    }
+    capsule(&s, cx, cx, cy, radius, active ? 0xb9cbdc : 0x586371);
+    capsule(&s, cx, cx, cy, radius - scale,
+            active ? (pressed ? 0xb7c7d7 : 0xd7e3ed) : (pressed ? 0x48535f : 0x343b44));
+    end_surface(&s, dc);
+
+    wchar_t text[16];
+    swprintf(text, sizeof text / sizeof *text, L"%u", number);
+    int saved = SaveDC(dc);
+    SelectObject(dc, font ? (HGDIOBJ)font : GetStockObject(DEFAULT_GUI_FONT));
+    SetBkMode(dc, TRANSPARENT);
+    SetTextColor(dc, active ? RGB(27,39,50) : RGB(232,237,241));
+    DrawTextW(dc, text, -1, &bounds, DT_SINGLELINE | DT_CENTER | DT_VCENTER | DT_NOPREFIX);
+    RestoreDC(dc, saved);
 }

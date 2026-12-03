@@ -238,6 +238,16 @@ int render_gpu_live_timed(RenderGpu *g,unsigned w,unsigned h,const QftVisualSett
                           uint32_t *rgb,QftGpuTiming *timing) {
     if (!g || !settings || !rgb) return 0;
     QftVisualSettings s=*settings;
+    if (!s.base_fractal) s.base_fractal=QFT_BASE_CRITICAL_DUAL;
+    double tau_re=1.+s.time_re_offset;
+    void *kernel;
+    switch (s.base_fractal) {
+    case QFT_BASE_CRITICAL_DUAL:
+        kernel=(tau_re==1. && s.time_im_offset==0.) ? g->live_kernel : g->time_kernel;
+        break;
+    default:
+        return 0;
+    }
     if (s.depth>QFT_CRITICAL_MAX_DEPTH || s.view>2 || !isfinite(s.phase) || !isfinite(s.hue) ||
         !isfinite(s.time_re_offset) || !isfinite(s.time_im_offset) ||
         !(s.linear_gain>=0. && s.linear_gain<=2. && s.quadratic_gain>=0. && s.quadratic_gain<=2. &&
@@ -246,8 +256,6 @@ int render_gpu_live_timed(RenderGpu *g,unsigned w,unsigned h,const QftVisualSett
     double cos_phase=cos(s.phase),sin_phase=sin(s.phase);
     float hue_cos=(float)cos(s.hue),hue_sin=(float)(sin(s.hue)*0.57735026918962576451);
     float dual_gain=(float)s.dual_gain,exposure=(float)s.exposure;
-    double tau_re=1.+s.time_re_offset;
-    void *kernel=(tau_re==1. && s.time_im_offset==0.) ? g->live_kernel : g->time_kernel;
     /* The original kernel consumes only the prefix through g->pixels. */
     void *params[]={&w,&h,&s.depth,&cos_phase,&sin_phase,&s.linear_gain,&s.quadratic_gain,
                     &dual_gain,&hue_cos,&hue_sin,&exposure,&s.view,&g->pixels,&tau_re,&s.time_im_offset};

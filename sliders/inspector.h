@@ -16,6 +16,9 @@ typedef struct {
     void (*update)(HWND child,const double values[KNOBS],const InspectorEdit *edit);
     void (*transport)(HWND child,int restart);
     void (*visible)(HWND child,int visible);
+    const unsigned *base_ids;
+    unsigned base_count;
+    int (*select_base)(HWND child,unsigned id);
 } InspectorCanvas;
 
 int qft_inspector_run(HINSTANCE instance,int show,const wchar_t *title,const InspectorCanvas *canvas);
