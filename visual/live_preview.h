@@ -15,7 +15,8 @@ typedef struct {
 typedef InspectorEdit QftPreviewEdit;
 
 /* Call on the window thread. The preview owns its base and view selections. */
-extern const unsigned qft_preview_base_ids[];
+/* Configured by the launcher before it creates the single-candidate window. */
+extern unsigned qft_preview_base_ids[];
 extern const unsigned qft_preview_base_count;
 HWND qft_preview_create(HWND parent);
 void qft_preview_begin_review(HWND preview,ReviewSession *review);

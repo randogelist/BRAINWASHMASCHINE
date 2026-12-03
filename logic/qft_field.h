@@ -41,6 +41,12 @@ static inline QftFieldMap qft_field_map(unsigned id,double linear,double quadrat
         /* Signed strengths of the horizontal and vertical torus shears. */
         map.c=(QftHalleyComplex){2.5+.625*l+.5*off_re,-2.25-.875*b-.625*off_im};
         break;
+    case QFT_BASE_PASCAL_CARRY:
+        /* Zoom and lateral slide of the Pascal triangle. Complex time
+           translates each oblique lattice coordinate independently. */
+        map.a=.09375*(1.+.625*l);
+        map.c=(QftHalleyComplex){.25+.09375*b+.1875*off_re,.25-.09375*b+.1875*off_im};
+        break;
     }
     return map;
 }

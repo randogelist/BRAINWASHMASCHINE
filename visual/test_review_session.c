@@ -31,8 +31,10 @@ int main(void) {
     char text[20000];
     for (unsigned i=0;i<3;i++) {
         ReviewSession *s=&sessions[i];
-        check(review_session_open(s,QFT_BASE_LINKED_TWIST),"open review");
-        check(!wcsncmp(s->path,root,wcslen(root)) && wcsstr(s->path,L"\\linked_twist\\session-"),"absolute review path");
+        unsigned candidate=i?QFT_BASE_LINKED_TWIST:QFT_BASE_PASCAL_CARRY;
+        check(review_session_open(s,candidate),"open review");
+        check(!wcsncmp(s->path,root,wcslen(root)) && wcsstr(s->path,i?L"\\linked_twist\\session-":L"\\pascal_carry\\session-"),
+              "absolute candidate review path");
         check(GetFileAttributesW(s->path)==INVALID_FILE_ATTRIBUTES,"in-progress review has no closed record");
         if (i) check(wcscmp(sessions[i-1].path,s->path)!=0,"independent session paths");
         /* Fixed UTC correlation and artificial 1 kHz monotonic clock. */
@@ -42,7 +44,7 @@ int main(void) {
         s->opened_utc=((uint64_t)ft.dwHighDateTime<<32)|ft.dwLowDateTime;
         s->origin.QuadPart=40000;
         s->frequency.QuadPart=1000;
-        ReviewState state={.visual={.depth=3,.base_fractal=QFT_BASE_LINKED_TWIST},
+        ReviewState state={.visual={.depth=3,.base_fractal=candidate},
                            .width=1080,.height=1080,.fullscreen=1,.has_rails=1};
         check(review_session_present(s,&state),"publish presentation before first input");
         read_record(s->tier_path,text,sizeof text);
@@ -78,7 +80,8 @@ int main(void) {
         }
         check(review_session_close(s) && review_session_close(s) && s->closed_utc==closed,"atomic idempotent close");
         read_record(s->path,text,sizeof text);
-        check(strstr(text,s->id) && strstr(text,"\"candidate\": \"linked_twist\", \"candidate_id\": 10") &&
+        check(strstr(text,s->id) && strstr(text,i?"\"candidate\": \"linked_twist\", \"candidate_id\": 10":
+                                                 "\"candidate\": \"pascal_carry\", \"candidate_id\": 11") &&
               strstr(text,"\"opened_utc\": \"2020-02-03T04:05:06.0000000Z\"") && strstr(text,"\"closed_utc\": \""),
               "candidate, session and UTC metadata");
         if (!i) {
@@ -94,15 +97,18 @@ int main(void) {
                        "input span includes intervening idle time and excludes closure");
         }
         read_record(s->tier_path,text,sizeof text);
-        check(strstr(text,"status=closed\n") && strstr(text,"operator_revision=linked-twist-v2\n") &&
-              strstr(text,"operator_source=logic/qft_twist.h\n") && strstr(text,"[initial]\n") &&
+        check(strstr(text,"status=closed\n") && strstr(text,i?"operator_revision=linked-twist-v2\n":"operator_revision=pascal-carry-v1\n") &&
+              strstr(text,i?"operator_source=logic/qft_twist.h\n":"operator_source=logic/qft_carry.h\n") && strstr(text,"[initial]\n") &&
               strstr(text,"[final]\n") && !strstr(text,"[latest]\n"),"closed b-tier retains initial and final states");
+        if (!i) check(strstr(text,"view_name=carry_lace\n") && strstr(text,"rail.angle.mode=dyadic\n") &&
+                     !strstr(text,"shear_reversal"),"Pascal presentation has its own view and ten rails");
         if (i==2) check(strstr(text,"rail.shear_reversal.value=0.75\nrail.shear_reversal.unit=0.875\n") &&
               strstr(text,"rail.shear_reversal.mode=linear\nrail.shear_reversal.octave=-1\n") &&
               strstr(text,"[marks]\ncount=2\nmark=mark-first\nmark=mark-second\n"),"closed rails and mark membership");
         check(DeleteFileW(s->path) && DeleteFileW(s->tier_path),"remove private test records");
     }
-    check(swprintf(folder,MAX_PATH,L"%ls\\linked_twist",root)>0 && RemoveDirectoryW(folder) && RemoveDirectoryW(root),
+    check(swprintf(folder,MAX_PATH,L"%ls\\pascal_carry",root)>0 && RemoveDirectoryW(folder) &&
+          swprintf(folder,MAX_PATH,L"%ls\\linked_twist",root)>0 && RemoveDirectoryW(folder) && RemoveDirectoryW(root),
           "no temporary records remain");
     puts("PASS review sessions: zero, one and several slider inputs, UTC timestamps, independent records and atomic retry");
     return 0;

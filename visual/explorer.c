@@ -69,6 +69,7 @@ static int enter_project_directory(void) {
 int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show) {
     (void)previous;
     int start_fullscreen=1;
+    knobs[DEPTH].value=8.;
     while(command && *command) {
         command+=wcsspn(command,L" \t");
         size_t token=wcscspn(command,L" \t"),length=token;
@@ -76,6 +77,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show
         if(length>=2 && arg[0]==L'"' && arg[length-1]==L'"') {++arg;length-=2;}
         if(length==6 && !wcsncmp(arg,L"--loop",length)) knobs[TIME_RADIUS].value=.5;
         if(length==wcslen(L"--return-islands") && !wcsncmp(arg,L"--return-islands",length)) {
+            qft_preview_base_ids[0]=QFT_BASE_LINKED_TWIST;
             starting_view=2;
             knobs[DEPTH].value=16.;
             knobs[SHEAR_REVERSAL].value=.75;
@@ -99,7 +101,8 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show
                                          start_fullscreen,qft_preview_fullscreen,qft_preview_mark);
     if(presented && !status) {
         int saved=review_session_close(&review);
-        qft_review_feedback(instance,L"Linked Twist",saved?review.path:NULL);
+        const wchar_t *name=qft_preview_base_ids[0]==QFT_BASE_LINKED_TWIST?L"Linked Twist":L"Pascal Carry";
+        qft_review_feedback(instance,name,saved?review.path:NULL);
     }
     return status;
 }

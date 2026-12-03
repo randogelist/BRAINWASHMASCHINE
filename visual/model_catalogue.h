@@ -9,7 +9,8 @@ typedef struct { const char *operator_tag; QftViewInfo views[3]; } QftModelInfo;
 static inline const char *qft_candidate_revision(unsigned candidate_id) {
     static const char *const revisions[]={
         [QFT_BASE_MCMULLEN]="mcmullen-pole-v1",
-        [QFT_BASE_LINKED_TWIST]="linked-twist-v2"
+        [QFT_BASE_LINKED_TWIST]="linked-twist-v2",
+        [QFT_BASE_PASCAL_CARRY]="pascal-carry-v1"
     };
     return candidate_id<sizeof revisions/sizeof revisions[0]?revisions[candidate_id]:NULL;
 }
@@ -57,6 +58,10 @@ static inline const QftModelInfo *qft_model_info(unsigned id) {
             QFT_VIEW("twist_winding","Linked twist winding"),
             QFT_VIEW("twist_stretch","Linked twist stretching"),
             QFT_VIEW("twist_return","Linked twist returns") }},
+        [QFT_BASE_PASCAL_CARRY]={"pascal_carry",{
+            QFT_VIEW("carry_lace","Pascal carry lace"),
+            QFT_VIEW("carry_chains","Pascal carry chains"),
+            QFT_VIEW("carry_scales","Pascal carry scales") }},
     };
     static const QftModelInfo archived={"forced_admission",{
         QFT_VIEW("forcing_demand","Forcing demand"),QFT_VIEW("forcing_phase_response","Forcing phase response"),

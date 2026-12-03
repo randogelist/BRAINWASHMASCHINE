@@ -32,6 +32,7 @@ int render_gpu_live(RenderGpu *gpu,unsigned w,unsigned h,const QftVisualSettings
         WaitForSingleObject(render_gate,10000)!=WAIT_OBJECT_0) return 0;
     memcpy(rgb,colors,sizeof colors);
     if (s->base_fractal==QFT_BASE_LINKED_TWIST && s->shear_reversal==.625) rgb[0]=0x1234ff;
+    else if (s->base_fractal==QFT_BASE_PASCAL_CARRY) rgb[0]=0x123433;
     else if (s->base_fractal!=QFT_BASE_MCMULLEN) return 0;
     return 1;
 }
@@ -39,6 +40,7 @@ int render_gpu_live(RenderGpu *gpu,unsigned w,unsigned h,const QftVisualSettings
 static void verify_png(IWICImagingFactory *factory,unsigned candidate_id) {
     BYTE expected[]={0x56,0x34,0x12,0x33,0xaa,0x88,0xff,0xee,0x00,0x71,0x00,0xd2};
     if (candidate_id==QFT_BASE_LINKED_TWIST) expected[0]=0xff;
+    if (candidate_id==QFT_BASE_PASCAL_CARRY) expected[0]=0x33;
     BYTE pixels[sizeof expected];
     IWICBitmapDecoder *decoder=NULL;
     IWICBitmapFrameDecode *frame=NULL;
@@ -77,11 +79,15 @@ static void verify_record(const wchar_t *dir,unsigned candidate_id) {
         check(strstr(json,"\"candidate\": \"mcmullen\", \"candidate_id\": 5, \"operator_revision\": \"mcmullen-pole-v1\"") &&
               strstr(json,"\"view_name\": \"mcmullen_orbit_trap\"") && !strstr(json,"shear_reversal"),
               "McMullen preserves its ten-rail format");
-    else
+    else if (candidate_id==QFT_BASE_LINKED_TWIST)
         check(strstr(json,"\"candidate\": \"linked_twist\", \"candidate_id\": 10, \"operator_revision\": \"linked-twist-v2\"") &&
               strstr(json,"\"view_name\": \"twist_return\"") &&
               strstr(json,"\"shear_reversal\": {\"value\": 0.625, \"unit\": 0.75, \"physical\": 0.625"),
               "Linked Twist records the reversal setting and its operator revision");
+    else
+        check(strstr(json,"\"candidate\": \"pascal_carry\", \"candidate_id\": 11, \"operator_revision\": \"pascal-carry-v1\"") &&
+              strstr(json,"\"view_name\": \"carry_scales\"") && !strstr(json,"shear_reversal"),
+              "Pascal Carry records its view and ten controls");
 }
 
 static void verify_folder(IWICImagingFactory *factory,const wchar_t *folder,unsigned candidate_id,int expected_count) {
@@ -119,6 +125,8 @@ int main(void) {
           SetEnvironmentVariableW(L"QFT_SNAPSHOT_DIR",root) && SetCurrentDirectoryW(root),"isolate test registry");
     CandidateMarks *a=candidate_marks_open(NULL,QFT_BASE_MCMULLEN),*b=candidate_marks_open(NULL,QFT_BASE_MCMULLEN);
     CandidateMarks *twist=candidate_marks_open(NULL,QFT_BASE_LINKED_TWIST);
+    CandidateMarks *carry_store=candidate_marks_open(NULL,QFT_BASE_PASCAL_CARRY);
+    check(carry_store && candidate_marks_count(carry_store)==0,"Pascal Carry starts with its own empty registry");
     Observed oa={.folder="mcmullen"},ob={.folder="mcmullen"},ot={.folder="linked_twist"};
     candidate_marks_set_observer(a,observed_mark,&oa);candidate_marks_set_observer(b,observed_mark,&ob);
     candidate_marks_set_observer(twist,observed_mark,&ot);
@@ -135,6 +143,10 @@ int main(void) {
     check(candidate_marks_enqueue(a,&m) && candidate_marks_enqueue(b,&m) && candidate_marks_enqueue(a,&m),
           "two concurrent stores accept three identical marks");
     check(!candidate_marks_enqueue(twist,&m),"McMullen mark excluded from Linked Twist registry");
+    m.settings.base_fractal=QFT_BASE_PASCAL_CARRY;
+    strcpy(m.presentation_id,"session-test-3");
+    check(!candidate_marks_enqueue(twist,&m) && candidate_marks_enqueue(carry_store,&m),
+          "Pascal Carry mark enters only its own candidate registry");
     m.settings.base_fractal=QFT_BASE_LINKED_TWIST;
     strcpy(m.presentation_id,"session-test-2");
     m.settings.shear_reversal=.625;
@@ -148,6 +160,7 @@ int main(void) {
     candidate_marks_close(a);
     candidate_marks_close(b);
     candidate_marks_close(twist);
+    candidate_marks_close(carry_store);
     check(oa.count==2 && ob.count==1 && ot.count==1,"observers enumerate only successful commits from their own queues");
     CloseHandle(render_gate);
 
@@ -155,6 +168,9 @@ int main(void) {
     twist=candidate_marks_open(NULL,QFT_BASE_LINKED_TWIST);
     check(twist && candidate_marks_count(twist)==1,"reopened Linked Twist counts its own mark");
     candidate_marks_close(twist);
+    carry_store=candidate_marks_open(NULL,QFT_BASE_PASCAL_CARRY);
+    check(carry_store && candidate_marks_count(carry_store)==1,"reopened Pascal Carry score");
+    candidate_marks_close(carry_store);
     check(reopened && candidate_marks_count(reopened)==3,"close drained both queues, reopen counts duplicates");
     check(SetCurrentDirectoryW(L"mcmullen") && CreateDirectoryW(L"mark-incomplete",NULL),"incomplete mark fixture");
     FILE *partial=_wfopen(L"mark-incomplete\\snapshot.json",L"wb");
@@ -169,6 +185,7 @@ int main(void) {
                     (void **)&factory)),"initialize Windows image decoder");
     verify_folder(factory,L"mcmullen",QFT_BASE_MCMULLEN,3);
     verify_folder(factory,L"linked_twist",QFT_BASE_LINKED_TWIST,1);
+    verify_folder(factory,L"pascal_carry",QFT_BASE_PASCAL_CARRY,1);
     IWICImagingFactory_Release(factory);
     CoUninitialize();
     check(SetCurrentDirectoryW(temp) && RemoveDirectoryW(root),"clean isolated registry");

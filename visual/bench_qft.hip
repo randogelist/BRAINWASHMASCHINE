@@ -6,6 +6,7 @@
 #include "qft_fold.h"
 #include "qft_cayley.h"
 #include "qft_twist.h"
+#include "qft_carry.h"
 
 static __attribute__((device)) inline float decay(float x) {
     // exp(-x) from the GPU's native base-2 instruction; only the palette uses FP32.
@@ -337,6 +338,32 @@ static __attribute__((device)) inline Ink twist_ink(QftTwistSample p,unsigned vi
     return mix_ink(night,steps[(p.return_step-1u)&3u],.045f+.93f*near);
 }
 
+static __attribute__((device)) inline Ink carry_ink(QftCarries p,unsigned depth,unsigned view,float gain) {
+    const Ink night={.018f,.024f,.046f},paper={1.f,.92f,.72f};
+    float contrast=(.70f+.30f*gain);
+    if (view==QFT_C_LACE) {
+        /* Odd binomial coefficients trace the unbroken parchment lace.
+           The next two valuation levels reveal its first cut edges. */
+        if (!p.count) return paper;
+        const Ink vermilion={1.f,.32f,.11f},mulberry={.57f,.11f,.29f};
+        if (p.count==1) return mix_ink(night,vermilion,contrast/(contrast+.24f));
+        if (p.count==2) return mix_ink(night,mulberry,contrast/(contrast+.55f));
+        return mix_ink(night,mulberry,contrast/(contrast+2.f*(float)p.count));
+    }
+    if (view==QFT_C_CHAINS) {
+        if (!p.longest) return night;
+        const Ink azure={.10f,.49f,.95f},mint={.32f,1.f,.77f};
+        float run=(float)p.longest;
+        float value=(run-.65f)*contrast;
+        return mix_ink(night,mix_ink(azure,mint,(run-1.f)/(run+1.5f)),
+                       value*value/(value*value+2.f));
+    }
+    if (!p.top) return night;
+    const Ink scale_inks[]={{.97f,.28f,.47f},{1.f,.74f,.25f},{.16f,.86f,.86f},{.54f,.43f,.98f}};
+    float edges=contrast*(float)p.transitions;
+    return mix_ink(night,scale_inks[(depth-p.top)&3u],.20f+.77f*edges/(edges+1.5f));
+}
+
 extern "C" __attribute__((global))
 void qft_render_field(unsigned width,unsigned height,unsigned depth,double cos_phase,double sin_phase,
                       QftFieldMap map,float gain,float hue_cos,float hue_sin,float exposure,
@@ -345,6 +372,12 @@ void qft_render_field(unsigned width,unsigned height,unsigned depth,double cos_p
     unsigned y=8*__builtin_amdgcn_workgroup_id_y()+__builtin_amdgcn_workitem_id_y();
     if (x>=width || y>=height) return;
     Pair seed=live_seed(x,y,width,height);
+    if (model==QFT_BASE_PASCAL_CARRY) {
+        QftCarryCell cell=qft_carry_cell(&map,seed.re,seed.im,depth,cos_phase,sin_phase);
+        Ink color=carry_ink(qft_carry_reference(cell),depth,view,gain);
+        packed_rgb[y*width+x]=cell.valid?display_rgb(color,hue_cos,hue_sin,exposure):0u;
+        return;
+    }
     if (model==QFT_BASE_LINKED_TWIST) {
         /* Full-raster reference evaluates both antipodes independently,
            tracking every observable regardless of the selected projection. */
@@ -360,6 +393,19 @@ void qft_render_field(unsigned width,unsigned height,unsigned depth,double cos_p
     else
         s=qft_fold_evaluate(&map,model,seed.re,seed.im,(int)depth,cos_phase,sin_phase);
     packed_rgb[y*width+x]=display_rgb(field_ink(s,model,view,gain),hue_cos,hue_sin,exposure);
+}
+
+extern "C" __attribute__((global))
+void qft_render_carry(unsigned width,unsigned height,unsigned depth,double cos_phase,double sin_phase,
+                      QftFieldMap map,float gain,float hue_cos,float hue_sin,float exposure,
+                      unsigned view,unsigned *packed_rgb) {
+    unsigned x=8*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
+    unsigned y=8*__builtin_amdgcn_workgroup_id_y()+__builtin_amdgcn_workitem_id_y();
+    if (x>=width || y>=height) return;
+    Pair z=live_seed(x,y,width,height);
+    QftCarryCell cell=qft_carry_cell(&map,z.re,z.im,depth,cos_phase,sin_phase);
+    Ink color=carry_ink(qft_carry_observe(cell,view),depth,view,gain);
+    packed_rgb[y*width+x]=cell.valid?display_rgb(color,hue_cos,hue_sin,exposure):0u;
 }
 
 extern "C" __attribute__((global))

@@ -123,10 +123,13 @@ static void write_state(FILE *f,const char *label,const ReviewState *v,int prese
     const char *view=p->view<3?qft_model_info(candidate)->views[p->view].tag:"unknown";
     fprintf(f,"width=%u\nheight=%u\nfullscreen=%d\nview=%u\nview_name=%s\n"
             "depth=%u\nphase=%.17g\nlinear_gain=%.17g\nquadratic_gain=%.17g\ndual_gain=%.17g\n"
-            "hue=%.17g\nexposure=%.17g\nshear_reversal=%.17g\nfrequency_hz=%.17g\nradius=%.17g\nangle_rad=%.17g\n"
-            "turn=%.17g\ntime_re_offset=%.17g\ntime_im_offset=%.17g\nroot_sheet_swap=%u\npaused=%d\nrunning=%d\n",
+            "hue=%.17g\nexposure=%.17g\n",
             v->width,v->height,v->fullscreen,p->view,view,p->depth,p->phase,p->linear_gain,p->quadratic_gain,
-            p->dual_gain,p->hue,p->exposure,p->shear_reversal,v->frequency_hz,v->radius,v->angle_rad,
+            p->dual_gain,p->hue,p->exposure);
+    if (candidate==QFT_BASE_LINKED_TWIST) fprintf(f,"shear_reversal=%.17g\n",p->shear_reversal);
+    fprintf(f,"frequency_hz=%.17g\nradius=%.17g\nangle_rad=%.17g\n"
+            "turn=%.17g\ntime_re_offset=%.17g\ntime_im_offset=%.17g\nroot_sheet_swap=%u\npaused=%d\nrunning=%d\n",
+            v->frequency_hz,v->radius,v->angle_rad,
             v->turn,p->time_re_offset,p->time_im_offset,p->root_sheet_swap,v->paused,v->running);
     if (v->has_rails) {
         int n=candidate==QFT_BASE_LINKED_TWIST?KNOBS:TIME_ANGLE+1;
@@ -171,6 +174,8 @@ static int write_tier(ReviewSession *s,int final) {
         fputs("operator_source=logic/qft_twist.h\noperator=Horizontal shear A*f(y)*(1-2*lambda*abs(y)), then vertical shear B*f(x), on the period-two torus. f(t)=t*(1-abs(t)).\n",f);
     else if (s->candidate_id==QFT_BASE_MCMULLEN)
         fputs("operator_source=logic/qft_escape.h\noperator=McMullen pole map z -> z^3 + c/z^3.\n",f);
+    else if (s->candidate_id==QFT_BASE_PASCAL_CARRY)
+        fputs("operator_source=logic/qft_carry.h\noperator=Add the two d-bit oblique lattice coordinates x and y. The number of binary carries, including the final carry out, equals the exponent of two in binom(x+y,x).\n",f);
     write_state(f,"initial",&initial,presented,s->candidate_id);
     write_state(f,final?"final":"latest",&current,presented,s->candidate_id);
     fprintf(f,"\n[marks]\ncount=%zu\n",s->mark_count);
