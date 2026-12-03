@@ -1,17 +1,17 @@
 # BRAINWASHMASCHINE
 
-The native C migration starts with the frozen QFT kick. The headless executable evaluates a seed or a stream of seeds and prints the radial drift and its derivative with respect to a common output phase. Audio, visuals and slider input are off.
+The native C migration starts with the frozen QFT kick. The default executable evaluates a seed or a stream of seeds and prints the radial drift and its derivative with respect to a common output phase. The slider inspector runs separately on request.
 
 | Directory | Owns | Build status |
 |---|---|---|
 | `logic/` | Projective kick, radial drift, analytic phase derivative, input validation and numerical tests | Active |
-| `sliders/` | Logarithmic octave selection, linear fine control and parameter bindings | Headless tests only |
+| `sliders/` | Logarithmic octave selection, linear fine control and parameter bindings | Standalone Windows inspector and headless tests |
 | `visual/` | Offscreen drift and derivative colours, CPU and AMD HIP render benchmark | Explicit benchmark only |
 | `audio/` | Windowing samples and calculating their spectrum | Off |
 
 ## Logic boundary
 
-The planned controls use one normalized coordinate per parameter. Dyadic mode explores orders of magnitude and Linear uses the selected octave as its range. Resolution, sampling and arithmetic precision are fixed. The performance target is 400 FPS, or 2.50 ms per synchronized frame. [Slider design](sliders/DESIGN.md)
+The controls use one normalized coordinate per parameter. Dyadic mode explores orders of magnitude and Linear uses the selected octave as its range. Resolution, sampling and arithmetic precision are fixed. The performance target is 400 FPS, or 2.50 ms per synchronized frame. [Slider design](sliders/DESIGN.md)
 
 A call to `qft_critical_evaluate` takes the complex seed as two doubles, the number of kicks, the common phase in radians, and the linear and quadratic kick gains. It returns the signed drift, its phase derivative at fixed seed, and a validity flag. A pole can be represented in the reciprocal chart. A vanishing homogeneous pair has no projective direction and yields an invalid result.
 
@@ -28,6 +28,12 @@ build.cmd test
 ```
 
 The two run commands evaluate the same example. Output is one JSON object. The first six fields record the inputs. A defined response exits with 0, an undefined response with 1, and invalid arguments with 2. The test compares the evaluator with an independent normalized homogeneous orbit and checks the derivative by finite differences.
+
+## Inspect the sliders
+
+Open `run_sliders.cmd` to launch the native Windows panel. The launcher builds it on first use. To rebuild after source changes, close the panel and run `build.cmd sliders`. Values live in the panel for the current session. Audio and the QFT renderer stay off.
+
+Drag a thumb in **Dyadic** to find a magnitude, then press **Linear** to spread its octave across the track. The readout keeps its value as you switch. Each track shows its current endpoints. At zero, move the thumb away from zero to select an octave. The **÷2** and **×2** buttons halve or double the magnitude within the parameter's limits. Kick depth rounds to a whole number.
 
 ## Batch arithmetic
 
