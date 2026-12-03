@@ -2,6 +2,7 @@
 #define QFT_INSPECTOR_H
 
 #include <windows.h>
+#include <stdint.h>
 #include "qft_live_controls.h"
 
 typedef struct {
@@ -10,6 +11,21 @@ typedef struct {
     double before_unit, after_unit, before_physical, after_physical;
     LARGE_INTEGER entered;
 } InspectorEdit;
+
+typedef struct {
+    double value,unit,physical,position,band_left,band_right;
+    int mode,octave,zero_band;
+} InspectorMarkRail;
+typedef struct {
+    LARGE_INTEGER entered;
+    const char *source;
+    InspectorMarkRail rails[KNOBS];
+} InspectorMark;
+enum { INSPECTOR_MARK_RESULT = WM_APP + 45 };
+/* NULL reads the confirmed count. A non-NULL mark queues one record and returns
+   the count already confirmed, or a negative value on failure. After writing,
+   post INSPECTOR_MARK_RESULT to the parent with wParam=success (0 or 1). */
+typedef int64_t (*InspectorMarkCallback)(HWND preview,const InspectorMark *mark);
 
 typedef struct {
     HWND (*create)(HWND parent);
@@ -24,5 +40,8 @@ typedef struct {
 int qft_inspector_run(HINSTANCE instance,int show,const wchar_t *title,const InspectorCanvas *canvas);
 int qft_inspector_run_ex(HINSTANCE instance,int show,const wchar_t *title,const InspectorCanvas *canvas,
                          int start_fullscreen,void (*fullscreen_changed)(HWND preview,int enabled));
+int qft_inspector_run_marking(HINSTANCE instance,int show,const wchar_t *title,const InspectorCanvas *canvas,
+                              int start_fullscreen,void (*fullscreen_changed)(HWND preview,int enabled),
+                              InspectorMarkCallback mark);
 
 #endif

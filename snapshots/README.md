@@ -1,0 +1,14 @@
+# Candidate preference marks
+
+The runner stores each explicit **Mark** press as one directory under `mcmullen/`. The number of completed marks is the candidate's preference score. Repeated marks of identical settings each contribute one. Opening the runner, moving a slider and running a benchmark contribute zero.
+
+Each `mark-<UTC timestamp>-<UUID>/` contains two files.
+
+* `preview.png` is the lossless image at the marked render resolution.
+* `snapshot.json` records the stable candidate ID and operator revision, UTC capture time, view, pixel dimensions, transport state and sampled complex time. Each of the ten named rails records its continuous value, normalized coordinate, active track position, physical input, editing mode, octave and band bounds. Numbers use 17 significant decimal digits to round-trip binary64.
+
+The mark uses the last painted frame when its operator, view, viewport and transport settings still match the controls. When an edit is waiting to render, it samples the new settings at the time of the press. The JSON identifies the choice as `painted` or `at_press`. A background worker reproduces that sample and commits the image and JSON together before the GUI updates the count.
+
+Completed directories are ordinary local files that can be reviewed and committed to GitHub together later. Each runner instance uses a unique mark ID. For an isolated trial, set `QFT_SNAPSHOT_DIR` to a separate directory before starting the runner. The same candidate subdirectory is used beneath it.
+
+Run `build.cmd mark-test` to check repeated marks, concurrent saves, PNG pixels, slider metadata and the count after reopening. The test uses its own temporary registry.

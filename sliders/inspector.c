@@ -15,7 +15,7 @@
 
 enum { TRACK, TOGGLE, PARTS };
 enum { ID_BASE=1000, ID_DIAL=3000, DIAL_COLUMNS=3, DIAL_KEY=40, DIAL_PITCH=44 };
-enum { ID_PANEL=2600, FULLSCREEN_COMMAND=0x1f10 };
+enum { ID_PANEL=2600, ID_MARK=2700, ID_MARK_NOTICE=2701, MARK_NOTICE_TIMER=74, FULLSCREEN_COMMAND=0x1f10 };
 static const int order[KNOBS]={DEPTH,PHASE,LINEAR_GAIN,QUADRATIC_GAIN,DUAL_GAIN,HUE,EXPOSURE,
                               TIME_FREQUENCY,TIME_RADIUS,TIME_ANGLE};
 static const wchar_t *names[KNOBS]={
@@ -38,6 +38,11 @@ static InspectorRail rails[KNOBS];
 static UINT dpi=96;
 static void (*fullscreen_changed)(HWND,int);
 static struct {
+    InspectorMarkCallback submit;
+    HWND button,notice;
+    int64_t count;
+} marking;
+static struct {
     int active,wide;
     HWND panel,prior_focus,dock_focus;
     WINDOWPLACEMENT placement;
@@ -58,6 +63,7 @@ static HWND child(const wchar_t *type,const wchar_t *caption,DWORD style,int id)
         (HMENU)(INT_PTR)id,GetModuleHandleW(NULL),NULL);
 }
 static int dial_height(void) {
+    if(marking.submit) return 52;
     return dial_count ? ((dial_count+DIAL_COLUMNS-1)/DIAL_COLUMNS)*DIAL_PITCH+8 : 0;
 }
 static void set_dial_font(void) {
@@ -81,6 +87,47 @@ static void select_dial(int index) {
     selected_dial=index;
     if(old>=0) caption_dial(old);
     caption_dial(index);
+}
+static void show_mark_count(int failed,int notify) {
+    wchar_t caption[96];
+    if(marking.count>=0)
+        swprintf(caption,96,L"Mark \u00b7 %lld%ls",(long long)marking.count,failed?L" \u2014 Save failed":L"");
+    else
+        swprintf(caption,96,L"Mark \u2014 %ls",failed?L"Save failed":L"Count unavailable");
+    SetWindowTextW(marking.button,caption);
+    InvalidateRect(marking.button,NULL,FALSE);
+    if(notify && screen.active && screen.wide) {
+        SetWindowTextW(marking.notice,caption);
+        RECT r;GetClientRect(main_window,&r);
+        int width=min(r.right,dip(238)),height=min(r.bottom,dip(40));
+        SetWindowPos(marking.notice,HWND_TOP,max(0,(int)r.right-width-dip(16)),dip(16),width,height,
+                     SWP_NOACTIVATE|SWP_SHOWWINDOW);
+        InvalidateRect(marking.notice,NULL,FALSE);
+        SetTimer(main_window,MARK_NOTICE_TIMER,1800,NULL);
+    }
+}
+static void submit_mark(const char *source) {
+    InspectorMark mark={0};
+    QueryPerformanceCounter(&mark.entered);
+    mark.source=source;
+    for(int i=0;i<KNOBS;++i) {
+        const InspectorRail *r=&rails[i];
+        InspectorMarkRail *m=&mark.rails[i];
+        m->value=r->regime.value;
+        m->mode=r->regime.mode;
+        m->octave=r->regime.octave;
+        m->zero_band=r->zero_band;
+        m->unit=inspector_parameter_unit(r);
+        m->position=inspector_position(r);
+        m->physical=inspector_physical_value(r);
+        inspector_bounds(r,&m->band_left,&m->band_right);
+    }
+    if(marking.submit(canvas_window,&mark)<0) show_mark_count(1,1);
+}
+static void hide_mark_notice(void) {
+    if(!marking.notice) return;
+    KillTimer(main_window,MARK_NOTICE_TIMER);
+    ShowWindow(marking.notice,SW_HIDE);
 }
 static int is_slider_control(int id,int part) {
     int offset=id-ID_BASE;
@@ -218,7 +265,13 @@ static LRESULT CALLBACK track_input(HWND track,UINT msg,WPARAM wp,LPARAM lp,
     return DefSubclassProc(track,msg,wp,lp);
 }
 static int create_controls(void) {
-    if(dial_count) set_dial_font();
+    if(dial_count || marking.submit) set_dial_font();
+    if(marking.submit) {
+        marking.button=child(L"BUTTON",L"Mark",WS_TABSTOP|BS_OWNERDRAW,ID_MARK);
+        marking.notice=CreateWindowExW(WS_EX_TRANSPARENT,L"STATIC",L"",WS_CHILD|SS_OWNERDRAW,0,0,1,1,
+                      main_window,(HMENU)(INT_PTR)ID_MARK_NOTICE,GetModuleHandleW(NULL),NULL);
+        if(!marking.button || !marking.notice) return 0;
+    }
     for(int n=0;n<dial_count;++n) {
         if(!child(L"BUTTON",L"",WS_TABSTOP|BS_OWNERDRAW,ID_DIAL+n)) return 0;
         caption_dial(n);
@@ -264,7 +317,11 @@ static void layout(void) {
         controls_left=side+24;
     }
     int control_width=controls_right-controls_left;
-    if(dial_count) {
+    if(marking.button) {
+        int width=min(224,max(1,control_width-16));
+        place(marking.button,controls_left+(control_width-width)/2,max(0,first_center-pitch/2-pad),
+              width,36);
+    } else if(dial_count) {
         int cols=min(DIAL_COLUMNS,dial_count);
         int gap=DIAL_PITCH-DIAL_KEY;
         int key=max(1,min(DIAL_KEY,(control_width-(cols-1)*gap)/cols));
@@ -286,11 +343,13 @@ static void layout(void) {
 }
 static void controls_visible(int visible) {
     int show=visible?SW_SHOWNA:SW_HIDE;
+    if(marking.button) ShowWindow(marking.button,show);
     for(int i=0;i<dial_count;++i) ShowWindow(GetDlgItem(main_window,ID_DIAL+i),show);
     for(int i=0;i<rows;++i) for(int j=0;j<PARTS;++j) ShowWindow(controls[order[i]][j],show);
 }
 static void toggle_fullscreen_dock(void) {
     if(GetCapture()) return;
+    hide_mark_notice();
     screen.wide=!screen.wide;
     if(screen.wide) {
         screen.dock_focus=GetFocus();
@@ -333,6 +392,7 @@ static void set_fullscreen(int enabled) {
         layout();
         ShowWindow(screen.panel,SW_SHOWNA);
     } else {
+        hide_mark_notice();
         screen.active=screen.wide=0;
         ShowWindow(screen.panel,SW_HIDE);
         SetWindowLongPtrW(main_window,GWL_STYLE,screen.style);
@@ -348,9 +408,15 @@ static void set_fullscreen(int enabled) {
     }
     fullscreen_changed(canvas_window,enabled);
 }
-static int fullscreen_key(WPARAM key,LPARAM flags) {
-    if(!fullscreen_changed) return 0;
+static int inspector_key(WPARAM key,LPARAM flags) {
     int repeated=(flags & ((LPARAM)1<<30))!=0;
+    if(marking.button && repeated && GetFocus()==marking.button &&
+       (key==VK_SPACE || key==VK_RETURN)) return 1;
+    if(marking.submit && key=='M' && GetKeyState(VK_CONTROL)>=0 && GetKeyState(VK_MENU)>=0) {
+        if(!repeated) submit_mark("key");
+        return 1;
+    }
+    if(!fullscreen_changed) return 0;
     if(key==VK_F11 || (key==VK_ESCAPE && screen.active)) {
         if(!repeated) set_fullscreen(!screen.active);
         return 1;
@@ -363,7 +429,8 @@ static int fullscreen_key(WPARAM key,LPARAM flags) {
 }
 static LRESULT CALLBACK screen_input(HWND w,UINT msg,WPARAM wp,LPARAM lp,UINT_PTR id,DWORD_PTR data) {
     (void)data;
-    if(msg==WM_KEYDOWN && fullscreen_key(wp,lp)) return 0;
+    if(msg==WM_KEYDOWN && inspector_key(wp,lp)) return 0;
+    if(w==marking.notice && msg==WM_NCHITTEST) return HTTRANSPARENT;
     if(w==screen.panel) {
         if(msg==WM_NCHITTEST) return HTCLIENT;
         if(msg==WM_ERASEBKGND) return 1;
@@ -387,6 +454,24 @@ static void paint_button(const DRAWITEMSTRUCT *d) {
     inspector_paint_switch(d->hDC,d->rcItem,dpi,rails[i].regime.mode==QFT_LINEAR,
                            focus,(d->itemState&ODS_SELECTED)!=0);
 }
+static void paint_mark(const DRAWITEMSTRUCT *d) {
+    HDC dc=d->hDC;
+    RECT r=d->rcItem;
+    int saved=SaveDC(dc);
+    SelectObject(dc,GetStockObject(DC_BRUSH));
+    SelectObject(dc,GetStockObject(DC_PEN));
+    SetDCBrushColor(dc,QFT_PANEL_COLOR);
+    FillRect(dc,&r,(HBRUSH)GetStockObject(DC_BRUSH));
+    int focused=(d->itemState&ODS_FOCUS) && !(d->itemState&ODS_NOFOCUSRECT);
+    SetDCPenColor(dc,focused?RGB(161,187,209):RGB(82,91,102));
+    SetDCBrushColor(dc,(d->itemState&ODS_SELECTED)?RGB(53,61,71):RGB(42,48,56));
+    RoundRect(dc,r.left,r.top,r.right,r.bottom,dip(12),dip(12));
+    SelectObject(dc,dial_font?(HGDIOBJ)dial_font:GetStockObject(DEFAULT_GUI_FONT));
+    SetTextColor(dc,RGB(233,237,241));SetBkMode(dc,TRANSPARENT);
+    wchar_t text[96];GetWindowTextW(d->hwndItem,text,96);
+    DrawTextW(dc,text,-1,&r,DT_SINGLELINE|DT_CENTER|DT_VCENTER|DT_NOPREFIX|DT_END_ELLIPSIS);
+    RestoreDC(dc,saved);
+}
 static LRESULT CALLBACK procedure(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
     switch(msg) {
     case WM_CREATE:
@@ -401,14 +486,21 @@ static LRESULT CALLBACK procedure(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
                 if(!screen.panel) return -1;
                 SetWindowLongPtrW(canvas_window,GWL_STYLE,
                     GetWindowLongPtrW(canvas_window,GWL_STYLE)|WS_CLIPSIBLINGS);
-                int ok=1;
-                EnumChildWindows(w,add_screen_input,(LPARAM)&ok);
-                if(!ok) return -1;
                 HMENU menu=GetSystemMenu(w,FALSE);
                 AppendMenuW(menu,MF_SEPARATOR,0,NULL);
                 AppendMenuW(menu,MF_STRING,FULLSCREEN_COMMAND,L"Full screen\tF11");
             }
+            if(fullscreen_changed || marking.submit) {
+                int ok=1;
+                EnumChildWindows(w,add_screen_input,(LPARAM)&ok);
+                if(!ok) return -1;
+            }
             if(dial_count) select_dial(0);
+            if(marking.submit) {
+                if(canvas->base_count && !canvas->select_base(canvas_window,canvas->base_ids[0])) return -1;
+                marking.count=marking.submit(canvas_window,NULL);
+                show_mark_count(0,0);
+            }
             update_canvas(NULL);
         }
         return 0;
@@ -420,7 +512,7 @@ static LRESULT CALLBACK procedure(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
     }
     case WM_DPICHANGED:{
         dpi=HIWORD(wp);RECT *r=(RECT*)lp;
-        if(dial_count) set_dial_font();
+        if(dial_count || marking.submit) set_dial_font();
         if(screen.active) fit_monitor(MonitorFromRect(r,MONITOR_DEFAULTTONEAREST));
         else SetWindowPos(w,NULL,r->left,r->top,r->right-r->left,r->bottom-r->top,SWP_NOZORDER|SWP_NOACTIVATE);
         layout();return 0;
@@ -432,7 +524,17 @@ static LRESULT CALLBACK procedure(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
         if((wp&0xfff0)==FULLSCREEN_COMMAND && fullscreen_changed) {set_fullscreen(!screen.active);return 0;}
         break;
     case WM_KEYDOWN:
-        if(fullscreen_key(wp,lp)) return 0;
+        if(inspector_key(wp,lp)) return 0;
+        break;
+    case INSPECTOR_MARK_RESULT:
+        if(marking.submit && canvas_window) {
+            int64_t count=marking.submit(canvas_window,NULL);
+            if(count>=0) marking.count=count;
+            show_mark_count(!wp || count<0,1);
+        }
+        return 0;
+    case WM_TIMER:
+        if(wp==MARK_NOTICE_TIMER && marking.notice) {hide_mark_notice();return 0;}
         break;
     case WM_SIZE:
         if(wp!=SIZE_MINIMIZED && controls[order[rows-1]][TOGGLE]) layout();
@@ -443,7 +545,12 @@ static LRESULT CALLBACK procedure(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
         break;
     case WM_DRAWITEM:{
         const DRAWITEMSTRUCT *d=(const DRAWITEMSTRUCT*)lp;
-        if(!d || d->CtlType!=ODT_BUTTON || d->CtlID!=(UINT)wp) break;
+        if(!d || d->CtlID!=(UINT)wp) break;
+        if(marking.submit && ((d->CtlType==ODT_BUTTON && d->hwndItem==marking.button) ||
+                              (d->CtlType==ODT_STATIC && d->hwndItem==marking.notice))) {
+            paint_mark(d);return TRUE;
+        }
+        if(d->CtlType!=ODT_BUTTON) break;
         int id=(int)d->CtlID;
         if(id>=ID_DIAL && id<ID_DIAL+dial_count) {
             int n=id-ID_DIAL;
@@ -458,6 +565,7 @@ static LRESULT CALLBACK procedure(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
     case WM_COMMAND:{
         int id=LOWORD(wp);
         if(HIWORD(wp)!=BN_CLICKED || !lp || (HWND)lp!=GetDlgItem(w,id)) break;
+        if(id==ID_MARK && marking.submit) {submit_mark("button");return 0;}
         if(id>=ID_DIAL && id<ID_DIAL+dial_count) {select_dial(id-ID_DIAL);return 0;}
         if(!is_slider_control(id,TOGGLE)) break;
         int i=(id-ID_BASE)/10;
@@ -480,15 +588,18 @@ static LRESULT CALLBACK procedure(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
     }
     return DefWindowProcW(w,msg,wp,lp);
 }
-int qft_inspector_run_ex(HINSTANCE inst,int show,const wchar_t *title,const InspectorCanvas *content,
-                         int start_fullscreen,void (*on_fullscreen)(HWND,int)) {
+int qft_inspector_run_marking(HINSTANCE inst,int show,const wchar_t *title,const InspectorCanvas *content,
+                              int start_fullscreen,void (*on_fullscreen)(HWND,int),InspectorMarkCallback mark) {
     canvas=content;
+    marking.button=marking.notice=NULL;
+    marking.submit=content?mark:NULL;
+    marking.count=-1;
     fullscreen_changed=content?on_fullscreen:NULL;
     screen.active=screen.wide=0;
     screen.panel=NULL;
     if(canvas && canvas->base_count &&
        (!canvas->base_ids || !canvas->select_base || canvas->base_count>65536u-ID_DIAL)) return 1;
-    dial_count=canvas?(int)canvas->base_count:0;
+    dial_count=canvas && !marking.submit?(int)canvas->base_count:0;
     selected_dial=-1;
     canvas_window=NULL;
     rows=canvas?KNOBS:FIELD_KNOBS;
@@ -522,7 +633,7 @@ int qft_inspector_run_ex(HINSTANCE inst,int show,const wchar_t *title,const Insp
     MSG m;
     while(GetMessageW(&m,NULL,0,0)>0) {
         if(m.message==WM_KEYDOWN && (m.hwnd==w || IsChild(w,m.hwnd)) &&
-           fullscreen_key(m.wParam,m.lParam)) continue;
+           inspector_key(m.wParam,m.lParam)) continue;
         if(canvas_window && m.message==WM_KEYDOWN && m.wParam==VK_SPACE &&
            (m.hwnd==canvas_window || (GetParent(m.hwnd)==w &&
             is_slider_control(GetDlgCtrlID(m.hwnd),TRACK)))) {
@@ -533,6 +644,11 @@ int qft_inspector_run_ex(HINSTANCE inst,int show,const wchar_t *title,const Insp
     }
     UnregisterClassW(class_name,inst);
     return 0;
+}
+
+int qft_inspector_run_ex(HINSTANCE inst,int show,const wchar_t *title,const InspectorCanvas *content,
+                         int start_fullscreen,void (*on_fullscreen)(HWND,int)) {
+    return qft_inspector_run_marking(inst,show,title,content,start_fullscreen,on_fullscreen,NULL);
 }
 
 int qft_inspector_run(HINSTANCE inst,int show,const wchar_t *title,const InspectorCanvas *content) {

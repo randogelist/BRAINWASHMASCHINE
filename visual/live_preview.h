@@ -29,5 +29,6 @@ void qft_preview_visible(HWND preview,int visible);
 /* Fullscreen renders in the child canvas's physical client pixels. */
 void qft_preview_fullscreen(HWND preview,int enabled);
 int qft_preview_metrics(HWND preview, QftPreviewMetrics *metrics);
+int64_t qft_preview_mark(HWND preview,const InspectorMark *controls);
 
 #endif

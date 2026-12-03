@@ -6,7 +6,7 @@ The native C migration starts with the frozen QFT kick. The default executable e
 |---|---|---|
 | `logic/` | Projective kick and derivative, root solvers, escape maps, gasket and elliptic operators, numerical tests | Active |
 | `sliders/` | Logarithmic octave selection, linear fine control and parameter bindings | Standalone Windows inspector and headless tests |
-| `visual/` | Three views for each of the nine base operators, live traces and GPU timing | Optional Windows explorer and CPU / AMD HIP benchmark |
+| `visual/` | McMullen candidate review, preference marks, reference operators, traces and GPU timing | Optional Windows explorer and CPU / AMD HIP benchmark |
 | `audio/` | Windowing samples and calculating their spectrum | Off |
 
 ## Logic boundary
@@ -15,7 +15,7 @@ The controls use one normalized coordinate per parameter. Dyadic mode explores o
 
 A call to `qft_critical_evaluate` takes the complex seed as two doubles, the number of kicks, the common phase in radians, and the linear and quadratic kick gains. It returns the signed drift, its phase derivative at fixed seed, and a validity flag. A pole can be represented in the reciprocal chart. A vanishing homogeneous pair has no projective direction and yields an invalid result.
 
-The same six inputs give the same response regardless of any device, clock, palette or control state. The visual explorer supplies the operator parameters from its sliders and colours the returned drift and derivative. Linear and quadratic gain change the kick. Dual colour gain scales the displayed derivative. [Mathematical derivation](logic/QFT_CRITICAL_DUAL_RESPONSE.md)
+The same six inputs give the same response regardless of any device, clock, palette or control state. The QFT renderer supplies the operator parameters from the sliders and colours the returned drift and derivative. Linear and quadratic gain change the kick. Dual colour gain scales the displayed derivative. [Mathematical derivation](logic/QFT_CRITICAL_DUAL_RESPONSE.md)
 
 ## Run on Windows
 
@@ -37,38 +37,21 @@ Each row contains a rail and a switch. **Blue** spans the full normalized dyadic
 
 Click the rail to jump to a position. Dragging a thumb moves it one pixel per horizontal mouse pixel in both modes. Hold **Shift** when starting a drag for finer control. Each logical pixel then moves one part in 1,048,576 of the active range, the same as one **Left** or **Right** arrow press. Depth moves continuously on screen and rounds to a whole kick at the operator.
 
-## Explore the visual response
+## Mark the McMullen candidate
 
-Open `run_explorer.cmd` to see the image beside the sliders. The first run builds the native application. To rebuild after source changes, run `build.cmd explorer`. The explorer uses the installed AMD HIP 7 runtime and COMGR compiler.
+Open `run_explorer.cmd` for the McMullen pole map. The runner starts in docked fullscreen with a 1080 × 1080 native image on the left and ten sliders on the right on a 1920 × 1080 monitor. Click the image to cycle through **escape**, **exit sectors** and **orbit trap**. **Ctrl+Tab** toggles the edge-to-edge view. **F11** or **Esc** returns to the previous window. Use `run_explorer.cmd --windowed` to start at the 512 × 512 windowed size, or `--loop` to start with a nonzero complex-time radius.
 
-Press **F11** for fullscreen on the current monitor, or start with `run_explorer.cmd --fullscreen`. The native square image sits on the left. The nine dial buttons and ten slider rows stay visible on the right while you click the image or drag a slider. On a 1920 × 1080 monitor the image is 1080 × 1080 and the control panel occupies the remaining 840 pixels. On larger displays the square stays at 1080 physical pixels. It shrinks on smaller displays to leave space for the controls. **Ctrl+Tab** switches between this layout and an edge-to-edge image. **Esc** or **F11** restores the previous window.
+Click **Mark** or press **M** when you like a result. Each press saves a PNG and the matching slider and loop settings. The number beside **Mark** is the number of completed snapshots for this candidate across sessions. Marking identical controls twice gives the candidate two votes. The upper seven rails control depth, phase, linear gain, quadratic gain, colour gain, hue and exposure. The bottom three control loop frequency, radius and angle. [Local snapshot registry](snapshots/README.md)
 
-The nine round buttons above the sliders select the base fractal. Click a number, or Tab to it and press Space. Switching bases preserves the view index, slider positions and loop phase.
+The map is $F(z)=z^3+c/z^3$. Since $F(-z)=-F(z)$, opposite seeds have identical escape times and closest approaches to the unit circle. The GPU follows one orbit per opposite pair and computes the exit quadrant of the opposite terminal point separately. Every output pixel retains its own colour at the selected precision, grid and depth. [Map and slider bindings](logic/CANDIDATES_04_09.md#5--mcmullen-pole-map)
 
-Click the image to cycle through three views of the selected base. For **1**, **Contours** traces levels of radial drift and emphasizes its zero crossing. **Drift** shows the sign and magnitude of the radial change. **Phase response** shows how that drift changes with output phase for a fixed seed.
+Run `build.cmd control-bench --candidate` to compare full RGB images with the original per-pixel renderer and time three views, two depths and three control presets. A pass requires all 864 warmed render-and-readback measurements to finish within 2.50 ms. Three consecutive 1080 × 1080 runs on the RX 9070 XT passed. Their slowest frame was 1.662 ms. Presentation through GDI and physical scanout follow the measured interval. [Run 1](visual/benchmarks/mcmullen-400fps/run-1.tsv) · [Run 2](visual/benchmarks/mcmullen-400fps/run-2.tsv) · [Run 3](visual/benchmarks/mcmullen-400fps/run-3.tsv)
 
-For **2**, each pixel follows repeated Halley corrections for a cubic polynomial. **Root basins** colors the first root reached within a radius of 1/16. At neutral hue the three colors are coral, teal and violet. Gray seeds have yet to reach a root at the selected depth. **Halley correction** shows the size of the last applied step. **Capture time** shows how many steps each captured seed needed, from light for early capture to blue for late capture. [Cubic and capture rule](logic/QFT_CRITICAL_DUAL_RESPONSE.md#candidate-2--cubic-halley-basins)
-
-For **3**, the same cubic is evaluated at a squared and shifted coordinate. **Six-root basins** shows the two roots above each cubic root. At nonzero loop radius the colors of the central pair follow them as they trade places over one lap and return over two. Click once for **Cubic root pairs**, which colors each pair alike, and again for **Sextic capture time**. Setting the loop radius to zero merges the central pair into a double root. [Sextic operator and root exchange](logic/QFT_CRITICAL_DUAL_RESPONSE.md#candidate-3--the-six-root-lift)
-
-| Dial | Operator | Views in click order |
-|---|---|---|
-| **4** | Quadratic Julia | Escape time, exit quadrant, closest approach to the unit circle |
-| **5** | McMullen pole map | Escape time through the sixfold pattern, exit quadrant, closest approach to the unit circle |
-| **6** | Phoenix map with one-step memory | Escape time, exit quadrant, closest approach to the unit circle |
-| **7** | Triangular gasket | Depth at which a gap opens, sequence of visited corners, distance to a triangle or subdivision boundary |
-| **8** | Elliptic doubling | Nearest branch value after doubling, proximity to that branch value, closest return to the starting point |
-| **9** | Cayley tree of three circle inversions | Tree edges and vertices, tiles by reduced word, inversion circles |
-
-For **8**, start at depth 1 to see the four branch regions. Raise depth one step at a time to see how repeated doubling folds those regions across the image. For **9**, depth 1 draws three edges from the root. Higher depths reveal the two forward branches available at each subsequent vertex. [Maps, slider bindings and view definitions](logic/CANDIDATES_04_09.md)
-
-The upper seven rows control depth, phase, linear gain, quadratic gain, colour gain, hue and exposure. In **2**, phase rotates the seed plane, linear gain shifts the first root horizontally, quadratic gain changes the separation of the other two, and colour gain adjusts the shading. Complex time moves the first root along the loop. Changes render on a worker thread. The 512 × 512 windowed image and 1080 × 1080 fullscreen square both cover −3 to +3 on each axis. The edge-to-edge view extends the longer axis at the same pixel pitch. A 1920 × 1080 edge-to-edge image therefore covers 10⅔ × 6 units.
-
-The lower three rows control **frequency**, **radius** and **angle** in that order. Open `run_explorer.cmd --loop` for an eight-second traversal of a radius-0.5 circle centred at complex time 1. The ordinary launcher starts with zero radius. Positive frequency runs counterclockwise, negative frequency reverses the traversal, and angle changes the starting point. Press **Space** with a rail or the picture focused to pause or resume. Press **Home** with the picture focused to return to the selected starting angle. The static or paused explorer renders on edit. [Complex-time operator plan](logic/COMPLEX_TIME_LOOPS.md)
+The nine-operator dial and the earlier full explorer are available in [freeze_02](https://github.com/randogelist/BRAINWASHMASCHINE/tree/freeze_02).
 
 ### Trace real edits
 
-The explorer writes one local TSV file per session in `build/`. Each slider input records its row, gesture, editing mode, previous and new normalized values, and previous and new effective operator or palette values. Each row includes the active base-fractal number. The session also records dial presses and view changes. Request IDs link edits to GPU completion and the first GDI paint. A rounded depth adjustment or a mode switch can produce an input without a frame. A drag can replace intermediate requests before the worker picks them up. Set `QFT_PREVIEW_METRICS=0` before launching to disable the trace and the extra GPU timing events.
+The explorer writes one local TSV file per session in `build/`. Each slider input records its row, gesture, editing mode, previous and new normalized values, and previous and new effective operator or palette values. Each row includes the active base-fractal number. The session also records view changes. Request IDs link edits to GPU completion and the first GDI paint. A rounded depth adjustment or a mode switch can produce an input without a frame. A drag can replace intermediate requests before the worker picks them up. Set `QFT_PREVIEW_METRICS=0` before launching to disable the trace and the extra GPU timing events.
 
 Run the session report for the most recently updated recording, or pass a specific TSV filename after `trace-report`. It groups timings and misses by control, gesture and view. Input-to-paint starts in the application's edit handler and ends after the first GDI paint and flush. Desktop composition and physical display scanout follow that measurement.
 

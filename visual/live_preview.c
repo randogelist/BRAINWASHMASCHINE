@@ -5,6 +5,7 @@
 #include "live_preview.h"
 #include "preview_trace.h"
 #include "model_catalogue.h"
+#include "candidate_marks.h"
 #include "../logic/qft_time_loop.h"
 #include <limits.h>
 #include <stdio.h>
@@ -13,10 +14,7 @@
 enum { PREVIEW_READY = WM_APP + 31, PREVIEW_RESIZE = WM_APP + 32 };
 static const wchar_t preview_class[] = L"QftLivePreview";
 static const COLORREF background = RGB(27,30,35);
-const unsigned qft_preview_base_ids[] = {
-    QFT_BASE_CRITICAL_DUAL,QFT_BASE_HALLEY,QFT_BASE_SEXTIC,QFT_BASE_JULIA,
-    QFT_BASE_MCMULLEN,QFT_BASE_PHOENIX,QFT_BASE_GASKET,QFT_BASE_LATTES,QFT_BASE_CAYLEY
-};
+const unsigned qft_preview_base_ids[] = {QFT_BASE_MCMULLEN};
 const unsigned qft_preview_base_count = sizeof qft_preview_base_ids / sizeof qft_preview_base_ids[0];
 
 typedef struct {
@@ -30,6 +28,8 @@ typedef struct {
     SRWLOCK lock;
     int stopping, notice_pending, has_settings;
     PreviewAction pending,display;
+    PreviewAction last_paint;
+    CandidateMarks *marks;
     uint64_t next_action,next_request,started_request,last_painted_id;
     LARGE_INTEGER frequency;
     QftTimeLoop loop;
@@ -227,6 +227,42 @@ static int same_controls(const QftVisualSettings *a, const QftVisualSettings *b)
     return a->depth==b->depth && a->phase==b->phase && a->linear_gain==b->linear_gain &&
            a->quadratic_gain==b->quadratic_gain && a->dual_gain==b->dual_gain &&
            a->hue==b->hue && a->exposure==b->exposure;
+}
+
+/* Sample the last presented orbit when it still agrees with the UI. A mark
+   made directly after a slider/view edit captures the new parameters and
+   press-time phase, even if the corresponding render is still queued. */
+int64_t qft_preview_mark(HWND preview,const InspectorMark *controls) {
+    Preview *p=(Preview *)GetWindowLongPtrW(preview,GWLP_USERDATA);
+    if (!p) return -1;
+    if (!p->marks) p->marks=candidate_marks_open(GetParent(preview));
+    int64_t count=candidate_marks_count(p->marks);
+    if (!controls || count<0) return count;
+    CandidateMark m={.controls=*controls};
+    GetSystemTime(&m.captured);
+    AcquireSRWLockShared(&p->lock);
+    if (!p->has_settings || p->stopping) {
+        ReleaseSRWLockShared(&p->lock);return -1;
+    }
+    const PreviewAction *paint=&p->last_paint;
+    m.settings=p->pending.settings;
+    m.width=p->width;m.height=p->height;m.fullscreen=p->fullscreen;
+    m.frequency=p->loop.frequency_hz;m.radius=p->loop.radius;m.angle=p->loop.angle_rad;
+    m.paused=p->loop.paused;m.running=qft_time_loop_running(&p->loop);
+    m.from_paint=paint->request && paint->viewport_generation==p->viewport_generation &&
+        paint->settings.view==m.settings.view && paint->settings.base_fractal==m.settings.base_fractal &&
+        same_controls(&paint->settings,&m.settings) && paint->frequency_hz==m.frequency &&
+        paint->radius==m.radius && paint->angle_rad==m.angle && paint->running==m.running;
+    if (m.from_paint) {
+        m.settings=paint->settings;
+        m.turn=paint->loop_turn;
+    } else {
+        QftTimePoint t=qft_time_loop_sample(&p->loop,controls->entered.QuadPart);
+        m.settings.time_re_offset=t.re_offset;m.settings.time_im_offset=t.im_offset;
+        m.settings.root_sheet_swap=t.root_sheet_swap;m.turn=t.turn;
+    }
+    ReleaseSRWLockShared(&p->lock);
+    return candidate_marks_enqueue(p->marks,&m)?count:-1;
 }
 
 static void reset_cadence(Preview *p,int was_running,int64_t now) {
@@ -468,6 +504,7 @@ static void paint_preview(Preview *p, HDC dc, int report_paint) {
             p->last_painted_id=p->display.request;
             p->display.gdi=gdi;
             p->display.painted=now;
+            p->last_paint=p->display;
             ++p->metrics.painted_frames;
             if (p->display.clock_tick) ++p->metrics.clock_painted_frames;
             p->metrics.last_input_to_paint_ms=elapsed_ms(p,p->display.entered,now);
@@ -489,7 +526,7 @@ static LRESULT CALLBACK preview_proc(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
         p->viewport_generation=1;
         InitializeSRWLock(&p->lock);
         p->pending.settings.base_fractal=qft_preview_base_ids[0];
-        p->pending.settings.view=2;
+        p->pending.settings.view=0;
         p->trace=preview_trace_open();
         wchar_t trace_option[8];
         p->trace_all_ticks=GetEnvironmentVariableW(L"QFT_PREVIEW_CLOCK_TRACE",trace_option,8)==3 &&
@@ -506,7 +543,7 @@ static LRESULT CALLBACK preview_proc(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
             p->worker=CreateThread(NULL,0,run_preview,p,0,NULL);
         }
         if (!p->worker) p->error=L"Could not start the preview worker. Close and reopen the QFT explorer.";
-        SetWindowTextW(GetParent(w),qft_model_info(p->pending.settings.base_fractal)->views[2].title);
+        SetWindowTextW(GetParent(w),qft_model_info(p->pending.settings.base_fractal)->views[0].title);
         return 0;
     case PREVIEW_READY:
         if (p) {
@@ -589,6 +626,7 @@ static LRESULT CALLBACK preview_proc(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
                 record(p,"clock_summary",&summary);
             }
             preview_trace_close(p->trace);
+            candidate_marks_close(p->marks);
             free(p->front.pixels);
             SetWindowLongPtrW(w,GWLP_USERDATA,0);
             free(p);

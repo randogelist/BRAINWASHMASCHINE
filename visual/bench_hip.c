@@ -57,7 +57,7 @@ __declspec(dllimport) int hipMemcpyDtoHAsync(void *,void *,size_t,void *);
 
 struct RenderGpu {
     void *stream,*start,*finish,*module,*kernel,*live_kernel,*time_kernel,*forced_kernel,*halley_kernel,*sextic_kernel,*field_kernel;
-    void *pixels,*staging,*copy_start,*copy_finish;
+    void *mcmullen_kernel,*pixels,*staging,*copy_start,*copy_finish;
     int copy_events_tried,copy_recorded;
     unsigned width,height;
     size_t pending;
@@ -148,7 +148,8 @@ static int prepare_kernel(RenderGpu *g,const char *arch) {
            ok(hipModuleGetFunction(&g->forced_kernel,g->module,"qft_render_forced"),"hipModuleGetFunction(forced)") &&
            ok(hipModuleGetFunction(&g->halley_kernel,g->module,"qft_render_halley"),"hipModuleGetFunction(halley)") &&
            ok(hipModuleGetFunction(&g->sextic_kernel,g->module,"qft_render_sextic"),"hipModuleGetFunction(sextic)") &&
-           ok(hipModuleGetFunction(&g->field_kernel,g->module,"qft_render_field"),"hipModuleGetFunction(field)");
+           ok(hipModuleGetFunction(&g->field_kernel,g->module,"qft_render_field"),"hipModuleGetFunction(field)") &&
+           ok(hipModuleGetFunction(&g->mcmullen_kernel,g->module,"qft_render_mcmullen"),"hipModuleGetFunction(mcmullen)");
 }
 
 RenderGpu *render_gpu_open(void) {
@@ -196,8 +197,9 @@ static int submit(RenderGpu *g,void *kernel,unsigned w,unsigned rows,size_t byte
     g->copy_recorded=0;
     /* HIP dispatch events are attached directly to the kernel command. Their
        interval excludes readback and host synchronization. */
-    if (!ok(hipExtModuleLaunchKernel(kernel,(w+7)/8*8,(rows+7)/8*8,1,
-                                     8,8,1,0,g->stream,params,NULL,g->start,g->finish,0),
+    unsigned block_x=kernel==g->mcmullen_kernel?16:8,block_y=64/block_x;
+    if (!ok(hipExtModuleLaunchKernel(kernel,(w+block_x-1)/block_x*block_x,(rows+block_y-1)/block_y*block_y,1,
+                                     block_x,block_y,1,0,g->stream,params,NULL,g->start,g->finish,0),
             "hipExtModuleLaunchKernel")) return 0;
     int started=time_copy && g->copy_start && !hipEventRecord(g->copy_start,g->stream);
     if (!ok(hipMemcpyDtoHAsync(g->staging,g->pixels,bytes,g->stream),"hipMemcpyDtoHAsync")) {
@@ -241,8 +243,8 @@ int render_gpu_read(RenderGpu *g,uint32_t *output) {
     return complete(g,output,NULL);
 }
 
-int render_gpu_live_timed(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings *settings,
-                          uint32_t *rgb,QftGpuTiming *timing) {
+static int live_frame(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings *settings,
+                      uint32_t *rgb,QftGpuTiming *timing,int reference) {
     if (!g || !settings || !rgb) return 0;
     QftVisualSettings s=*settings;
     if (!s.base_fractal) s.base_fractal=QFT_BASE_CRITICAL_DUAL;
@@ -262,8 +264,10 @@ int render_gpu_live_timed(RenderGpu *g,unsigned w,unsigned h,const QftVisualSett
         kernel=g->sextic_kernel;
         if (s.root_sheet_swap>1) return 0;
         break;
-    case QFT_BASE_JULIA:
     case QFT_BASE_MCMULLEN:
+        kernel=reference?g->field_kernel:g->mcmullen_kernel;
+        break;
+    case QFT_BASE_JULIA:
     case QFT_BASE_PHOENIX:
     case QFT_BASE_GASKET:
     case QFT_BASE_LATTES:
@@ -298,7 +302,7 @@ int render_gpu_live_timed(RenderGpu *g,unsigned w,unsigned h,const QftVisualSett
         sextic=qft_sextic_map_offset(s.linear_gain,s.quadratic_gain,s.time_re_offset,s.time_im_offset);
         map_params[5]=&sextic;
         arguments=map_params;
-    } else if (kernel==g->field_kernel) {
+    } else if (kernel==g->field_kernel || kernel==g->mcmullen_kernel) {
         field=qft_field_map(s.base_fractal,s.linear_gain,s.quadratic_gain,s.time_re_offset,s.time_im_offset);
         map_params[5]=&field;
         map_params[12]=&s.base_fractal;
@@ -312,12 +316,23 @@ int render_gpu_live_timed(RenderGpu *g,unsigned w,unsigned h,const QftVisualSett
         }
         QueryPerformanceCounter(&before);
     }
-    if (!submit(g,kernel,w,h,(size_t)w*h*sizeof *rgb,arguments,timing!=NULL)) return 0;
+    unsigned rows=kernel==g->mcmullen_kernel?(h+1)/2:h;
+    if (!submit(g,kernel,w,rows,(size_t)w*h*sizeof *rgb,arguments,timing!=NULL)) return 0;
     if (timing) {
         QueryPerformanceCounter(&submitted);
         timing->submit_ms=(submitted.QuadPart-before.QuadPart)*g->ms_per_tick;
     }
     return complete(g,rgb,timing);
+}
+
+int render_gpu_live_timed(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings *settings,
+                          uint32_t *rgb,QftGpuTiming *timing) {
+    return live_frame(g,w,h,settings,rgb,timing,0);
+}
+
+int render_gpu_mcmullen_reference(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings *settings,
+                                  uint32_t *rgb,QftGpuTiming *timing) {
+    return settings && settings->base_fractal==QFT_BASE_MCMULLEN && live_frame(g,w,h,settings,rgb,timing,1);
 }
 
 int render_gpu_live(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings *settings,uint32_t *rgb) {

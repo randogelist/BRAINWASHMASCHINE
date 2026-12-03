@@ -315,3 +315,30 @@ void qft_render_field(unsigned width,unsigned height,unsigned depth,double cos_p
         s=qft_fold_evaluate(&map,model,seed.re,seed.im,(int)depth,cos_phase,sin_phase);
     packed_rgb[y*width+x]=display_rgb(field_ink(s,model,view,gain),hue_cos,hue_sin,exposure);
 }
+
+/* McMullen is odd. Each work item evaluates one antipodal pair and writes
+   both endpoints into the complete native raster. An odd grid has one
+   unpaired center pixel; it is the exact pole. */
+extern "C" __attribute__((global))
+void qft_render_mcmullen(unsigned width,unsigned height,unsigned depth,double cos_phase,double sin_phase,
+                         QftFieldMap map,float gain,float hue_cos,float hue_sin,float exposure,
+                         unsigned view,unsigned *packed_rgb) {
+    unsigned x=16*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
+    unsigned y=4*__builtin_amdgcn_workgroup_id_y()+__builtin_amdgcn_workitem_id_y();
+    if (x>=width || y>=(height+1)/2) return;
+    unsigned index=y*width+x,opposite=width*height-1-index;
+    if (index>opposite) return;
+    Pair seed=live_seed(x,y,width,height);
+    int opposite_label;
+    QftFieldSample s=qft_escape_evaluate_pair(&map,QFT_BASE_MCMULLEN,seed.re,seed.im,(int)depth,
+                                               cos_phase,sin_phase,&opposite_label);
+    unsigned color=display_rgb(field_ink(s,QFT_BASE_MCMULLEN,view,gain),hue_cos,hue_sin,exposure);
+    packed_rgb[index]=color;
+    if (index!=opposite) {
+        if (view==1 && s.resolved && s.label!=opposite_label) {
+            s.label=opposite_label;
+            color=display_rgb(field_ink(s,QFT_BASE_MCMULLEN,view,gain),hue_cos,hue_sin,exposure);
+        }
+        packed_rgb[opposite]=color;
+    }
+}

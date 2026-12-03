@@ -40,9 +40,11 @@ QFT_ESCAPE_INLINE QftHalleyComplex qft_escape_reciprocal(QftHalleyComplex c,QftH
 /* IDs 4, 5 and 6 respectively select quadratic Julia, McMullen and Phoenix.
    Label is the CCW terminal quadrant for finite dynamics or 4 for an exact
    McMullen pole. A resolved pole adds no update to the successful step count. */
-QFT_ESCAPE_INLINE QftFieldSample qft_escape_evaluate(const QftFieldMap *map,unsigned id,
-                                                      double x,double y,int depth,double cos_phase,double sin_phase) {
+QFT_ESCAPE_INLINE QftFieldSample qft_escape_evaluate_pair(const QftFieldMap *map,unsigned id,
+                                                          double x,double y,int depth,double cos_phase,double sin_phase,
+                                                          int *opposite_label) {
     QftFieldSample out={0};
+    if (opposite_label) *opposite_label=0;
     if (!map || id<QFT_BASE_JULIA || id>QFT_BASE_PHOENIX || !QFT_E_FINITE(map->c.re) || !QFT_E_FINITE(map->c.im) ||
         (id==QFT_BASE_PHOENIX && !QFT_E_FINITE(map->a)) || !QFT_E_FINITE(x) || !QFT_E_FINITE(y) ||
         !(QFT_E_ABS(cos_phase*cos_phase+sin_phase*sin_phase-1.)<=0x1p-49) ||
@@ -72,6 +74,10 @@ QFT_ESCAPE_INLINE QftFieldSample qft_escape_evaluate(const QftFieldMap *map,unsi
         if (pole || escaped || out.steps==depth) {
             out.resolved=pole || escaped;
             out.label=pole?4:qft_escape_quadrant(w);
+            /* For odd McMullen dynamics the opposite seed ends at -w. Test
+               the coordinates directly: both signs of zero lie on an axis. */
+            if (opposite_label)
+                *opposite_label=pole?4:qft_escape_quadrant((QftHalleyComplex){-w.re,-w.im});
             out.strength=pole || !QFT_E_FINITE(radius2) ? 1. : radius2/(4.+radius2);
             out.detail=1./(1.+4.*closest);
             return out;
@@ -97,6 +103,11 @@ QFT_ESCAPE_INLINE QftFieldSample qft_escape_evaluate(const QftFieldMap *map,unsi
         previous=w;previous2=radius2;w=next;
         ++out.steps;
     }
+}
+
+QFT_ESCAPE_INLINE QftFieldSample qft_escape_evaluate(const QftFieldMap *map,unsigned id,
+                                                      double x,double y,int depth,double cos_phase,double sin_phase) {
+    return qft_escape_evaluate_pair(map,id,x,y,depth,cos_phase,sin_phase,0);
 }
 
 #undef QFT_E_ABS

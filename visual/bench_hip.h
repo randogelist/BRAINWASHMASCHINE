@@ -38,5 +38,8 @@ int render_gpu_live(RenderGpu *gpu,unsigned width,unsigned height,
                     const QftVisualSettings *settings,uint32_t *rgb);
 int render_gpu_live_timed(RenderGpu *gpu,unsigned width,unsigned height,
                           const QftVisualSettings *settings,uint32_t *rgb,QftGpuTiming *timing);
+/* Benchmark reference: solve every McMullen pixel independently. */
+int render_gpu_mcmullen_reference(RenderGpu *gpu,unsigned width,unsigned height,
+                                  const QftVisualSettings *settings,uint32_t *rgb,QftGpuTiming *timing);
 void render_gpu_close(RenderGpu *gpu);
 #endif

@@ -13,6 +13,7 @@ if /i "%~1"=="render-bench" goto render_benchmark
 if /i "%~1"=="slider-test" goto slider_test
 if /i "%~1"=="sliders" goto sliders
 if /i "%~1"=="explorer" goto explorer
+if /i "%~1"=="mark-test" goto mark_test
 if /i "%~1"=="viewport-test" goto viewport_test
 if /i "%~1"=="control-bench" goto control_benchmark
 if /i "%~1"=="trace-report" goto trace_report
@@ -105,7 +106,12 @@ exit /b %errorlevel%
 :explorer
 if not exist "%SystemRoot%\System32\amdhip64_7.dll" goto missing_hip
 if not exist "%SystemRoot%\System32\amd_comgr_3.dll" goto missing_hip
-"%qft_cc%" %qft_flags% -municode -mwindows visual\explorer.c visual\live_preview.c visual\preview_trace.c visual\bench_hip.c visual\bench_hip_compile.c logic\qft_time_loop.c %qft_ui% "%SystemRoot%\System32\amdhip64_7.dll" "%SystemRoot%\System32\amd_comgr_3.dll" -lcomctl32 -lgdi32 -ldwmapi -o build\qft_explorer.exe
+"%qft_cc%" %qft_flags% -municode -mwindows visual\explorer.c visual\live_preview.c visual\preview_trace.c visual\candidate_marks.c visual\bench_hip.c visual\bench_hip_compile.c logic\qft_time_loop.c %qft_ui% "%SystemRoot%\System32\amdhip64_7.dll" "%SystemRoot%\System32\amd_comgr_3.dll" -lcomctl32 -lgdi32 -ldwmapi -lwindowscodecs -lole32 -luuid -o build\qft_explorer.exe
+exit /b %errorlevel%
+:mark_test
+"%qft_cc%" %qft_flags% visual\test_candidate_marks.c visual\candidate_marks.c -lwindowscodecs -lole32 -luuid -o build\qft_candidate_marks_test.exe
+if errorlevel 1 exit /b 1
+build\qft_candidate_marks_test.exe
 exit /b %errorlevel%
 :viewport_test
 if not exist "%SystemRoot%\System32\amdhip64_7.dll" goto missing_hip
