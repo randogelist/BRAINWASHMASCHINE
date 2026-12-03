@@ -38,7 +38,7 @@ int main(void) {
         {QFT_BASE_TALBOT,0,"talbot_diffraction","talbot-diffraction-v1","logic/qft_talbot.h","talbot_intensity",L"talbot_diffraction"},
         {QFT_BASE_GGH_TORUS,1,"ggh_torus","ggh-torus-v1","logic/qft_ggh.h","ggh_critical_density",L"ggh_torus"},
         {QFT_BASE_QQRH_WEDGE,1,"qqrh_wedge","qqrh-wedge-v1","logic/qft_qqrh.h","qqrh_escape",L"qqrh_wedge"},
-        {QFT_BASE_WITNESS_RELAY,0,"witness_relay","witness-relay-v1","logic/qft_seeded_orbits.h","relay_margin",L"witness_relay"}
+        {QFT_BASE_WITNESS_RELAY,0,"witness_relay","witness-relay-v2","logic/qft_seeded_orbits.h","relay_margin",L"witness_relay"}
     };
     static ReviewSession sessions[sizeof cases/sizeof cases[0]];
     char text[20000];
