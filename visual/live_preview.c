@@ -17,11 +17,16 @@ static const wchar_t *const halley_titles[] = {
     L"QFT explorer \u00b7 Root basins", L"QFT explorer \u00b7 Halley correction",
     L"QFT explorer \u00b7 Capture time"
 };
+static const wchar_t *const sextic_titles[] = {
+    L"QFT explorer \u00b7 Six-root basins", L"QFT explorer \u00b7 Cubic root pairs",
+    L"QFT explorer \u00b7 Sextic capture time"
+};
 static const wchar_t *view_title(unsigned base,unsigned view) {
+    if (base==QFT_BASE_SEXTIC) return sextic_titles[view];
     return base==QFT_BASE_HALLEY ? halley_titles[view] : titles[view];
 }
 static const COLORREF background = RGB(27,30,35);
-const unsigned qft_preview_base_ids[] = { QFT_BASE_CRITICAL_DUAL, QFT_BASE_HALLEY };
+const unsigned qft_preview_base_ids[] = { QFT_BASE_CRITICAL_DUAL, QFT_BASE_HALLEY, QFT_BASE_SEXTIC };
 const unsigned qft_preview_base_count = sizeof qft_preview_base_ids / sizeof qft_preview_base_ids[0];
 
 typedef struct {
@@ -172,6 +177,7 @@ static void accept_action(Preview *p,PreviewAction *action,int redraw,LARGE_INTE
     action->running=qft_time_loop_running(&p->loop);
     action->settings.time_re_offset=point.re_offset;
     action->settings.time_im_offset=point.im_offset;
+    action->settings.root_sheet_swap=point.root_sheet_swap;
     if (!action->entered.QuadPart || action->entered.QuadPart>action->queued.QuadPart)
         action->entered=action->queued;
     if (redraw) action->request=++p->next_request;

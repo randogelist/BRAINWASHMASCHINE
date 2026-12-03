@@ -41,11 +41,13 @@ Click the rail to jump to a position. Dragging a thumb moves it one pixel per ho
 
 Open `run_explorer.cmd` to see the image beside the sliders. The first run builds the native application. To rebuild after source changes, run `build.cmd explorer`. The explorer uses the installed AMD HIP 7 runtime and COMGR compiler.
 
-The round numbered buttons above the sliders select the base fractal. Click **1** for the QFT critical-dual kick or **2** for the cubic Halley basins. You can also Tab to either button and press Space. Switching bases preserves the view index, slider positions and loop phase.
+The round numbered buttons above the sliders select the base fractal. Click **1** for the QFT critical-dual kick, **2** for the cubic Halley basins, or **3** for the six-root lift of that cubic. You can also Tab to a button and press Space. Switching bases preserves the view index, slider positions and loop phase.
 
 Click the image to cycle through three views of the selected base. For **1**, **Contours** traces levels of radial drift and emphasizes its zero crossing. **Drift** shows the sign and magnitude of the radial change. **Phase response** shows how that drift changes with output phase for a fixed seed.
 
 For **2**, each pixel follows repeated Halley corrections for a cubic polynomial. **Root basins** colors the first root reached within a radius of 1/16. At neutral hue the three colors are coral, teal and violet. Gray seeds have yet to reach a root at the selected depth. **Halley correction** shows the size of the last applied step. **Capture time** shows how many steps each captured seed needed, from light for early capture to blue for late capture. [Cubic and capture rule](logic/QFT_CRITICAL_DUAL_RESPONSE.md#candidate-2--cubic-halley-basins)
+
+For **3**, the same cubic is evaluated at a squared and shifted coordinate. **Six-root basins** shows the two roots above each cubic root. At nonzero loop radius the colors of the central pair follow them as they trade places over one lap and return over two. Click once for **Cubic root pairs**, which colors each pair alike, and again for **Sextic capture time**. Setting the loop radius to zero merges the central pair into a double root. [Sextic operator and root exchange](logic/QFT_CRITICAL_DUAL_RESPONSE.md#candidate-3--the-six-root-lift)
 
 The upper seven rows control depth, phase, linear gain, quadratic gain, colour gain, hue and exposure. In **2**, phase rotates the seed plane, linear gain shifts the first root horizontally, quadratic gain changes the separation of the other two, and colour gain adjusts the shading. Complex time moves the first root along the loop. Changes render on a worker thread. Every image uses the same 512 × 512 cell centres over the seed square from −3 to +3 on each axis. Resizing the window scales the completed image.
 
@@ -68,6 +70,8 @@ build.cmd control-bench > build\control-sweep.tsv
 ```
 
 Run `build.cmd control-bench --halley` to compare bases **2** and **1** at the same slider settings, time and view index. It samples unit duration and four points on the time loop at depths 3 and 16, reporting frame times, deadline misses and GPU dispatch and readback timings.
+
+Run `build.cmd control-bench --sextic` for the same paired measurement of base **3** against base **2**. On the RX 9070 XT the sextic completed all 1,440 uninstrumented frames within 2.50 ms. Median render and readback across the 15 settings took 0.67–0.69 ms at depth 3 and 0.89–0.91 ms at depth 16. [Sextic reference measurements](visual/benchmarks/rx9070xt-lifted-sextic.tsv)
 
 On the RX 9070 XT, the Halley renderer met the 2.50 ms budget in all 1,440 uninstrumented 512 × 512 samples. Median render and readback across the 15 settings ranged from 0.68 to 0.70 ms at depth 3 and from 0.78 to 0.80 ms at depth 16. Pixels stop iterating at first capture. [Halley reference measurements](visual/benchmarks/rx9070xt-cubic-halley.tsv)
 

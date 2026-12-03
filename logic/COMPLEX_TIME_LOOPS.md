@@ -36,7 +36,9 @@ The derivative follows the real output-phase parameter through all $n$ kicks. Th
 
 ## Closure and verification
 
-At fixed settings with nonzero $f$, the period is $1/|f|$ seconds. A full turn returns to the same $\tau$, so the same seed produces the same operator word and image. Every frame starts from the original seed. Feeding the previous frame's result into the next would create a history-dependent product and would give a different loop. The explicit frame construction also gives a well-defined image if the renderer skips a display time. Real wall-clock samples can straddle the mathematical seam.
+At fixed settings with nonzero $f$, the time parameter has period $1/|f|$ seconds. A full turn returns to the same $\tau$, so the same seed produces the same frozen kick and its image. Every frame starts from the original seed. The explicit frame construction also gives a well-defined image if the renderer skips a display time. Real wall-clock samples can straddle the mathematical seam.
+
+Candidate 3 also follows a square root of the time offset. The clock retains the parity of completed laps when it anchors a phase, including on pause, reversal and visibility changes. Together with the current angle this identifies the continuous root on either side of the principal square-root cut. At nonzero radius the central root colors exchange after one lap and return after two. Restart resets the lap count. The trace records the resulting sheet choice alongside the time offset. [Six-root lift](QFT_CRITICAL_DUAL_RESPONSE.md#candidate-3--the-six-root-lift)
 
 - At $r=0$ the original real kernel is selected directly. The image must agree bit for bit with the frozen renderer.
 - At $f=0$ a nonzero radius permits inspection of any point by changing the angle. A frequency reversal is continuous at the changeover.

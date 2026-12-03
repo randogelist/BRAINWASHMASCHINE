@@ -10,6 +10,7 @@
 #include "bench_hip_compile.h"
 #include "../logic/qft_critical_dual.h"
 #include "../logic/qft_halley.h"
+#include "../logic/qft_sextic.h"
 
 /* Windows x64 projection of the public, versioned hipDeviceProp_tR0600
    record (ROCm HIP/include/hip/hip_runtime_api.h). Only fields used below
@@ -54,7 +55,7 @@ __declspec(dllimport) int hipExtModuleLaunchKernel(void *,unsigned,unsigned,unsi
 __declspec(dllimport) int hipMemcpyDtoHAsync(void *,void *,size_t,void *);
 
 struct RenderGpu {
-    void *stream,*start,*finish,*module,*kernel,*live_kernel,*time_kernel,*forced_kernel,*halley_kernel;
+    void *stream,*start,*finish,*module,*kernel,*live_kernel,*time_kernel,*forced_kernel,*halley_kernel,*sextic_kernel;
     void *pixels,*staging,*copy_start,*copy_finish;
     int copy_events_tried,copy_recorded;
     unsigned width,height;
@@ -144,7 +145,8 @@ static int prepare_kernel(RenderGpu *g,const char *arch) {
            ok(hipModuleGetFunction(&g->live_kernel,g->module,"qft_render_live"),"hipModuleGetFunction(live)") &&
            ok(hipModuleGetFunction(&g->time_kernel,g->module,"qft_render_time"),"hipModuleGetFunction(time)") &&
            ok(hipModuleGetFunction(&g->forced_kernel,g->module,"qft_render_forced"),"hipModuleGetFunction(forced)") &&
-           ok(hipModuleGetFunction(&g->halley_kernel,g->module,"qft_render_halley"),"hipModuleGetFunction(halley)");
+           ok(hipModuleGetFunction(&g->halley_kernel,g->module,"qft_render_halley"),"hipModuleGetFunction(halley)") &&
+           ok(hipModuleGetFunction(&g->sextic_kernel,g->module,"qft_render_sextic"),"hipModuleGetFunction(sextic)");
 }
 
 RenderGpu *render_gpu_open(void) {
@@ -254,6 +256,10 @@ int render_gpu_live_timed(RenderGpu *g,unsigned w,unsigned h,const QftVisualSett
     case QFT_BASE_HALLEY:
         kernel=g->halley_kernel;
         break;
+    case QFT_BASE_SEXTIC:
+        kernel=g->sextic_kernel;
+        if (s.root_sheet_swap>1) return 0;
+        break;
     default:
         return 0;
     }
@@ -269,10 +275,19 @@ int render_gpu_live_timed(RenderGpu *g,unsigned w,unsigned h,const QftVisualSett
     void *params[]={&w,&h,&s.depth,&cos_phase,&sin_phase,&s.linear_gain,&s.quadratic_gain,
                     &dual_gain,&hue_cos,&hue_sin,&exposure,&s.view,&g->pixels,&tau_re,&s.time_im_offset};
     QftHalleyMap map;
-    void *halley_params[]={&w,&h,&s.depth,&cos_phase,&sin_phase,&map,
-                           &dual_gain,&hue_cos,&hue_sin,&exposure,&s.view,&g->pixels};
-    if (s.base_fractal==QFT_BASE_HALLEY)
+    QftSexticMap sextic;
+    void *root_params[]={&w,&h,&s.depth,&cos_phase,&sin_phase,NULL,
+                         &dual_gain,&hue_cos,&hue_sin,&exposure,&s.view,&g->pixels,&s.root_sheet_swap};
+    void **arguments=params;
+    if (s.base_fractal==QFT_BASE_HALLEY) {
         map=qft_halley_map(s.linear_gain,s.quadratic_gain,tau_re,s.time_im_offset);
+        root_params[5]=&map;
+        arguments=root_params;
+    } else if (s.base_fractal==QFT_BASE_SEXTIC) {
+        sextic=qft_sextic_map_offset(s.linear_gain,s.quadratic_gain,s.time_re_offset,s.time_im_offset);
+        root_params[5]=&sextic;
+        arguments=root_params;
+    }
     LARGE_INTEGER before,submitted;
     if (timing) {
         if (!g->copy_events_tried) {
@@ -281,7 +296,6 @@ int render_gpu_live_timed(RenderGpu *g,unsigned w,unsigned h,const QftVisualSett
         }
         QueryPerformanceCounter(&before);
     }
-    void **arguments=s.base_fractal==QFT_BASE_HALLEY ? halley_params : params;
     if (!submit(g,kernel,w,h,(size_t)w*h*sizeof *rgb,arguments,timing!=NULL)) return 0;
     if (timing) {
         QueryPerformanceCounter(&submitted);

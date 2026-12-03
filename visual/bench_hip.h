@@ -4,7 +4,7 @@
 
 typedef struct RenderGpu RenderGpu;
 enum {
-    QFT_BASE_CRITICAL_DUAL = 1, QFT_BASE_HALLEY = 2,
+    QFT_BASE_CRITICAL_DUAL = 1, QFT_BASE_HALLEY = 2, QFT_BASE_SEXTIC = 3,
     /* The previous slot-2 operator is still available to the --forced benchmark. */
     QFT_BASE_FORCED_ADMISSION = 0x10002
 };
@@ -16,6 +16,8 @@ typedef struct {
     double time_re_offset,time_im_offset;
     /* A zero-initialized settings record uses the original critical-dual base. */
     unsigned base_fractal;
+    /* Slot 3 identifies the continuously followed central sheet on the time loop. */
+    unsigned root_sheet_swap;
 } QftVisualSettings;
 /* Exclusive host QPC intervals for queue submission, stream wait and staging
    memcpy. HIP dispatch and copy-event spans overlap these host intervals.

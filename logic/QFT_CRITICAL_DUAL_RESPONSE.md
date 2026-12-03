@@ -140,6 +140,27 @@ For example, at unit gains, unit time and zero phase, $P(w)=w^3+w/4-5/4$. The se
 
 A pixel receives a root label the first time $|w_n-r_j|^2<1/256$, including the starting point. The depth slider limits the number of corrections. Uncaptured seeds keep a separate shade, so a low depth shows the evidence available at that depth. Capture time counts applied corrections, and the correction view measures the last applied $|\Delta|^2$. A pole without a finite next iterate is shown in black. Both host and device use binary64 for the orbit. [Shared evaluator](qft_halley.h)
 
+## Candidate 3 · the six-root lift
+
+Start with the cubic $P$ from candidate 2. Set $c=(1+L)/2$ and compose it with a quadratic to obtain the even, degree-six polynomial $Q(w)=P(w^2+c)$. Write $a_j=r_j-c$ and $G(s)=\prod_{j=0}^2(s-a_j)$. Each cubic root now has two preimages, $\pm\sqrt{a_j}$. The CPU computes these six roots once per frame. The GPU follows the squared seed coordinate only when evaluating $G$. Its actual Halley step moves the seed in the $w$ plane.
+
+$$
+s=w^2,\qquad Q'=2wG'(s),\qquad \frac{Q''}{2}=G'(s)+2sG''(s),\qquad
+w_{\rm next}=w-\frac{QQ'}{(Q')^2-QQ''/2}.
+$$
+
+Because $Q$ is even, opposite seeds take opposite steps and reach opposite members of the same root pair. The **Cubic root pairs** view gives both members their parent cubic's color. **Six-root basins** gives each member a separate color. **Sextic capture time** reports the number of corrections before first admission.
+
+The moving pair satisfies $a_0=(\tau-1)/4$. For $\tau=1+\rho e^{i\phi}$, its roots are
+
+$$
+w_\pm=\pm\frac{\sqrt{\rho}}{2} e^{i\phi/2}.
+$$
+
+For $\rho>0$, increasing $\phi$ by $2\pi$ restores the same polynomial and exchanges these two roots. A second circuit restores their original positions. Following each root's color through the exchange makes this **monodromy** visible. The four outer roots keep their individual labels. The pair-color and capture-time views already repeat after one circuit.
+
+At $\rho=0$ the two central roots merge into a double root at $w=0$. This also changes the local dynamics. In the slider domain and before the stopping test, the Halley map near the origin is $3w+O(w^3)$ for nonzero radius and $w/3+O(w^3)$ at the collision. Capture uses the same open disks of radius $1/16$ as candidate 2. For a split central pair each disk has radius $\min(1/16,|w_+|/2)$, so even very close roots keep distinct capture regions. At collision a single disk represents the double root. [Shared sextic evaluator](qft_sextic.h)
+
 ## Earlier experiment · forced admission
 
 The strict model admission test is $R<1$, where $R=\|h\|^2$ is the sphere radius of the raw homogeneous kick $h=(a,b)$ from a unit input pair. Choose the fixed dyadic threshold $T=15/16$ to leave a reserve of $1/16$. The actuator damps the numerator more strongly than the denominator whenever the proposed radius exceeds this threshold.

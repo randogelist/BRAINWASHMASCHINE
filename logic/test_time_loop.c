@@ -11,6 +11,49 @@ static void point(QftTimeLoop *l,int64_t t,double turn,double x,double y) {
     check(p.turn==turn && p.re_offset==x && p.im_offset==y,"exact phase and cardinal coordinates");
 }
 
+/* Recover the color-labeled root from the principal argument and compare
+   with an independent half-angle computed from the unwrapped test clock. */
+static void check_sheet(const QftTimeLoop *l,int64_t tick,double unwrapped) {
+    const double pi=0x1.921fb54442d18p+1;
+    QftTimePoint p=qft_time_loop_sample(l,tick);
+    double arg=p.im_offset==0. && p.re_offset<0. ? pi : atan2(p.im_offset,p.re_offset);
+    double sign=p.root_sheet_swap?-1.:1.;
+    double wanted=pi*unwrapped+.5*l->angle_rad;
+    check(fabs(sign*cos(.5*arg)-cos(wanted))<4e-15 &&
+          fabs(sign*sin(.5*arg)-sin(wanted))<4e-15,"continuous color across square-root cuts");
+}
+
+static void check_double_cover(void) {
+    const double pi=0x1.921fb54442d18p+1;
+    QftTimeLoop l;
+    qft_time_loop_init(&l,1024,0);
+    for (int direction=-1;direction<=1;direction+=2) for (int angle=-1;angle<=1;++angle) {
+        qft_time_loop_set(&l,direction,.5,angle*pi,0);
+        qft_time_loop_restart(&l,0);
+        for (int tick=0;tick<=2048;++tick) check_sheet(&l,tick,direction*tick/1024.);
+    }
+    qft_time_loop_set(&l,1.,.5,0.,0);
+    qft_time_loop_restart(&l,0);
+    QftTimePoint start=qft_time_loop_sample(&l,0),one=qft_time_loop_sample(&l,1024);
+    QftTimePoint two=qft_time_loop_sample(&l,2048);
+    check(one.re_offset==start.re_offset && one.im_offset==start.im_offset &&
+          one.root_sheet_swap!=start.root_sheet_swap && two.root_sheet_swap==start.root_sheet_swap,
+          "one lap exchanges labels and two restore them");
+    qft_time_loop_pause(&l,1,1280);
+    check_sheet(&l,8192,1.25);
+    qft_time_loop_set(&l,-1.,.75,0.,8192);
+    qft_time_loop_pause(&l,0,8192);
+    check_sheet(&l,8448,1.);
+    qft_time_loop_visible(&l,0,8448);
+    check_sheet(&l,16384,1.);
+    qft_time_loop_visible(&l,1,16384);
+    check_sheet(&l,17152,.25);
+    qft_time_loop_restart(&l,17152);
+    check_sheet(&l,17152,0.);
+    qft_time_loop_set(&l,1.,0.,0.,17152);
+    check(!qft_time_loop_sample(&l,32768).root_sheet_swap,"merged pair has no sheet color");
+}
+
 int main(void) {
     const double pi=0x1.921fb54442d18p+1;
     QftTimeLoop loop;
@@ -53,6 +96,7 @@ int main(void) {
         check(fabs(p.re_offset-cos(a))<8e-16 && fabs(p.im_offset-sin(a))<8e-16,
               "binary64 reference across all quadrants");
     }
-    puts("Time-loop closure, cardinal angles, zero frequency, reversal, phase continuity and frame skipping passed.");
+    check_double_cover();
+    puts("Time-loop closure, phase continuity, frame skipping and two-turn square-root colors passed.");
     return 0;
 }

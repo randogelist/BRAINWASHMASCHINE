@@ -1,6 +1,7 @@
 // AMD HIP code object for one offscreen band. Host and device share the FP64 orbit.
 #include "qft_orbit_internal.h"
 #include "qft_halley.h"
+#include "qft_sextic.h"
 
 static __attribute__((device)) inline float decay(float x) {
     // exp(-x) from the GPU's native base-2 instruction; only the palette uses FP32.
@@ -186,4 +187,35 @@ void qft_render_halley(unsigned width,unsigned height,unsigned depth,double cos_
     QftHalleySample s=qft_halley_evaluate(&map,6.*((x+.5)/width-.5),6.*((y+.5)/height-.5),
                                           (int)depth,cos_phase,sin_phase);
     packed_rgb[y*width+x]=display_rgb(halley_palette(s,gain,view),hue_cos,hue_sin,exposure);
+}
+
+static __attribute__((device)) inline Ink sextic_palette(QftHalleySample s,float gain,unsigned view,
+                                                         unsigned sheet_swap,int merged) {
+    if (!s.valid || !s.admitted || view==2) return halley_palette(s,gain,2);
+    if (view==1 || (merged && s.root<2)) {
+        s.root/=2;
+        return halley_palette(s,gain,0);
+    }
+    // The moving pair keeps its colors as the two roots exchange positions.
+    unsigned label=(unsigned)s.root;
+    if (label<2) label^=sheet_swap;
+    const Ink colors[6]={{.99f,.38f,.24f},{1.f,.78f,.21f},
+                         {.12f,.80f,.63f},{.21f,.54f,.98f},
+                         {.67f,.46f,.98f},{.98f,.39f,.66f}};
+    float shade=.48f+.52f/(1.f+(float)s.steps*(.20f+.06f*gain));
+    return mix_ink((Ink){.032f,.045f,.070f},colors[label],shade);
+}
+
+extern "C" __attribute__((global))
+void qft_render_sextic(unsigned width,unsigned height,unsigned depth,double cos_phase,double sin_phase,
+                       QftSexticMap map,float gain,float hue_cos,float hue_sin,float exposure,
+                       unsigned view,unsigned *packed_rgb,unsigned sheet_swap) {
+    unsigned x=8*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
+    unsigned y=8*__builtin_amdgcn_workgroup_id_y()+__builtin_amdgcn_workitem_id_y();
+    if (x>=width || y>=height) return;
+    QftHalleySample s=qft_sextic_evaluate(&map,6.*((x+.5)/width-.5),6.*((y+.5)/height-.5),
+                                          (int)depth,cos_phase,sin_phase);
+    int merged=map.roots[0].re==0. && map.roots[0].im==0.;
+    Ink color=sextic_palette(s,gain,view,sheet_swap,merged);
+    packed_rgb[y*width+x]=display_rgb(color,hue_cos,hue_sin,exposure);
 }

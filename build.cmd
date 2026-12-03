@@ -39,6 +39,10 @@ if errorlevel 1 exit /b 1
 "%qft_cc%" %qft_flags% logic\test_halley.c -o build\qft_halley_test.exe
 if errorlevel 1 exit /b 1
 build\qft_halley_test.exe
+if errorlevel 1 exit /b 1
+"%qft_cc%" %qft_flags% logic\test_sextic.c -o build\qft_sextic_test.exe
+if errorlevel 1 exit /b 1
+build\qft_sextic_test.exe
 exit /b %errorlevel%
 :benchmark
 if "%~2"=="" goto bench_build

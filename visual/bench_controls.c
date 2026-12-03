@@ -25,6 +25,7 @@ static const char *names[FIELD_KNOBS]={"depth","phase","dual_gain","linear_gain"
 static const char *views[VIEWS]={"drift","phase_response","contours"};
 static const char *forced_views[VIEWS]={"forcing_demand","forcing_phase_response","forcing_contours"};
 static const char *halley_views[VIEWS]={"root_basins","halley_correction","capture_time"};
+static const char *sextic_views[VIEWS]={"six_root_basins","cubic_root_pairs","sextic_capture_time"};
 static double ms_per_tick;
 static uint32_t rng=0x5ca1ab1eu;
 
@@ -90,6 +91,11 @@ static int make_loop_cases(Case *out,QftVisualSettings base,unsigned comparison_
         if (comparison_model) {
             c->baseline=c->settings;
             c->settings.base_fractal=comparison_model;
+            if (comparison_model==QFT_BASE_SEXTIC) {
+                c->baseline.base_fractal=QFT_BASE_HALLEY;
+                /* The final quarter-turn follows the other principal square root. */
+                c->settings.root_sheet_swap=i==4;
+            }
         }
         c->loop_radius=i?.5:0;
         c->loop_turn=i?(i-1)*.25:0;
@@ -175,6 +181,7 @@ static void report(const Case *c,int loop) {
     const char *view=c->settings.base_fractal==QFT_BASE_FORCED_ADMISSION?
                      forced_views[c->settings.view]:views[c->settings.view];
     if (c->settings.base_fractal==QFT_BASE_HALLEY) view=halley_views[c->settings.view];
+    if (c->settings.base_fractal==QFT_BASE_SEXTIC) view=sextic_views[c->settings.view];
     if(loop) printf("%s\t%.2f\t%.2f\t%.2f\t%.2f",view,c->loop_radius,c->loop_turn,
                     1+c->settings.time_re_offset,c->settings.time_im_offset);
     else printf("%s\t%s\t%.17g\t%d\t%.17g\t%.17g",views[c->settings.view],names[c->knob],
@@ -201,8 +208,9 @@ int main(int argc,char **argv) {
     unsigned comparison_model=0;
     if (argc==2 && !strcmp(argv[1],"--forced")) comparison_model=QFT_BASE_FORCED_ADMISSION;
     if (argc==2 && !strcmp(argv[1],"--halley")) comparison_model=QFT_BASE_HALLEY;
+    if (argc==2 && !strcmp(argv[1],"--sextic")) comparison_model=QFT_BASE_SEXTIC;
     if(argc!=1 && !loop && !comparison_model) {
-        fputs("Usage: qft_control_bench [--loop | --halley | --forced]\n",stderr);return 2;
+        fputs("Usage: qft_control_bench [--loop | --halley | --sextic | --forced]\n",stderr);return 2;
     }
     QftVisualSettings base={.base_fractal=QFT_BASE_CRITICAL_DUAL};
     for (int k=0;k<FIELD_KNOBS;++k) set_control(&base,k,knobs[k].value);
@@ -245,7 +253,8 @@ int main(int argc,char **argv) {
            render_gpu_name(gpu),cpu?cpu:"unknown",(unsigned long)GetActiveProcessorCount(ALL_PROCESSOR_GROUPS),
            __VERSION__,(long long)hz.QuadPart);
     printf("#grid\t%dx%d\n#deadline_ms\t2.5\n#encoder_ticks\t%d\n#shuffle_seed\t0x5ca1ab1e\n",SIDE,SIDE,INSPECTOR_TICKS);
-    if(comparison_model) printf("#baseline\t%s versus critical dual at the same depth, time, controls and view index\n",
+    if(comparison_model==QFT_BASE_SEXTIC) puts("#baseline\tlifted sextic versus cubic Halley at the same depth, time, controls and view index");
+    else if(comparison_model) printf("#baseline\t%s versus critical dual at the same depth, time, controls and view index\n",
                                 comparison_model==QFT_BASE_HALLEY?"cubic Halley":"archived forced admission");
     else if(loop) puts("#baseline\tfrozen time 1+0i, seven field defaults, paired within the same view");
     else puts("#baseline\tseven field defaults at time 1+0i, paired within the same view");

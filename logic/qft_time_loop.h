@@ -7,9 +7,12 @@ typedef struct {
     int64_t ticks_per_second,anchor_tick;
     double anchor_turn,frequency_hz,radius,angle_rad;
     int paused,visible;
+    unsigned anchor_lap_parity;
 } QftTimeLoop;
 typedef struct {
     double turn,re_offset,im_offset;
+    /* Color identity of the continuously followed square root of the offset. */
+    unsigned root_sheet_swap;
 } QftTimePoint;
 
 void qft_time_loop_init(QftTimeLoop *loop,int64_t ticks_per_second,int64_t now);

@@ -12,18 +12,31 @@ int qft_time_loop_running(const QftTimeLoop *l) {
     return l->visible && !l->paused && l->radius!=0. && l->frequency_hz!=0.;
 }
 
-static double turn_at(const QftTimeLoop *l,int64_t now) {
+/* Count whole turns modulo two using the same fractional rounding as wrap. */
+static unsigned lap_parity(double x,double wrapped) {
+    if (x>=0x1p53 || x<=-0x1p53) return 0;
+    int64_t n=(int64_t)x;
+    if (x<(double)n && wrapped!=0.) --n;
+    return (unsigned)((uint64_t)n & 1u);
+}
+
+static double turn_at(const QftTimeLoop *l,int64_t now,unsigned *parity) {
+    *parity=l->anchor_lap_parity;
     if (!qft_time_loop_running(l) || now<=l->anchor_tick) return l->anchor_turn;
     int64_t elapsed=now-l->anchor_tick;
     double whole=(double)(elapsed/l->ticks_per_second)*l->frequency_hz;
     double fraction=(double)(elapsed%l->ticks_per_second)/(double)l->ticks_per_second;
-    return wrap(l->anchor_turn+wrap(whole)+fraction*l->frequency_hz);
+    double remainder=wrap(whole);
+    double partial=l->anchor_turn+remainder+fraction*l->frequency_hz;
+    double turn=wrap(partial);
+    *parity^=lap_parity(whole,remainder)^lap_parity(partial,turn);
+    return turn;
 }
 
 /* Preserve the current phase only at a change of clock law, independently
    of the number of frames presented between two settings changes. */
 static void anchor(QftTimeLoop *l,int64_t now) {
-    l->anchor_turn=turn_at(l,now);
+    l->anchor_turn=turn_at(l,now,&l->anchor_lap_parity);
     l->anchor_tick=now;
 }
 
@@ -48,13 +61,17 @@ void qft_time_loop_visible(QftTimeLoop *l,int visible,int64_t now) {
 }
 
 void qft_time_loop_restart(QftTimeLoop *l,int64_t now) {
-    l->anchor_tick=now;l->anchor_turn=0.;
+    l->anchor_tick=now;l->anchor_turn=0.;l->anchor_lap_parity=0;
 }
 
 QftTimePoint qft_time_loop_sample(const QftTimeLoop *l,int64_t now) {
-    QftTimePoint p={.turn=turn_at(l,now)};
+    unsigned parity;
+    QftTimePoint p={.turn=turn_at(l,now,&parity)};
     if (l->radius==0.) return p;
-    double t=wrap(p.turn+l->angle_rad/tau);
+    double phase=p.turn+l->angle_rad/tau;
+    double t=wrap(phase);
+    /* The principal square root takes +i on the negative real ray. */
+    p.root_sheet_swap=parity^lap_parity(phase,t)^(t>.5);
     unsigned quadrant=(unsigned)(4.*t+.5);
     double x=(t-.25*quadrant)*tau, xx=x*x;
     /* On [-pi/4,pi/4], the next sine and cosine terms are below 9e-20.
