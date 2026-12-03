@@ -14,6 +14,8 @@ typedef struct {
     unsigned base_fractal;
     /* Slot 3 identifies the continuously followed central sheet on the time loop. */
     unsigned root_sheet_swap;
+    /* Linked twist horizontal shear reversal strength, within [0,1]. */
+    double shear_reversal;
 } QftVisualSettings;
 /* Exclusive host QPC intervals for queue submission, stream wait and staging
    memcpy. HIP dispatch and copy-event spans overlap these host intervals.

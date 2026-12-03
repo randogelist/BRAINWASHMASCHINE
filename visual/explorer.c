@@ -13,7 +13,8 @@ static void apply_controls(HWND preview,const double values[KNOBS],const Inspect
         .quadratic_gain=values[QUADRATIC_GAIN],
         .dual_gain=values[DUAL_GAIN],
         .hue=values[HUE],
-        .exposure=values[EXPOSURE]
+        .exposure=values[EXPOSURE],
+        .shear_reversal=values[SHEAR_REVERSAL]
     };
     qft_preview_controls(preview,&state,values[TIME_FREQUENCY],values[TIME_RADIUS],values[TIME_ANGLE],edit);
 }

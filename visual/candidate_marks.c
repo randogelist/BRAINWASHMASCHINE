@@ -39,7 +39,7 @@ static int ensure_directory(const wchar_t *path) {
 
 static const char *const operator_revisions[]={
     [QFT_BASE_MCMULLEN]="mcmullen-pole-v1",
-    [QFT_BASE_LINKED_TWIST]="linked-twist-v1"
+    [QFT_BASE_LINKED_TWIST]="linked-twist-v2"
 };
 
 CandidateMarks *candidate_marks_open(HWND notify,unsigned candidate_id) {
@@ -124,7 +124,7 @@ static const char *json_bool(int value) {return value?"true":"false";}
 
 static int write_record(const wchar_t *path,const char *id,const CandidateMark *m) {
     static const char *const names[KNOBS]={"depth","phase","dual_gain","linear_gain","quadratic_gain",
-                                            "hue","exposure","frequency","radius","angle"};
+                                            "hue","exposure","frequency","radius","angle","shear_reversal"};
     FILE *f=_wfopen(path,L"wb");
     if (!f) return 0;
     const QftVisualSettings *s=&m->settings;
@@ -143,12 +143,13 @@ static int write_record(const wchar_t *path,const char *id,const CandidateMark *
               "           \"time_re_offset\": %.17g, \"time_im_offset\": %.17g, \"paused\": %s, \"running\": %s},\n",
             m->frequency,m->radius,m->angle,m->turn,s->time_re_offset,s->time_im_offset,json_bool(m->paused),json_bool(m->running));
     fputs("  \"sliders\": {\n",f);
-    for (int i=0;i<KNOBS;++i) {
+    int count=s->base_fractal==QFT_BASE_LINKED_TWIST?KNOBS:TIME_ANGLE+1;
+    for (int i=0;i<count;++i) {
         const InspectorMarkRail *r=&m->controls.rails[i];
         fprintf(f,"    \"%s\": {\"value\": %.17g, \"unit\": %.17g, \"physical\": %.17g, \"position\": %.17g,"
                   " \"mode\": \"%s\", \"octave\": %d, \"zero_band\": %s, \"band_left\": %.17g, \"band_right\": %.17g}%s\n",
                 names[i],r->value,r->unit,r->physical,r->position,r->mode?"linear":"dyadic",r->octave,
-                json_bool(r->zero_band),r->band_left,r->band_right,i+1==KNOBS?"":",");
+                json_bool(r->zero_band),r->band_left,r->band_right,i+1==count?"":",");
     }
     fputs("  }\n}\n",f);
     int ok=!ferror(f) && fflush(f)==0 && _commit(_fileno(f))==0;

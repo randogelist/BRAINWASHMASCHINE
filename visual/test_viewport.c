@@ -32,6 +32,7 @@ int main(void) {
     unsigned comparisons=0;
     for (size_t i=0;ok && i<sizeof models/sizeof models[0];++i) {
         settings.base_fractal=models[i];
+        settings.shear_reversal=models[i]==QFT_BASE_LINKED_TWIST?.875:0.;
         settings.time_im_offset=i?.375:0.;
         for (settings.view=0;ok && settings.view<3;++settings.view) {
             ok=render_gpu_live(gpu,SIDE,SIDE,&settings,square) &&

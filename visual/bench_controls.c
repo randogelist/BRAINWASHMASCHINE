@@ -18,6 +18,7 @@ typedef struct {
     int knob,tick;
     double target,unit,physical;
     double loop_radius,loop_turn;
+    size_t neutral_reversal_changed;
     QftVisualSettings settings,baseline;
     Frame test[ROUNDS],base[ROUNDS];
 } Case;
@@ -146,12 +147,14 @@ static int make_fullscreen_cases(QftVisualSettings defaults) {
 
 static int make_candidate_cases(QftVisualSettings defaults,unsigned model) {
     const unsigned depths[]={3,16};
+    const double reversal[]={0.,.5,0x1.fffffffffffffp-1};
     int n=0;
     for (unsigned view=0;view<VIEWS;view++) for (unsigned d=0;d<2;d++) for (int preset=0;preset<3;preset++) {
         Case *c=&cases[n++];
         c->settings=defaults;
         c->settings.base_fractal=model;
         c->settings.depth=depths[d];c->settings.view=view;
+        if (model==QFT_BASE_LINKED_TWIST) c->settings.shear_reversal=reversal[preset];
         c->loop_radius=preset?.5:0.;
         if (preset==1) c->settings.time_re_offset=.5;
         if (preset==2) {
@@ -163,6 +166,24 @@ static int make_candidate_cases(QftVisualSettings defaults,unsigned model) {
         c->baseline=c->settings;
     }
     return n;
+}
+
+/* For each view/depth triplet, compare adjacent reversal settings while all
+   other controls and complex time stay at the neutral preset. */
+static void check_reversal_effect(RenderGpu *gpu,int n,uint32_t *reference) {
+    size_t count=(size_t)width*height;
+    for (int i=0;i<n;++i) {
+        QftVisualSettings s=cases[i-i%3].settings;
+        s.shear_reversal=cases[i].settings.shear_reversal;
+        if (!render_gpu_live(gpu,width,height,&s,pixels)) fail("reversal-only dispatch failed");
+        if (i%3) {
+            size_t changed=0;
+            for (size_t k=0;k<count;++k) changed+=pixels[k]!=reference[k];
+            if (!changed) fail("adjacent reversal values produced identical neutral-control images");
+            cases[i].neutral_reversal_changed=changed;
+        }
+        memcpy(reference,pixels,count*sizeof *reference);
+    }
 }
 
 static void check_candidate_frames(RenderGpu *gpu,int n,size_t capacity) {
@@ -201,6 +222,7 @@ static void check_candidate_frames(RenderGpu *gpu,int n,size_t capacity) {
             }
         }
     }
+    if (cases[0].settings.base_fractal==QFT_BASE_LINKED_TWIST) check_reversal_effect(gpu,n,reference);
     free(reference);
 }
 
@@ -289,6 +311,8 @@ static void report(const Case *c,int loop,int candidate) {
     if (candidate) printf("\t%.17g\t%.17g\t%.17g\t%.17g\t%.17g\t%.17g",c->settings.phase,
                           c->settings.linear_gain,c->settings.quadratic_gain,c->settings.dual_gain,
                           c->settings.hue,c->settings.exposure);
+    if (candidate==QFT_BASE_LINKED_TWIST)
+        printf("\t%.17g\t%zu",c->settings.shear_reversal,c->neutral_reversal_changed);
     printf("\t%u\t%d\t%.6f\t%.6f\t%d\t%.6f\t%.6f\t%d\t%.6f\t%.6f\t%.6f\t%d",
            c->settings.depth,RAW,test.median,test.p95,test.misses,base.median,base.p95,base.misses,
            diff.median,diff.lo,diff.hi,PROFILE);
@@ -399,6 +423,8 @@ int main(int argc,char **argv) {
             printf("#baseline\tindependent full-grid %s GPU evaluation at identical graphics and controls\n",
                    qft_model_info(candidate)->operator_tag);
             puts("#pixel_equivalence\tall candidate cases matched packed RGB at native size, plus odd, rectangular and one-dimensional axis grids");
+            if (candidate==QFT_BASE_LINKED_TWIST)
+                puts("#reversal_only\tchanged native RGB pixels versus the preceding reversal value at the same depth and view; this separate check holds every other control and time neutral; zero is the comparison origin");
             puts("#criterion\tall 48 uninstrumented synchronized candidate frames in each case at or below 2.50 ms; every overrun counts");
             printf("#gate\t%s\n#gate_misses\t%d\n#gate_frames\t%d\n",gate_misses?"FAIL":"PASS",gate_misses,n*RAW);
         } else puts("#baseline\tfirst view of each operator at the same depth and field defaults, paired against neutral time 1+0i");
@@ -420,6 +446,7 @@ int main(int argc,char **argv) {
     puts("#paired\ttest minus adjacent baseline; plain CI is the pointwise binomial 95% interval for the median paired difference; no multiple-comparison adjustment");
     fputs(sweep_time?"view\tradius\tturn\ttau_re\ttau_im":"view\tcontrol\ttarget\tencoder_tick\tparameter_u\tphysical",stdout);
     if (candidate) fputs("\tphase\tlinear_gain\tquadratic_gain\tdual_gain\thue\texposure",stdout);
+    if (candidate==QFT_BASE_LINKED_TWIST) fputs("\tshear_reversal\tneutral_reversal_changed_pixels",stdout);
     printf("\tdepth\tplain_pairs\tmedian_ms\tp95_ms\tmisses\tbase_median_ms\tbase_p95_ms\tbase_misses\tpaired_median_ms\tpaired_ci95_lo_ms\tpaired_ci95_hi_ms\tprofile_pairs");
     const char *stage[METRICS]={"profile_frame","host_submit","host_wait","host_memcpy","hip_dispatch","hip_readback_span"};
     for (int i=0;i<METRICS;++i) {

@@ -273,6 +273,7 @@ static int live_frame(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings
         kernel=reference?g->field_kernel:g->mcmullen_kernel;
         break;
     case QFT_BASE_LINKED_TWIST:
+        if (!(s.shear_reversal>=0. && s.shear_reversal<=1.)) return 0;
         kernel=reference?g->field_kernel:g->twist_kernel;
         break;
     case QFT_BASE_JULIA:
@@ -312,6 +313,7 @@ static int live_frame(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings
         arguments=map_params;
     } else if (kernel==g->field_kernel || uses_antipodal_pairs(g,kernel)) {
         field=qft_field_map(s.base_fractal,s.linear_gain,s.quadratic_gain,s.time_re_offset,s.time_im_offset);
+        if (s.base_fractal==QFT_BASE_LINKED_TWIST) field.a=s.shear_reversal;
         map_params[5]=&field;
         map_params[12]=&s.base_fractal;
         arguments=map_params;

@@ -226,7 +226,7 @@ static void accept_action(Preview *p,PreviewAction *action,int redraw,LARGE_INTE
 static int same_controls(const QftVisualSettings *a, const QftVisualSettings *b) {
     return a->depth==b->depth && a->phase==b->phase && a->linear_gain==b->linear_gain &&
            a->quadratic_gain==b->quadratic_gain && a->dual_gain==b->dual_gain &&
-           a->hue==b->hue && a->exposure==b->exposure;
+           a->hue==b->hue && a->exposure==b->exposure && a->shear_reversal==b->shear_reversal;
 }
 
 /* Sample the last presented orbit when it still agrees with the UI. A mark

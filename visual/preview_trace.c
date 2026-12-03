@@ -73,8 +73,10 @@ static void write_row(PreviewTrace *t,const Row *row) {
             (unsigned long long)row->metrics.clock_ticks,(unsigned long long)row->metrics.clock_frames_skipped,
             (unsigned long long)row->metrics.clock_painted_frames);
     const char *operator_name=qft_model_info(s->base_fractal)->operator_tag;
-    fprintf(f,"\t%u\t%s\t%u\t%d\t%llu\n",s->base_fractal,operator_name,s->root_sheet_swap,
+    fprintf(f,"\t%u\t%s\t%u\t%d\t%llu",s->base_fractal,operator_name,s->root_sheet_swap,
             a->fullscreen,(unsigned long long)a->viewport_generation);
+    number(f,s->base_fractal==QFT_BASE_LINKED_TWIST,s->shear_reversal);
+    fputc('\n',f);
 }
 
 /* A full batch wakes the writer immediately. A partial batch is flushed after
@@ -129,7 +131,7 @@ PreviewTrace *preview_trace_open(void) {
           "\twidth\theight\thandler_ms\tworker_queue_ms\tready_to_paint_ms\tsession_ms"
           "\tfrequency_hz\tradius\tangle_rad\tloop_turn\ttau_re\ttau_im\ttransport_running"
           "\tclock_frames\tclock_deadline_misses\tclock_ticks\tclock_frames_skipped\tclock_painted_frames\tbase_fractal\tbase_operator\troot_sheet_swap"
-          "\tfullscreen\tviewport_generation\n",t->file);
+          "\tfullscreen\tviewport_generation\tshear_reversal\n",t->file);
     fflush(t->file);
     InitializeSRWLock(&t->lock);
     InitializeConditionVariable(&t->work);

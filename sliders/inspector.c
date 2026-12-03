@@ -12,19 +12,19 @@
 #include "inspector_model.h"
 #include "inspector_paint.h"
 #include "qft_live_controls.h"
+#include "../logic/qft_base.h"
 
 enum { TRACK, TOGGLE, PARTS };
 enum { ID_BASE=1000, ID_DIAL=3000, DIAL_COLUMNS=3, DIAL_KEY=40, DIAL_PITCH=44 };
 enum { ID_PANEL=2600, ID_MARK=2700, ID_MARK_NOTICE=2701, MARK_NOTICE_TIMER=74, FULLSCREEN_COMMAND=0x1f10 };
-static const int order[KNOBS]={DEPTH,PHASE,LINEAR_GAIN,QUADRATIC_GAIN,DUAL_GAIN,HUE,EXPOSURE,
-                              TIME_FREQUENCY,TIME_RADIUS,TIME_ANGLE};
+static int order[KNOBS];
 static const wchar_t *names[KNOBS]={
     L"Kick depth",L"Output phase",L"Dual colour gain",L"Linear kick gain",
-    L"Quadratic kick gain",L"Hue rotation",L"Exposure",L"Loop frequency",L"Loop radius",L"Loop angle"
+    L"Quadratic kick gain",L"Hue rotation",L"Exposure",L"Loop frequency",L"Loop radius",L"Loop angle",L"Shear reversal"
 };
 static const char *const source_names[KNOBS]={
     "depth","phase","dual_gain","linear_gain","quadratic_gain","hue","exposure",
-    "frequency","radius","angle"
+    "frequency","radius","angle","shear_reversal"
 };
 static const char *scroll_gesture="key";
 static const wchar_t *class_name=L"QftSliderInspector";
@@ -110,7 +110,8 @@ static void submit_mark(const char *source) {
     InspectorMark mark={0};
     QueryPerformanceCounter(&mark.entered);
     mark.source=source;
-    for(int i=0;i<KNOBS;++i) {
+    for(int row=0;row<rows;++row) {
+        int i=order[row];
         const InspectorRail *r=&rails[i];
         InspectorMarkRail *m=&mark.rails[i];
         m->value=r->regime.value;
@@ -135,8 +136,8 @@ static int is_slider_control(int id,int part) {
 }
 static void update_canvas(const InspectorEdit *edit) {
     if(!canvas_window) return;
-    double values[KNOBS];
-    for(int i=0;i<KNOBS;++i) values[i]=inspector_physical_value(&rails[i]);
+    double values[KNOBS]={0};
+    for(int row=0;row<rows;++row) values[order[row]]=inspector_physical_value(&rails[order[row]]);
     canvas->update(canvas_window,values,edit);
 }
 static void sync_row(int i) {
@@ -334,9 +335,9 @@ static void layout(void) {
     }
     int margin=min(24,control_width/8),gap=min(16,control_width/12);
     int toggle_width=min(48,max(1,control_width/3)),toggle_x=controls_right-margin-toggle_width;
-    int rail_x=controls_left+margin,row_height=screen.active?min(32,pitch):32;
+    int rail_x=controls_left+margin,row_height=min(32,pitch);
     for(int n=0;n<rows;++n) {
-        int i=order[n],y=first_center+n*pitch+(n>=FIELD_KNOBS?group_gap:0);
+        int i=order[n],y=first_center+n*pitch+(i>=TIME_FREQUENCY && i<=TIME_ANGLE?group_gap:0);
         place(controls[i][TRACK],rail_x,y-row_height/2,max(1,toggle_x-gap-rail_x),row_height);
         place(controls[i][TOGGLE],toggle_x,y-row_height/2,toggle_width,row_height);
     }
@@ -602,7 +603,16 @@ int qft_inspector_run_marking(HINSTANCE inst,int show,const wchar_t *title,const
     dial_count=canvas && !marking.submit?(int)canvas->base_count:0;
     selected_dial=-1;
     canvas_window=NULL;
-    rows=canvas?KNOBS:FIELD_KNOBS;
+    static const int display_order[KNOBS]={DEPTH,PHASE,LINEAR_GAIN,QUADRATIC_GAIN,DUAL_GAIN,HUE,EXPOSURE,
+                                           SHEAR_REVERSAL,TIME_FREQUENCY,TIME_RADIUS,TIME_ANGLE};
+    int has_reversal=marking.submit && canvas->base_count==1 && canvas->base_ids[0]==QFT_BASE_LINKED_TWIST;
+    rows=0;
+    for(int i=0;i<KNOBS;++i) {
+        int knob=display_order[i];
+        if(!canvas && knob>=FIELD_KNOBS) continue;
+        if(knob==SHEAR_REVERSAL && !has_reversal) continue;
+        order[rows++]=knob;
+    }
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     INITCOMMONCONTROLSEX init={sizeof(init),ICC_BAR_CLASSES};
     if(!InitCommonControlsEx(&init)) return 1;

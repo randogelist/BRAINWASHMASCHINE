@@ -12,7 +12,8 @@ Knob knobs[KNOBS] = {
     {100, "Image exposure", .25, 2, 1},
     {101, "Loop frequency (Hz)", -2, 2, .125},
     {102, "Loop radius", 0, 1, 0},
-    {103, "Loop angle (rad)", -PI, PI, 0}
+    {103, "Loop angle (rad)", -PI, PI, 0},
+    {104, "Shear reversal", 0, 1, 0}
 };
 Binding bindings[KNOBS];
 

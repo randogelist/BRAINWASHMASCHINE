@@ -22,7 +22,7 @@ int render_gpu_live(RenderGpu *gpu,unsigned w,unsigned h,const QftVisualSettings
     if (gpu!=&mock_gpu || w!=2 || h!=2 || s->view!=2 || s->time_im_offset!=-.5 ||
         WaitForSingleObject(render_gate,10000)!=WAIT_OBJECT_0) return 0;
     memcpy(rgb,colors,sizeof colors);
-    if (s->base_fractal==QFT_BASE_LINKED_TWIST) rgb[0]=0x1234ff;
+    if (s->base_fractal==QFT_BASE_LINKED_TWIST && s->shear_reversal==.625) rgb[0]=0x1234ff;
     else if (s->base_fractal!=QFT_BASE_MCMULLEN) return 0;
     return 1;
 }
@@ -66,10 +66,13 @@ static void verify_record(const wchar_t *dir,unsigned candidate_id) {
           strstr(json,"\"angle\": {"),"record identity, view, sample time and slider metadata");
     if (candidate_id==QFT_BASE_MCMULLEN)
         check(strstr(json,"\"candidate\": \"mcmullen\", \"candidate_id\": 5, \"operator_revision\": \"mcmullen-pole-v1\"") &&
-              strstr(json,"\"view_name\": \"mcmullen_orbit_trap\""),"McMullen operator and view");
+              strstr(json,"\"view_name\": \"mcmullen_orbit_trap\"") && !strstr(json,"shear_reversal"),
+              "McMullen preserves its ten-rail format");
     else
-        check(strstr(json,"\"candidate\": \"linked_twist\", \"candidate_id\": 10, \"operator_revision\": \"linked-twist-v1\"") &&
-              strstr(json,"\"view_name\": \"twist_return\""),"Linked Twist operator and view");
+        check(strstr(json,"\"candidate\": \"linked_twist\", \"candidate_id\": 10, \"operator_revision\": \"linked-twist-v2\"") &&
+              strstr(json,"\"view_name\": \"twist_return\"") &&
+              strstr(json,"\"shear_reversal\": {\"value\": 0.625, \"unit\": 0.75, \"physical\": 0.625"),
+              "Linked Twist records the reversal setting and its operator revision");
 }
 
 static void verify_folder(IWICImagingFactory *factory,const wchar_t *folder,unsigned candidate_id,int expected_count) {
@@ -119,6 +122,8 @@ int main(void) {
           "two concurrent stores accept three identical marks");
     check(!candidate_marks_enqueue(twist,&m),"McMullen mark excluded from Linked Twist registry");
     m.settings.base_fractal=QFT_BASE_LINKED_TWIST;
+    m.settings.shear_reversal=.625;
+    m.controls.rails[SHEAR_REVERSAL]=(InspectorMarkRail){.value=.625,.unit=.75,.physical=.625};
     check(!candidate_marks_enqueue(a,&m) && candidate_marks_enqueue(twist,&m),"Linked Twist mark confined to its own registry");
     m.controls.rails[DEPTH].value=99;
     m.settings.view=1;
