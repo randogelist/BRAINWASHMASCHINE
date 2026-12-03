@@ -1,5 +1,7 @@
 #include "inspector_model.h"
+#include "inspector_geometry.h"
 #include <assert.h>
+#include <limits.h>
 #include <stdio.h>
 
 static void check_restore(const InspectorRail *source) {
@@ -105,7 +107,25 @@ static void check_zero_band(int knob) {
     check_restore(&rail);
 }
 
+static void check_docked_geometry(void) {
+    static const struct { int width,height; unsigned dpi; int expected; } cases[]={
+        {1920,1080,96,1080}, {3840,2160,192,1080}, {1280,720,120,720},
+        {1024,1024,96,736}, {1024,1024,192,615}, {601,900,240,361},
+        {1,1,384,1}, {INT_MAX,INT_MAX,UINT_MAX,1080}
+    };
+    for (size_t i=0;i<sizeof cases/sizeof *cases;i++) {
+        int side=inspector_docked_side(cases[i].width,cases[i].height,cases[i].dpi);
+        assert(side==cases[i].expected);
+        assert(side>=1 && side<=cases[i].width && side<=cases[i].height && side<=1080);
+        uint64_t logical_panel=(uint64_t)cases[i].dpi*3;
+        uint64_t width_cap=(uint64_t)cases[i].width*2/5;
+        uint64_t required_panel=logical_panel<width_cap?logical_panel:width_cap;
+        assert((uint64_t)(cases[i].width-side)>=required_panel);
+    }
+}
+
 int main(void) {
+    check_docked_geometry();
     for (int i = 0; i < KNOBS; ++i) {
         check_range(i);
         check_adjacent_ticks(i);

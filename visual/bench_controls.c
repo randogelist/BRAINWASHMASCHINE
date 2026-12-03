@@ -7,6 +7,7 @@
 #include "bench_hip.h"
 #include "model_catalogue.h"
 #include "../logic/qft_critical_dual.h"
+#include "../sliders/inspector_geometry.h"
 #include "../sliders/inspector_model.h"
 
 enum { SIDE=512, VIEWS=3, RAW=48, PROFILE=24, ROUNDS=RAW+PROFILE,
@@ -101,12 +102,32 @@ static int make_loop_cases(Case *out,QftVisualSettings base,unsigned comparison_
     return n;
 }
 
+typedef struct { int width,height; UINT dpi; } PrimaryDisplay;
+
+static PrimaryDisplay fullscreen_grid(int wide) {
+    DPI_AWARENESS_CONTEXT original=SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+    if (!original) fail("cannot enable per-monitor DPI awareness");
+    HMONITOR primary=MonitorFromPoint((POINT){0,0},MONITOR_DEFAULTTOPRIMARY);
+    MONITORINFO info={.cbSize=sizeof info};
+    if (!GetMonitorInfoW(primary,&info)) fail("cannot read the primary monitor's physical bounds");
+    const RECT bounds=info.rcMonitor;
+    /* Query the same effective DPI as an explorer window on this monitor. */
+    HWND probe=CreateWindowExW(0,L"STATIC",L"",WS_POPUP,bounds.left,bounds.top,1,1,
+                               NULL,NULL,GetModuleHandleW(NULL),NULL);
+    if (!probe) fail("cannot query the primary monitor's window DPI");
+    PrimaryDisplay display={(int)(bounds.right-bounds.left),(int)(bounds.bottom-bounds.top),GetDpiForWindow(probe)};
+    DestroyWindow(probe);
+    SetThreadDpiAwarenessContext(original);
+    if (display.width<1 || display.height<1 || !display.dpi) fail("invalid primary monitor geometry");
+    if (wide) {
+        width=(unsigned)display.width;height=(unsigned)display.height;
+    } else {
+        width=height=(unsigned)inspector_docked_side(display.width,display.height,display.dpi);
+    }
+    return display;
+}
+
 static int make_fullscreen_cases(QftVisualSettings defaults) {
-    DEVMODEW mode={.dmSize=sizeof(DEVMODEW)};
-    if (!EnumDisplaySettingsW(NULL,ENUM_CURRENT_SETTINGS,&mode) || !mode.dmPelsWidth || !mode.dmPelsHeight)
-        fail("cannot read the primary display's current pixel dimensions");
-    width=mode.dmPelsWidth;
-    height=mode.dmPelsHeight;
     const unsigned depths[]={defaults.depth,QFT_CRITICAL_MAX_DEPTH};
     int n=0;
     for (unsigned id=QFT_BASE_CRITICAL_DUAL;id<=QFT_BASE_CAYLEY;++id) {
@@ -224,19 +245,22 @@ int main(int argc,char **argv) {
     int loop=argc==2 && !strcmp(argv[1],"--loop");
     int candidates=argc==2 && !strcmp(argv[1],"--candidates");
     int cayley=argc==2 && !strcmp(argv[1],"--cayley");
-    int fullscreen=argc==2 && !strcmp(argv[1],"--fullscreen");
+    int wide=argc==2 && !strcmp(argv[1],"--fullscreen-wide");
+    int fullscreen=wide || (argc==2 && !strcmp(argv[1],"--fullscreen"));
     unsigned comparison_model=0;
     if (argc==2 && !strcmp(argv[1],"--forced")) comparison_model=QFT_BASE_FORCED_ADMISSION;
     if (argc==2 && !strcmp(argv[1],"--halley")) comparison_model=QFT_BASE_HALLEY;
     if (argc==2 && !strcmp(argv[1],"--sextic")) comparison_model=QFT_BASE_SEXTIC;
     if(argc!=1 && !loop && !comparison_model && !candidates && !cayley && !fullscreen) {
-        fputs("Usage: qft_control_bench [--loop | --halley | --sextic | --forced | --candidates | --cayley | --fullscreen]\n",stderr);return 2;
+        fputs("Usage: qft_control_bench [--loop | --halley | --sextic | --forced | --candidates | --cayley | --fullscreen | --fullscreen-wide]\n",stderr);return 2;
     }
     QftVisualSettings base={.base_fractal=QFT_BASE_CRITICAL_DUAL};
     for (int k=0;k<FIELD_KNOBS;++k) set_control(&base,k,knobs[k].value);
     int sweep_time=loop || comparison_model || candidates || cayley || fullscreen;
     int n=0;
+    PrimaryDisplay display={0};
     if (fullscreen) {
+        display=fullscreen_grid(wide);
         n=make_fullscreen_cases(base);
     } else if (candidates || cayley) {
         unsigned depths[]={base.depth,QFT_CRITICAL_MAX_DEPTH};
@@ -291,7 +315,11 @@ int main(int argc,char **argv) {
            render_gpu_name(gpu),cpu?cpu:"unknown",(unsigned long)GetActiveProcessorCount(ALL_PROCESSOR_GROUPS),
            __VERSION__,(long long)hz.QuadPart);
     printf("#grid\t%ux%u\n#deadline_ms\t2.5\n#encoder_ticks\t%d\n#shuffle_seed\t0x5ca1ab1e\n",width,height,INSPECTOR_TICKS);
-    if(fullscreen) puts("#baseline\tprimary display pixels; first view of each operator at the same depth and field defaults, paired against neutral time 1+0i");
+    if(fullscreen) {
+        printf("#display\t%dx%d\n#display_dpi\t%u\n#viewport\t%s\n",display.width,display.height,display.dpi,
+               wide?"fullscreen-wide":"fullscreen-docked");
+        puts("#baseline\tfirst view of each operator at the same depth and field defaults, paired against neutral time 1+0i");
+    }
     else if(cayley) puts("#baseline\tslot 9 Cayley at each frozen time sample versus Cayley at neutral time 1+0i; depth, field controls and view match within each pair");
     else if(candidates) puts("#baseline\tslots 4 through 8 at each time sample versus the same operator, depth and view at time 1");
     else if(comparison_model==QFT_BASE_SEXTIC) puts("#baseline\tlifted sextic versus cubic Halley at the same depth, time, controls and view index");
