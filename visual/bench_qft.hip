@@ -10,6 +10,7 @@
 #include "qft_logistic.h"
 #include "qft_talbot.h"
 #include "qft_ggh.h"
+#include "qft_qqrh.h"
 
 static __attribute__((device)) inline float decay(float x) {
     // exp(-x) from the GPU's native base-2 instruction; only the palette uses FP32.
@@ -528,6 +529,79 @@ void qft_render_ggh(unsigned w,unsigned h,unsigned depth,double cos_phase,double
     (void)depth;(void)cos_phase;(void)sin_phase;
     double observed=qft_ggh_observe(view,lines[x],lines[w+y],lines[w+h+x+y]);
     packed_rgb[y*w+x]=display_rgb(ggh_ink(observed,&map,view,gain),hue_cos,hue_sin,exposure);
+}
+
+
+static __attribute__((device)) inline Ink qqrh_ink(QftQqrhSample p,unsigned view,float gain) {
+    const Ink night={.032f,.037f,.085f},indigo={.20f,.22f,.53f},blue={.18f,.59f,.83f};
+    const Ink plum={.48f,.17f,.40f},flame={.95f,.39f,.21f},ivory={1.f,.88f,.63f};
+    if (!p.steps) return night;
+    float contrast=.45f+.55f*gain;
+    float last=(float)p.last2;
+    if (view==QFT_QQRH_ESCAPE) {
+        if (!p.escaped) {
+            float t=contrast*last/(1.f+contrast*last);
+            return mix_ink(night,plum,t);
+        }
+        float overshoot=(last-16.f)/(last+16.f);
+        float dwell=(float)p.steps-.78f*overshoot;
+        float brightness=dwell*contrast/(3.5f+dwell*contrast);
+        float band=dwell*.36f;
+        band-=__builtin_floorf(band);
+        float crest=1.f-__builtin_fabsf(2.f*band-1.f);
+        Ink coast=mix_ink(indigo,blue,brightness);
+        return mix_ink(coast,ivory,brightness*(.19f+.79f*crest*crest));
+    }
+    if (view==QFT_QQRH_WEDGE) {
+        float share=(float)p.visits/(float)p.steps;
+        float duration=(float)p.steps*contrast/(2.4f+(float)p.steps*contrast);
+        Ink region=share<.5f ? mix_ink(indigo,flame,2.f*share) :
+                               mix_ink(flame,ivory,2.f*share-1.f);
+        return mix_ink(night,region,duration);
+    }
+    float d=(float)p.closest2;
+    float near=1.f/(1.f+4.f*contrast*d);
+    if (near<.34f) return mix_ink(night,indigo,near/.34f);
+    if (near<.72f) return mix_ink(indigo,flame,(near-.34f)/.38f);
+    return mix_ink(flame,ivory,(near-.72f)/.28f);
+}
+
+static __attribute__((device)) inline unsigned qqrh_pixel(const QftQqrhMap *map,Pair z,unsigned depth,
+                        unsigned view,float gain,float hue_cos,float hue_sin,float exposure) {
+    double x=z.re*map->zoom,y=z.im*map->zoom;
+    QftQqrhSample p;
+    if (view==QFT_QQRH_ESCAPE) p=qft_qqrh_evaluate(map,x,y,depth,QFT_QQRH_ESCAPE);
+    else if (view==QFT_QQRH_WEDGE) p=qft_qqrh_evaluate(map,x,y,depth,QFT_QQRH_WEDGE);
+    else p=qft_qqrh_evaluate(map,x,y,depth,QFT_QQRH_ROOT);
+    return display_rgb(qqrh_ink(p,view,gain),hue_cos,hue_sin,exposure);
+}
+
+extern "C" __attribute__((global))
+void qft_render_qqrh_reference(unsigned w,unsigned h,unsigned depth,double cos_phase,double sin_phase,
+                               QftQqrhMap map,float gain,float hue_cos,float hue_sin,float exposure,
+                               unsigned view,unsigned *packed_rgb) {
+    unsigned x=8*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
+    unsigned y=8*__builtin_amdgcn_workgroup_id_y()+__builtin_amdgcn_workitem_id_y();
+    if (x>=w || y>=h) return;
+    (void)cos_phase;(void)sin_phase;
+    packed_rgb[y*w+x]=qqrh_pixel(&map,live_seed(x,y,w,h),depth,view,gain,hue_cos,hue_sin,exposure);
+}
+
+/* W and -W coincide after the first square. The three observables start
+   at that first image, so both signed seeds have exactly the same color. */
+extern "C" __attribute__((global))
+void qft_render_qqrh(unsigned w,unsigned h,unsigned depth,double cos_phase,double sin_phase,
+                     QftQqrhMap map,float gain,float hue_cos,float hue_sin,float exposure,
+                     unsigned view,unsigned *packed_rgb) {
+    unsigned x=16*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
+    unsigned y=4*__builtin_amdgcn_workgroup_id_y()+__builtin_amdgcn_workitem_id_y();
+    if (x>=w || y>=(h+1)/2) return;
+    unsigned i=y*w+x,opposite=w*h-1-i;
+    if (i>opposite) return;
+    (void)cos_phase;(void)sin_phase;
+    unsigned rgb=qqrh_pixel(&map,live_seed(x,y,w,h),depth,view,gain,hue_cos,hue_sin,exposure);
+    packed_rgb[i]=rgb;
+    if (i!=opposite) packed_rgb[opposite]=rgb;
 }
 
 static __attribute__((device)) inline Ink talbot_ink(QftTalbotSample p,unsigned view,float gain,

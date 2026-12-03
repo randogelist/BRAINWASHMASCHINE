@@ -1,5 +1,6 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <float.h>
 #include <limits.h>
 #include <math.h>
 #include <stddef.h>
@@ -14,6 +15,7 @@
 #include "../logic/qft_field.h"
 #include "../logic/qft_talbot.h"
 #include "../logic/qft_ggh.h"
+#include "../logic/qft_qqrh.h"
 
 /* Windows x64 projection of the public, versioned hipDeviceProp_tR0600
    record (ROCm HIP/include/hip/hip_runtime_api.h). Only fields used below
@@ -61,6 +63,7 @@ struct RenderGpu {
     void *stream,*start,*finish,*module,*kernel,*live_kernel,*time_kernel,*forced_kernel,*halley_kernel,*sextic_kernel,*field_kernel;
     void *mcmullen_kernel,*twist_kernel,*carry_kernel,*logistic_kernel,*pixels,*staging,*copy_start,*copy_finish;
     void *talbot_kernel,*talbot_reference,*ggh_prepass,*ggh_kernel,*ggh_reference,*ggh_axes;
+    void *qqrh_kernel,*qqrh_reference;
     int copy_events_tried,copy_recorded;
     unsigned width,height;
     size_t pending;
@@ -160,7 +163,9 @@ static int prepare_kernel(RenderGpu *g,const char *arch) {
            ok(hipModuleGetFunction(&g->talbot_reference,g->module,"qft_render_talbot_reference"),"hipModuleGetFunction(talbot_reference)") &&
            ok(hipModuleGetFunction(&g->ggh_prepass,g->module,"qft_prepare_ggh"),"hipModuleGetFunction(ggh_prepass)") &&
            ok(hipModuleGetFunction(&g->ggh_kernel,g->module,"qft_render_ggh"),"hipModuleGetFunction(ggh)") &&
-           ok(hipModuleGetFunction(&g->ggh_reference,g->module,"qft_render_ggh_reference"),"hipModuleGetFunction(ggh_reference)");
+           ok(hipModuleGetFunction(&g->ggh_reference,g->module,"qft_render_ggh_reference"),"hipModuleGetFunction(ggh_reference)") &&
+           ok(hipModuleGetFunction(&g->qqrh_kernel,g->module,"qft_render_qqrh"),"hipModuleGetFunction(qqrh)") &&
+           ok(hipModuleGetFunction(&g->qqrh_reference,g->module,"qft_render_qqrh_reference"),"hipModuleGetFunction(qqrh_reference)");
 }
 
 RenderGpu *render_gpu_open(void) {
@@ -205,7 +210,7 @@ int render_gpu_resize(RenderGpu *g,unsigned w,unsigned h) {
 }
 
 static int uses_antipodal_pairs(const RenderGpu *g,const void *kernel) {
-    return kernel==g->mcmullen_kernel || kernel==g->twist_kernel;
+    return kernel==g->mcmullen_kernel || kernel==g->twist_kernel || kernel==g->qqrh_kernel;
 }
 
 static int submit(RenderGpu *g,void *kernel,unsigned w,unsigned rows,size_t bytes,void **params,int time_copy) {
@@ -307,6 +312,13 @@ static int live_frame(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings
         if (fabs(s.time_re_offset)>1. || fabs(s.time_im_offset)>1.) return 0;
         kernel=reference?g->ggh_reference:g->ggh_kernel;
         break;
+    case QFT_BASE_QQRH_WEDGE:
+        /* Bound components before squaring. Allow the desktop loop's
+           binary64 rounding at points on the unit circle. */
+        if (fabs(s.time_re_offset)>2. || fabs(s.time_im_offset)>2. ||
+            s.time_re_offset*s.time_re_offset+s.time_im_offset*s.time_im_offset>1.+8.*DBL_EPSILON) return 0;
+        kernel=reference?g->qqrh_reference:g->qqrh_kernel;
+        break;
     case QFT_BASE_JULIA:
     case QFT_BASE_PHOENIX:
     case QFT_BASE_GASKET:
@@ -332,6 +344,7 @@ static int live_frame(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings
     QftSexticMap sextic;
     QftTalbotMap talbot;
     QftGghMap ggh;
+    QftQqrhMap qqrh;
     QftFieldMap field;
     void *map_params[]={&w,&h,&s.depth,&cos_phase,&sin_phase,NULL,
                          &dual_gain,&hue_cos,&hue_sin,&exposure,&s.view,&g->pixels,&s.root_sheet_swap};
@@ -357,6 +370,11 @@ static int live_frame(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings
             if (!ok(hipMalloc(&g->ggh_axes,entries*sizeof(QftGghAxis)),"hipMalloc(ggh_axes)")) return 0;
         }
         map_params[12]=&g->ggh_axes;
+        arguments=map_params;
+    } else if (s.base_fractal==QFT_BASE_QQRH_WEDGE) {
+        qqrh=qft_qqrh_map(s.linear_gain,s.quadratic_gain,cos_phase,sin_phase,
+                          s.time_re_offset,s.time_im_offset);
+        map_params[5]=&qqrh;
         arguments=map_params;
     } else if (s.base_fractal>=QFT_BASE_JULIA && s.base_fractal<=QFT_BASE_FORCED_LOGISTIC) {
         field=qft_field_map(s.base_fractal,s.linear_gain,s.quadratic_gain,s.time_re_offset,s.time_im_offset);
@@ -410,6 +428,7 @@ int render_gpu_candidate_reference(RenderGpu *g,unsigned w,unsigned h,const QftV
     case QFT_BASE_FORCED_LOGISTIC:
     case QFT_BASE_TALBOT:
     case QFT_BASE_GGH_TORUS:
+    case QFT_BASE_QQRH_WEDGE:
         break;
     default:
         return 0;

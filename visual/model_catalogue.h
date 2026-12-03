@@ -27,7 +27,11 @@ static inline const QftCandidateInfo *qft_candidate_info(unsigned id) {
         [QFT_BASE_GGH_TORUS]={L"GGH Torus","ggh-torus-v1","logic/qft_ggh.h",
             "On T^3, u=(A(y),B(z),C(x)) is a sum of dyadic Fourier shears. Time redistributes the mode amplitudes, "
             "with Parseval normalization to unit homogeneous H^(1/2) norm. Sample z=x+y+offset and observe critical density, "
-            "signed helicity, or enstrophy. The zero reference gives gamma0=4 beta0 ||a||_H."}
+            "signed helicity, or enstrophy. The zero reference gives gamma0=4 beta0 ||a||_H."},
+        [QFT_BASE_QQRH_WEDGE]={L"QQRH Wedge","qqrh-wedge-v1","logic/qft_qqrh.h",
+            "Set m0=1+linear_gain, m1=5+6*quadratic_gain and c_j=(1-m_j^2)/(1+m_j^2). "
+            "Alternate the quadratic factors w -> g*(1-2*c_j*w+w^2) at the sampled complex time. "
+            "The roots are c_j +/- i*2*m_j/(1+m_j^2). Observe escape, wedge visits, or closest approach to these model roots."}
     };
     static const QftCandidateInfo unknown={.name=L"this candidate"};
     return id<sizeof candidates/sizeof candidates[0] && candidates[id].name?&candidates[id]:&unknown;
@@ -95,6 +99,10 @@ static inline const QftModelInfo *qft_model_info(unsigned id) {
             QFT_VIEW("ggh_critical_density","GGH critical density"),
             QFT_VIEW("ggh_helicity","GGH signed helicity"),
             QFT_VIEW("ggh_enstrophy","GGH enstrophy") }},
+        [QFT_BASE_QQRH_WEDGE]={"qqrh_wedge",{
+            QFT_VIEW("qqrh_escape","QQRH escape"),
+            QFT_VIEW("qqrh_wedge_visits","QQRH wedge visits"),
+            QFT_VIEW("qqrh_factor_roots","QQRH factor roots") }},
     };
     static const QftModelInfo archived={"forced_admission",{
         QFT_VIEW("forcing_demand","Forcing demand"),QFT_VIEW("forcing_phase_response","Forcing phase response"),

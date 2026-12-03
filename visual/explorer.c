@@ -83,6 +83,8 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show
             qft_preview_base_ids[0]=QFT_BASE_FORCED_LOGISTIC;
         if(length==wcslen(L"--talbot-diffraction") && !wcsncmp(arg,L"--talbot-diffraction",length))
             qft_preview_base_ids[0]=QFT_BASE_TALBOT;
+        if(length==wcslen(L"--ggh-torus") && !wcsncmp(arg,L"--ggh-torus",length))
+            qft_preview_base_ids[0]=QFT_BASE_GGH_TORUS;
         if(length==12 && !wcsncmp(arg,L"--fullscreen",length)) start_fullscreen=1;
         if(length==10 && !wcsncmp(arg,L"--windowed",length)) start_fullscreen=0;
         command+=token;
@@ -93,10 +95,12 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show
         return 1;
     }
     knobs[DEPTH].value=8.;
-    if(qft_preview_base_ids[0]==QFT_BASE_TALBOT || qft_preview_base_ids[0]==QFT_BASE_GGH_TORUS) {
+    if(qft_preview_base_ids[0]==QFT_BASE_TALBOT || qft_preview_base_ids[0]==QFT_BASE_GGH_TORUS ||
+       qft_preview_base_ids[0]==QFT_BASE_QQRH_WEDGE) {
         knobs[TIME_RADIUS].value=.5;
         knobs[TIME_FREQUENCY].value=.0625;
     }
+    if(qft_preview_base_ids[0]==QFT_BASE_QQRH_WEDGE) starting_view=1;
     if(qft_preview_base_ids[0]==QFT_BASE_LINKED_TWIST) {
         starting_view=2;
         knobs[DEPTH].value=16.;
@@ -108,7 +112,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show
         .base_ids=qft_preview_base_ids,.base_count=qft_preview_base_count,.select_base=qft_preview_select_base,
         .ready=preview_ready,.closing=preview_closing
     };
-    int status=qft_inspector_run_marking(instance,show,qft_model_info(qft_preview_base_ids[0])->views[0].title,&canvas,
+    int status=qft_inspector_run_marking(instance,show,qft_model_info(qft_preview_base_ids[0])->views[starting_view].title,&canvas,
                                          start_fullscreen,qft_preview_fullscreen,qft_preview_mark);
     if(presented && !status) {
         int saved=review_session_close(&review);

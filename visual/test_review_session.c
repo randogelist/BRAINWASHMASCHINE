@@ -36,7 +36,8 @@ int main(void) {
         {QFT_BASE_FORCED_LOGISTIC,1,"forced_logistic","forced-logistic-v1","logic/qft_logistic.h","logistic_multiplier",L"forced_logistic"},
         {QFT_BASE_LINKED_TWIST,3,"linked_twist","linked-twist-v2","logic/qft_twist.h","twist_winding",L"linked_twist"},
         {QFT_BASE_TALBOT,0,"talbot_diffraction","talbot-diffraction-v1","logic/qft_talbot.h","talbot_intensity",L"talbot_diffraction"},
-        {QFT_BASE_GGH_TORUS,1,"ggh_torus","ggh-torus-v1","logic/qft_ggh.h","ggh_critical_density",L"ggh_torus"}
+        {QFT_BASE_GGH_TORUS,1,"ggh_torus","ggh-torus-v1","logic/qft_ggh.h","ggh_critical_density",L"ggh_torus"},
+        {QFT_BASE_QQRH_WEDGE,1,"qqrh_wedge","qqrh-wedge-v1","logic/qft_qqrh.h","qqrh_escape",L"qqrh_wedge"}
     };
     static ReviewSession sessions[sizeof cases/sizeof cases[0]];
     char text[20000];
