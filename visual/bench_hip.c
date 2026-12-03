@@ -16,6 +16,7 @@
 #include "../logic/qft_talbot.h"
 #include "../logic/qft_ggh.h"
 #include "../logic/qft_qqrh.h"
+#include "../logic/qft_structure_map.h"
 
 /* Windows x64 projection of the public, versioned hipDeviceProp_tR0600
    record (ROCm HIP/include/hip/hip_runtime_api.h). Only fields used below
@@ -64,6 +65,7 @@ struct RenderGpu {
     void *mcmullen_kernel,*twist_kernel,*carry_kernel,*logistic_kernel,*pixels,*staging,*copy_start,*copy_finish;
     void *talbot_kernel,*talbot_reference,*ggh_prepass,*ggh_kernel,*ggh_reference,*ggh_axes;
     void *qqrh_kernel,*qqrh_reference;
+    void *structure_kernel,*structure_reference,*golay_kernel,*golay_prepass,*golay_axes;
     int copy_events_tried,copy_recorded;
     unsigned width,height;
     size_t pending;
@@ -165,7 +167,11 @@ static int prepare_kernel(RenderGpu *g,const char *arch) {
            ok(hipModuleGetFunction(&g->ggh_kernel,g->module,"qft_render_ggh"),"hipModuleGetFunction(ggh)") &&
            ok(hipModuleGetFunction(&g->ggh_reference,g->module,"qft_render_ggh_reference"),"hipModuleGetFunction(ggh_reference)") &&
            ok(hipModuleGetFunction(&g->qqrh_kernel,g->module,"qft_render_qqrh"),"hipModuleGetFunction(qqrh)") &&
-           ok(hipModuleGetFunction(&g->qqrh_reference,g->module,"qft_render_qqrh_reference"),"hipModuleGetFunction(qqrh_reference)");
+           ok(hipModuleGetFunction(&g->qqrh_reference,g->module,"qft_render_qqrh_reference"),"hipModuleGetFunction(qqrh_reference)") &&
+           ok(hipModuleGetFunction(&g->structure_kernel,g->module,"qft_render_structure"),"hipModuleGetFunction(structure)") &&
+           ok(hipModuleGetFunction(&g->structure_reference,g->module,"qft_render_structure_reference"),"hipModuleGetFunction(structure_reference)") &&
+           ok(hipModuleGetFunction(&g->golay_kernel,g->module,"qft_render_golay"),"hipModuleGetFunction(golay)") &&
+           ok(hipModuleGetFunction(&g->golay_prepass,g->module,"qft_prepare_golay"),"hipModuleGetFunction(golay_prepass)");
 }
 
 RenderGpu *render_gpu_open(void) {
@@ -189,9 +195,10 @@ double render_gpu_dispatch_ms(RenderGpu *g) { return g->dispatch_ms; }
 
 static void release_buffers(RenderGpu *g) {
     if (g->ggh_axes) hipFree(g->ggh_axes);
+    if (g->golay_axes) hipFree(g->golay_axes);
     if (g->staging) hipHostFree(g->staging);
     if (g->pixels) hipFree(g->pixels);
-    g->ggh_axes=g->staging=g->pixels=NULL;
+    g->golay_axes=g->ggh_axes=g->staging=g->pixels=NULL;
     g->width=g->height=0;
 }
 
@@ -218,12 +225,13 @@ static int submit(RenderGpu *g,void *kernel,unsigned w,unsigned rows,size_t byte
     g->copy_recorded=0;
     /* HIP dispatch events are attached directly to the kernel command. Their
        interval excludes readback and host synchronization. */
-    unsigned block_x=uses_antipodal_pairs(g,kernel) || kernel==g->talbot_kernel?16:8,block_y=64/block_x;
-    void *start=kernel==g->ggh_kernel?NULL:g->start;
+    unsigned block_x=uses_antipodal_pairs(g,kernel) || kernel==g->talbot_kernel || kernel==g->structure_kernel?16:8,block_y=64/block_x;
+    int precomputed=kernel==g->ggh_kernel || kernel==g->golay_kernel;
+    void *start=precomputed?NULL:g->start;
     if (!ok(hipExtModuleLaunchKernel(kernel,(w+block_x-1)/block_x*block_x,(rows+block_y-1)/block_y*block_y,1,
                                      block_x,block_y,1,0,g->stream,params,NULL,start,g->finish,0),
             "hipExtModuleLaunchKernel")) {
-        if (kernel==g->ggh_kernel) hipStreamSynchronize(g->stream);
+        if (precomputed) hipStreamSynchronize(g->stream);
         return 0;
     }
     int started=time_copy && g->copy_start && !hipEventRecord(g->copy_start,g->stream);
@@ -312,6 +320,10 @@ static int live_frame(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings
         if (fabs(s.time_re_offset)>1. || fabs(s.time_im_offset)>1.) return 0;
         kernel=reference?g->ggh_reference:g->ggh_kernel;
         break;
+    case QFT_BASE_CIRCLE_PACKING:
+    case QFT_BASE_GOLAY_PAIR:
+    case QFT_BASE_OPEN_BAKER:
+    case QFT_BASE_MENGER_SECTION:
     case QFT_BASE_WEDGE_CLOVER:
     case QFT_BASE_WEDGE_MIRROR:
     case QFT_BASE_WEDGE_ECHO:
@@ -322,7 +334,9 @@ static int live_frame(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings
            binary64 rounding at points on the unit circle. */
         if (fabs(s.time_re_offset)>2. || fabs(s.time_im_offset)>2. ||
             s.time_re_offset*s.time_re_offset+s.time_im_offset*s.time_im_offset>1.+8.*DBL_EPSILON) return 0;
-        kernel=reference?g->qqrh_reference:g->qqrh_kernel;
+        if (s.base_fractal>=QFT_BASE_CIRCLE_PACKING) {
+            kernel=reference?g->structure_reference:s.base_fractal==QFT_BASE_GOLAY_PAIR?g->golay_kernel:g->structure_kernel;
+        } else kernel=reference?g->qqrh_reference:g->qqrh_kernel;
         break;
     case QFT_BASE_JULIA:
     case QFT_BASE_PHOENIX:
@@ -350,6 +364,7 @@ static int live_frame(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings
     QftTalbotMap talbot;
     QftGghMap ggh;
     QftQqrhMap qqrh;
+    QftStructureMap structure={0};
     QftFieldMap field;
     void *map_params[]={&w,&h,&s.depth,&cos_phase,&sin_phase,NULL,
                          &dual_gain,&hue_cos,&hue_sin,&exposure,&s.view,&g->pixels,&s.root_sheet_swap};
@@ -382,6 +397,29 @@ static int live_frame(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings
         qqrh.candidate=s.base_fractal;
         map_params[5]=&qqrh;
         arguments=map_params;
+
+    } else if (s.base_fractal>=QFT_BASE_CIRCLE_PACKING && s.base_fractal<=QFT_BASE_MENGER_SECTION) {
+        structure.candidate=s.base_fractal;
+        switch (s.base_fractal) {
+        case QFT_BASE_CIRCLE_PACKING:
+            structure.model.packing=qft_packing_map(s.linear_gain,s.quadratic_gain,cos_phase,sin_phase,
+                                             s.time_re_offset,s.time_im_offset); break;
+        case QFT_BASE_GOLAY_PAIR:
+            structure.model.golay=qft_golay_map(s.linear_gain,s.quadratic_gain,cos_phase,sin_phase,
+                                             s.time_re_offset,s.time_im_offset);
+            if (!reference && !g->golay_axes &&
+                !ok(hipMalloc(&g->golay_axes,((size_t)w+h)*sizeof(QftGolayAxis)),"hipMalloc(golay_axes)")) return 0;
+            break;
+        case QFT_BASE_OPEN_BAKER:
+            structure.model.baker=qft_baker_map(s.linear_gain,s.quadratic_gain,cos_phase,sin_phase,
+                                             s.time_re_offset,s.time_im_offset); break;
+        default:
+            structure.model.sponge=qft_sponge_map(s.linear_gain,s.quadratic_gain,cos_phase,sin_phase,
+                                             s.time_re_offset,s.time_im_offset); break;
+        }
+        map_params[5]=&structure;
+        map_params[12]=&g->golay_axes;
+        arguments=map_params;
     } else if (s.base_fractal>=QFT_BASE_JULIA && s.base_fractal<=QFT_BASE_FORCED_LOGISTIC) {
         field=qft_field_map(s.base_fractal,s.linear_gain,s.quadratic_gain,s.time_re_offset,s.time_im_offset);
         if (s.base_fractal==QFT_BASE_LINKED_TWIST) field.a=s.shear_reversal;
@@ -405,6 +443,12 @@ static int live_frame(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings
         if (!ok(hipExtModuleLaunchKernel(g->ggh_prepass,(diagonals+63)/64*64,1,1,64,1,1,0,
                                          g->stream,line_args,NULL,g->start,NULL,0),
                 "hipExtModuleLaunchKernel(ggh_prepass)")) return 0;
+    }
+    if (kernel==g->golay_kernel) {
+        unsigned lines=w>h?w:h;
+        void *line_args[]={&w,&h,&s.depth,&structure.model.golay,&g->golay_axes};
+        if (!ok(hipExtModuleLaunchKernel(g->golay_prepass,(lines+63)/64*64,1,1,64,1,1,0,
+                                         g->stream,line_args,NULL,g->start,NULL,0),"hipExtModuleLaunchKernel(golay_prepass)")) return 0;
     }
     if (!submit(g,kernel,cols,rows,(size_t)w*h*sizeof *rgb,arguments,timing!=NULL)) return 0;
     if (timing) {
@@ -434,6 +478,10 @@ int render_gpu_candidate_reference(RenderGpu *g,unsigned w,unsigned h,const QftV
     case QFT_BASE_FORCED_LOGISTIC:
     case QFT_BASE_TALBOT:
     case QFT_BASE_GGH_TORUS:
+    case QFT_BASE_CIRCLE_PACKING:
+    case QFT_BASE_GOLAY_PAIR:
+    case QFT_BASE_OPEN_BAKER:
+    case QFT_BASE_MENGER_SECTION:
     case QFT_BASE_WEDGE_CLOVER:
     case QFT_BASE_WEDGE_MIRROR:
     case QFT_BASE_WEDGE_ECHO:

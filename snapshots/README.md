@@ -19,7 +19,7 @@ GGH Torus, QQRH Wedge and Talbot Diffraction open with their time loops running.
 
 Completed directories are ordinary local files that can be reviewed and committed to GitHub together later. Each runner instance uses a unique mark ID. For an isolated trial, set `QFT_SNAPSHOT_DIR` to a separate directory before starting the runner. The same candidate subdirectory is used beneath it.
 
-Each visited item in a five-candidate batch has a separate presentation ID. Its JSON and B-Tier text share the batch ID, one-based position, planned size and close reason. The reason is `next`, `finish` or `closed`. The marks stay under the candidate that was visible when they were requested.
+Each visited item in a review batch has a separate presentation ID. Its JSON and B-Tier text share the batch ID, one-based position, planned size and close reason. The reason is `next`, `finish` or `closed`. The marks stay under the candidate that was visible when they were requested.
 
 New marks record their renderer run in `presentation_id`. The presentation's B-tier manifest lists the IDs of marks successfully saved during that run. Older mark records retain their original format.
 

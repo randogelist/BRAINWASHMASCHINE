@@ -3,10 +3,15 @@
 
 #include "../logic/qft_base.h"
 
-enum { QFT_REVIEW_BATCH_SIZE=5 };
-static const unsigned qft_review_batch_ids[QFT_REVIEW_BATCH_SIZE]={
+enum { QFT_REVIEW_MAX_ITEMS=5 };
+typedef struct { unsigned size; unsigned ids[QFT_REVIEW_MAX_ITEMS]; } QftReviewBatch;
+
+static const QftReviewBatch qft_review_wedges={5,{
     QFT_BASE_WEDGE_CLOVER,QFT_BASE_WEDGE_MIRROR,QFT_BASE_WEDGE_ECHO,
     QFT_BASE_WEDGE_FOLD,QFT_BASE_WEDGE_GATE
-};
+}};
+static const QftReviewBatch qft_review_structures={4,{
+    QFT_BASE_CIRCLE_PACKING,QFT_BASE_GOLAY_PAIR,QFT_BASE_OPEN_BAKER,QFT_BASE_MENGER_SECTION
+}};
 
 #endif

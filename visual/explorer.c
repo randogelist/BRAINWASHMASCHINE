@@ -14,7 +14,8 @@ typedef struct {
     CandidateMarks *marks;
     HANDLE closing;
 } ReviewItem;
-static ReviewItem items[QFT_REVIEW_BATCH_SIZE];
+static ReviewItem items[QFT_REVIEW_MAX_ITEMS];
+static const QftReviewBatch *batch=&qft_review_structures;
 static int ready,presented,in_batch;
 static unsigned starting_view,slot;
 static const char *last_reason="closed";
@@ -25,7 +26,7 @@ static int open_item(unsigned index,unsigned candidate) {
     if(in_batch) {
         memmove(review->batch_id,items[0].review.id,sizeof review->batch_id);
         review->batch_index=index+1;
-        review->batch_size=QFT_REVIEW_BATCH_SIZE;
+        review->batch_size=batch->size;
     }
     return 1;
 }
@@ -74,12 +75,12 @@ static void preview_closing(HWND preview) {
 }
 
 static int advance_batch(HWND preview,unsigned next) {
-    if(!in_batch || next!=slot+1 || next>QFT_REVIEW_BATCH_SIZE) return 0;
-    if(next==QFT_REVIEW_BATCH_SIZE) {
+    if(!in_batch || next!=slot+1 || next>batch->size) return 0;
+    if(next==batch->size) {
         last_reason="finish";
         return 1;
     }
-    unsigned candidate=qft_review_batch_ids[next];
+    unsigned candidate=batch->ids[next];
     if(!open_item(next,candidate)) {
         MessageBoxW(GetParent(preview),L"The next presentation record could not be opened. Check the review folder and try again.",
                     L"QFT explorer",MB_OK|MB_ICONERROR);
@@ -134,6 +135,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show
         size_t token=wcscspn(command,L" \t"),length=token;
         const wchar_t *arg=command;
         if(length>=2 && arg[0]==L'"' && arg[length-1]==L'"') {++arg;length-=2;}
+        if(length==wcslen(L"--batch-01") && !wcsncmp(arg,L"--batch-01",length)) batch=&qft_review_wedges;
         if(length==6 && !wcsncmp(arg,L"--loop",length)) knobs[TIME_RADIUS].value=.5;
         if(length==wcslen(L"--return-islands") && !wcsncmp(arg,L"--return-islands",length))
             archive=QFT_BASE_LINKED_TWIST;
@@ -157,7 +159,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show
         return 1;
     }
     in_batch=!archive;
-    qft_preview_base_ids[0]=in_batch?qft_review_batch_ids[0]:archive;
+    qft_preview_base_ids[0]=in_batch?batch->ids[0]:archive;
     knobs[DEPTH].value=in_batch?16.:8.;
     if(in_batch || qft_preview_base_ids[0]==QFT_BASE_TALBOT || qft_preview_base_ids[0]==QFT_BASE_GGH_TORUS ||
        qft_preview_base_ids[0]==QFT_BASE_QQRH_WEDGE) {
@@ -175,7 +177,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show
         .transport=qft_preview_transport,.visible=preview_visible,
         .base_ids=qft_preview_base_ids,.base_count=qft_preview_base_count,.select_base=qft_preview_select_base,
         .ready=preview_ready,.closing=preview_closing,
-        .batch_size=in_batch?QFT_REVIEW_BATCH_SIZE:0,.advance=in_batch?advance_batch:NULL
+        .batch_size=in_batch?batch->size:0,.advance=in_batch?advance_batch:NULL
     };
     int status=qft_inspector_run_marking(instance,show,qft_model_info(qft_preview_base_ids[0])->views[starting_view].title,&canvas,
                                          start_fullscreen,qft_preview_fullscreen,qft_preview_mark);

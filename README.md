@@ -37,9 +37,24 @@ Each row contains a rail and a switch. **Blue** spans the full normalized dyadic
 
 Click the rail to jump to a position. Dragging a thumb moves it one pixel per horizontal mouse pixel in both modes. Hold **Shift** when starting a drag for finer control. Each logical pixel then moves one part in 1,048,576 of the active range, the same as one **Left** or **Right** arrow press. Depth moves continuously on screen and rounds to a whole kick at the operator.
 
-## Review five candidates
+## Review four fractal structures
 
-Open `run_explorer.cmd` to review five QQRH wedge operators in one window. **Mark** or **M** saves the current frame. **Next** opens the following candidate immediately. **Finish** ends the fifth presentation. Closing the window ends the batch at the current item. Click the image to cycle its three views. Each candidate starts at depth 16, with its own sliders and a 16-second time loop.
+Open `run_explorer.cmd` to review four candidates in one window. Each uses a different construction and starts at depth 16. **Next** skips to a fresh set of sliders. **Finish** ends the batch on the fourth item. Click the image to cycle its three views. **M** or **Mark** saves the displayed frame.
+
+| Candidate | Construction | What changes while it runs |
+|---|---|---|
+| Apollonian Packing | Circle inversions fill the gaps between tangent disks. | A Möbius map changes the relative radii while keeping the outer boundary fixed. |
+| Golay Pair | A two-channel Rudin–Shapiro recurrence combines waves at dyadic frequencies. | The mixer angles redistribute spectral power. The three views show overlap and interference. |
+| Open Baker | Two strips stretch and stack. Trajectories that enter the gap escape. | The widths of both strips vary. Forward and backward survival reveal different parts of the trapped set. |
+| Menger Section | Base-three digits determine which cubes survive each level of a 3D sponge. | A plane changes its tilt and height. The section exposes different cavities and wall intersections. |
+
+For the circle construction, the native test measures generated disks against Descartes tangency calculations. For Golay, it independently sums the polynomial coefficients. The baker test follows the full map and its inverse. The sponge test counts the surviving cubes and checks two exact planar sections. [Circle packing and inversions](https://arxiv.org/abs/math/0010298) and [Rudin–Shapiro polynomials](https://www.sfu.ca/~schoia/paper/rudin1.pdf)
+
+Use `build.cmd control-bench --batch` to time the current batch, including GPU synchronization and host readback. At 1080 × 1080 the fourth run met all 3,456 deadlines. The slowest frame took 2.4218 ms. Across all four runs six of 13,824 frames exceeded 2.50 ms. [Measurements by candidate and view](visual/benchmarks/structures-batch-02-400fps)
+
+## Revisit the five QQRH candidates
+
+Open `run_explorer.cmd --batch-01` to review five QQRH wedge operators in one window. **Mark** or **M** saves the current frame. **Next** opens the following candidate immediately. **Finish** ends the fifth presentation. Closing the window ends the batch at the current item. Click the image to cycle its three views. Each candidate starts at depth 16, with its own sliders and a 16-second time loop.
 
 | Candidate | Change to the orbit | Opening view |
 |---|---|---|
@@ -53,7 +68,7 @@ The operators share the two slope anchors from QQRH Wedge. The complex gain chan
 
 Each visited item has a separate B-Tier text and JSON record with its batch ID, position, explicit marks and first-to-last slider interval. A skip leaves the score unchanged. Each saved image refers to its own presentation, including when you press **Mark** and immediately press **Next**. [Snapshot records](snapshots/README.md)
 
-Run `build.cmd control-bench --batch` to measure the five candidates at native 1080 square. Each candidate passed an entire 864-frame run within the 2.50 ms budget. The fourth batch run passed all 4,320 frames with a maximum of 1.2184 ms. Across all four runs, 17,277 of 17,280 frames met the deadline. The three overruns ranged from 2.5852 to 3.1937 ms. The test includes GPU synchronization and host readback. [Measurements by candidate and view](visual/benchmarks/qqrh-batch-01-400fps)
+Run `build.cmd control-bench --batch-01` to measure the five QQRH candidates at native 1080 square. Each candidate passed an entire 864-frame run within the 2.50 ms budget. The fourth batch run passed all 4,320 frames with a maximum of 1.2184 ms. Across all four runs, 17,277 of 17,280 frames met the deadline. The three overruns ranged from 2.5852 to 3.1937 ms. The test includes GPU synchronization and host readback. [Measurements by candidate and view](visual/benchmarks/qqrh-batch-01-400fps)
 
 ## Revisit QQRH Wedge
 

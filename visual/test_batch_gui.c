@@ -78,7 +78,7 @@ static int caption_has(HWND w,const wchar_t *fragment) {
 }
 
 static int locate_tier(const wchar_t *reviews,unsigned index,wchar_t path[PATH_CAP]) {
-    const char *tag=qft_model_info(qft_review_batch_ids[index])->operator_tag;
+    const char *tag=qft_model_info(qft_review_structures.ids[index])->operator_tag;
     wchar_t pattern[PATH_CAP];
     swprintf(pattern,PATH_CAP,L"%ls\\%hs\\session-*.b-tier.txt",reviews,tag);
     WIN32_FIND_DATAW entry;
@@ -144,13 +144,15 @@ static void verify_session(const wchar_t *reviews,const wchar_t *marks,unsigned 
     if (!check(locate_tier(reviews,index,path) && read_record(path,record) &&
                read_field(record,"presentation_id",id,sizeof id),"final presentation record")) return;
     if (!index) strcpy(batch_id,id);
-    unsigned model=qft_review_batch_ids[index];
+    unsigned model=qft_review_structures.ids[index];
     const char *tag=qft_model_info(model)->operator_tag;
     check(equals_field(record,"status","closed") && equals_field(record,"candidate",tag) &&
           equals_field(record,"operator_revision",qft_candidate_revision(model)) &&
           equals_field(record,"batch_id",batch_id) && equals_field(record,"close_reason",reason),"batch and close identity");
     snprintf(number,sizeof number,"%u",index+1);
-    check(equals_field(record,"batch_index",number) && equals_field(record,"batch_size","5"),"batch position");
+    char size[16];
+    snprintf(size,sizeof size,"%u",qft_review_structures.size);
+    check(equals_field(record,"batch_index",number) && equals_field(record,"batch_size",size),"batch position");
     snprintf(number,sizeof number,"%u",expected_marks);
     check(equals_field(record,"count",number),"per-presentation mark count");
     check(read_field(record,"slider_input_count",number,sizeof number) &&
@@ -183,17 +185,17 @@ static void run_review(const wchar_t *trial,int early) {
         if (!search.window) Sleep(25);
     }
     HWND w=search.window;
-    const unsigned full_marks[5]={0,2,0,1,1},early_marks[2]={1,0};
+    const unsigned full_marks[QFT_REVIEW_MAX_ITEMS]={0,2,1,1,1},early_marks[2]={1,0};
     const unsigned *expected=early?early_marks:full_marks;
-    const unsigned items=early?2:QFT_REVIEW_BATCH_SIZE;
+    const unsigned items=early?2:qft_review_structures.size;
     for (unsigned index=0;w && index<items;++index) {
         wchar_t tier[PATH_CAP],position[24];
         if (!check(await_item(reviews,index,tier),"new candidate presented before action")) break;
-        unsigned model=qft_review_batch_ids[index];
-        swprintf(position,24,L"%u/5",index+1);
+        unsigned model=qft_review_structures.ids[index];
+        swprintf(position,24,L"%u/%u",index+1,qft_review_structures.size);
         HWND next=GetDlgItem(w,NEXT_ID),mark=GetDlgItem(w,MARK_ID);
         check(IsWindowVisible(next) && IsWindowEnabled(next) && caption_has(next,position) &&
-              caption_has(next,index==4?L"Finish":L"Next") && caption_has(mark,L"0"),"visible Next/Finish and fresh score");
+              caption_has(next,index+1==qft_review_structures.size?L"Finish":L"Next") && caption_has(mark,L"0"),"visible Next/Finish and fresh score");
         check(caption_has(w,qft_model_info(model)->views[0].title),"title identifies current candidate and starting view");
         if (index==1 && !early) {
             HWND canvas=GetDlgItem(w,2000);
@@ -222,7 +224,7 @@ static void run_review(const wchar_t *trial,int early) {
         const char *reason=i+1<items?"next":early?"closed":"finish";
         verify_session(reviews,marks,i,expected[i],!early && i==1,reason,batch_id);
     }
-    for (unsigned i=items;i<QFT_REVIEW_BATCH_SIZE;++i) {
+    for (unsigned i=items;i<qft_review_structures.size;++i) {
         wchar_t path[PATH_CAP];
         check(!locate_tier(reviews,i,path),"early close leaves unseen candidates unpresented");
     }

@@ -305,6 +305,61 @@ static __attribute__((device)) inline Ink field_ink(QftFieldSample s,unsigned id
     return mix_ink(dark,sectors[s.label],.32f+.68f*proximity);
 }
 
+
+#include "qft_structure_map.h"
+#include "packing_device.h"
+#include "golay_device.h"
+#include "baker_device.h"
+#include "sponge_device.h"
+
+static __attribute__((device)) inline Ink structure_ink(const QftStructureMap *map,Pair z,
+                                                        unsigned depth,unsigned view,float gain) {
+    switch (map->candidate) {
+    case QFT_BASE_CIRCLE_PACKING: return qft_packing_pixel(&map->model.packing,z.re,z.im,depth,view,gain);
+    case QFT_BASE_GOLAY_PAIR: return qft_golay_pixel(&map->model.golay,z.re,z.im,depth,view,gain);
+    case QFT_BASE_OPEN_BAKER: return qft_baker_pixel(&map->model.baker,z.re,z.im,depth,view,gain);
+    default: return qft_sponge_pixel(&map->model.sponge,z.re,z.im,depth,view,gain);
+    }
+}
+
+/* A second launch layout checks both tail dimensions against one directly
+   evaluated sample per pixel, including Golay without its line cache. */
+extern "C" __attribute__((global))
+void qft_render_structure_reference(unsigned w,unsigned h,unsigned depth,double cos_phase,double sin_phase,
+                                    QftStructureMap map,float gain,float hue_cos,float hue_sin,float exposure,
+                                    unsigned view,unsigned *packed_rgb) {
+    (void)cos_phase;(void)sin_phase;
+    unsigned x=8*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
+    unsigned y=8*__builtin_amdgcn_workgroup_id_y()+__builtin_amdgcn_workitem_id_y();
+    if (x>=w || y>=h) return;
+    Ink color=structure_ink(&map,live_seed(x,y,w,h),depth,view,gain);
+    packed_rgb[y*w+x]=display_rgb(color,hue_cos,hue_sin,exposure);
+}
+
+extern "C" __attribute__((global))
+void qft_render_structure(unsigned w,unsigned h,unsigned depth,double cos_phase,double sin_phase,
+                          QftStructureMap map,float gain,float hue_cos,float hue_sin,float exposure,
+                          unsigned view,unsigned *packed_rgb) {
+    (void)cos_phase;(void)sin_phase;
+    unsigned x=16*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
+    unsigned y=4*__builtin_amdgcn_workgroup_id_y()+__builtin_amdgcn_workitem_id_y();
+    if (x>=w || y>=h) return;
+    Ink color=structure_ink(&map,live_seed(x,y,w,h),depth,view,gain);
+    packed_rgb[y*w+x]=display_rgb(color,hue_cos,hue_sin,exposure);
+}
+
+extern "C" __attribute__((global))
+void qft_render_golay(unsigned w,unsigned h,unsigned depth,double cos_phase,double sin_phase,
+                      QftStructureMap map,float gain,float hue_cos,float hue_sin,float exposure,
+                      unsigned view,unsigned *packed_rgb,const QftGolayAxis *axes) {
+    (void)depth;(void)cos_phase;(void)sin_phase;
+    unsigned x=8*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
+    unsigned y=8*__builtin_amdgcn_workgroup_id_y()+__builtin_amdgcn_workitem_id_y();
+    if (x>=w || y>=h) return;
+    Ink color=qft_golay_cached_pixel(&map.model.golay,axes[x],axes[w+y],view,gain);
+    packed_rgb[y*w+x]=display_rgb(color,hue_cos,hue_sin,exposure);
+}
+
 /* All three observables are even under (x,y) -> (-x,-y): winding changes
    sign but the direction axis and its length do not. Use a display-space
    logarithm only for the many decades of tangent length. */

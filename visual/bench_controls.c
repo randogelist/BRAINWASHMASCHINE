@@ -15,7 +15,7 @@
 
 enum { SIDE=512, VIEWS=3, RAW=48, PROFILE=24, ROUNDS=RAW+PROFILE,
        MAX_CASES=5*2*5*VIEWS }; /* five candidates, two depths, five time samples */
-_Static_assert(QFT_REVIEW_BATCH_SIZE*2*3*VIEWS<=MAX_CASES,"five-candidate case storage");
+_Static_assert(QFT_REVIEW_MAX_ITEMS*2*3*VIEWS<=MAX_CASES,"five-candidate case storage");
 enum { TOTAL, SUBMIT, WAIT, HOST_COPY, DISPATCH, READBACK, PREPARE, METRICS };
 typedef struct { double ms[METRICS]; } Frame;
 typedef struct {
@@ -138,7 +138,7 @@ static PrimaryDisplay fullscreen_grid(int wide) {
 static int make_fullscreen_cases(QftVisualSettings defaults) {
     const unsigned depths[]={defaults.depth,QFT_CRITICAL_MAX_DEPTH};
     int n=0;
-    for (unsigned id=QFT_BASE_CRITICAL_DUAL;id<=QFT_BASE_WEDGE_GATE;++id) {
+    for (unsigned id=QFT_BASE_CRITICAL_DUAL;id<=QFT_BASE_MENGER_SECTION;++id) {
         for (size_t d=0;d<sizeof depths/sizeof depths[0];++d) {
             Case *c=&cases[n++];
             c->baseline=defaults;
@@ -157,7 +157,8 @@ static int qqrh_candidate(unsigned model) {
 }
 
 static int moving_candidate(unsigned model) {
-    return model==QFT_BASE_TALBOT || model==QFT_BASE_GGH_TORUS || qqrh_candidate(model);
+    return model==QFT_BASE_TALBOT || model==QFT_BASE_GGH_TORUS || qqrh_candidate(model) ||
+           (model>=QFT_BASE_CIRCLE_PACKING && model<=QFT_BASE_MENGER_SECTION);
 }
 
 static int make_candidate_cases(Case *out,QftVisualSettings defaults,unsigned model,int batch_slot) {
@@ -272,7 +273,7 @@ static void check_candidate_frames(RenderGpu *gpu,int n,size_t capacity,PrimaryD
             if (grid>0 && grid<display_grid && i%3==1) {
                 /* Include exact pole/axis samples, depth zero, and slider endpoints. */
                 s.depth=grid%2?0:1;s.phase=0.;s.time_re_offset=-1.;
-                if (qqrh_candidate(s.base_fractal)) s.time_im_offset=0.;
+                if (qqrh_candidate(s.base_fractal) || s.base_fractal>=QFT_BASE_CIRCLE_PACKING) s.time_im_offset=0.;
                 s.linear_gain=0.;s.quadratic_gain=1.;
             }
             if (grid==1 && i==0 && s.base_fractal==QFT_BASE_LINKED_TWIST) {
@@ -443,8 +444,10 @@ static void report(const Case *c,int loop,int candidate) {
 int main(int argc,char **argv) {
     int loop=argc==2 && !strcmp(argv[1],"--loop");
     int candidates=argc==2 && !strcmp(argv[1],"--candidates");
-    int batch=argc==2 && !strcmp(argv[1],"--batch");
-    unsigned candidate=batch?qft_review_batch_ids[0]:0;
+    const QftReviewBatch *batch=NULL;
+    if (argc==2 && !strcmp(argv[1],"--batch")) batch=&qft_review_structures;
+    if (argc==2 && !strcmp(argv[1],"--batch-01")) batch=&qft_review_wedges;
+    unsigned candidate=batch?batch->ids[0]:0;
     if (argc==2 && !strcmp(argv[1],"--candidate")) candidate=QFT_BASE_QQRH_WEDGE;
     if (argc==2 && !strcmp(argv[1],"--ggh")) candidate=QFT_BASE_GGH_TORUS;
     if (argc==2 && !strcmp(argv[1],"--talbot")) candidate=QFT_BASE_TALBOT;
@@ -460,7 +463,7 @@ int main(int argc,char **argv) {
     if (argc==2 && !strcmp(argv[1],"--halley")) comparison_model=QFT_BASE_HALLEY;
     if (argc==2 && !strcmp(argv[1],"--sextic")) comparison_model=QFT_BASE_SEXTIC;
     if(argc!=1 && !loop && !comparison_model && !candidates && !candidate && !cayley && !fullscreen) {
-        fputs("Usage: qft_control_bench [--loop | --halley | --sextic | --forced | --candidates | --candidate | --batch | --ggh | --talbot | --logistic | --pascal | --linked-twist | --mcmullen | --cayley | --fullscreen | --fullscreen-wide]\n",stderr);return 2;
+        fputs("Usage: qft_control_bench [--loop | --halley | --sextic | --forced | --candidates | --candidate | --batch | --batch-01 | --ggh | --talbot | --logistic | --pascal | --linked-twist | --mcmullen | --cayley | --fullscreen | --fullscreen-wide]\n",stderr);return 2;
     }
     QftVisualSettings base={.base_fractal=QFT_BASE_CRITICAL_DUAL};
     for (int k=0;k<FIELD_KNOBS;++k) set_control(&base,k,knobs[k].value);
@@ -470,8 +473,8 @@ int main(int argc,char **argv) {
     if (candidate || fullscreen) {
         display=fullscreen_grid(wide);
         if (batch) {
-            for (int i=0;i<QFT_REVIEW_BATCH_SIZE;++i)
-                n+=make_candidate_cases(cases+n,base,qft_review_batch_ids[i],i+1);
+            for (int i=0;i<(int)batch->size;++i)
+                n+=make_candidate_cases(cases+n,base,batch->ids[i],i+1);
         } else n=candidate?make_candidate_cases(cases,base,candidate,0):make_fullscreen_cases(base);
     } else if (candidates || cayley) {
         unsigned depths[]={base.depth,QFT_CRITICAL_MAX_DEPTH};
@@ -539,8 +542,8 @@ int main(int argc,char **argv) {
         printf("#display\t%dx%d\n#display_dpi\t%u\n#viewport\t%s\n",display.width,display.height,display.dpi,
                wide?"fullscreen-wide":"fullscreen-docked");
         if (candidate) {
-            int misses[QFT_REVIEW_BATCH_SIZE]={0},frames[QFT_REVIEW_BATCH_SIZE]={0};
-            double peak[QFT_REVIEW_BATCH_SIZE]={0};
+            int misses[QFT_REVIEW_MAX_ITEMS]={0},frames[QFT_REVIEW_MAX_ITEMS]={0};
+            double peak[QFT_REVIEW_MAX_ITEMS]={0};
             for (int i=0;i<n;i++) {
                 Stats measured=describe(&cases[i],TOTAL,TEST,0,RAW);
                 int missed=measured.misses+RAW-measured.valid;
@@ -554,8 +557,8 @@ int main(int argc,char **argv) {
             }
             if (batch) {
                 puts("#batch_gate_columns\tslot\tcandidate\toperator_revision\tframes\tmisses\tmax_ms\tgate");
-                for (int i=0;i<QFT_REVIEW_BATCH_SIZE;++i) {
-                    unsigned id=qft_review_batch_ids[i];
+                for (int i=0;i<(int)batch->size;++i) {
+                    unsigned id=batch->ids[i];
                     printf("#batch_gate\t%d\t%s\t%s\t%d\t%d\t%.6f\t%s\n",i+1,
                            qft_model_info(id)->operator_tag,qft_candidate_revision(id),
                            frames[i],misses[i],peak[i],misses[i]?"FAIL":"PASS");

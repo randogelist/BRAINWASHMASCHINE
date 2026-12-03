@@ -28,6 +28,14 @@ static inline const QftCandidateInfo *qft_candidate_info(unsigned id) {
             "On T^3, u=(A(y),B(z),C(x)) is a sum of dyadic Fourier shears. Time redistributes the mode amplitudes, "
             "with Parseval normalization to unit homogeneous H^(1/2) norm. Sample z=x+y+offset and observe critical density, "
             "signed helicity, or enstrophy. The zero reference gives gamma0=4 beta0 ||a||_H."},
+        [QFT_BASE_CIRCLE_PACKING]={L"Apollonian Packing","circle-packing-v1","logic/qft_packing.h",
+            "Reflect a tangent strip packing across its gap circles, then map the strip into a disk. Loop-dependent disk coordinates change the Euclidean circle radii while preserving tangencies."},
+        [QFT_BASE_GOLAY_PAIR]={L"Golay Pair","golay-pair-v1","logic/qft_golay.h",
+            "Combine the two complex ports at each dyadic phase by an orthogonal mixer. Compare the unit-norm port states from the horizontal and vertical coordinates."},
+        [QFT_BASE_OPEN_BAKER]={L"Open Baker","open-baker-v1","logic/qft_baker.h",
+            "Keep two affine strips, stretch each along x and stack it in y. A variable central hole removes points. Count survival forward and backward in a sheared coordinate chart."},
+        [QFT_BASE_MENGER_SECTION]={L"Menger Section","menger-section-v1","logic/qft_sponge.h",
+            "At each ternary level remove a voxel with two or more middle digits. Sample an oblique plane whose height and slopes change with the complex-time loop."},
         [QFT_BASE_WEDGE_CLOVER]={L"Wedge Clover","wedge-clover-v1","logic/qft_wedge_batch.h",
             "Multiply both shifted squares: W'=(W^2+K0)(W^2+K1)+g. The active observation chart alternates. "
             "Kj=g^2*(1-cj^2)-g*c_(1-j), cj=(1-mj^2)/(1+mj^2)."},
@@ -114,6 +122,22 @@ static inline const QftModelInfo *qft_model_info(unsigned id) {
             QFT_VIEW("ggh_critical_density","GGH critical density"),
             QFT_VIEW("ggh_helicity","GGH signed helicity"),
             QFT_VIEW("ggh_enstrophy","GGH enstrophy") }},
+        [QFT_BASE_CIRCLE_PACKING]={"circle_packing",{
+            QFT_VIEW("packing_disks","Apollonian circles"),
+            QFT_VIEW("packing_generation","Gap generations"),
+            QFT_VIEW("packing_word","Reflection words") }},
+        [QFT_BASE_GOLAY_PAIR]={"golay_pair",{
+            QFT_VIEW("golay_overlap","Golay coherent overlap"),
+            QFT_VIEW("golay_split","Golay analyzer split"),
+            QFT_VIEW("golay_visibility","Golay fringe phase") }},
+        [QFT_BASE_OPEN_BAKER]={"open_baker",{
+            QFT_VIEW("baker_survival","Baker two-sided survival"),
+            QFT_VIEW("baker_balance","Baker future and past"),
+            QFT_VIEW("baker_itinerary","Baker itinerary") }},
+        [QFT_BASE_MENGER_SECTION]={"menger_section",{
+            QFT_VIEW("sponge_section","Menger cross-section"),
+            QFT_VIEW("sponge_cut","Menger cut directions"),
+            QFT_VIEW("sponge_wall","Menger void walls") }},
         [QFT_BASE_WEDGE_CLOVER]={"wedge_clover",{
             QFT_VIEW("clover_root_approach","Clover - Factor roots"),
             QFT_VIEW("clover_escape","Clover - Escape"),

@@ -87,6 +87,22 @@ if errorlevel 1 exit /b 1
 "%qft_cc%" %qft_flags% logic\test_wedge_batch.c -o build\qft_wedge_batch_test.exe
 if errorlevel 1 exit /b 1
 build\qft_wedge_batch_test.exe
+if errorlevel 1 exit /b 1
+"%qft_cc%" %qft_flags% logic\test_packing.c -o build\qft_packing_test.exe
+if errorlevel 1 exit /b 1
+build\qft_packing_test.exe
+if errorlevel 1 exit /b 1
+"%qft_cc%" %qft_flags% logic\test_golay.c -o build\qft_golay_test.exe
+if errorlevel 1 exit /b 1
+build\qft_golay_test.exe
+if errorlevel 1 exit /b 1
+"%qft_cc%" %qft_flags% logic\test_baker.c -o build\qft_baker_test.exe
+if errorlevel 1 exit /b 1
+build\qft_baker_test.exe
+if errorlevel 1 exit /b 1
+"%qft_cc%" %qft_flags% logic\test_sponge.c -o build\qft_sponge_test.exe
+if errorlevel 1 exit /b 1
+build\qft_sponge_test.exe
 exit /b %errorlevel%
 :benchmark
 if "%~2"=="" goto bench_build
