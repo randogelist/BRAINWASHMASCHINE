@@ -16,6 +16,9 @@ if not exist build mkdir build
 if not exist build exit /b 1
 set "qft_flags=-std=c17 -O2 -Wall -Wextra -Wpedantic -Werror"
 set "qft_ui=sliders\inspector.c sliders\inspector_paint.c sliders\inspector_model.c sliders\qft_regime.c sliders\qft_live_controls.c"
+set "qft_frontdoor=logic\frontdoor_bigint.c logic\frontdoor_model.c"
+if /i "%~1"=="frontdoor" goto frontdoor
+if /i "%~1"=="frontdoor-test" goto frontdoor_test
 if /i "%~1"=="render-bench" goto render_benchmark
 if /i "%~1"=="slider-test" goto slider_test
 if /i "%~1"=="sliders" goto sliders
@@ -32,6 +35,8 @@ if /i "%~1"=="test" goto test
 "%qft_cc%" %qft_flags% logic\main.c logic\qft_critical_dual.c logic\qft_batch.c -o build\qft_logic.exe
 exit /b %errorlevel%
 :test
+call :frontdoor_test
+if errorlevel 1 exit /b 1
 "%qft_cc%" %qft_flags% logic\test.c logic\qft_critical_dual.c logic\qft_batch.c -o build\qft_logic_test.exe
 if errorlevel 1 exit /b 1
 build\qft_logic_test.exe
@@ -160,6 +165,16 @@ if errorlevel 1 exit /b 1
 "%qft_cc%" %qft_flags% logic\bench.c logic\qft_critical_dual.c logic\qft_batch.c build\qft_profile.o -o build\qft_bench.exe
 if errorlevel 1 exit /b 1
 build\qft_bench.exe
+exit /b %errorlevel%
+:frontdoor
+"%qft_cc%" %qft_flags% -municode -Ilogic visual\frontdoor_plot.c visual\frontdoor_render.c %qft_frontdoor% -lshell32 -o build\frontdoor_plot.exe
+set "qft_frontdoor_status=%errorlevel%"
+popd
+exit /b %qft_frontdoor_status%
+:frontdoor_test
+"%qft_cc%" %qft_flags% logic\test_frontdoor.c %qft_frontdoor% -o build\frontdoor_test.exe
+if errorlevel 1 exit /b 1
+build\frontdoor_test.exe
 exit /b %errorlevel%
 :render_benchmark
 if not "%~3"=="" (

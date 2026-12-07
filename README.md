@@ -36,6 +36,18 @@ build.cmd test
 
 The two run commands evaluate the same example. Output is one JSON object. The first six fields record the inputs. A defined response exits with 0, an undefined response with 1, and invalid arguments with 2. The test compares the evaluator with an independent normalized homogeneous orbit and checks the derivative by finite differences.
 
+## Render FRONTDOOR 2D
+
+Use the same native GCC toolchain as the main build.
+
+```bat
+build.cmd frontdoor-test
+run_frontdoor.cmd
+run_frontdoor.cmd --b 2 --s 1/2 --level 0 --tail 3 --points 1000000 --size 1400 --seed 441 --outdir output_custom
+```
+
+The default run writes the four-panel atlas to `build/frontdoor-atlas/index.html`. A custom run writes a 24-bit BMP and an HTML arithmetic report to the chosen directory. The CPU evaluator builds the FRONTDOOR denominator ladder, weights and digit alphabets with exact integer arithmetic, then samples the finite cylinders for rasterization. [Arithmetic and supported inputs](visual/FRONTDOOR.md)
+
 ## Inspect the sliders
 
 Open `run_sliders.cmd` to launch the native Windows panel. The launcher builds it on first use. To rebuild after source changes, close the panel and run `build.cmd sliders`. Values live in the panel for the current session. Audio and the QFT renderer stay off.

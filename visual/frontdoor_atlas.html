@@ -1,0 +1,19 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>FRONTDOOR 2D atlas</title>
+<style>
+body{background:#090b10;color:#e8edf5;font-family:Segoe UI,Arial,sans-serif;max-width:1280px;margin:2rem auto;padding:0 1rem}
+h1,h2{color:#fff}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:1.2rem}
+.card{background:#111621;border:1px solid #31394a;padding:1rem;border-radius:.5rem}.card img{width:100%;height:auto;background:#000;border:1px solid #495268}
+a{color:#8ed8ff}.ok{color:#91f0b5}code{color:#bfe7ff}
+</style></head><body>
+<h1>FRONTDOOR 2D arithmetic atlas</h1>
+<p class="ok">BRAINWASHMASCHINE renderer completed all four exact rational-dimension packets using the native C17 renderer.</p>
+<p>Each panel is an affine finite-stage blow-up of <code>H_(b,s) x H_(b,s)</code> at base <code>b=2</code>. The denominators grow cubically at each level, so the binary endpoint can appear as four isolated corner cylinders. Open a panel's arithmetic report for the exact values of <code>q_n</code>, <code>r_n</code>, <code>w_n</code>, <code>M_n</code>, and the scalar coefficient packet.</p>
+<div class="grid">
+<div class="card"><h2>s = 0</h2><img src="s0/frontdoor_2d.bmp" alt="FRONTDOOR density plot at s = 0"><p><a href="s0/index.html">Exact arithmetic report</a></p></div>
+<div class="card"><h2>s = 1/4</h2><img src="s1_4/frontdoor_2d.bmp" alt="FRONTDOOR density plot at s = 1/4"><p><a href="s1_4/index.html">Exact arithmetic report</a></p></div>
+<div class="card"><h2>s = 1/2</h2><img src="s1_2/frontdoor_2d.bmp" alt="FRONTDOOR density plot at s = 1/2"><p><a href="s1_2/index.html">Exact arithmetic report</a></p></div>
+<div class="card"><h2>s = 3/4</h2><img src="s3_4/frontdoor_2d.bmp" alt="FRONTDOOR density plot at s = 3/4"><p><a href="s3_4/index.html">Exact arithmetic report</a></p></div>
+</div>
+<p>Custom example: <code>run_frontdoor.cmd --b 2 --s 1/2 --level 0 --tail 3 --points 1000000 --size 1400 --seed 441 --outdir output_custom</code></p>
+</body></html>
