@@ -1,0 +1,681 @@
+DOCUMENT:=OZI_UPSF_ALGEBRA_ROUND_08_PRODUCT_SYSTEM_E0_DILATION
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_ALGEBRA_DEVELOPMENT
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT_ROUND:=OZI_UPSF_ALGEBRA_ROUND_07_CORRESPONDENCE_CONNES_FUSION
+
+======================================================================
+0. AUTHORITY AND CLAIM BOUNDARY
+======================================================================
+
+The unique primitive umbrella identity remains
+
+\[
+\boxed{
+\mathcal A_{X,H,T}^*\mathcal A_{X,H,T}\longrightarrow I.
+}
+\]
+
+This round develops the time-composition algebra of the common clock. It
+passes from one correspondence implementing one completely positive map to a
+product system implementing an entire completely positive semigroup, and
+then to an E_0-dilation when such a dilation exists.
+
+No claim is made that the actual OZI/UPSF receiver already admits the product
+system, unit, minimal dilation, cocycle conjugacy, or sector factorization
+specified below.
+
+======================================================================
+1. CP SEMIGROUP AND ITS TIME-SLICED CORRESPONDENCES
+======================================================================
+
+Let M be a von Neumann algebra and let
+
+\[
+\mathcal T_t:M\to M,
+\qquad t\ge0,
+\]
+
+be a normal unital completely positive semigroup:
+
+\[
+\mathcal T_0=\operatorname{id},
+\qquad
+\mathcal T_{s+t}=\mathcal T_s\mathcal T_t.
+\]
+
+For every t, let
+
+\[
+(\mathcal E_t,\xi_t)
+\]
+
+be the minimal cyclic M-M GNS correspondence of T_t. Thus
+
+\[
+\boxed{
+\mathcal T_t(a)
+=
+\langle\xi_t,a\xi_t\rangle_M.
+}
+\]
+
+At t=0,
+
+\[
+\mathcal E_0=M
+\]
+
+with cyclic vector 1.
+
+The family of isolated correspondences E_t is not yet a product system. The
+semigroup law must be represented coherently across all time partitions.
+
+======================================================================
+2. COMPOSITION MAPS AND THE CYCLIC SUBSYSTEM
+======================================================================
+
+Round 07 gives, for s,t>=0,
+
+\[
+\mathcal E_{s+t}
+\cong
+\overline{
+M(\xi_s\otimes\xi_t)M
+}^{\,\rm s}
+\subseteq
+\mathcal E_s\bar\otimes_M\mathcal E_t.
+\]
+
+Denote the canonical cyclic isometry by
+
+\[
+\boxed{
+\iota_{s,t}:\mathcal E_{s+t}
+\longrightarrow
+\mathcal E_s\bar\otimes_M\mathcal E_t.
+}
+\]
+
+It satisfies
+
+\[
+\iota_{s,t}(\xi_{s+t})
+=
+\xi_s\otimes\xi_t.
+\]
+
+In general iota need not be onto. Therefore the raw GNS correspondences form a
+subproduct-type system rather than automatically a product system.
+
+The associativity constraint is
+
+\[
+(\iota_{r,s}\otimes I)\iota_{r+s,t}
+=
+(I\otimes\iota_{s,t})\iota_{r,s+t}
+\]
+
+after the canonical associativity identifications of relative tensor
+products.
+
+======================================================================
+3. PARTITION REFINEMENT AND INDUCTIVE PRODUCT SYSTEM
+======================================================================
+
+For a partition
+
+\[
+\mathfrak p=(t_1,\ldots,t_n),
+\qquad
+\sum_jt_j=t,
+\]
+
+define
+
+\[
+\mathcal E_{\mathfrak p}
+=
+\mathcal E_{t_1}\bar\otimes_M\cdots\bar\otimes_M\mathcal E_{t_n}.
+\]
+
+If q refines p, the cyclic composition maps define an isometric embedding
+
+\[
+\mathcal E_{\mathfrak p}\to\mathcal E_{\mathfrak q}.
+\]
+
+Taking the self-dual inductive limit over all finite partitions of t produces
+
+\[
+\boxed{
+\mathcal E_t^{\odot}.
+}
+\]
+
+The partition concatenation maps become bimodule unitaries
+
+\[
+\boxed{
+U_{s,t}:
+\mathcal E_s^{\odot}\bar\otimes_M\mathcal E_t^{\odot}
+\longrightarrow
+\mathcal E_{s+t}^{\odot}.
+}
+\]
+
+They satisfy associativity:
+
+\[
+U_{r+s,t}(U_{r,s}\otimes I)
+=
+U_{r,s+t}(I\otimes U_{s,t}).
+\]
+
+The family
+
+\[
+\boxed{
+\mathcal E^{\odot}
+=(\mathcal E_t^{\odot})_{t\ge0}
+}
+\]
+
+is the product system associated with the CP semigroup after the required
+minimal inductive completion.
+
+======================================================================
+4. THE CANONICAL UNIT
+======================================================================
+
+The cyclic vectors determine a unit
+
+\[
+\boxed{
+\eta_t\in\mathcal E_t^{\odot}
+}
+\]
+
+with
+
+\[
+\eta_0=1
+\]
+
+and
+
+\[
+\boxed{
+U_{s,t}(\eta_s\otimes\eta_t)
+=
+\eta_{s+t}.
+}
+\]
+
+The semigroup is recovered by
+
+\[
+\boxed{
+\mathcal T_t(a)
+=
+\langle\eta_t,a\eta_t\rangle_M.
+}
+\]
+
+The norm of the unit is
+
+\[
+\langle\eta_t,\eta_t\rangle_M=1
+\]
+
+for a unital semigroup.
+
+The unit records the distinguished channel orbit. Other units, when present,
+record coherent alternative channel trajectories inside the same product
+system.
+
+======================================================================
+5. PRODUCT SUBSYSTEMS AND GENERATED SYSTEM
+======================================================================
+
+A family F_t subseteq E_t^odot is a product subsystem when it is closed under
+left/right module actions, self-dual completion, and the multiplication maps
+U_{s,t}.
+
+The subsystem generated by the canonical unit is the smallest product
+subsystem containing every eta_t.
+
+If this subsystem equals the entire product system, the product system is
+unit-generated relative to the selected CP semigroup. If not, there are
+additional time-coherent receiver channels invisible to the canonical cyclic
+unit.
+
+Define the excess product subsystem abstractly by the complement of the
+unit-generated subsystem wherever an adjointable orthogonal complement
+exists.
+
+The endpoint
+
+OZI_UPSF_MASTER_PRODUCT_SYSTEM_CYCLICITY
+
+requires the actual receiver product system to be generated by the project
+unit on the determining algebra.
+
+======================================================================
+6. E_0-DILATION
+======================================================================
+
+An E_0-semigroup is a weak-star continuous semigroup
+
+\[
+\alpha_t:\mathfrak B\to\mathfrak B
+\]
+
+of normal unital *-endomorphisms.
+
+An E_0-dilation of T_t consists of:
+
+- a larger von Neumann algebra B;
+- a normal embedding j:M->B;
+- a normal conditional expectation or compression E:B->j(M);
+- an E_0-semigroup alpha_t on B;
+
+such that
+
+\[
+\boxed{
+j(\mathcal T_t(a))
+=
+E(\alpha_t(j(a))).
+}
+\]
+
+In a Hilbert-space corner realization with projection p,
+
+\[
+\boxed{
+\mathcal T_t(a)
+=
+p\alpha_t(a)p
+}
+\]
+
+under the standard identification of M with the corner pBp.
+
+Minimality means B is generated by the forward orbit of the embedded source
+algebra under alpha_t, with no reducing dilation summand invisible to M.
+
+The product system of the minimal E_0-dilation is isomorphic to the minimal
+product system generated by the CP semigroup.
+
+This is the dynamical analogue of minimal Stinespring uniqueness.
+
+The endpoint is named
+
+OZI_UPSF_MASTER_MINIMAL_E0_DILATION.
+
+======================================================================
+7. MARKOV DILATION VERSUS E_0-DILATION
+======================================================================
+
+Round 05 introduced a Markov dilation with embeddings pi_t and conditional
+expectations E_s satisfying
+
+\[
+E_s(\pi_t(a))
+=
+\pi_s(\mathcal T_{t-s}(a)).
+\]
+
+An E_0-dilation and a Markov dilation are related but not identical notions:
+
+- an E_0-dilation is formulated by endomorphism dynamics on a larger algebra;
+- a Markov dilation is formulated by a filtration and conditional
+  expectations;
+- extra hypotheses are required to pass from one presentation to the other.
+
+A single word “dilation” must therefore specify which structure is intended.
+
+======================================================================
+8. COMMON CLOCK AS PRODUCT-SYSTEM TIME
+======================================================================
+
+The common generalized time from Round 02 provides the same parameter t to
+all primitive sectors. At the product-system level, this means each primitive
+sector n has a product system
+
+\[
+\mathcal E_t^{[n]}.
+\]
+
+Time addition is represented by
+
+\[
+\mathcal E_s^{[n]}\bar\otimes\mathcal E_t^{[n]}
+\cong
+\mathcal E_{s+t}^{[n]}.
+\]
+
+The equality of the time parameter alone does not identify the product
+systems. A genuine universal clock requires compatible representations of the
+same clock algebra and coherent multiplication maps.
+
+For independent primitive sectors, a candidate combined system is the tensor
+product product system
+
+\[
+\boxed{
+\mathcal E_t^{\rm total}
+=
+\bar\bigotimes_n\Gamma_s(\mathcal E_t^{[n]}),
+}
+\]
+
+where defined and with a specified vacuum/reference unit. This construction
+requires convergence and self-duality hypotheses for the infinite tensor
+product.
+
+======================================================================
+9. SECOND QUANTIZATION AND EXPONENTIAL PRODUCT SYSTEM
+======================================================================
+
+Suppose a primitive one-particle semigroup has Hilbert-space implementation
+
+\[
+S_t=e^{-tL}.
+\]
+
+Its symmetric second quantization is
+
+\[
+\Gamma_s(S_t).
+\]
+
+On exponential vectors,
+
+\[
+\Gamma_s(S_t)\operatorname{Exp}(f)
+=
+\operatorname{Exp}(S_tf).
+\]
+
+The associated exponential product system gives the reducible Fock
+occupations generated from the primitive channel.
+
+This reducible construction must be distinguished from the irreducible
+higher-cumulant product systems E_t^[n]. The latter are new primitive data and
+cannot be inferred from second quantization of E_t^[1].
+
+Thus:
+
+\[
+\boxed{
+\text{Fock exponential system}
+=\text{reducible occupation dynamics},
+}
+\]
+
+\[
+\boxed{
+\text{primitive cumulant product system}
+=\text{irreducible n-point dynamics}.
+}
+\]
+
+======================================================================
+10. KINGS COCYCLE CONJUGACY
+======================================================================
+
+Let alpha_t^O and alpha_t^K be E_0-semigroups realizing the OZI and KINGS
+coordinate systems on dilation algebras B_O and B_K.
+
+They are conjugate if a *-isomorphism Theta satisfies
+
+\[
+\Theta\alpha_t^O
+=
+\alpha_t^K\Theta.
+\]
+
+They are cocycle conjugate if there exists a strongly continuous unitary
+cocycle u_t in B_K such that
+
+\[
+u_{s+t}=u_s\alpha_s^K(u_t)
+\]
+
+and
+
+\[
+\boxed{
+\Theta\alpha_t^O
+=
+\operatorname{Ad}(u_t)\alpha_t^K\Theta.
+}
+\]
+
+This is the E_0-semigroup refinement of the KINGS clock cocycle from Round 02.
+
+Exact KINGS clock equivalence corresponds to a trivial cocycle after the
+coordinate isomorphism. Nontrivial cocycle conjugacy means the two systems
+have the same product-system class while differing by an internal dynamical
+gauge.
+
+The endpoint is named
+
+KINGS_MASTER_PRODUCT_SYSTEM_COCYCLE_CONJUGACY.
+
+======================================================================
+11. SHELL PRODUCT SUBSYSTEM
+======================================================================
+
+Let D_j be the shell martingale projections from Round 06. If each shell
+algebra is invariant under T_t, then each shell may generate a product
+subsystem
+
+\[
+\mathcal E_t^{(j)}
+\subseteq
+\mathcal E_t^{\odot}.
+\]
+
+A factorized shell product system would satisfy
+
+\[
+\boxed{
+\mathcal E_t^{(2)}
+\cong
+\mathcal E_t^{\rm inn}
+\bar\otimes
+\bar\bigotimes_{j\ge0}\mathcal E_t^{(j)}.
+}
+\]
+
+This is stronger than orthogonality of shell vectors at one time. It asserts
+independent coherent composition at every time.
+
+The required conditions include:
+
+1. shell expectations commute with the semigroup;
+2. shell subcorrespondences are product subsystems;
+3. the multiplication maps preserve the shell tensor decomposition;
+4. the infinite tensor product is defined relative to specified units.
+
+The endpoint is named
+
+OZI_UPSF_SHELL_PRODUCT_SYSTEM_FACTORIZATION.
+
+======================================================================
+12. MASTER CHANNEL INTERTWINING AT PRODUCT-SYSTEM LEVEL
+======================================================================
+
+Let E_t^src and E_t^out be source and receiver product systems. A product-
+system intertwiner consists of correspondence maps
+
+\[
+W_t:E_t^{\rm out}\to E_t^{\rm src}
+\]
+
+such that
+
+\[
+\boxed{
+W_{s+t}U_{s,t}^{\rm out}
+=
+U_{s,t}^{\rm src}(W_s\otimes W_t)
+}
+\]
+
+and
+
+\[
+W_t\eta_t^{\rm out}
+=
+\eta_t^{\rm src}.
+\]
+
+This is stronger than semigroup intertwining at the level of one-point
+observables because it preserves every coherent time factorization.
+
+The endpoint is named
+
+OZI_UPSF_MASTER_PRODUCT_SYSTEM_INTERTWINING.
+
+If W_t is unitary for every t, source and receiver product systems are
+isomorphic. If it is merely isometric, the receiver system embeds as a product
+subsystem.
+
+======================================================================
+13. PRODUCT-SYSTEM INVARIANTS
+======================================================================
+
+Product systems admit structural invariants such as:
+
+- type: unit-generated, spatial, or nonspatial in the appropriate category;
+- dimensions or indices in special classified families;
+- gauge/cocycle groups;
+- subsystem lattices;
+- unit covariance kernels.
+
+No classification invariant should be assigned to the OZI/UPSF system until
+the actual product system has been constructed and the continuity/category
+hypotheses have been fixed.
+
+In particular, an “index” inferred from the number of named project sectors
+would be unjustified.
+
+======================================================================
+14. ROUND-08 STRUCTURAL PACKAGE
+======================================================================
+
+The object developed in this round is
+
+\[
+\boxed{
+(\mathcal T_t,
+ \mathcal E_t^{\odot},
+ U_{s,t},
+ \eta_t,
+ \alpha_t,
+ j,E).
+}
+\]
+
+Its central exact identities are:
+
+PRODUCT MULTIPLICATION
+
+\[
+U_{s,t}:
+\mathcal E_s^{\odot}\bar\otimes_M\mathcal E_t^{\odot}
+\cong
+\mathcal E_{s+t}^{\odot}.
+\]
+
+UNIT LAW
+
+\[
+U_{s,t}(\eta_s\otimes\eta_t)=\eta_{s+t}.
+\]
+
+CHANNEL RECOVERY
+
+\[
+\mathcal T_t(a)=\langle\eta_t,a\eta_t\rangle.
+\]
+
+DILATION RECOVERY
+
+\[
+\mathcal T_t(a)=E(\alpha_t(j(a))).
+\]
+
+PRODUCT-SYSTEM INTERTWINING
+
+\[
+W_{s+t}U_{s,t}^{\rm out}
+=
+U_{s,t}^{\rm src}(W_s\otimes W_t).
+\]
+
+======================================================================
+15. NEW OPEN ENDPOINTS
+======================================================================
+
+OZI_UPSF_MASTER_PRODUCT_SYSTEM_CYCLICITY
+
+The canonical project unit must generate the determining receiver product
+system with no invisible coherent-time subsystem.
+
+OZI_UPSF_MASTER_MINIMAL_E0_DILATION
+
+The actual common-clock Markov channel must admit a minimal E_0-dilation
+compatible with the selected source and receiver algebras.
+
+OZI_UPSF_MASTER_PRODUCT_SYSTEM_INTERTWINING
+
+The source and receiver time-factorization systems must be intertwined, not
+merely their one-time Gram forms.
+
+KINGS_MASTER_PRODUCT_SYSTEM_COCYCLE_CONJUGACY
+
+The OZI and KINGS dilations must be cocycle conjugate, with trivial cocycle in
+the exact common-clock case.
+
+OZI_UPSF_SHELL_PRODUCT_SYSTEM_FACTORIZATION
+
+Innovation and log shells must form independent product subsystems across all
+times.
+
+OZI_UPSF_CUMULANT_PRODUCT_SYSTEM_REALIZATION
+
+Every primitive cumulant order must carry an actual product system compatible
+with the weighted cumulant Fock construction.
+
+======================================================================
+16. STATUS
+======================================================================
+
+B-TIER CLOSED AS ALGEBRA:
+
+- the partition-inductive construction of the product system associated with
+  a CP semigroup;
+- the canonical unit and channel recovery;
+- the abstract E_0-dilation and cocycle-conjugacy formulations;
+- the distinction between reducible Fock dynamics and primitive cumulant
+  product systems;
+- the abstract shell and master intertwining criteria.
+
+NOT ESTABLISHED FOR THE ACTUAL PROJECT:
+
+- existence and minimality of the relevant E_0-dilation;
+- unit generation of the arithmetic product system;
+- product-system equivalence of OZI and KINGS;
+- shell factorization across time;
+- primitive higher-cumulant product systems;
+- continuity and classification invariants.
+
+No arithmetic endpoint is promoted by this round.
+
+END_DOCUMENT
