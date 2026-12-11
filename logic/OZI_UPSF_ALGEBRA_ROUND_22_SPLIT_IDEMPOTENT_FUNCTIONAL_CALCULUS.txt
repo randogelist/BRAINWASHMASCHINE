@@ -1,0 +1,460 @@
+DOCUMENT:=OZI_UPSF_ALGEBRA_ROUND_22_SPLIT_IDEMPOTENT_FUNCTIONAL_CALCULUS
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_ALGEBRA_DEVELOPMENT
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT_INDEX:=logic/OZI_UPSF_ALGEBRA_ROUNDS_19_21_INDEX.txt
+
+======================================================================
+0. AUTHORITY AND CLAIM BOUNDARY
+======================================================================
+
+The unique primitive umbrella identity remains
+
+\[
+\boxed{
+\mathcal A_{X,H,T}^*\mathcal A_{X,H,T}
+\longrightarrow
+I_{\mathbb C\oplus\mathscr H_1\oplus\mathscr H_2}.
+}
+\]
+
+This round develops the exact spectral projectors and complete finite
+functional calculus of the package-free cyclic group-ring realization.
+It does not prove any asymptotic OZI, UPSF, RH, or Montgomery statement.
+
+The principal correction is that a single root evaluation is only one
+character. A complete split-field representation requires all characters,
+and the canonical primitive idempotents provide the exact decomposition of
+unity.
+
+======================================================================
+1. SPLIT CYCLIC GROUP ALGEBRA
+======================================================================
+
+Let N>=2 and let p be a prime satisfying
+
+\[
+p\nmid N,
+\qquad
+N\mid p-1.
+\]
+
+Choose omega in F_p of exact order N. Then
+
+\[
+X^N-1
+=
+\prod_{x=0}^{N-1}(X-\omega^x)
+\]
+
+with distinct roots. Consequently,
+
+\[
+\boxed{
+\mathbb F_p[C_N]
+\cong
+\mathbb F_p[X]/(X^N-1)
+\cong
+\prod_{x=0}^{N-1}\mathbb F_p.
+}
+\]
+
+The split transform is
+
+\[
+\mathcal F_p(a)
+=
+\bigl(a(\omega^0),a(\omega^1),\ldots,a(\omega^{N-1})\bigr).
+\]
+
+It is an algebra isomorphism, not an approximate FFT.
+
+======================================================================
+2. PRIMITIVE IDEMPOTENTS
+======================================================================
+
+Let N^{-1} denote the inverse of N modulo p. Define
+
+\[
+\boxed{
+e_x
+=
+N^{-1}
+\sum_{j=0}^{N-1}
+\omega^{-xj}u^j,
+\qquad
+0\le x<N.
+}
+\]
+
+Character evaluation gives
+
+\[
+\chi_y(e_x)
+=
+N^{-1}
+\sum_{j=0}^{N-1}
+\omega^{(y-x)j}
+=
+\delta_{xy}.
+\]
+
+Since the complete split transform is faithful,
+
+\[
+\boxed{
+e_xe_y=\delta_{xy}e_x,}
+\]
+
+\[
+\boxed{\sum_{x=0}^{N-1}e_x=1,}
+\]
+
+and
+
+\[
+\boxed{e_x^2=e_x.}
+\]
+
+Thus the split field supplies an exact finite decomposition of unity by
+primitive central idempotents.
+
+This is the finite arithmetic counterpart of the source PVM decomposition in
+the frozen master algebra.
+
+======================================================================
+3. EXACT RECONSTRUCTION FORMULA
+======================================================================
+
+For
+
+\[
+a=\sum_{j=0}^{N-1}a_ju^j
+\in\mathbb F_p[C_N],
+\]
+
+write
+
+\[
+\widehat a_x=a(\omega^x).
+\]
+
+Then
+
+\[
+\boxed{
+a=\sum_{x=0}^{N-1}\widehat a_xe_x.}
+\]
+
+Coefficientwise,
+
+\[
+\boxed{
+a_j
+=
+N^{-1}
+\sum_{x=0}^{N-1}
+\widehat a_x\omega^{-xj}.}
+\]
+
+The forward and inverse transforms use only modular addition,
+multiplication, exponentiation by squaring, finite loops, and exact
+comparisons.
+
+No trigonometric table, floating point, FFT package, or numerical tolerance is
+present.
+
+======================================================================
+4. COMPLETE FINITE FUNCTIONAL CALCULUS
+======================================================================
+
+The product decomposition makes every element diagonal:
+
+\[
+a\longleftrightarrow
+(\widehat a_0,\ldots,\widehat a_{N-1}).
+\]
+
+For any componentwise rule f defined on the values of a, define
+
+\[
+\boxed{
+f(a)
+=
+\sum_{x=0}^{N-1}f(\widehat a_x)e_x.}
+\]
+
+For polynomial f this agrees with the ordinary group-ring polynomial
+calculus. For a rational function P/Q, it is defined exactly when
+
+\[
+Q(\widehat a_x)\ne0
+\qquad\forall x.
+\]
+
+The inverse criterion is therefore
+
+\[
+\boxed{
+a\text{ invertible}
+\iff
+\widehat a_x\ne0\quad\forall x,}
+\]
+
+with
+
+\[
+a^{-1}
+=
+\sum_x\widehat a_x^{-1}e_x.
+\]
+
+Likewise, an idempotent is exactly a {0,1}-valued character table.
+
+======================================================================
+5. MATRIX-VALUED SPLIT CALCULUS
+======================================================================
+
+For
+
+\[
+A\in M_q(\mathbb F_p[C_N]),
+\]
+
+let
+
+\[
+A_x=A(\omega^x)\in M_q(\mathbb F_p).
+\]
+
+Then the regular representation decomposes as
+
+\[
+\boxed{
+\lambda_p(A)
+\sim
+\bigoplus_{x=0}^{N-1}A_x.}
+\]
+
+Consequently,
+
+\[
+\operatorname{rank}\lambda_p(A)
+=
+\sum_x\operatorname{rank}A_x,
+\]
+
+\[
+\det\lambda_p(A)
+=
+\prod_x\det A_x,
+\]
+
+and
+
+\[
+A\text{ invertible in }M_q(\mathbb F_p[C_N])
+\iff
+A_x\text{ invertible for every }x.
+\]
+
+The matrix spectral projectors are
+
+\[
+E_x=e_xI_q.
+\]
+
+They satisfy
+
+\[
+E_xE_y=\delta_{xy}E_x,
+\qquad
+\sum_xE_x=I_q.
+\]
+
+Thus every finite Gram, receiver, shell, or common-clock matrix admits a
+complete exact block decomposition once its coefficients lie in the cyclic
+group ring.
+
+======================================================================
+6. EXACT GRAM PROJECTORS
+======================================================================
+
+For clock vectors v_i in the regular module, let
+
+\[
+G_{ij}=\langle v_i,v_j\rangle\in\mathbb Z[1/2][C_N].
+\]
+
+After reduction at a split prime,
+
+\[
+G_x=G(\omega^x).
+\]
+
+The complete finite Gram operator decomposes as
+
+\[
+\boxed{
+G
+=
+\sum_{x=0}^{N-1}E_xGE_x,}
+\]
+
+and each compression is represented by the small field matrix G_x.
+
+If
+
+\[
+G=B^*B,
+\]
+
+then
+
+\[
+G_x=B_x^*B_x
+\]
+
+for every x. Exact rank and positivity certificates may therefore be checked
+character by character while retaining the characteristic-zero factorization
+as the authoritative source of positivity.
+
+======================================================================
+7. RELATION TO THE MASTER DECOMPOSITION OF UNITY
+======================================================================
+
+The primitive idempotents e_x are a finite arithmetic PVM. They are not new
+project sectors beyond the frozen master PVM; they are the exact split-field
+realization of one finite cyclic compression.
+
+The correspondence is:
+
+\[
+\text{abstract spectral atom}
+\longleftrightarrow
+e_x,
+\]
+
+\[
+\text{sector compression}
+\longleftrightarrow
+E_xAE_x,
+\]
+
+\[
+\text{PVM intersection law}
+\longleftrightarrow
+E_xE_y=\delta_{xy}E_x.
+\]
+
+This realization is exact only for the chosen finite cyclic compression and
+split field. It does not identify the infinite arithmetic master spectrum.
+
+======================================================================
+8. RAW-C NORMAL FORM
+======================================================================
+
+A projector coefficient is represented by the tuple
+
+```text
+N
+prime
+root
+character
+coefficient_exponent
+```
+
+and evaluated as
+
+\[
+N^{-1}\omega^{-xj}\pmod p.
+\]
+
+The complete projector need not be stored. Its coefficients are generated on
+demand.
+
+The exact transform routines are:
+
+```text
+SPLIT_EVALUATE
+SPLIT_RECONSTRUCT
+PROJECTOR_COEFFICIENT
+```
+
+Their authoritative state is a fixed-width residue array. Their output is
+compiler-independent under the frozen unsigned-integer semantics.
+
+======================================================================
+9. PUBLISHED REGRESSION
+======================================================================
+
+The strict-C17 candidate adds:
+
+```text
+exact_projectors.h
+test_projectors.c
+```
+
+For
+
+\[
+N=1080,
+\qquad
+p=2161,
+\qquad
+\omega=529,
+\]
+
+the test verifies:
+
+1. selected primitive projectors evaluate to exact Kronecker deltas at all
+   1080 characters;
+2. the projectors sum to unity;
+3. a full 1080-component Gram coefficient vector survives the exact forward
+   and inverse split transforms.
+
+The observed result is
+
+```text
+PASS exact split projectors: delta, completeness, Fourier roundtrip
+```
+
+======================================================================
+10. NEW ENDPOINTS
+======================================================================
+
+OZI_UPSF_SPLIT_PRIMITIVE_IDEMPOTENTS
+
+The complete finite character family supplies exact orthogonal central
+idempotents.
+
+OZI_UPSF_SPLIT_FUNCTIONAL_CALCULUS
+
+Finite cyclic operator functions are computed componentwise and reconstructed
+exactly.
+
+OZI_UPSF_SPLIT_PVM_REALIZATION
+
+A finite compression of the master sector PVM is represented by raw-C
+idempotent coefficient generators.
+
+OZI_UPSF_SPLIT_PROJECTOR_CPU_HIP_EQUIVALENCE
+
+CPU and HIP implementations produce identical projector and transform residue
+arrays.
+
+======================================================================
+11. EXPLICIT NON-CLAIMS
+======================================================================
+
+This round does not claim:
+
+- that one finite field reconstructs unbounded characteristic-zero
+  coefficients;
+- that modular positivity alone implies real positivity;
+- that the actual OZI/UPSF receiver has been reduced to the cyclic ring;
+- that the asymptotic second-order Gram limit is closed;
+- Windows/HIP admission or frame certification.
+
+END_DOCUMENT
