@@ -1,0 +1,219 @@
+DOCUMENT:=OZI_UPSF_ARITHMETIC_ROUNDS_30_32_INDEX
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_ARITHMETIC_CONTINUATION_INDEX
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PRIMARY_MASTER_FILE:=logic/OZI_UPSF_MASTER_ISOMETRY_B_TIER.txt
+EARLIER_ACTUAL_PRIME_INDEX:=logic/OZI_UPSF_ALGEBRA_ROUNDS_22_25_INDEX.txt
+PARENT_VARIANCE_ROUND:=logic/OZI_UPSF_ARITHMETIC_ROUND_29_UNIFORM_WINDOW_VARIANCE_REDUCTION.txt
+
+======================================================================
+0. AUTHORITY
+======================================================================
+
+The unique primitive umbrella identity remains
+
+  A_(X,H,T)^* A_(X,H,T) -> I_(C direct_sum H_1 direct_sum H_2).
+
+Rounds 30-32 implement the bounded finite actual-prime OZI harmonic block in
+strict package-free C17. They do not prove an asymptotic arithmetic endpoint.
+
+======================================================================
+1. ROUND 30 — NATIVE EULER PHASE COMPILER
+======================================================================
+
+FILE:
+
+  logic/OZI_UPSF_ARITHMETIC_ROUND_30_NATIVE_EULER_PHASE_COMPILER.txt
+
+PUBLISHED COMMIT:
+
+  df4ee3e779866a88d8e27a7db42f8caedea0320d
+
+CORE DEVELOPMENT:
+
+- exact finite Euler phase formula;
+- mandatory two-pass denominator/numerator compilation;
+- overflow-free modular multiplication without nonstandard integer types;
+- checked bounded powers and products;
+- exact reduced fractions;
+- checked lcm and common phase residues;
+- canonical serialization and explicit safe-stop semantics.
+
+CENTRAL IDENTITIES:
+
+  V_k(p)=product_(ell<=p)(ell^(2k+1)-1),
+
+  C_k(p)=((p^k product_(ell<=p)ell^(2k+1)) mod V_k(p))/V_k(p),
+
+  D=lcm(v_1,...,v_n),
+
+  e_i=a_i(D/v_i) mod D.
+
+PUBLISHED PHASES:
+
+  C_1(2)=2/7,
+  C_1(3)=51/91,
+  C_1(5)=2770/2821,
+
+  D=2821,
+  residues=(806,1581,2770).
+
+NEW ENDPOINTS:
+
+- OZI_UPSF_NATIVE_EULER_PHASE_COMPILER;
+- OZI_UPSF_ACTUAL_PHASE_COMMON_DENOMINATOR;
+- OZI_UPSF_EULER_PHASE_SAFE_STOP;
+- OZI_UPSF_EULER_PHASE_CPU_HIP_EQUIVALENCE.
+
+======================================================================
+2. ROUND 31 — SPARSE RATIONAL PRIME GRAM
+======================================================================
+
+FILE:
+
+  logic/OZI_UPSF_ARITHMETIC_ROUND_31_SPARSE_RATIONAL_PRIME_GRAM.txt
+
+PUBLISHED COMMIT:
+
+  a79f93c8ab66e5707b09d1b8b25ac859908c7a56
+
+CORE DEVELOPMENT:
+
+- exact finite algebra Q[C_D];
+- harmonic analysis matrix B_(i,j)=[m_j e_i];
+- normalized Gram G=(1/n)B*B;
+- difference-kernel formula G_(r,s)=a_(m_s-m_r);
+- canonical sparse rational coefficient representation;
+- exact involution by residue negation;
+- formal/physical/regular representation distinction;
+- modular determinant and rank certificates;
+- direct-limit compatibility under denominator refinement.
+
+CENTRAL IDENTITIES:
+
+  a_h=(1/n)sum_i[h e_i],
+
+  G_(r,s)=a_(m_s-m_r),
+
+  a_h^*=a_(-h).
+
+PUBLISHED MODULAR CERTIFICATE:
+
+  field_prime=16927,
+  root=64 of exact order 2821,
+  harmonics=(0,1,2),
+
+  det(B)=15979 mod 16927,
+  det(G)=15312 mod 16927.
+
+NEW ENDPOINTS:
+
+- OZI_UPSF_SPARSE_RATIONAL_PRIME_GRAM;
+- OZI_UPSF_ACTUAL_PRIME_GRAM_DIFFERENCE_KERNEL;
+- OZI_UPSF_ACTUAL_PRIME_GRAM_INVOLUTION;
+- OZI_UPSF_ACTUAL_PRIME_MODULAR_RANK_CERTIFICATE;
+- OZI_UPSF_ACTUAL_PRIME_LOWER_FRAME_CERTIFICATE.
+
+======================================================================
+3. ROUND 32 — PROOF-CARRYING ACTUAL-PRIME CERTIFICATE
+======================================================================
+
+FILE:
+
+  logic/OZI_UPSF_ARITHMETIC_ROUND_32_PROOF_CARRYING_ACTUAL_PRIME_CERTIFICATE.txt
+
+PUBLISHED COMMIT:
+
+  16131443a09e76024423da9f41c10a5f239dfa21
+
+CORE DEVELOPMENT:
+
+- exact manifest for prime sample, harmonics and capacities;
+- independent phase and sparse-Gram reconstruction;
+- exact root-order and matrix reconstruction checks;
+- modular rank/nonvanishing verification;
+- characteristic-zero B*B positivity authority;
+- optional ordered lower-frame certificate types;
+- canonical field-by-field serialization;
+- explicit safe-stop code taxonomy;
+- exact boundary between finite correctness and asymptotic claims.
+
+CENTRAL LOGICAL PATTERN:
+
+  exact B*B factorization
+    + sound nonvanishing witness
+    -> finite strict positivity.
+
+PUBLISHED STRICT-C17 RESULT:
+
+  PASS actual prime Gram: Euler phases, sparse Q[C_D], modular B and G, safe stop
+
+NEW ENDPOINTS:
+
+- OZI_UPSF_PROOF_CARRYING_ACTUAL_PRIME_GRAM;
+- OZI_UPSF_ACTUAL_PRIME_CERTIFICATE_SAFE_STOP;
+- OZI_UPSF_ACTUAL_PRIME_CANONICAL_BYTES;
+- OZI_UPSF_ACTUAL_PRIME_CPU_HIP_EQUIVALENCE;
+- OZI_UPSF_ACTUAL_PRIME_TO_MASTER_COLUMN_LOWERING.
+
+======================================================================
+4. RAW-C CANDIDATE
+======================================================================
+
+DIRECTORY:
+
+  candidates/ozi-upsf-actual-prime-gram/
+
+FILES:
+
+  actual_prime_gram.h
+  test_actual_prime_gram.c
+  build.cmd
+  README.md
+  B_TIER.md
+  candidate.json
+  COMPILE_REPORT.md
+
+The implementation uses only fixed-width unsigned integer arithmetic, checked
+products, overflow-free modular multiplication, prime enumeration, gcd/lcm,
+sparse aggregation, modular exponentiation and elimination.
+
+It uses no floating point, math.h, complex.h, FFT package, arbitrary-precision
+package, quadrature or numerical differentiation.
+
+======================================================================
+5. RELATION TO THE CURRENT OPEN SPINE
+======================================================================
+
+Rounds 30-32 close the finite native realization of one grade-1 OZI harmonic
+sample. They do not close:
+
+- the OZI prime-limit cancellation;
+- the actual Ramanujan shell approximation;
+- the innovation energy asymptotic;
+- innovation-shell decorrelation;
+- critical receiver near-isometry;
+- canonical source/receiver identification;
+- the second-order Gram limit.
+
+The next nonduplicate arithmetic task is to place the accepted actual-prime
+harmonic columns, the exact finite shell reference columns, and the prescribed
+innovation column into one common exact finite analysis matrix with explicit
+normalizations and coefficient domains.
+
+======================================================================
+6. REFERENCE RULE
+======================================================================
+
+For Rounds 30-32 cite:
+
+  logic/OZI_UPSF_ARITHMETIC_ROUNDS_30_32_INDEX.txt
+
+For the implementation cite:
+
+  candidates/ozi-upsf-actual-prime-gram/
+
+No round promotes an open asymptotic endpoint to a theorem.
+
+END_DOCUMENT
