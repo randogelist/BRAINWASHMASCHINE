@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 #include <stddef.h>
+#include <limits.h>
 
 typedef struct {
     uint32_t modulus_n;
@@ -16,8 +17,8 @@ typedef struct {
 } OziExactMonomial;
 
 static inline int ozi_exact_clock_valid(OziExactClock clock) {
-    return clock.modulus_n >= 2u && !(clock.modulus_n & 1u) &&
-           clock.unitary_steps < clock.modulus_n;
+    return clock.modulus_n >= 2u && clock.modulus_n <= (uint32_t)INT32_MAX &&
+           !(clock.modulus_n & 1u) && clock.unitary_steps < clock.modulus_n;
 }
 
 static inline int32_t ozi_exact_frequency(uint32_t n, uint32_t k) {
