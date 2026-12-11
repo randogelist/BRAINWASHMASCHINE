@@ -1,0 +1,232 @@
+DOCUMENT:=OZI_UPSF_ALGEBRA_ROUND_27_SCHUR_LDU_BLOCK_POSITIVITY
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_ALGEBRA_DEVELOPMENT
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT_ROUND:=OZI_UPSF_ALGEBRA_ROUND_26_SPLIT_IDEMPOTENT_FUNCTIONAL_CALCULUS
+RENAMED_FROM:=OZI_UPSF_ALGEBRA_ROUND_23_SCHUR_LDU_BLOCK_POSITIVITY
+
+======================================================================
+0. AUTHORITY
+======================================================================
+
+The unique primitive umbrella identity remains
+
+\[
+\mathcal A_{X,H,T}^*\mathcal A_{X,H,T}\to I.
+\]
+
+This round gives exact recursive block certificates for finite master Gram
+compressions. It is numbered 27 after reconciliation with the actual-prime
+Rounds 22-25.
+
+======================================================================
+1. BLOCK LDU AND SCHUR COMPLEMENT
+======================================================================
+
+For a Hermitian block matrix
+
+\[
+G=\begin{pmatrix}A&B\\B^*&D\end{pmatrix}
+\]
+
+with A invertible, define
+
+\[
+S=D-B^*A^{-1}B.
+\]
+
+Then
+
+\[
+G=
+\begin{pmatrix}I&0\\B^*A^{-1}&I\end{pmatrix}
+\begin{pmatrix}A&0\\0&S\end{pmatrix}
+\begin{pmatrix}I&A^{-1}B\\0&I\end{pmatrix}.
+\]
+
+Hence
+
+\[
+\det G=\det A\det S
+\]
+
+and, over a field,
+
+\[
+\operatorname{rank}G=\operatorname{rank}A+\operatorname{rank}S.
+\]
+
+A vector y in ker S lifts to
+
+\[
+(-A^{-1}By,y)\in\ker G.
+\]
+
+======================================================================
+2. POSITIVITY AND FRACTION-FREE FORM
+======================================================================
+
+In an ordered real *-representation,
+
+\[
+G>0\iff A>0\text{ and }S>0.
+\]
+
+For characteristic-zero fixed-limb arithmetic avoid rational inversion by
+using
+
+\[
+\widetilde S=(\det A)D-B^*\operatorname{adj}(A)B.
+\]
+
+If D has dimension m,
+
+\[
+\det G=(\det A)^{1-m}\det\widetilde S.
+\]
+
+After clearing dyadic denominators, the fraction-free Schur numerator remains
+in the integral cyclic group ring and can be verified by Bareiss-style exact
+arithmetic.
+
+======================================================================
+3. SPLIT-CHARACTER RECURSION
+======================================================================
+
+At every split character x,
+
+\[
+G_x=\begin{pmatrix}A_x&B_x\\B_x^*&D_x\end{pmatrix},
+\qquad
+S_x=D_x-B_x^*A_x^{-1}B_x.
+\]
+
+Then
+
+\[
+\det G_x=\det A_x\det S_x.
+\]
+
+The complete regular determinant is the product over all characters. Large
+regular certificates can therefore be decomposed into small exact field
+certificates.
+
+======================================================================
+4. INCREMENTAL CHANNEL ADMISSION
+======================================================================
+
+Appending one analysis column gives
+
+\[
+G_{q+1}=\begin{pmatrix}G_q&c\\c^*&d\end{pmatrix}.
+\]
+
+If G_q is invertible, the scalar Schur residual is
+
+\[
+s=d-c^*G_q^{-1}c.
+\]
+
+Then
+
+\[
+\det G_{q+1}=\det G_q\,s.
+\]
+
+A nonzero modular value of s is a sound finite nondependence witness at that
+character. In an ordered factorized representation, s>0 proves that the new
+column adds a genuinely new direction.
+
+This gives a package-free incremental admission rule for OZI modes, shell
+channels, receiver columns, or finite critical modes.
+
+======================================================================
+5. SHELL AND MASTER-GRADE INTERPRETATION
+======================================================================
+
+For shell depth j, the next-shell Schur residual
+
+\[
+\mathfrak s_{j+1}
+=d_{j+1}-c_{j+1}^*G_j^{-1}c_{j+1}
+\]
+
+is the exact component not explained by earlier shell depth.
+
+For a finite master compression
+
+\[
+G_{\rm master}
+=\begin{pmatrix}G_{01}&C\\C^*&G_2\end{pmatrix},
+\]
+
+define
+
+\[
+S_2=G_2-C^*G_{01}^{-1}C.
+\]
+
+The ideal frozen grading has C=0, so S_2=G_2. A nonzero C in a concrete
+realization is measured as lower-grade leakage and removed by exact Schur
+orthogonalization.
+
+======================================================================
+6. RAW-C CERTIFICATE
+======================================================================
+
+The package-free modular implementation uses:
+
+```text
+pivot search
+row swaps
+modular inverse by exponentiation
+multiply-add modulo p
+exact zero tests
+```
+
+Published files:
+
+```text
+exact_schur.h
+test_schur.c
+```
+
+The regression verifies exact modular inversion, Schur construction,
+
+\[
+\det G=\det A\det S,
+\]
+
+and a dependent family with zero Schur complement.
+
+Observed result:
+
+```text
+PASS exact Schur: determinant factorization, inverse pivot, dependence
+```
+
+======================================================================
+7. STRUCTURAL ENDPOINTS
+======================================================================
+
+OZI_UPSF_EXACT_SCHUR_COMPLEMENT_CERTIFICATE
+
+OZI_UPSF_INCREMENTAL_GRAM_ADMISSION
+
+OZI_UPSF_SHELL_SCHUR_INNOVATION
+
+OZI_UPSF_MASTER_GRADE_LEAKAGE_SCHUR_ZERO
+
+OZI_UPSF_CPU_HIP_SCHUR_CERTIFICATE_EQUIVALENCE
+
+======================================================================
+8. NON-CLAIMS
+======================================================================
+
+Modular nonvanishing is not an ordered positivity proof without the retained
+characteristic-zero factorization. This round does not assert that every pivot
+block is invertible, that one finite Schur record proves an asymptotic result,
+or that the actual second-order master block is closed.
+
+END_DOCUMENT
