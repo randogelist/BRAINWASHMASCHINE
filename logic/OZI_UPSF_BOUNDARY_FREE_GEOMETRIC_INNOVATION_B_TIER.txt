@@ -1,0 +1,350 @@
+DOCUMENT:=OZI_UPSF_BOUNDARY_FREE_GEOMETRIC_INNOVATION_B_TIER
+DATE:=2026-12-11
+STATUS:=B_TIER_UNCONDITIONAL_EXACT_RECURRENCE_AND_LOCAL_DILATION_EQUIVALENCE
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_POISSON_STIELTJES_EQUIVALENCE_B_TIER.txt
+RELATED:=logic/OZI_UPSF_POISSON_INNOVATION_ARITHMETIC_B_TIER.txt
+RELATED:=logic/OZI_UPSF_ARITHMETIC_ROUND_29_UNIFORM_WINDOW_VARIANCE_REDUCTION.txt
+TRACK:=ACTUAL_WINDOW_GEOMETRIC_INNOVATION
+SCOPE:=TRUE_PRIME_WINDOWS; NO_PADDING; NO_CANONICAL_RECEIVER_ADMISSION
+
+1. PURPOSE
+The preceding Poisson-Stieltjes theorem gives a positive finite-block
+spectral test for all fixed dilations of the zero-padded prime variance.
+The elementary boundary estimate restricts transfer to true windows
+to H<=X^(1/2-eps). This supplement replaces the padded response by
+an exactly computable finite geometric average of the TRUE windows.
+It proves a dilation equivalence throughout H<=X^(1-eps), with a
+precise neighboring-anchor convention. In particular for fixed
+H=floor(X^theta), 0<theta<1, with X ranging over all integers, the
+neighboring-block conditions follow from the same globally quantified
+assertion. Neither side of the mesoscopic conjecture is proved true.
+This is a new local arithmetic readout, not a claim that the earlier
+padded response has the same limit beyond its proved boundary range.
+
+2. ACTUAL WINDOW AND FINITE POSITIVE GEOMETRIC RESPONSE
+Write f(n)=Lambda(n)-1, Y_h(n)=sum_(j=1)^h f(n+j), Y_0(n)=0.
+For any integer anchor interval I={A+1,...,A+N}, define
+ V_I(h)=N^(-1)sum_(n in I) Y_h(n)^2.
+For integers H,K>=1 and r=H/(H+1) define
+ B_I(H,K)=sum_(h=1)^K r^h V_I(h)
+         =N^(-1)sum_(n in I) sum_(h=1)^K r^h Y_h(n)^2.
+This is a positive quadratic form of the actual finite input
+ f(A+2),...,f(A+N+K).
+There is no periodic continuation, zero padding, or assumption
+of stationarity. Every endpoint is part of the mathematical object.
+The cutoff K=0 gives B=0 by convention.
+
+Let X->infinity through integers, H=H(X)->infinity,
+H<=X^(1-eps) for some fixed eps in (0,1), and L=log(X/H).
+For t>0 put K=floor(tH). The candidate normalized response is
+ R_I(t)=B_I(H,K)/(H^2 L).
+If V_I(floor(sH))/(HL)->s in a sufficiently uniform dilation
+sense, R_I(t)->F(t), where
+ F(t)=int_0^t s exp(-s) ds=1-(1+t)exp(-t).
+The exact equivalence, including pointwise-to-uniform
+dilation upgrade and the reverse direction, is proved in Section 5.
+The limit F is deterministic and is not fitted to prime observations.
+
+3. EXACT BACKWARD RECURRENCE
+For arbitrary finite sequence f and fixed K>=1, set
+ A_n=sum_(h=1)^K r^h Y_h(n),
+ B_n=sum_(h=1)^K r^h Y_h(n)^2,
+ w=sum_(h=1)^K r^h,
+ y_n=Y_K(n).
+The identity Y_h(n)=f(n+1)+Y_(h-1)(n+1) gives
+ d=f(n+1),
+ y_n=d+y_(n+1)-f(n+K+1),
+ A_n=d w+r[A_(n+1)-r^K y_(n+1)],
+ B_n=d^2 w+2 r d[A_(n+1)-r^K y_(n+1)]
+              +r[B_(n+1)-r^K y_(n+1)^2].
+Proof: expand the square, substitute j=h-1 in the resulting
+finite sums, and subtract exactly the excluded j=K term.
+Initialize y,A,B at the last anchor by one forward length-K
+sum; traverse backward through the remaining N-1 anchors
+and accumulate B_n. The final average is B_I(H,K).
+The cost is O(N+K) scalar operations and a bounded number
+of scalar accumulators, in addition to the input access.
+The direct positive sum-of-squares definition is authoritative;
+the backward recurrence has subtractions and is not by itself
+a floating-point positivity certificate.
+
+For r=a/b in lowest terms, 0<a<b, introduce integer weights
+ w_h=a^h b^(K-h), W=sum_(h=1)^K w_h, w_K=a^K.
+Define scaled accumulators Atilde_n=b^K A_n,
+ Btilde_n=b^K B_n. Then
+ U=(Atilde_(n+1)-w_K y_(n+1))/b,
+ V=(Btilde_(n+1)-w_K y_(n+1)^2)/b,
+ Atilde_n=d W+a U,
+ Btilde_n=d^2 W+2a d U+a V.
+For integer f, the divisions are exact: every remaining
+weight w_h for h<K has a factor b. For actual log-prime
+expressions this holds coefficientwise in the formal polynomial
+ring on named real log-prime variables. The recurrence
+preserves the input's exact evaluation semantics.
+W may be obtained by a geometric sum or by exact iteration.
+The final denominator is N b^K. No fixed-width assertion
+is made without bounds: b^K has order K log b bits, and
+the true log-expression representation may grow substantially.
+The O(N+K) assertion is an arithmetic-operation count, NOT
+bit complexity, prime generation time, or a native speed claim.
+
+4. REFERENCE GEOMETRIC RESPONSE
+The positive periodic reference energies E_Q(h) satisfy
+ E_Q(h)=h log^+(Q/h)+O(min(Q,h))
+by the existing mesoscopic innovation variance supplement.
+Set
+ R_ref(Q,t)=(H^2 L)^(-1)sum_(1<=h<=floor(tH)) r^h E_Q(h).
+This is an exact rational numerator before the final
+logarithmic normalization, using the finite divisor-remainder
+formula for E_Q(h); no primitive-root trigonometric
+evaluation is required.
+
+For H=floor(X^theta), Q=floor(X^beta),
+0<theta<1, 0<=beta<=1, fixed exponents, the companion
+reference result gives
+ E_Q(floor(sH))/(HL)->c s for fixed s>0,
+ c=(beta-theta)_+/(1-theta).
+For bounded s the elementary bound
+ E_Q(h)<=C h log(2Q) gives a uniform integrable majorant
+after normalization, including h=0. The step functions
+r^floor(sH) converge uniformly on compact sets to exp(-s).
+The sum is a Riemann integral of the corresponding step
+functions, up to a single-cell endpoint error tending to
+zero. Dominated convergence therefore yields
+ R_ref(Q,t)->c [1-(1+t)exp(-t)].
+At Q=X, c=1. This is a reference comparison cutoff, not a
+claim that actual prime frequency projection has been proved
+at Q=X. More generally the same Q=X result holds for the
+H range of Section 2, using log(X/H)>=eps log X.
+
+5. BOUNDARY-FREE LOCAL DILATION EQUIVALENCE
+Define the adjacent dyadic anchor blocks
+ I_k(X)={2^k X+1,...,2^(k+1) X}, k=0,1,2,...,
+ N_k=2^k X. Keep the SAME H(X) and L for all fixed k
+in the following theorem. Write
+ F_(k,X)(h)=V_(I_k)(h)/(HL), h>=0,
+ R_(k,X)(t)=(1/H)sum_(1<=h<=floor(tH)) r^h F_(k,X)(h).
+The following statements are equivalent for the specified
+scale sequence (none is claimed to hold for primes throughout
+the mesoscopic power-size range):
+ (D) for every fixed k>=0 and s>0,
+       F_(k,X)(floor(sH))->s;
+ (U) for every fixed k>=0 and T>0,
+       sup_(0<=s<=T)|F_(k,X)(floor(sH))-s|->0;
+ (G) for every fixed k>=0 and rational t>0,
+       R_(k,X)(t)->1-(1+t)exp(-t).
+The neighboring-block quantification is explicit. No claim
+of a same-block-only Tauberian converse is made when the
+X,H sequence is arbitrary.
+
+5.1. (U)->(G)
+Use a Riemann sum on [0,t]: r^h tends uniformly to
+exp(-h/H) for h/H in a fixed bounded interval as H->infinity.
+Uniform dilation convergence gives the result directly.
+
+5.2. (G)->(U): positive measure convergence and localization
+Define the positive locally finite measures on [0,infinity)
+ dM_(k,X)=(1/H)sum_(h>=1) r^h F_(k,X)(h) delta_(h/H).
+Only finite compact restrictions are needed; true window
+values are defined for all h by the actual sequence.
+Their cumulative masses at rational t>0 are exactly
+R_(k,X)(t). By monotonicity and continuity of F(t),
+convergence extends to every t>=0 (at t=0 there is
+no atom, and rational upper bounds control arbitrarily
+small t). Step approximation yields local weak convergence
+to s exp(-s) ds, and the cumulative convergence is
+uniform on each bounded interval: use a finite partition
+on which the continuous limit varies by at most epsilon,
+then monotonicity between the partition points.
+
+On each compact, r^(-h) converges uniformly to exp(h/H)
+and is uniformly bounded there. Consequently the unweighted
+measures
+ dM0_(k,X)=(1/H)sum_(h>=1) F_(k,X)(h) delta_(h/H)
+converge locally to s ds, with uniformly convergent
+cumulative masses on bounded intervals by the same
+positive-measure argument. No estimate at large dilations
+or spectral tail envelope is used.
+
+For integers h,j>=0 with h+j<=T' H for fixed T', let
+ A_k(h)=sqrt(F_(k,X)(h)). Since H=o(X), for large X
+all anchors n+h with n in I_k belong to I_k union I_(k+1).
+The window identity Y_(h+j)(n)-Y_h(n)=Y_j(n+h) gives
+ ||Y_(h+j)-Y_h||_(I_k)/sqrt(HL)
+    <=sqrt(F_(k,X)(j)+2 F_(k+1,X)(j)).
+The factor 2 is N_(k+1)/N_k. Apply the reverse triangle
+inequality to the direct sum of these vectors over
+j=1,...,J where J=floor(delta H), delta>0 fixed:
+ | A_k(h)-sqrt(J^(-1)sum_(j=1)^J F_(k,X)(h+j)) |
+ <=sqrt(J^(-1)sum_(j=1)^J
+                  [F_(k,X)(j)+2F_(k+1,X)(j)]).
+This is an exact finite local comparison, not a
+stationarity assumption.
+
+By the uniform cumulative convergence of M0, the
+first average inside the square root equals
+ h/H+delta/2+o(1) uniformly over 0<=h<=T H.
+The second average equals 3delta/2+o(1).
+Hence
+ limsup_X sup_(0<=h<=T H)
+    |sqrt(F_(k,X)(h))-sqrt(h/H)|
+ <= sqrt(3delta/2)+sqrt(delta/2).
+Let delta decrease to zero; square the bounded
+square-root norms to obtain (U) (the floors change
+s by at most 1/H). This removes the zero-padding
+boundary error without a prime correlation estimate.
+
+5.3. (D)->(G): pointwise inputs suffice; no hidden domination
+For completeness we justify integrating a merely pointwise
+dilation hypothesis. For each k, form the vector-valued
+piecewise linear interpolation of Y_h on the integer
+length mesh h/H, with norm divided by sqrt(HL) in
+the I_k metric. Denote the norm of the continuous
+interpolant at s>=0 by Atilde_(k,X)(s).
+
+For fixed k,T, the single-step increment is f(n+h+1).
+The ordinary PNT and partial summation give
+ (1/N_k)sum_(n in I_k)|f(n+h+1)|^2=O_k(log X)
+uniformly for 0<=h<=T H. Indeed the shifted
+interval is contained in [1,2^(k+2)X] for large X,
+and the total squared sum up to that bound is
+O_k(X log X). Therefore the difference of the
+interpolated norm and A_k(floor(sH)) is O_k(H^-1/2)
+uniformly for s in a fixed compact interval, since
+L>=eps log X. In particular (D) implies pointwise
+boundedness of the continuous norm functions.
+
+For a fixed k, use the three adjacent blocks with
+indices k,k+1,k+2. The closed sets
+ {s in [1,2]: sup_X max_(i=k,k+1,k+2)
+                    Atilde_(i,X)(s)<=m}, m=1,2,...
+cover [1,2] by pointwise boundedness. Baire's theorem
+yields a nonempty subinterval on which all these
+norms are uniformly bounded. The bound also applies
+at every integer length mesh point inside that
+subinterval. Choose a fixed d>0 smaller than its
+length, and for each integer 0<=l<=dH choose an
+integer t with both t/H and (t+l)/H inside the
+subinterval, for all sufficiently large X.
+The exact identity
+ Y_l(n)=Y_(t+l)(n)-Y_t(n+l)
+and the same neighboring-block comparison give
+ A_i(l)<= A_i(t+l)+sqrt(A_i(t)^2+2 A_(i+1)(t)^2),
+for i=k,k+1, with a uniform bound independent of
+l in that short range. All needed shifted anchors
+stay in the indicated adjacent blocks.
+
+For any h<=T H, split h into a bounded number
+(depending on T,d, not X) of consecutive pieces
+of length <=dH. Their shifted anchors lie in
+I_k union I_(k+1). The triangle inequality and
+the short-length bounds for those two blocks give
+a uniform bound on A_k(h) for 0<=h<=T H.
+Thus the step functions F_(k,X)(floor(sH))
+are uniformly bounded on each compact interval.
+By (D) they converge pointwise to s including s=0.
+The factor r^floor(sH) converges to exp(-s).
+Dominated convergence on [0,t], with the possible
+single-cell cutoff error bounded by O(1/H),
+gives (G). A finite initial segment of X can be
+absorbed in the bounds. This argument produces no
+effective rate. Finally (U)->(D) is immediate.
+The proof of the equivalence is complete.
+
+6. FIXED POWER EXPONENT: NO EXTRA SPATIAL ASSUMPTION
+Fix 0<theta<1, H(X)=floor(X^theta), X ranging
+over all positive integers. Consider only the base
+interval I_0(X)=(X,2X]. The standard base-point
+assertion (D0) is (D) for k=0, all fixed s>0,
+as X->infinity globally. For any fixed k put
+ X'=2^k X, H'=floor((X')^theta), L'=log(X'/H').
+Then H'/H->2^(k theta) and L'/L->1.
+More precisely H'=2^(k theta) H+O_k(1).
+For fixed s, floor(sH) differs from
+floor(s 2^(-k theta) H') by O_(k,s)(1).
+The norm difference for these two lengths,
+using the PNT single-step bound and the triangle
+inequality, divided by sqrt(HL), is O_(k,s)(H^-1/2).
+Applying (D0) at X' and rescaling H'L' to HL
+proves (D) on every fixed adjacent block.
+
+Likewise the base-point response assertion (G0),
+for every rational t>0 at all integer X, implies
+local convergence of the unweighted measures
+ (1/H')sum_h [V_(I_0(X'))(h)/(H'L')] delta_(h/H')
+to s ds, as in 5.2. On changing from H',L'
+to H,L, the measure on h/H is its pushforward
+under s->(H'/H)s, multiplied by
+ (H'/H)^2 (L'/L).
+If c=2^(k theta), the pushforward of s ds by
+s->c s is c^-2 s ds. The prefactor tends to c^2,
+so the resulting limit is again s ds. The
+convergence for the changing dilation factor
+follows by uniform convergence of compactly
+supported tests and locally bounded masses,
+or by uniform convergence of cumulative masses.
+Multiplying on compact intervals by r^h
+recovers (G) for the adjacent block.
+Thus the all-integer-X base-point (D0),(U0),(G0)
+are equivalent for every fixed theta in (0,1),
+without any additional independent tail condition.
+For an arbitrary prescribed subsequence X,H, the
+explicit adjacent-block family in Section 5 is
+the correct scope. A single t or a single s is
+not claimed to determine the whole dilation law.
+
+7. OPEN ARITHMETIC ROOT AND MASTER INTERFACE
+Define the boundary-free candidate
+ OZI_UPSF_TRUE_GEOMETRIC_INNOVATION_MATCH:
+   R_(0,X)(t)-R_ref(X,t)->0 for all rational t>0,
+ at a specified fixed exponent theta in (0,1),
+ with the base-point limit over all integer X.
+By Sections 4-6 this is exactly equivalent to
+the local true-window all-dilation variance law,
+uniformly on compact dilation ranges.
+Equivalently the rational-parameter cumulative
+geometric response has target F(t)=1-(1+t)e^-t.
+For a family of fixed exponents the equivalence is
+pointwise in theta; uniformity in theta requires
+separate uniform estimates.
+For a general scale sequence the equivalent
+form uses the adjacent blocks as stated in Section 5.
+
+Under the earlier actual-prime logarithmic shell
+transfer of Round 29, each local innovation Gram
+is governed by its corresponding true-window
+variance. This supplement supplies a boundary-free
+finite positive test across all fixed mesoscopic
+power exponents. It does not prove the actual
+response convergence. It does not identify W or R
+of the canonical master, or the prescribed base
+innovation with this particular model.
+Classical context for the open variance:
+ O. Gorodetsky, The variance of integers without small
+ prime factors in short intervals, Math. Z. 308, 59
+ (2024), equation (1.2) and following discussion:
+ https://link.springer.com/article/10.1007/s00209-024-03601-w
+The uniform classical variance law is related under
+RH to strong pair correlation (Goldston-Montgomery).
+No inference to RH or pair correlation from one fixed
+exponent, or to the distinct maximal-PNT conjecture,
+is made.
+
+8. EXACT ARITHMETIC CHECKS AND EVIDENCE BOUNDARY
+Synthetic integer sequence
+ f(j)=((j^2+11j+7 seed) mod 23)-11,
+ N=1,...,24, K=1,...,18, seed=0,1,2,
+ a=seed+1,b=a+2.
+All 1296 parameter cases used integer weights a^h b^(K-h).
+16,200 backward anchor comparisons matched direct
+(y,Atilde,Btilde) evaluation, and 32,400 division
+checks were exact. These are finite arithmetic
+regressions, not prime-limit or native implementation
+receipts. Native C/HIP lowering, coefficient range
+bounds, rigorous numeric log evaluation, performance
+and renderer integration remain open implementation
+tasks. No compiler execution or evidence promotion.
+The frozen master and provider pin are unchanged.
+
+END_DOCUMENT
