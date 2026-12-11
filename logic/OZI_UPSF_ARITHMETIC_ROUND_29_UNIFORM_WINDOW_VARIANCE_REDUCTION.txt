@@ -1,0 +1,180 @@
+DOCUMENT:=OZI_UPSF_ARITHMETIC_ROUND_29_UNIFORM_WINDOW_VARIANCE_REDUCTION
+DATE:=2026-12-11
+STATUS:=B_TIER_UNCONDITIONAL_STRUCTURED_TRANSFER_AND_VARIANCE_EQUIVALENCE
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+ENDPOINT:=OZI_UPSF_UNIFORM_WINDOW_VARIANCE_REDUCTION
+PARENTS:=logic/OZI_UPSF_ARITHMETIC_ROUND_27_MESOSCOPIC_PRIME_WINDOW_ISOMETRY.txt
+RELATED:=logic/OZI_UPSF_ACTUAL_PRIME_SHELL_TRANSFER_B_TIER.txt
+RELATED_SOURCE_REVISION:=fea9d3d50abcdc41cd6615981c93c93139e3dca7
+
+1. STRENGTHENING AND PROVENANCE
+The concurrent actual-prime-shell transfer document proves an
+H-uniform adjoint-window cancellation on integer anchors 1,...,X,
+and a sublogarithmic innovation isometry. Preserve that result.
+Here extend its cancellation method to the dyadic anchor interval
+I_X={X+1,...,2X}, then derive joint least-squares shell transfer
+and an exact asymptotic reduction of the augmented projected
+prime-window Gram to the raw centered variance at an independently
+prescribed scale. This strengthens the sufficient window restriction
+in arithmetic Round 27; that elementary boundary estimate remains
+valid. It is not a new proof of the canonical receiver identity.
+
+2. H-UNIFORM TRUE PRIME WINDOW COEFFICIENTS
+Use V,F,Theta,J,Q,delta and positive reference E_i from Rounds
+26-27. Define the local unit model
+  g_q(m)=q/phi(q) 1_(gcd(m,q)=1).
+It has period q, mean 1, and its coefficient at primitive a/q
+is mu(q)/phi(q) by the Ramanujan sum. Put
+  E_q^prefix(Y)=max_(r mod q,0<=t<=Y)
+    |sum_(1<=m<=t,m=r mod q)(Lambda(m)-g_q(m))|.
+PNT in AP and Siegel-Walfisz imply, for fixed A,B>0,
+  max_(q<=log^A X) E_q^prefix(3X)
+     =O_(A,B)(X log^(-B) X).
+Indeed for t<=sqrt(X) use trivial bounds, for larger t use
+Siegel-Walfisz with a larger logarithmic modulus exponent.
+The periodic g_q sum differs from t/phi(q) on unit classes
+by at most q/phi(q); nonunit prime powers cost at most
+omega(q) log(3X). This applies uniformly to all prefixes.
+
+For theta=a/q nonzero primitive and 1<=H<=X, put
+  A_theta(m)=sum_(max(X+1,m-H)<=n<=min(2X,m-1)) e(-n theta),
+with empty sums zero. Exchange the sums in the actual-window
+coefficient to obtain
+  b_H(theta)-<e(n theta),sum_(h<=H)(g_q(n+h)-1)>_X
+   = X^(-1) sum_(X+2<=m<=2X+H)
+       (Lambda(m)-g_q(m)) A_theta(m).
+The m-domain splits at H+1 and X+1 relative to its starting
+anchor offset X into at most three consecutive intervals, on
+each of which both endpoints in A_theta are constant or affine
+with slope one. Since e(n theta) is mean-zero q-periodic,
+contiguous sums are differences of periodic prefix sums.
+Thus A_theta is q-periodic on each interval and |A_theta|<=q.
+Grouping by residues, each interval sum of Lambda-g_q in a
+residue class is bounded by 2 E_q^prefix(3X).
+Consequently the displayed coefficient difference is bounded
+by 6 q^2 E_q^prefix(3X)/X, uniformly in H.
+
+The periodic window of g_q-1 has magnitude <=2q: complete
+q-periods cancel, and the sum of absolute values over one
+period is <=2q. Its Fourier coefficient at theta over a full
+period is K_H(theta) mu(q)/phi(q). The dyadic empirical average
+differs from that full-period average by at most 4q^2/X.
+Let a(H)=D_H a^0. We have proved
+  |b_H(theta)-a(H)_theta|
+   <=[6q^2 E_q^prefix(3X)+4q^2]/X.
+In particular, for Q<=log^A X, ||b_H-a(H)||_2 decays faster
+than every fixed negative power of log X, uniformly 1<=H<=X.
+This proof uses only one-point AP estimates and periodicity,
+not the quadratic variance theorem.
+
+3. H-UNIFORM JOINT PROJECTION SHELL ISOMETRY
+The actual joint fit is alpha_H=F^(-1)b_H, so
+  ||alpha_H-a(H)||_2
+   <=[||b_H-a(H)||_2+delta||a(H)||_2]/(1-delta).
+Since |K_H(theta)|<=q and |a^0_theta|<=1, we have
+||a(H)||_2<=Q sqrt(J), independently of H.
+The separated-frequency bound delta=O(Q^2 log(2Q)/X) proves
+that the right side is O_(A,B)(log^(-B) X) for every B>0.
+For the positive-energy reference shells E_i>=1/Q^2, the
+column difference bound is
+  ||W_proj-T|| <= sqrt(1+delta) Q ||alpha_H-a(H)||_2.
+Disjoint coefficient supports were used here, so no additional
+dimension factor is needed. It follows that
+  sup_(1<=H<=X,2<=Q<=log^A X) ||W_proj-T|| ->0,
+  sup_(1<=H<=X,2<=Q<=log^A X) ||W_proj*W_proj-I|| ->0,
+with uniformity over the selected disjoint full-denominator
+shells of positive reference energy. These inequalities concern
+finite coordinate domains; their dimensions may grow. They are
+not infinite-dimensional operator-norm statements. This is the
+stronger actual-window-first theorem complementing Round 27.
+
+4. PRESCRIBED (NOT FITTED) INNOVATION
+Define the reference-subtracted actual prime innovation
+  Z=Y_H-V a(H).
+This is a fixed arithmetic coefficient prescription, not an
+empirically whitened or least-squares residual. Exactly,
+  V*Z=b_H-F a(H),
+  ||Z||_X^2=||Y_H||_X^2-||a(H)||_2^2
+       -2 Re<a(H),b_H-a(H)>+<a(H),(F-I)a(H)>.
+Thus V*Z is O_(A,B)(log^(-B) X) for every B, uniformly in H,
+and
+  ||Z||_X^2=||Y_H||_X^2-E_ref(X,H,Q)+o(1),
+  E_ref=||a(H)||_2^2.
+The error is absolute o(1), since ||a(H)|| is at most Q sqrt(J).
+The reference energy has the elementary bound
+  E_ref<=J Q^2=O(Q^4).
+The sharper E_ref=O(min(Q,H log(2Q))) in the concurrent actual
+prime-shell transfer text is also compatible but is not needed
+for the mesoscopic reduction below.
+
+The empirical orthogonal projection residual r=(I-P)Y_H,
+P=V F^(-1)V*, differs from Z by V(alpha_H-a(H)).
+Its norm therefore tends to zero uniformly in H. This does
+not imply either residual has small raw norm. Round 28 gives
+a fixed-H obstruction; the concurrent sublogarithmic result
+uses the correct a priori normalization H log X.
+
+5. AUGMENTED PRIME-SIDE GRAM EQUIVALENCE
+Let S(X,H)>0 be an a priori innovation energy scale, bounded
+below by 1. On the finite source C e_0 (+) selected shell
+coordinates, define the explicit local operator
+  B_loc(z,c)=z Z/sqrt(S)+ W_proj c.
+No vacuum or actual critical receiver is included in this
+definition. Write W_proj=V C_proj, where C_proj has columns
+P_i alpha_H/sqrt(E_i). From Section 3 and the reference
+isometric coefficient columns, ||C_proj||<=1+o(1) uniformly.
+Therefore
+  ||W_proj* Z/sqrt(S)|| <=(1+o(1)) ||V*Z||/sqrt(S)->0.
+The shell Gram tends to I uniformly by Section 3. The augmented
+Gram defect has scalar diagonal ||Z||^2/S-1, cross vector as
+above, and shell defect. Its norm is at least the absolute
+scalar diagonal, and at most the sum of the three defect norms
+(counting the off-diagonal Hermitian block once).
+Consequently
+  ||B_loc*B_loc-I||->0
+    iff (||Y_H||_X^2-E_ref)/S ->1.
+The o(1) variance difference can be divided by S because S>=1.
+The equivalence is unconditional as a reduction; its right side
+is not asserted universally true.
+
+For a fixed 0<theta<1, H=floor(X^theta), Q<=log^A X, take the
+prescribed scale
+  S=H log(X/H).
+Then E_ref/S->0 by the elementary polylogarithmic bound.
+We obtain the exact asymptotic equivalence
+  B_loc*B_loc -> I
+    iff
+  [sum_(X<n<=2X)(psi(n+H)-psi(n)-H)^2]
+       /[X H log(X/H)] ->1.
+Here psi(t)=sum_(m<=t) Lambda(m), and all window lengths are
+integers. This is the dyadic discrete prime-window variance
+condition. It can equally be written as an integral over
+[X+1,2X+1), since psi(t+H)-psi(t) is constant on each unit
+interval for integer H. This identifies a precise scalar
+second-order arithmetic target; no theorem giving the variance
+asymptotic in every such regime is claimed here.
+
+6. FROZEN MASTER INTERFACE
+The proved local shell block and cross defect do not identify
+the frozen canonical e_0 or W. In particular S is a selected
+prime-variance scale, not a recovered canonical normalization.
+The actual critical receiver R remains unidentified. To use
+this result as a donor one must prove the prescribed W is
+identified with B_loc in the original metric and regime, and
+control W*(R*R-I)W on that actual range. No statement about
+the maximal-PNT Montgomery conjecture or its equivalence to
+the displayed variance is claimed. No full master closure
+or odd-zeta irrationality proof is claimed.
+
+7. INDEX
+OZI_UPSF_UNIFORM_ACTUAL_PROJECTED_SHELL_ISOMETRY: unconditional
+  for 1<=H<=X, Q<=log^A X, positive-energy shell coordinates.
+OZI_UPSF_PRESCRIBED_INNOVATION_SHELL_ORTHOGONALITY: unconditional
+  for this local model (not an empirically fitted residual).
+OZI_UPSF_MESOSCOPIC_VARIANCE_GRAM_EQUIVALENCE: unconditional
+  reduction for H=floor(X^theta), 0<theta<1; truth of the
+  indicated scalar variance asymptotic is not established.
+OZI_UPSF_CANONICAL_SHELL_PROJECTION_IDENTIFICATION: open.
+OZI_UPSF_CRITICAL_RECEIVER_NEAR_ISOMETRY: open.
+Source-only B-Tier derivations; no compiler or runtime admission.
+END_DOCUMENT

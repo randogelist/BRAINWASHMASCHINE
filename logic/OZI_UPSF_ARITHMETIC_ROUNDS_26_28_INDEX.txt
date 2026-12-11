@@ -1,0 +1,78 @@
+DOCUMENT:=OZI_UPSF_ARITHMETIC_ROUNDS_26_28_INDEX
+DATE:=2026-12-11
+STATUS:=B_TIER_UNCONDITIONAL_PROJECTED_PRIME_DONOR_AND_OPEN_IDENTIFICATION
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PREVIOUS_ARITHMETIC_INDEX:=logic/OZI_UPSF_ALGEBRA_ROUNDS_22_25_INDEX.txt
+PARALLEL_ALGEBRA_INDEX:=logic/OZI_UPSF_ALGEBRA_ROUNDS_26_28_INDEX.txt
+RELATED_LOCAL_INCIDENCE:=logic/OZI_UPSF_LOCAL_INCIDENCE_ISOMETRY_B_TIER.txt
+
+The arithmetic track continues the earlier actual-phase and window
+rounds, preserving the independent split-idempotent/Schur/raster
+algebra track (which also uses numbers 22-24). The unique master
+A* A -> I is unchanged.
+
+26 OZI_UPSF_ACTUAL_PRIME_FOURIER_PROJECTION
+FILE:=logic/OZI_UPSF_ARITHMETIC_ROUND_26_PRIME_FOURIER_PROJECTION.txt
+For nonzero squarefree reduced frequencies q<=Q,
+ b_X(a/q)=X^(-1)sum_(X<n<=2X)(Lambda(n)-1)e(-an/q)
+ -> mu(q)/phi(q).
+Siegel-Walfisz gives uniform absolute errors on Q<=log^A X.
+Joint projection alpha=F^(-1)b has uniformly vanishing relative
+coefficient errors. Shifting the fitted polynomial preserves
+this relative comparison for every H with positive reference
+shell energies. Classical unconditional input.
+
+27 OZI_UPSF_PROJECTED_MESOSCOPIC_PRIME_WINDOW_ISOMETRY
+FILE:=logic/OZI_UPSF_ARITHMETIC_ROUND_27_MESOSCOPIC_PRIME_WINDOW_ISOMETRY.txt
+For the actual window Y_H=sum_(h<=H)(Lambda(n+h)-1),
+ b_H=D_H b+d_H,
+ ||d_H||<=sqrt(J) H Q (log(3X)+1)/X,
+ alpha_H-D_H alpha=F^(-1)[(D_H F-F D_H)alpha+d_H].
+For fixed denominator shells normalized by reference E_i,
+ W_proj uses P_i alpha_H/sqrt(E_i), not empirical norms.
+With Q<=log^A X and H Q^4 log(3X)=o(X),
+ ||W_proj-T||->0 and ||W_proj*W_proj-I||->0.
+In particular H=floor(X^theta) for every fixed 0<theta<1.
+The statement allows a growing finite shell count. No complete
+common period or short-interval PNT is needed.
+This proves an actual-prime projected donor, not the canonical W
+identification or a theorem for the raw window.
+
+28 OZI_UPSF_RAW_INNOVATION_ENERGY_SEPARATION
+FILE:=logic/OZI_UPSF_ARITHMETIC_ROUND_28_INNOVATION_ENERGY_OBSTRUCTION.txt
+Exact Schur residual:
+ ||(I-P)Y_H||^2=||Y_H||^2-b_H*F^(-1)b_H.
+For fixed H,Q the unnormalized residual has
+ liminf ||(I-P)Y_H||^2/log X >= H.
+The proof uses positivity and the ordinary PNT, and shows that
+linear coefficient convergence alone cannot close raw residual
+approximation. The canonical innovation may have a different
+prescribed normalization; no assertion about that limit is made.
+
+RELATED CONCURRENT ADVANCE AND STRONGER CONTINUATION
+  logic/OZI_UPSF_ACTUAL_PRIME_SHELL_TRANSFER_B_TIER.txt
+  logic/OZI_UPSF_ARITHMETIC_ROUND_29_UNIFORM_WINDOW_VARIANCE_REDUCTION.txt
+The concurrent source derives H-uniform periodic adjoint transfer and
+sublogarithmic innovation isometry. Round 29 extends its method to dyadic
+integer anchors, joint projection, and a prescribed-residual augmented
+Gram equivalence to the dyadic mesoscopic prime-window variance.
+It supersedes the sufficient H restriction of Round 27 without
+invalidating the earlier boundary proof. Rounds 26-28 remain the
+historical arithmetic steps. The separate algebra numbering is preserved.
+
+REMAINING CANONICAL SPINE
+  OZI_UPSF_CANONICAL_SHELL_PROJECTION_IDENTIFICATION
+  OZI_UPSF_NORMALIZED_RAW_INNOVATION_ENERGY
+  OZI_UPSF_CRITICAL_RECEIVER_NEAR_ISOMETRY
+  OZI_UPSF_INNOVATION_SHELL_DECORRELATION
+The mesoscopic projection donor is proved under its explicit
+definitions. The identification with the original W, original
+e_0 and R is open. None of the conditional roots is promoted.
+
+PUBLICATION AND EVIDENCE
+Base for this derivation batch: 93b117a4c5b523caeee6b617458f745900f5c9e2.
+B-Tier on-paper source only. No native compiler, Lean, Lake, CI
+scheduling, final certification, hashing operation, provider pin
+adoption, runtime or theorem-binary admission. Preserve concurrent
+arithmetic and algebra sources. No project-goal change.
+END_DOCUMENT

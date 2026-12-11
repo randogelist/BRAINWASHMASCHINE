@@ -1,0 +1,118 @@
+DOCUMENT:=OZI_UPSF_ARITHMETIC_ROUND_26_PRIME_FOURIER_PROJECTION
+DATE:=2026-12-11
+STATUS:=B_TIER_UNCONDITIONAL_PROJECTED_PRIME_COEFFICIENT_THEOREM
+ENDPOINT:=OZI_UPSF_ACTUAL_PRIME_FOURIER_PROJECTION
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_ALGEBRA_ROUND_24_RAMANUJAN_WINDOW_EXACT_GRAM.txt
+
+1. SCOPE AND DISTINCT ARITHMETIC TRACK
+The previously published arithmetic rounds 22-25 and the independently
+published algebra rounds 22-24 have different file names and scopes.
+Retain both. The new ARITHMETIC_ROUND prefix prevents further numbering
+ambiguity. The local incidence isometry is also preserved. Here we
+analyze the actual von Mangoldt function on integer centers, not the
+local prime-gap valuation model, and not a newly defined canonical
+critical receiver. The source grading and master target are unchanged.
+
+2. REFERENCE SPACE
+Let X>=2 be an integer, I_X={X+1,...,2X}, and use the Hilbert metric
+  <f,g>_X = X^(-1) sum_(n in I_X) conjugate(f(n))g(n).
+Let Q>=2 and Theta be a nonempty chosen subset of distinct nonzero
+reduced fractions a/q, 2<=q<=Q, with squarefree q (mu(q)!=0).
+For full denominator shells include every reduced a/q of each q.
+Write J=|Theta|<=Q(Q+1)/2. Define
+  V z(n)=sum_(theta in Theta) z_theta e(n theta),
+  F=V*V, e(t)=exp(2*pi*i*t),
+  delta=Q^2 H_J/X, H_J=sum_(j=1)^J 1/j.
+Round 24 gives ||F-I||<=delta. Suppose delta<1, so F is invertible
+and V is injective. Its norm is <=sqrt(1+delta).
+For f(n)=Lambda(n)-1, form the true additive coefficient vector
+  b=V*f, b_theta=X^(-1) sum_(n in I_X) f(n)e(-n theta).
+The orthogonal projection of f onto ran V is exactly V alpha,
+  alpha=F^(-1)b.
+This is joint projection onto the fixed frequency space; independent
+least-squares fits on overlapping/nonorthogonal frequency systems
+must not be substituted.
+
+The reference vector is
+  a^0_(a/q)=mu(q)/phi(q).
+It has nonzero entries on Theta, each of modulus >=1/Q, and
+||a^0||_2<=sqrt(J). No empirical whitening or arbitrary choice of
+normalization is involved.
+
+3. PNT IN ARITHMETIC PROGRESSIONS
+Use the classical Siegel-Walfisz theorem in the form
+  psi(y;q,r)=y/phi(q)+O_A(y exp(-c_A sqrt(log y)))
+uniform for unit r, q<= (log y)^A, fixed A>0. Constants may be
+ineffective. Reference: R. C. Vaughan, Math 571 Chapter 6, The
+Bombieri-Vinogradov Theorem, Main Theorem, Theorem 1:
+https://personal.science.psu.edu/rcv4/571s25/Class571-06.pdf
+This is classical unconditional input; no new PNT is asserted.
+
+For theta=a/q, split the prime sum into residue classes modulo q.
+For units r the contribution of Lambda over I_X is
+X/phi(q)+O_A(X exp(-c_A sqrt(log X))). Multiply by e(-ar/q)
+and sum; the main term is X mu(q)/phi(q) by the Ramanujan sum.
+The nonunit classes with Lambda nonzero consist only of prime
+powers of primes dividing q. Their total weight is bounded by
+omega(q) log(2X), where omega counts distinct prime factors.
+The subtracted constant contributes at most q/(2X) in absolute
+value after normalization, by the finite geometric-series bound.
+Hence for q<=Q<=(log X)^A,
+  |b_theta-a^0_theta| <= u_X,
+  u_X = C_A Q exp(-c_A sqrt(log X))
+       + [omega_max(Q) log(2X)+Q]/X,
+where omega_max(Q)<=log_2 Q. Constants can be enlarged to cover
+the finite small-X range. In particular u_X=O_{A,B}((log X)^(-B))
+for every B>0. This estimates actual von Mangoldt data, not a prime
+indicator proxy.
+
+4. RELATIVE COEFFICIENT STABILITY
+Exactly,
+  F(alpha-a^0)=(b-a^0)-(F-I)a^0.
+Thus
+  ||alpha-a^0||_2 <= (sqrt(J)u_X+delta||a^0||_2)/(1-delta).
+Define the relative error
+  r_X=Q(sqrt(J)u_X+delta||a^0||_2)/(1-delta).
+Then
+  max_theta |alpha_theta/a^0_theta-1| <= r_X.
+For Q<=(log X)^A, r_X=O_{A,B}((log X)^(-B)) for every B>0,
+and ||alpha||_2=O(Q), uniformly over such Theta.
+The finite projection is an actual arithmetic operation; its
+reference coefficients are supplied before seeing the sample.
+
+5. SHIFTED PROJECTION REFERENCE
+For an integer H>=1 let K_H(theta)=sum_(h=1)^H e(h theta),
+and let D_H be diagonal with entries K_H(theta).
+The window of the fitted Fourier polynomial (continued to all
+integer arguments) is V D_H alpha. For disjoint denominator shells
+S_i, restrict coefficients by the coordinate projection P_i.
+The reference shell coefficient is P_i D_H a^0, with squared
+Euclidean norm
+  E_i=sum_(q in S_i) mu(q)^2/phi(q)^2 D_(q,H),
+  D_(q,H)=sum_(a mod q,gcd(a,q)=1)|K_H(a/q)|^2
+         =H phi(q)+2 sum_(d=1)^(H-1)(H-d)c_q(d).
+Only shells with E_i>0 are normalized. The reference coefficient
+columns c_i=P_i D_H a^0/sqrt(E_i) are exactly orthonormal by
+disjoint supports. For E_i>0, the integer nonnegative D_(q,H)
+implies E_i>=1/Q^2. The corresponding projected-first shell
+columns are P_i D_H alpha/sqrt(E_i). Their difference from c_i
+has norm <=r_X, since each coefficient changes by at most
+r_X times the magnitude of the reference coefficient.
+Disjoint supports give the same bound in operator norm for the
+whole shell map, with no factor in the number of shells.
+After applying V the bound is sqrt(1+delta)r_X, uniform in H,
+even at a window zero of an individual frequency.
+
+This is a theorem for the shifted fitted Fourier polynomial.
+The actual-window-first projection is a different operation;
+Round 27 controls their commutator and boundary error.
+
+6. CLAIM BOUNDARY
+Unconditional: prime Fourier coefficient convergence, relative
+stability for polylogarithmic Q, projected-first window comparison.
+Not proved: representation of the canonical W, raw residual
+approximation, actual critical R, or the e_0 innovation law.
+No use of RH, OZI, Hardy-Littlewood, native execution or empirical
+renormalization. No complete-period length is needed.
+END_DOCUMENT
