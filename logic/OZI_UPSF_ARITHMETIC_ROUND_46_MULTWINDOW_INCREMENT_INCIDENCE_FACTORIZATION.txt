@@ -1,0 +1,297 @@
+DOCUMENT:=OZI_UPSF_ARITHMETIC_ROUND_46_MULTWINDOW_INCREMENT_INCIDENCE_FACTORIZATION
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_EXACT_MULTWINDOW_REDUCTION
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_ARITHMETIC_ROUND_45_COFINAL_ROW_SOURCE_SCHEDULE.txt
+RELATED:=logic/OZI_UPSF_ARITHMETIC_ROUND_37_FORMAL_PRIME_LOG_INNOVATION_ALGEBRA.txt
+ENDPOINT:=OZI_UPSF_MULTWINDOW_INCREMENT_INCIDENCE_FACTORIZATION
+
+======================================================================
+0. CLAIM BOUNDARY
+======================================================================
+
+Preserve the frozen master identity. This round identifies the exact algebra of
+multiple prime-window lengths. It proves that cumulative windows do not create
+new primitive layers merely by being cumulative: they are an integral
+triangular coordinate change of the one-step increment columns.
+
+The result is finite and exact. It does not prove a lower bound for the actual
+prime covariance, a variance asymptotic, Montgomery, or receiver closure.
+
+======================================================================
+1. FORMAL INCREMENT COLUMNS
+======================================================================
+
+Fix a finite ordered target row set Omega and positive rational row metric W.
+For h>=1 define the formal centered increment column
+
+  x_h(n)=Lambda_form(n+h)-1,
+  n in Omega.
+
+Here Lambda_form is the exact prime-log compiler from Round 37:
+
+  Lambda_form(m)=X_p if m=p^a,
+  Lambda_form(m)=0 otherwise.
+
+Each x_h has coefficients in the affine prime-log space
+
+  Q direct_sum L_P.
+
+For H>=1 define the cumulative window column
+
+  y_H=sum_(h=1)^H x_h.
+
+Under physical evaluation X_p -> log p, y_H becomes
+
+  psi(n+H)-psi(n)-H.
+
+No numerical logarithm is required in the formal arithmetic.
+
+======================================================================
+2. INCIDENCE MATRIX
+======================================================================
+
+Choose a maximum increment depth R and distinct window lengths
+
+  1<=H_1<...<H_s<=R.
+
+Let X be the |Omega| x R matrix with columns x_1,...,x_R. Define the incidence
+matrix
+
+  U_(h,j)=1 if h<=H_j,
+           0 otherwise.
+
+Then the window matrix is exactly
+
+  Y=X U.
+
+The entries of U are integers. No arithmetic extension of the coefficient
+ring is needed.
+
+For the complete prefix family H_j=j, 1<=j<=R, U is upper triangular with
+ones on the diagonal. Hence
+
+  det U=1.
+
+Its inverse is the first-difference matrix:
+
+  x_1=y_1,
+  x_h=y_h-y_(h-1), h>=2.
+
+Therefore the complete increment family and complete window family span the
+same source space over every coefficient ring.
+
+======================================================================
+3. GRAM CONGRUENCE
+======================================================================
+
+Let
+
+  C_X=X^* W X,
+  C_Y=Y^* W Y.
+
+Then
+
+  C_Y=U^* C_X U.
+
+For the complete prefix family U is unimodular, so
+
+  rank C_Y=rank C_X,
+  det C_Y=det C_X.
+
+More generally, for selected window lengths the rank of the window Gram is the
+rank of the increment Gram restricted through U:
+
+  rank C_Y=rank(C_X^(1/2) U)
+
+in a physical Hilbert realization, and algebraically is bounded by
+
+  rank C_Y<=min(rank C_X, rank U).
+
+Distinct cumulative window labels are not automatically independent. Their
+independence is exactly the corresponding incidence-image rank condition.
+
+======================================================================
+4. STRUCTURED RESIDUAL CONGRUENCE
+======================================================================
+
+Let B be any admitted structured block on the same row space and set
+
+  A=B^* W B,
+  C=B^* W X,
+  D=X^* W X.
+
+The increment Schur matrix is
+
+  S_X=D-C^* A^(-1) C.
+
+For the window block Y=XU we have
+
+  B^* W Y=C U,
+  Y^* W Y=U^* D U.
+
+Therefore
+
+  S_Y=U^* S_X U.
+
+The same identity holds fraction-free. With Delta=det A,
+
+  S_ff,X=Delta D-C^*adj(A)C,
+
+  S_ff,Y=Delta Y^*WY-(B^*WY)^*adj(A)(B^*WY),
+
+and exactly
+
+  S_ff,Y=U^* S_ff,X U.
+
+For a complete prefix family,
+
+  rank S_ff,Y=rank S_ff,X,
+  det S_ff,Y=det S_ff,X.
+
+Thus residualizing before or after passing from increments to cumulative
+windows gives the same primitive innovation content.
+
+======================================================================
+5. FRACTION-FREE RESIDUAL MATRICES
+======================================================================
+
+Let
+
+  R_ff,X=Delta X-B adj(A) C.
+
+Then
+
+  B^* W R_ff,X=0,
+  R_ff,X^* W R_ff,X=Delta S_ff,X.
+
+For the window family,
+
+  R_ff,Y=Delta Y-B adj(A)(B^*WY).
+
+Using Y=XU and B^*WY=CU gives
+
+  R_ff,Y=R_ff,X U.
+
+Hence the residual window columns are the same incidence combinations of the
+primitive residual increments.
+
+This is the nonduplicate algebraic statement:
+
+  primitive temporal layer = one-step increment,
+  cumulative window = incidence-coordinate readout.
+
+======================================================================
+6. DEGREE OF THE FORMAL LOG ALGEBRA
+======================================================================
+
+Every increment x_h is affine linear in the symbols X_p. Consequently:
+
+- structured/increment cross terms are degree at most one in X_p;
+- increment/increment Gram entries are degree at most two;
+- window/window Gram entries are also degree at most two.
+
+Taking arbitrarily many cumulative window lengths does not increase the
+prime-log degree. It increases only the matrix dimension and support of the
+sparse coefficient tables.
+
+The canonical exact coefficient domain remains
+
+  R_M tensor
+  (Q direct_sum L_P direct_sum Sym^2 L_P).
+
+No tower of new logarithmic coefficient algebras is required for finite
+multiwindow second moments.
+
+======================================================================
+7. ROW GROWTH COMMUTES WITH WINDOW FORMATION
+======================================================================
+
+Let R_(Omega',Omega) restrict a larger target row set to a smaller one. Since
+R acts on rows and U acts on columns,
+
+  R(XU)=(RX)U.
+
+Therefore the square
+
+          X  --U-->  Y
+          |          |
+          R          R
+          v          v
+         RX  --U--> (RX)U
+
+commutes exactly.
+
+The same is true after denominator pushout and prime-log symbol extension.
+Thus row growth, coefficient refinement and window formation are independent
+functorial operations.
+
+======================================================================
+8. INCREMENTAL WINDOW RECURRENCES
+======================================================================
+
+Writing y_(H+1)=y_H+x_(H+1), one obtains
+
+  <y_(H+1),y_K>
+   =<y_H,y_K>+<x_(H+1),y_K>,
+
+  ||y_(H+1)||^2
+   =||y_H||^2+2 Re<x_(H+1),y_H>+||x_(H+1)||^2.
+
+After structured residualization the identical formulas hold with x,y
+replaced by their residuals.
+
+These recurrences are exact in the formal degree-two log algebra and provide a
+streaming raw-C path: append one increment, update its correlations, and
+obtain every longer-window covariance without recomputing prior sums.
+
+======================================================================
+9. NORMALIZATION WARNING
+======================================================================
+
+The unimodular equivalence concerns raw columns and raw Grams. If every window
+is separately divided by an H-dependent or empirically fitted normalization,
+the resulting diagonal scaling is an additional operation:
+
+  Y_norm=Y D_norm^(-1).
+
+Its Gram is
+
+  D_norm^(-*) U^* C_X U D_norm^(-1).
+
+Normalization can alter determinant magnitudes and conditioning, though not
+rank when the diagonal scales are nonzero. A normalization must therefore be
+published separately from the incidence factorization.
+
+======================================================================
+10. ENDPOINTS
+======================================================================
+
+OZI_UPSF_MULTWINDOW_INCREMENT_INCIDENCE_FACTORIZATION:
+  Y=XU for exact formal von Mangoldt increments.
+
+OZI_UPSF_PREFIX_WINDOW_UNIMODULARITY:
+  the complete prefix incidence matrix has determinant one.
+
+OZI_UPSF_MULTWINDOW_GRAM_CONGRUENCE:
+  C_Y=U^*C_XU.
+
+OZI_UPSF_MULTWINDOW_SCHUR_CONGRUENCE:
+  S_ff,Y=U^*S_ff,XU.
+
+OZI_UPSF_MULTWINDOW_RESIDUAL_NATURALITY:
+  R_ff,Y=R_ff,XU.
+
+OZI_UPSF_PRIME_LOG_DEGREE_TWO_STABILITY:
+  finite multiwindow second moments remain degree at most two.
+
+OZI_UPSF_ROW_WINDOW_COMMUTING_SQUARE:
+  row restriction and window incidence commute exactly.
+
+Open:
+  quantitative lower bounds for the actual increment Schur matrices;
+  canonical growing window normalizations;
+  receiver estimates on the resulting multiwindow range.
+
+END_DOCUMENT
