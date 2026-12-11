@@ -1,0 +1,671 @@
+DOCUMENT:=OZI_UPSF_ALGEBRA_ROUND_05_MARKOV_DIRICHLET_CARRE_DU_CHAMP
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_ALGEBRA_DEVELOPMENT
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT_ROUND:=OZI_UPSF_ALGEBRA_ROUND_04_MODULAR_KMS_PETZ
+
+======================================================================
+0. AUTHORITY AND CLAIM BOUNDARY
+======================================================================
+
+The primitive umbrella remains
+
+\[
+\mathcal A_{X,H,T}^*\mathcal A_{X,H,T}\longrightarrow I.
+\]
+
+This round identifies the correct algebra when the positive common clock is
+required to act as a quantum Markov evolution on observables rather than only
+as a contraction on vectors.
+
+The round develops:
+
+- normal unital completely positive semigroups;
+- GNS and KMS-symmetric implementations;
+- positive Dirichlet generators;
+- carré-du-champ forms;
+- dissipation and square-function identities;
+- sector-preserving Markov dynamics;
+- Markov dilations and martingales;
+- transport of Dirichlet structure through the master receiver.
+
+No claim is made that the actual arithmetic receiver already has these
+properties.
+
+======================================================================
+1. QUANTUM MARKOV SEMIGROUP
+======================================================================
+
+Let M be a von Neumann algebra with faithful normal state omega.
+
+A quantum Markov semigroup is a family
+
+\[
+\mathcal T_t:M\to M,
+\qquad t\ge0,
+\]
+
+such that:
+
+1. each T_t is normal, unital, and completely positive;
+2. T_0=id and T_{s+t}=T_sT_t;
+3. t -> T_t(A) is weak-star continuous for every A;
+4. omega is invariant:
+
+\[
+\boxed{
+\omega(\mathcal T_t(A))=\omega(A).
+}
+\]
+
+The GNS implementation is
+
+\[
+S_t\Lambda_\omega(A)
+=\Lambda_\omega(\mathcal T_t(A)).
+\]
+
+Kadison’s inequality and state invariance imply
+
+\[
+\|S_t\Lambda_\omega(A)\|_2
+\le
+\|\Lambda_\omega(A)\|_2.
+\]
+
+Thus S_t is a contraction semigroup on L^2(M,omega).
+
+======================================================================
+2. KMS-SYMMETRIC IMPLEMENTATION
+======================================================================
+
+Assume the semigroup is symmetric for the selected L^2 inner product. In the
+tracial case this means
+
+\[
+\omega(A^*\mathcal T_t(B))
+=
+\omega((\mathcal T_t(A))^*B).
+\]
+
+For a nontracial faithful state, the corresponding KMS-symmetric inner product
+must be specified explicitly, for example the symmetric embedding
+
+\[
+A\mapsto\rho^{1/4}A\rho^{1/4}
+\]
+
+on a finite compression.
+
+Under symmetry, the L^2 implementation is self-adjoint and has the form
+
+\[
+\boxed{
+S_t=e^{-t\mathscr L}
+}
+\]
+
+for a positive self-adjoint generator
+
+\[
+\mathscr L\ge0.
+\]
+
+The fixed-point projection is
+
+\[
+P_0=\mathbf 1_{\{0\}}(\mathscr L).
+\]
+
+The fixed-point algebra is
+
+\[
+\operatorname{Fix}(\mathcal T)
+=\{A:\mathcal T_t(A)=A\ \forall t\}.
+\]
+
+When a state-preserving conditional expectation exists, its L^2
+implementation is P_0.
+
+======================================================================
+3. DIRICHLET FORM
+======================================================================
+
+The closed quadratic form associated with the generator is
+
+\[
+\boxed{
+\mathcal E(\xi,\eta)
+=\langle\mathscr L^{1/2}\xi,
+       \mathscr L^{1/2}\eta\rangle.
+}
+\]
+
+For algebra elements in the form domain,
+
+\[
+\mathcal E(A,B)
+:=
+\mathcal E(\Lambda_\omega(A),\Lambda_\omega(B)).
+\]
+
+The energy is
+
+\[
+\mathcal E(A)=\mathcal E(A,A).
+\]
+
+The first dissipation identity is
+
+\[
+\boxed{
+\frac{d}{dt}\|S_t\xi\|_2^2
+=-2\mathcal E(S_t\xi).
+}
+\]
+
+Integrating gives
+
+\[
+\boxed{
+\|\xi-P_0\xi\|_2^2
+=2\int_0^\infty\mathcal E(S_t\xi)\,dt.
+}
+\]
+
+Equivalently,
+
+\[
+P_0+\int_0^\infty2\mathscr Le^{-2t\mathscr L}\,dt=I.
+\]
+
+This is the Dirichlet-form version of the PLSI Calderón resolution.
+
+======================================================================
+4. CARRE DU CHAMP
+======================================================================
+
+For a positive generator L of the contraction semigroup e^{-tL}, define the
+algebraic carré du champ on a common core by
+
+\[
+\boxed{
+\Gamma(A,B)
+=
+\frac12\Bigl(
+\mathscr L(A^*)B
++A^*\mathscr L(B)
+-\mathscr L(A^*B)
+\Bigr).
+}
+\]
+
+Write
+
+\[
+\Gamma(A)=\Gamma(A,A).
+\]
+
+For a Markov generator this form is positive in the appropriate matrix sense
+on its core.
+
+When omega is invariant and the generator is symmetric,
+
+\[
+\boxed{
+\mathcal E(A,B)
+=\omega(\Gamma(A,B)).
+}
+\]
+
+The iterated carré du champ is
+
+\[
+\Gamma_2(A,B)
+=
+\frac12\Bigl(
+\Gamma(\mathscr L A,B)
++
+\Gamma(A,\mathscr L B)
+-
+\mathscr L\Gamma(A,B)
+\Bigr)
+\]
+
+with sign conventions chosen consistently with e^{-tL}.
+
+A curvature inequality such as
+
+\[
+\Gamma_2\ge\kappa\Gamma
+\]
+
+is an additional geometric hypothesis. It is not part of the frozen master
+identity.
+
+======================================================================
+5. MARKOV VERSUS VECTOR SEMIGROUP
+======================================================================
+
+The vector contraction
+
+\[
+e^{-tL}:\mathscr H\to\mathscr H
+\]
+
+and a quantum Markov semigroup
+
+\[
+\mathcal T_t:\mathfrak M\to\mathfrak M
+\]
+
+are different structures.
+
+A vector semigroup becomes the GNS implementation of a Markov semigroup only
+when there exists a normal unital completely positive T_t satisfying
+
+\[
+S_t\Lambda_\omega(A)
+=\Lambda_\omega(\mathcal T_t(A)).
+\]
+
+Therefore the common-clock vector flow from Round 02 does not automatically
+produce a Markov evolution on observables.
+
+The endpoint asserting such a lift is named
+
+OZI_UPSF_COMMON_CLOCK_MARKOV_LIFT.
+
+======================================================================
+6. MASTER INTERTWINING OF MARKOV SEMIGROUPS
+======================================================================
+
+Let
+
+\[
+\mathcal T_t^{\rm src}:\mathfrak M_{\rm src}\to\mathfrak M_{\rm src}
+\]
+
+and
+
+\[
+\widehat{\mathcal T}_t^{\rm out}:\mathfrak N_{\rm out}\to\mathfrak N_{\rm out}
+\]
+
+be state-preserving quantum Markov semigroups.
+
+For the master pullback
+
+\[
+\Phi:\mathfrak N_{\rm out}\to\mathfrak M_{\rm src},
+\]
+
+the exact Markov covariance condition is
+
+\[
+\boxed{
+\Phi\circ\widehat{\mathcal T}_t^{\rm out}
+=
+\mathcal T_t^{\rm src}\circ\Phi.
+}
+\]
+
+On symmetric L^2 implementations this becomes
+
+\[
+\boxed{
+\mathcal V_\Phi e^{-t\widehat{\mathscr L}}
+=
+e^{-t\mathscr L}\mathcal V_\Phi.
+}
+\]
+
+Equivalent resolvent intertwining is
+
+\[
+\mathcal V_\Phi(\widehat{\mathscr L}+\lambda)^{-1}
+=
+(\mathscr L+\lambda)^{-1}\mathcal V_\Phi.
+\]
+
+The asymptotic endpoint is named
+
+OZI_UPSF_MASTER_QUANTUM_MARKOV_INTERTWINING.
+
+======================================================================
+7. DIRICHLET-FORM TRANSPORT
+======================================================================
+
+Assume the GNS implementation V is isometric and intertwines the positive
+generators:
+
+\[
+\widehat{\mathscr L}^{1/2}V
+=V\mathscr L^{1/2}.
+\]
+
+Then
+
+\[
+\boxed{
+\widehat{\mathcal E}(V\xi,V\eta)
+=\mathcal E(\xi,\eta).
+}
+\]
+
+The exact quadratic defect is
+
+\[
+\boxed{
+\mathfrak d_{\mathcal E}(\xi)
+=
+\|\widehat{\mathscr L}^{1/2}V\xi\|^2
+-
+\|\mathscr L^{1/2}\xi\|^2.
+}
+\]
+
+A stronger operator defect is
+
+\[
+\boxed{
+\mathfrak D_{\mathscr L}
+=
+\widehat{\mathscr L}^{1/2}V
+-V\mathscr L^{1/2}.
+}
+\]
+
+The corresponding project endpoint is
+
+OZI_UPSF_MASTER_DIRICHLET_ISOMETRY.
+
+It is stronger than the time-zero Gram identity because it controls one full
+power of the clock generator.
+
+======================================================================
+8. CARRE-DU-CHAMP TRANSPORT
+======================================================================
+
+Suppose Phi maps a common algebraic core of the receiver generator into a
+common core of the source generator.
+
+The exact carré-du-champ covariance is
+
+\[
+\boxed{
+\Gamma_{\rm src}(\Phi(B),\Phi(C))
+=
+\Phi\bigl(\Gamma_{\rm out}(B,C)\bigr).
+}
+\]
+
+This identity requires more than semigroup intertwining because Gamma contains
+products. It therefore couples Round 05 to the multiplicative-domain closure
+of Round 01.
+
+A sufficient structural package is:
+
+1. Markov semigroup intertwining;
+2. multiplicativity of Phi on the determining core;
+3. generator-domain compatibility.
+
+The endpoint is named
+
+OZI_UPSF_MASTER_CARRE_DU_CHAMP_TRANSPORT.
+
+No such transport follows from A^*A -> I alone.
+
+======================================================================
+9. SECTOR-PRESERVING MARKOV DYNAMICS
+======================================================================
+
+Let
+
+\[
+\mathsf E(\Delta)
+\]
+
+be a sector projection from the master decomposition of unity.
+
+The sector is invariant under the L^2 Markov semigroup when
+
+\[
+\boxed{
+S_t\mathsf E(\Delta)
+=
+\mathsf E(\Delta)S_t.
+}
+\]
+
+Equivalently,
+
+\[
+[\mathscr L,\mathsf E(\Delta)]=0
+\]
+
+in the spectral sense.
+
+If all sector projections commute with the generator, then
+
+\[
+\mathscr L
+=
+\int^\oplus\mathscr L_\xi\,d\mathsf E(\xi)
+\]
+
+and the Dirichlet form decomposes sectorwise:
+
+\[
+\boxed{
+\mathcal E(\xi)
+=
+\int\mathcal E_\alpha(\mathsf E(d\alpha)\xi).
+}
+\]
+
+This is the Markov refinement of the master PVM intersection law.
+
+======================================================================
+10. CONDITIONAL EXPECTATIONS AND FIXED-POINT ALGEBRA
+======================================================================
+
+Assume the fixed-point algebra
+
+\[
+\mathfrak F=\operatorname{Fix}(\mathcal T)
+\]
+
+is the range of an omega-preserving normal conditional expectation
+
+\[
+E_0:\mathfrak M\to\mathfrak F.
+\]
+
+Then the L^2 fixed-point projection is the GNS implementation of E_0.
+
+The asymptotic large-time limit is
+
+\[
+S_t\xi\to P_0\xi
+\]
+
+for every xi when the positive spectrum has no additional stationary part.
+
+For the finite cyclic torus notebook, P_0 is the constant/Haar mode. In the
+full project, the fixed-point algebra may be larger and must be identified
+rather than assumed.
+
+======================================================================
+11. ENTROPY PRODUCTION AS AN OPTIONAL SIDE CONDITION
+======================================================================
+
+For a density h relative to omega, define an appropriate relative entropy
+
+\[
+\operatorname{Ent}_\omega(h).
+\]
+
+A modified logarithmic-Sobolev inequality has the schematic form
+
+\[
+\operatorname{Ent}_\omega(h)
+\le
+\frac1\kappa\mathcal I_\omega(h),
+\]
+
+where I is the entropy-production/Fisher-information functional of the Markov
+semigroup.
+
+It implies exponential entropy decay under standard hypotheses.
+
+This logarithmic-Sobolev condition is an independent analytic inequality. It
+must not be identified with the project’s PLSI source identity merely because
+both names contain “logarithmic” or “Poisson”.
+
+======================================================================
+12. MARKOV DILATION
+======================================================================
+
+A forward Markov dilation consists of:
+
+- a larger von Neumann algebra N_tilde;
+- embeddings pi_t:M->N_tilde;
+- an increasing filtration N_s;
+- conditional expectations E_s:N_tilde->N_s;
+
+such that for s<=t,
+
+\[
+\boxed{
+E_s(\pi_t(A))
+=
+\pi_s(\mathcal T_{t-s}(A)).
+}
+\]
+
+Then
+
+\[
+M_s(A)=\pi_s(\mathcal T_{T-s}(A))
+\]
+
+is a martingale for fixed terminal T.
+
+The existence of a dilation is additional structure. It is not automatic from
+an abstract L^2 contraction semigroup.
+
+The project endpoint is named
+
+OZI_UPSF_MASTER_MARKOV_DILATION.
+
+This endpoint supplies the natural bridge to the shell martingale algebra of
+Round 06.
+
+======================================================================
+13. ROUND-05 STRUCTURAL PACKAGE
+======================================================================
+
+The developed object is
+
+\[
+\boxed{
+(\mathfrak M,\omega,
+ \mathcal T_t,
+ \mathscr L,
+ \mathcal E,
+ \Gamma,
+ E_0).
+}
+\]
+
+Its exact identities are:
+
+MARKOV EVOLUTION
+
+\[
+S_t=e^{-t\mathscr L}.
+\]
+
+ENERGY DISSIPATION
+
+\[
+\frac d{dt}\|S_t\xi\|_2^2
+=-2\mathcal E(S_t\xi).
+\]
+
+CALDERON / DIRICHLET UNITY
+
+\[
+P_0+\int_0^\infty2\mathscr Le^{-2t\mathscr L}\,dt=I.
+\]
+
+MASTER MARKOV COVARIANCE
+
+\[
+\Phi\widehat{\mathcal T}_t
+=\mathcal T_t\Phi.
+\]
+
+DIRICHLET ISOMETRY
+
+\[
+\widehat{\mathcal E}(V\xi,V\eta)
+=\mathcal E(\xi,\eta).
+\]
+
+======================================================================
+14. NEW OPEN ENDPOINTS
+======================================================================
+
+OZI_UPSF_COMMON_CLOCK_MARKOV_LIFT
+
+The common vector clock must arise as the GNS implementation of a normal
+state-preserving quantum Markov semigroup.
+
+OZI_UPSF_MASTER_QUANTUM_MARKOV_INTERTWINING
+
+The master pullback must intertwine the source and receiver Markov semigroups.
+
+OZI_UPSF_MASTER_DIRICHLET_ISOMETRY
+
+The master receiver must preserve the closed Dirichlet form.
+
+OZI_UPSF_MASTER_CARRE_DU_CHAMP_TRANSPORT
+
+The pullback must preserve the local energy form, requiring multiplicative
+control in addition to semigroup covariance.
+
+OZI_UPSF_MASTER_MARKOV_DILATION
+
+The project Markov evolution must admit a filtration-compatible dilation.
+
+======================================================================
+15. EXPLICIT NON-CLAIMS
+======================================================================
+
+This round does not claim:
+
+- every positive common clock has a Markov lift;
+- every L^2 contraction is completely positive on observables;
+- semigroup intertwining implies multiplicativity;
+- Dirichlet isometry implies carré-du-champ transport;
+- a Markov dilation exists for the actual receiver;
+- the fixed-point algebra consists only of constants;
+- an entropy inequality follows from the Calderón identity;
+- the arithmetic second-order Gram block is closed.
+
+======================================================================
+16. REFERENCE RULE
+======================================================================
+
+Cite this round as
+
+OZI_UPSF_ALGEBRA_ROUND_05_MARKOV_DIRICHLET_CARRE_DU_CHAMP.
+
+The primitive identity remains
+
+OZI_UPSF_MASTER_ISOMETRY.
+
+END_DOCUMENT
