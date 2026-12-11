@@ -1,0 +1,250 @@
+DOCUMENT:=OZI_UPSF_ARITHMETIC_ROUND_43_RECEIVER_RANGE_QUOTIENT_LEFT_INVERSE
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_EXACT_RECEIVER_QUOTIENT_DERIVATION
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_ARITHMETIC_ROUND_42_BLOCK_INNOVATION_SCHUR_CALCULUS.txt
+ENDPOINT:=OZI_UPSF_RECEIVER_RANGE_QUOTIENT
+
+======================================================================
+0. AUTHORITY AND CLAIM BOUNDARY
+======================================================================
+
+The unique primitive umbrella identity remains
+
+  A_(X,H,T)^* A_(X,H,T) -> I_(C direct_sum H_1 direct_sum H_2).
+
+Round 41 localized receiver control to ran(B). This round identifies the exact
+quotient algebra behind that localization and supplies a canonical
+fraction-free coordinate receiver. The construction is universal finite
+linear algebra. It does not identify the project's actual critical receiver.
+
+======================================================================
+1. RECEIVER RESTRICTION QUOTIENT
+======================================================================
+
+Let B in K^(m x d) have full column rank and let W=W^* be an invertible target
+metric. Put
+
+  G=B^* W B.
+
+For any output dimension q define the receiver restriction map
+
+  rho_B: Hom(K^m,K^q) -> Hom(K^d,K^q),
+  rho_B(R)=R B.
+
+Its kernel is
+
+  N_B={N: N B=0}.
+
+Since B has full column rank, rho_B is surjective. Therefore
+
+  Hom(K^m,K^q)/N_B  isomorphic_to  Hom(K^d,K^q).
+
+The receiver is observable by the selected source columns only through the
+finite coordinate matrix
+
+  T=R B.
+
+All ambient receiver degrees of freedom in N_B are invisible to every Gram
+or defect compressed by B.
+
+======================================================================
+2. CANONICAL WEIGHTED LEFT INVERSE
+======================================================================
+
+Define
+
+  L=G^(-1) B^* W.
+
+Then
+
+  L B=I_d.
+
+The associated target-space operator
+
+  P=B L=B G^(-1) B^* W
+
+satisfies
+
+  P^2=P,
+  P B=B,
+  P^* W=W P.
+
+Thus P is the W-orthogonal projection onto ran(B). Every receiver R has the
+canonical decomposition
+
+  R=R P+R(I-P)
+   =(R B)L+R(I-P)
+   =T L+N,
+
+where N B=0. Hence T L is the unique representative of the quotient class
+which vanishes on the W-orthogonal complement of ran(B).
+
+======================================================================
+3. RECEIVER GRAM DEPENDS ONLY ON T
+======================================================================
+
+Let J=J^* be the output metric. Then
+
+  B^* R^* J R B
+     =(R B)^* J (R B)
+     =T^* J T.
+
+Consequently the finite receiver problem is exactly d-dimensional. One need
+not certify R on the whole m-dimensional target, only T on source
+coordinates.
+
+For source metric H_src, exact receiver isometry is
+
+  T^* J T=H_src.
+
+For a rational relative tolerance epsilon=a/b, 0<=a<b, it is equivalent to
+positivity of
+
+  b T^* J T-(b-a)H_src,
+
+  (b+a)H_src-b T^* J T.
+
+These are the quotient-coordinate versions of the Round 41 certificates.
+
+======================================================================
+4. FRACTION-FREE RECEIVER QUOTIENT
+======================================================================
+
+Put
+
+  Delta=det(G),
+
+  L_ff=adj(G) B^* W=Delta L,
+
+  Q=B L_ff=Delta P.
+
+Then
+
+  L_ff B=Delta I_d,
+
+  Q B=Delta B,
+
+  Q^2=Delta Q,
+
+  Q^* W=W Q.
+
+For any matrix M of compatible size,
+
+  N_M=M(Delta I_m-Q)
+
+satisfies
+
+  N_M B=0.
+
+Hence
+
+  R_ff=L_ff+N_M
+
+has the same source restriction as L_ff:
+
+  R_ff B=Delta I_d.
+
+This produces package-free receiver-equivalence certificates using only
+adjugates, determinants and matrix multiplication. No inverse or square root
+is needed inside the authoritative arithmetic.
+
+More generally, for a desired coordinate receiver T,
+
+  R_(T,ff)=T L_ff
+
+satisfies
+
+  R_(T,ff) B=Delta T.
+
+Any addition N with N B=0 leaves every compressed receiver Gram unchanged.
+
+======================================================================
+5. CANONICAL COORDINATE RECEIVER IS A BASELINE, NOT THE CRITICAL RECEIVER
+======================================================================
+
+Taking
+
+  T=I_d,
+  J=G
+
+gives
+
+  T^* J T=G.
+
+Thus the canonical coordinate receiver L is exactly isometric relative to the
+sample Gram by construction. This is a useful algebraic baseline and a check
+on the certificate machinery. It is not the project's critical receiver: it
+is manufactured from B and contains no independent zero-side or PLSI data.
+
+An actual receiver R_crit must supply its own coordinate matrix
+
+  T_crit=R_crit B
+
+and output metric J_crit. The substantive receiver statement is then
+
+  T_crit^* J_crit T_crit approximately H_src,
+
+not the tautological identity for L.
+
+======================================================================
+6. SIX-ROW EXACT REGRESSION
+======================================================================
+
+Use the six-row, five-column structured OZI/shell block from Rounds 36-41 and
+the split field
+
+  p=11927278273,
+  root=10000.
+
+Its unnormalized structured Gram has
+
+  Delta=2517278601 mod p.
+
+The strict C17 regression constructs
+
+  L_ff=adj(G)B^*,
+  Q=B L_ff,
+
+and verifies
+
+  L_ff B=Delta I_5,
+  Q^2=Delta Q,
+  Q B=Delta B.
+
+It then chooses a nonzero test matrix M, forms
+
+  N=M(Delta I_6-Q),
+
+and verifies
+
+  N B=0,
+  (L_ff+N)B=L_ff B.
+
+With output metric J=G, both receiver representatives produce the same scaled
+compressed receiver Gram. This is an exact regression of the quotient law,
+not an actual critical-receiver certificate.
+
+======================================================================
+7. ENDPOINTS
+======================================================================
+
+Derived:
+
+  OZI_UPSF_RECEIVER_RANGE_QUOTIENT;
+  OZI_UPSF_CANONICAL_WEIGHTED_LEFT_INVERSE;
+  OZI_UPSF_FRACTION_FREE_COORDINATE_RECEIVER;
+  OZI_UPSF_RECEIVER_KERNEL_EQUIVALENCE;
+  OZI_UPSF_RECEIVER_COORDINATE_GRAM_REDUCTION.
+
+Open:
+
+  OZI_UPSF_ACTUAL_CRITICAL_RECEIVER_COORDINATES;
+  OZI_UPSF_ACTUAL_RECEIVER_OUTPUT_METRIC;
+  OZI_UPSF_RECEIVER_COORDINATE_NEAR_ISOMETRY;
+  OZI_UPSF_RECEIVER_COORDINATE_CPU_HIP_EQUIVALENCE.
+
+No critical-receiver closure or full master isometry is claimed.
+
+END_DOCUMENT
