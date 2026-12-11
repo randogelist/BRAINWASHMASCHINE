@@ -1,0 +1,262 @@
+DOCUMENT:=OZI_UPSF_POISSON_STIELTJES_EQUIVALENCE_B_TIER
+DATE:=2026-12-11
+STATUS:=B_TIER_UNCONDITIONAL_EQUIVALENCE_WITHOUT_EXTRA_TAIL_ENVELOPE
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_POISSON_INNOVATION_ARITHMETIC_B_TIER.txt
+RELATED:=logic/OZI_UPSF_LOCAL_SPECTRAL_MASS_TRANSFER_B_TIER.txt
+RELATED:=logic/OZI_UPSF_ARITHMETIC_ROUND_29_UNIFORM_WINDOW_VARIANCE_REDUCTION.txt
+TRACK:=POISSON_INNOVATION
+
+1. MODEL AND THEOREM
+Use the dyadic zero-padded prime block p_X, response P_X,
+V_X^0 and D_h from the companion Poisson arithmetic text.
+Take X->infinity through integers, H=H(X)->infinity,
+H<=X^(1-eps) for fixed eps>0, L=log(X/H).
+Define
+ nu_X(B)=(H/L) p_X({alpha:H alpha in B}),
+with representatives [-1/2,1/2). This is an even positive
+measure, of total mass O(H) by PNT and L>=eps log X.
+
+For u=H alpha put
+ t_H(u)=4 H^2 sin^2(pi u/H),
+ z_H(u)=1/(1+t_H(u)).
+Let mu_X be the pushforward of z_H(u)dnu_X(u)
+under u->z_H(u), viewed as a positive finite measure on [0,1].
+The target mu_* is the pushforward of
+ [1/(1+4 pi^2 u^2)] du on R under
+ z(u)=1/(1+4 pi^2 u^2). It has mass 1/2 and no atom at 0.
+The compactification point z=0 corresponds to mass escaping
+to infinite rescaled frequency.
+
+The following are equivalent (asymptotic assertions; their
+truth for mesoscopic primes is not proved):
+ (A) For every fixed s>0,
+       V_X^0(floor(sH))/(HL)->s.
+ (B) For every fixed a in A_rat={1+1/j:j=1,2,...},
+       P_X(H/(H+a))/L->1.
+ (C) mu_X converges weakly on [0,1] to mu_*.
+ (D) For every fixed a>0, P_X(H/(H+a))/L->1.
+No independent E1/E2 linear spectral envelope from the
+earlier spectral supplement is assumed. The proof below
+derives the needed weighted tail tightness from (B), and
+derives the exponentially averaged bounds from (A).
+The equivalence is for padded energy in the full stated
+H range; Section 6 gives the true-window boundary range.
+
+2. EXACT STIELTJES NORMAL FORM
+For fixed a>0, r=H/(H+a), set
+ delta_H(a)=H^2(1-r)^2/r=a^2 H/(H+a),
+ c_H(a)=H(1-r^2)/r=a(2H+a)/(H+a).
+From the spectral representation and scale transformation,
+ P_X(r)/L
+    =c_H(a) int (delta_H(a)+t_H(u))^(-1) dnu_X(u)
+    =c_H(a) int_[0,1] [1+(delta_H(a)-1)z]^(-1) dmu_X(z).
+All denominators are positive for real a>0. As H->infinity,
+ delta_H(a)->a^2 and c_H(a)->2a.
+The target satisfies
+ int_[0,1] [1+(a^2-1)z]^(-1) dmu_*(z)
+      =int_R du/(a^2+4pi^2 u^2)=1/(2a).
+
+3. COUNTABLE RATIONAL TESTS DETERMINE THE FULL MEASURE
+Assume (B). For a single fixed member of A_rat the integrand
+in the exact Stieltjes normal form is bounded below by a
+positive constant uniformly for large H. Thus mu_X([0,1])
+is uniformly bounded. Positivity gives subsequential weak
+compactness on the compact interval.
+For any weak limit mu, use uniform convergence of the kernel
+in z for each fixed a, together with the total mass bound.
+It follows that
+ int [1+(a^2-1)z]^(-1) d(mu-mu_*)(z)=0
+for every a in A_rat.
+
+For b>0 define
+ F(b)=int [1+(b-1)z]^(-1) d(mu-mu_*)(z).
+This is real analytic on (0,infinity): at any b0>0 expand
+the denominator by a uniformly convergent geometric series
+for sufficiently small |b-b0|, using
+1+(b0-1)z>=min(1,b0). The roots b=(1+1/j)^2 have
+accumulation point 1 in the open interval. The identity
+theorem implies F(b)=0 for all b>0.
+Differentiating at 1 gives every moment
+ int z^k d(mu-mu_*)=0, k>=0.
+Polynomial density in C([0,1]) implies mu=mu_*.
+Every subsequential limit is therefore the same, proving (C).
+Conversely (C) and uniform kernel convergence give (D)
+for all a>0, and (D) implies (B).
+
+This proof uses a countably infinite rational set, not any
+fixed finite list of tests. A finite list would not in
+general determine the measure. No numerical analytic
+continuation procedure or effective convergence rate is
+claimed.
+
+4. WEIGHTED TAIL TIGHTNESS AND FEJER DILATIONS
+Assume (C). On |u|<=H/2,
+ 16 u^2 <= t_H(u) <= 4pi^2 u^2.
+The map |u|->z_H(u) is strictly decreasing on [0,H/2],
+and on fixed compact u-intervals converges uniformly to z(u).
+Since mu_* has no mass at 0, portmanteau gives
+ lim_(A->infinity) limsup_X
+    int_(|u|>A) z_H(u) dnu_X(u)=0:
+the integral is at most mu_X([0,(1+16 A^2)^(-1)]),
+whose limsup is at most the corresponding mu_* mass.
+
+Also nu_X converges vaguely to Lebesgue measure. One explicit
+argument is to take a continuous even compactly supported
+test g. On any z>=z0>0, the inverse |u| of z_H converges
+uniformly to (sqrt(1/z-1))/(2pi), for all large H.
+This follows directly from
+ |u|=(H/pi) arcsin(sqrt(1/z-1)/(2H)).
+Choose z0 small enough that g of either inverse is zero
+on z<=z0 for all large H, using t_H>=16u^2 and the
+compact support (or the explicit inverse). Thus g(u)/z_H(u)
+gives continuous bounded test functions on [0,1] converging
+uniformly after this extension. Weak convergence of mu_X
+proves the integral limit for g. Symmetry gives it for
+general continuous compactly supported tests by taking the
+even part. The endpoints of the torus have no mass in p_X.
+
+Let h=floor(sH), s>0 fixed. The kernel
+ K_X,s(u)=H^(-2)|D_h(u/H)|^2
+converges uniformly on compacts to
+ k_s(u)=(sin(pi s u)/(pi u))^2, k_s(0)=s^2.
+For |u|>A>=1 it satisfies
+ K_X,s(u)<=4/t_H(u)<=8 z_H(u).
+The last inequality uses t_H>=16 there.
+Thus the weighted tail tightness just proved suffices for
+passage to the limit in the Fejer test. Using Plancherel,
+ V_X^0(h)/(HL)=int K_X,s dnu_X
+    ->int_R k_s(u)du=s.
+This proves (C)->(A). In particular no linear envelope on
+all shrinking scales was required.
+
+5. ALL FIXED DILATIONS IMPLY THE EXPONENTIAL AVERAGES
+Assume (A). We must not exchange a pointwise dilation limit
+with an infinite average without a bound. Define the finite
+positive measure
+ dtilde_nu_X(u)=[(pi u/H)/sin(pi u/H)]^2 dnu_X(u),
+with ratio 1 at u=0. On |u|<=H/2 the factor is bounded
+by (pi/2)^2, so tilde_nu_X(R)=O(H).
+For all real s let
+ rho_X(s)=[int |(e(su)-1)/(2pi i u)|^2 dtilde_nu_X(u)]^(1/2),
+using value s at u=0. Each rho_X is a continuous,
+nonnegative, even, subadditive function. Continuity follows
+from the bounded support and the continuous numerator
+(with its removable value at u=0); subadditivity follows
+from e((s+t)u)-1=e(su)(e(tu)-1)+(e(su)-1)
+and the L2 triangle inequality. Moreover
+ rho_X(s-t)<=|s-t| sqrt(tilde_nu_X(R)).
+The exact finite sine formula gives
+ rho_X(h/H)^2=V_X^0(h)/(HL), h>=0.
+For h=floor(sH), s>=0,
+ |rho_X(s)-rho_X(h/H)|<=rho_X(s-h/H)=O(H^(-1/2)).
+By (A) rho_X(s)->sqrt(|s|) for all real s.
+
+We now obtain a uniform global upper bound without E1/E2.
+The closed sets E_m={s in R: sup_X rho_X(s)<=m},
+m positive integer, cover R by pointwise boundedness
+(discard a finite initial segment if needed). The Baire
+category theorem gives one E_m containing a nonempty open
+interval. Differences of points of that interval cover a
+neighborhood of zero; evenness and subadditivity bound
+rho_X uniformly there by 2m. Partitioning any real s into
+increments in that neighborhood yields
+ rho_X(s)<=C(1+|s|) for all s, uniformly in X.
+The constant is sequence-dependent; no effective rate
+or uniform bound for all possible H sequences is claimed.
+
+For a>0 choose rational or real r=H/(H+a). The piecewise
+constant function on [0,infinity)
+ r^floor(sH) V_X^0(floor(sH))/(HL)
+converges pointwise to e^(-as)s. It is dominated by
+C'(1+s)^2 exp(-c_a s) with c_a>0, since
+H log(1+a/H)>=a/(1+a) for H>=1 and the preceding
+uniform bound applies at floor(sH)/H.
+Its integral is exactly
+ (1/(H^2 L))sum_(h>=1) r^h V_X^0(h)
+(the h=0 term vanishes).
+Dominated convergence gives limit int_0^infty e^(-as)s ds
+=1/a^2. By the geometric window identity in the companion
+text this integral is (H+a)/(a^2 H) P_X(r)/L.
+Thus (A)->(D), completing the proof of all equivalences.
+This Baire argument avoids silently assuming an upper
+envelope when taking the exponential average.
+
+6. ACTUAL DYADIC WINDOWS: EXPLICIT BOUNDARY
+In true prime coordinates define
+ V_X(h)=X^(-1) sum_(X<n<=2X)
+              (psi(n+h)-psi(n)-h)^2.
+Padded and true windows agree for all interior anchors
+X+1<=n<=2X-h. The difference is supported on O(h) boundary
+anchors and each squared window is at most
+h^2(log(3X)+1)^2 for h<=X. Hence
+ |V_X(h)-V_X^0(h)|<<h^3 log^2(3X)/X.
+For H<=X^(1/2-eps) with fixed eps>0 and every fixed s>0,
+h=floor(sH) is eventually <=X, and this error is o(HL).
+Consequently (A) is equivalent to
+ V_X(floor(sH))/(HL)->s for every fixed s>0
+in that square-root-minus-margin range. This is the actual
+dyadic local variance equivalence claimed here. For larger
+H the padded equivalence still holds in the original
+H<=X^(1-eps) range, but its transfer to the true window
+requires an improved boundary estimate/localization.
+The classical connection to strong pair correlation under
+RH uses additional uniform ranges; it is not inferred from
+an arbitrary single scale sequence. See the institutional
+abstract of Languasco-Perelli, Journal of Number Theory 84
+(2000), 292-304, doi:10.1006/jnth.2000.2511,
+https://www.research.unipd.it/handle/11577/2457531 .
+The separate maximal-PNT Montgomery project is not identified
+with this local variance law.
+
+In the previously established sparse regime H=o(log X),
+the dyadic version of the diagonal plus upper-bound sieve
+argument gives (A) for H->infinity (every fixed sH remains
+sublogarithmic). Thus the Poisson limit is unconditional
+there, using the existing sparse variance theorem and the
+elementary boundary bound. This is a consistency consequence,
+not an extension to polynomial H.
+
+7. ONE-PARAMETER SUPPLEMENT IF LOCAL MASS IS ALREADY KNOWN
+Suppose separately nu_X converges vaguely to Lebesgue measure.
+Assume only P_X(H/(H+1))/L->1. Then
+ c_H(1)->2, delta_H(1)->1, and the Stieltjes kernel tends
+uniformly to 1, so mu_X([0,1])->1/2 (first bound total mass
+by the positive kernel). Vague convergence and compact
+convergence of z_H imply convergence of the weighted mass
+on every fixed interval [-A,A] to
+ int_(-A)^A du/(1+4pi^2 u^2) (endpoints are null).
+Since these target masses exhaust 1/2, weighted spectral
+tail tightness follows. Compact Fejer tests and tail
+estimates from Section 4 then give (A).
+Conversely (A) implies both vague convergence and this
+one-parameter response by the preceding equivalence.
+Thus the independent E1/E2 bound may be replaced by one
+positive, exactly computable Poisson scalar if local
+spectral mass matching is already supplied.
+A single Poisson limit without the local mass condition
+does not determine the variance law.
+
+8. PROJECT INTERFACE AND OPEN ROOT
+For logarithmic actual shell cutoffs, Round 29 identifies
+the local augmented Gram limit at each fixed window
+dilation with its corresponding variance limit. The current
+Poisson theorem replaces the family of true-window
+variance conditions by rational positive responses in
+the square-root-minus-margin range. It does not identify
+the original frozen W, its innovation normalization or R.
+
+OPEN ROOT:
+ OZI_UPSF_POISSON_INNOVATION_RESPONSE_ONE
+ P_X(H/(H+a))/log(X/H)->1
+ for each a in {1+1/j:j>=1}, at the selected mesoscopic
+H sequence. This is an equivalent local all-dilation target,
+not a new independent conjecture or a proved prime limit.
+If only the single H dilation is requested, the family
+of Poisson tests is a sufficient stronger condition,
+not a necessary condition established here.
+Additional independent obligations: canonical W/e_0
+identification, critical receiver near-isometry, and any
+extension beyond the true-window boundary range.
+No OZI, RH, strong pair correlation or full master closure.
+END_DOCUMENT
