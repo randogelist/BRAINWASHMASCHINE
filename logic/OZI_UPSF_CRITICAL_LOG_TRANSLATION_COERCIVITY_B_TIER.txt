@@ -1,0 +1,593 @@
+DOCUMENT:=OZI_UPSF_CRITICAL_LOG_TRANSLATION_COERCIVITY_B_TIER
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_UNCONDITIONAL_QUANTITATIVE_RESIDUAL_AND_MULTIWINDOW_COERCIVITY
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PROJECT:=BRAINWASHMASCHINE
+BRANCH:=work/ozi-upsf-common-clock-notebook
+REVIEWED_BASE:=2d8a086eb18965d50ee52e9abee2a6ede700248d
+PARENT:=logic/OZI_UPSF_CRITICAL_LOG_LAPLACE_COERCIVITY_B_TIER.txt
+RELATED:=logic/OZI_UPSF_CRITICAL_LOG_PAIR_STRUCTURE_FACTOR_B_TIER.txt
+RELATED:=logic/OZI_UPSF_CRITICAL_LOG_SUCCESSOR_LAPLACE_B_TIER.txt
+RELATED:=logic/OZI_UPSF_ARITHMETIC_ROUND_46_MULTWINDOW_INCREMENT_INCIDENCE_FACTORIZATION.txt
+RELATED:=logic/OZI_UPSF_LOG_LOCAL_COVARIANCE_OPERATOR_B_TIER.txt
+
+======================================================================
+0. LOCKED STATEMENT AND CLAIM BOUNDARY
+======================================================================
+
+Retain the frozen OZI_UPSF_MASTER_ISOMETRY on
+C (+) H_1 (+) H_2. This text is a subordinate critical-log
+arithmetic development, not a renumbering of concurrent rounds.
+
+The parent LCV03 established by compactness that every fixed
+positive pair-Laplace parameter has a strict improvement over
+the explicit density-capped lower bound B_8(a), without
+quantifying that improvement.
+
+Here the translation geometry of the positive residual spectrum
+gives three quantitative improvements:
+ (i) a uniform positive lower bound for the limiting residual
+     window variance at every fixed logarithmic window length;
+ (ii) an explicit additional term above B_8(a);
+ (iii) two-sided, prescribed-metric coercivity for every fixed
+     finite family of consecutive interval increments of the
+     actual arithmetic residual.
+
+These are inequalities, not unit Gram convergence. The
+critical-log rational residual half-response, the prime-pair
+Poisson law, polynomial-window transfer, and canonical grade-2
+receiver identification remain OPEN. No novelty over all the
+classical prime-variance or positive-definite function literature
+is asserted.
+
+======================================================================
+1. REVIEWED INPUTS AND LIMITING RESIDUAL VARIANCE
+======================================================================
+
+For integer X->infinity put
+ ell=log X, H=floor(ell), L=log(X/H), Q=floor(sqrt(X)/ell^B)
+where B is a sufficiently large FIXED constant for the weighted
+localization estimates of HM at the critical-log scale.
+
+Use the initial-interval pair measure
+ Gamma_X=(H/X) sum_(p<p'<=X) delta_((p'-p)/H)
+and the actual integer-anchor variance
+ V_X(h)=X^(-1)sum_(n=1)^X |sum_(j=1)^h (Lambda(n+j)-1)|^2.
+
+The reviewed parent and companion texts establish the following
+facts unconditionally at the selected scale:
+
+ (P1) Every sequence admits a vague subsequential pair limit
+      Gamma(ds)=g(s)ds on [0,infinity), with 0<=g<=C=8.
+      The constant comes from the classical two-tuple upper-bound
+      sieve and the mean singular-series theorem, as recorded
+      with literature provenance in LCV1-LCV2.
+
+ (P2) Along such a subsequence, for fixed s>=0,
+      V_X(floor(sH))/H^2 -> v(s),
+      v(s)=s-s^2+2 F(s),
+      F(s)=int_0^s(s-u)g(u)du.
+      The convergence holds uniformly on compact s intervals.
+
+ (P3) The accessible structured half has been separated from
+      the prescribed actual residual in HM. Its rescaled
+      residual spectral measure has positive even subsequential
+      limit nu_r, unique given Gamma, with
+        Fourier(nu_r)=(1/2)delta_0+[g(|s|)-1]ds.
+      The Fourier convention is exp(-2 pi i s u).
+      In particular nu_r([-t,t])=O(1+t) and the prelimit
+      rescaled measures have uniformly tight u^(-2) tails.
+
+ (P4) For each fixed a>0,
+      L_X(a)=(H/X)sum_(p<p'<=X) (H/(H+a))^(p'-p)
+          -> L_Gamma(a)=int_0^infty exp(-as)g(s)ds
+      along the chosen subsequence, by SL16-SL17.
+
+The new derivation uses these previously published results,
+not an additional conjectural prime-correlation estimate.
+A consumer workflow-provider pin has not been located; no
+pin adoption is made.
+
+For s>=0 define the interval Fourier vector
+ J_s(u)=int_0^s exp(2 pi i u x) dx
+       =[exp(2 pi i s u)-1]/(2 pi i u) for u!=0,
+ J_s(0)=s,
+and the residual variance profile
+ W(s)=int_R |J_s(u)|^2 dnu_r(u).
+
+This norm is finite by linear mass growth and
+ |J_s(u)|<=min(s,1/(pi |u|)).
+By the structure-factor identity CL13, or its derivation via
+the sinc-squared variance test,
+ W(s)=v(s)-s/2=s/2-s^2+2F(s).                        (TC1)
+
+Hence W>=0 and, from the density cap,
+
+ s/2-s^2 <= W(s) <= s/2+(C-1)s^2.                   (TC2)
+
+These inequalities hold for every such subsequential limit.
+
+======================================================================
+2. EXACT RESIDUAL COVARIANCE FORM
+======================================================================
+
+INDEX:=OZI_UPSF_RESIDUAL_STEP_COVARIANCE_FORM
+
+Let phi and psi be complex compactly supported step functions
+on R, with a finite number of jumps. Define their positive
+residual covariance by
+
+ Q_r(phi,psi)=int_R conj(hat(phi)(u))hat(psi)(u)dnu_r(u).
+
+Here hat(phi)(u)=int phi(s)exp(-2 pi i s u)ds.
+Both Fourier transforms decay as O(1/|u|) away from zero,
+so the integral converges absolutely by (P3).
+The distribution identity in (P3) gives
+
+ Q_r(phi,psi)=(1/2)<phi,psi>_L2
+    +int_(R^2) conj(phi(x))psi(y)[g(|x-y|)-1]dxdy.   (TC3)
+
+For smooth compactly supported functions this is directly
+the Fourier distribution identity and convolution theorem,
+with no ordinary Fourier integrability of g assumed.
+To extend to step functions, convolve both with a smooth
+nonnegative approximate identity of compact support.
+The Fourier multiplier has modulus <=1 and tends to 1.
+Dominated convergence in the spectral integral follows
+from the O(1/|u|) decay and the mass growth of nu_r.
+Convergence in L1 and L2 handles the two terms on the right,
+since |g-1|<=C-1 for C=8.
+
+In particular, writing Q_r(phi)=Q_r(phi,phi),
+
+ |Q_r(phi)-(1/2)||phi||_2^2|<=(C-1)||phi||_1^2.       (TC4)
+
+This is a residual covariance form, not the full prime count
+covariance (which has diagonal coefficient one).
+The factor 1/2 is inherited from the accessible Ramanujan
+half-density; it is not chosen by empirical normalization.
+
+Translation of phi multiplies its Fourier vector by a
+unit-modulus character. Therefore translations preserve
+Q_r. The quadratic form is positive semidefinite and obeys
+Cauchy-Schwarz, by its actual positive spectral realization.
+
+======================================================================
+3. UNIFORM POSITIVE WINDOW COERCIVITY
+======================================================================
+
+INDEX:=OZI_UPSF_CRITICAL_LOG_RESIDUAL_WINDOW_COERCIVITY
+
+For h,T>0, define the two translated short-window vectors
+J_h(u) and exp(2 pi i T u)J_h(u). Their squared norms are W(h).
+If T>=h, the underlying length-h intervals [0,h] and
+[T,T+h] have disjoint interiors. By (TC3) their real
+cross covariance C_r(T,h) satisfies
+
+ C_r(T,h)<= (C-1)h^2.                               (TC5)
+
+Indeed their L2 overlap term is zero and their two interval
+indicators are nonnegative, so integrate the pointwise upper
+bound g-1<=C-1 over a square of area h^2.
+
+The following exact translation identity holds for all u,
+including u=0 by continuity:
+
+ (exp(2 pi i T u)-1)J_h(u)
+   =(exp(2 pi i h u)-1)J_T(u).                       (TC6)
+
+Taking squared residual spectral norms, using |e(it)-1|<=2,
+and applying (TC2) and (TC5), gives
+
+ 4 W(T)
+ >= ||(exp(2 pi i T u)-1)J_h||^2_(L2(nu_r))
+  =2 W(h)-2 C_r(T,h)
+ >= h-2 C h^2,             0<h<=T.                  (TC7)
+
+In particular choose h=1/(4C). Then for all T>=1/(4C),
+
+ W(T)>=1/(32 C).                                    (TC8)
+
+At C=8 this is the explicit lower bound
+
+ W(T)>=1/256, T>=1/32.
+
+For 0<T<1/32 the bound W(T)>=T/2-T^2 from TC2 is
+strictly positive. More generally one may maximize the
+right side of TC7 over h<=T, and also take the maximum
+with the nonnegative and direct bounds in TC2.
+
+Because every sequence of X has a subsequence with the
+reviewed limiting description P1-P4, this is a uniform
+constraint on all possible actual-prime variance limits.
+For every fixed T>=1/32, in the original normalization,
+
+ liminf_X V_X(floor(T log X))/(T(log X)^2)
+       >=1/2+1/(256 T).                             (TC9)
+
+Using floor(T log X) rather than floor(T H) is valid by
+P2's compact-uniform convergence and continuity of v,
+or directly by the same triangular pair formula.
+
+For 0<T<1/32, the stronger direct lower bound is 1-T.
+The previously established lower envelopes can always
+be combined by taking their maximum. This result gives
+strict improvement above 1/2 at EVERY fixed positive
+logarithmic window scale, not just near T=1/2.
+No positive constant independent of all T>0 above
+the normalized half-bound is asserted as T grows.
+
+======================================================================
+4. EXPLICIT IMPROVEMENT OF THE LAPLACE LOWER BOUND
+======================================================================
+
+INDEX:=OZI_UPSF_PAIR_LAPLACE_QUANTITATIVE_TRANSLATION_COERCIVITY
+
+Recall the scalar extremal envelope from LCV7-LCV8.
+For C=8 (or the same argument with any C>1) put
+ rho=sqrt((C-1)/C),
+ t_-=(1+rho)/4, b=t_+=(1+1/rho)/4,
+ G(s)=s^2/2-s/4.
+
+The parent proves F>=F_*, where
+ F_*(s)=0 for s<=t_-,
+ F_*(s)=C(s-t_-)^2/2 for t_-<=s<=b,
+ F_*(s)=G(s) for s>=b,
+and
+ B_C(a)=[C exp(-a t_-)-(C-1)exp(-a b)]/a.
+
+By the positive Laplace identity LCV3,
+
+ L_Gamma(a)-B_C(a)
+   =a^2 int_0^infty exp(-a t)(F(t)-F_*(t))dt
+   >=(a^2/2) int_b^infty exp(-a t) W(t)dt.          (TC10)
+
+The last step uses TC1 and F_*(t)=G(t) on that tail,
+where W(t)=2(F(t)-F_*(t)).
+The pointwise result TC8 gives a first explicit improvement:
+ L_Gamma(a)>=B_C(a)+a exp(-ab)/(64 C),
+since b>1/2>1/(4C).
+
+A stronger useful bound in the rational determining range
+a in (1,2] follows from the window cocycle identity
+
+ J_(t+h)-J_t=exp(2 pi i t u)J_h.
+
+It implies
+ sqrt(W(h)) <= sqrt(W(t+h))+sqrt(W(t))
+for all t,h>=0 by the Hilbert-space triangle inequality.
+
+For a fixed a>0 put
+ I_a= int_b^infty exp(-a t) W(t)dt.
+It is finite by TC2. Apply Minkowski's inequality in
+L2([b,infty), exp(-a t)dt) to the pointwise triangle bound:
+
+ sqrt(W(h) exp(-ab)/a)
+  <= sqrt(I_a)+sqrt(int_b^infty exp(-a t) W(t+h)dt)
+  <= (1+exp(a h/2))sqrt(I_a).
+
+Consequently
+ I_a >= W(h)exp(-ab)/(a(1+exp(a h/2))^2).
+
+Choose h=1/4, for which TC2 gives W(h)>=1/16.
+Together with TC10 this proves
+
+ L_Gamma(a) >= B_C(a)
+                 + a exp(-ab)/(32(1+exp(a/8))^2).    (TC11)
+
+The bounds are uniform across all subsequential Gamma.
+Use P4 and compactness to pass to the actual liminf:
+
+ liminf_X L_X(a) >= B_8(a)+max(
+      a exp(-a t_+)/(512),
+      a exp(-a t_+)/(32(1+exp(a/8))^2)).              (TC12)
+
+In the specified determining range 1<a<=2 the second
+term is stronger, since (1+exp(a/8))^2<16.
+For each fixed a>0 the displayed correction is positive.
+This quantifies the previously unquantified strict margin
+in LCV9. No matching upper bound is derived.
+
+Illustrative values of B_8(a) and TC11 (rounded only for
+readability, not used as proof):
+ a         B_8(a)     TC11       target
+ 2         0.275927   0.280185   0.500000
+ 3/2       0.433015   0.437448   0.666667
+ 4/3       0.513428   0.517821   0.750000
+ 5/4       0.562034   0.566383   0.800000
+
+The exact bound is the symbolic expression TC11-TC12.
+One can also optimize over 0<h<1/2 using
+W(h)>=h/2-h^2 in place of h=1/4.
+This is a positive quantitative partial result; it is
+not the target limit.
+
+======================================================================
+5. MULTIWINDOW STEP-FAMILY COERCIVITY
+======================================================================
+
+INDEX:=OZI_UPSF_CRITICAL_LOG_RESIDUAL_STEP_GRAM_COERCIVITY
+
+The same translation method controls the full Gram of
+a fixed finite family of interval increments, not merely
+each individual window variance.
+
+Choose fixed real endpoints
+ 0=t_0<t_1<...<t_m, m>=1,
+ lengths l_i=t_i-t_(i-1)>0,
+ l_min=min_i l_i, l_max=max_i l_i, S=t_m.
+For c=(c_1,...,c_m) in C^m let
+ phi_c=sum_(i=1)^m c_i 1_([t_(i-1),t_i)).
+Then ||phi_c||_2^2=sum l_i |c_i|^2.
+
+Define its jump vector
+ d_0=c_1,
+ d_i=c_(i+1)-c_i for 1<=i<m,
+ d_m=-c_m,
+ B_c=sum_(j=0)^m |d_j|^2.
+Let J=m+1, and take a fixed shift
+
+ eta=min(l_min,1/[4(C-1)J])>0.                       (TC13)
+
+For the translated difference phi_c(.+eta)-phi_c,
+the jump intervals of length eta are disjoint up to
+endpoints, since consecutive jump locations are at least
+l_min apart. On each such interval the difference is
+exactly its corresponding signed jump. Hence
+
+ ||phi_c(.+eta)-phi_c||_2^2=eta B_c,
+ ||phi_c(.+eta)-phi_c||_1
+     =eta sum_j |d_j| <=eta sqrt(J B_c).              (TC14)
+
+By TC4 and TC13,
+
+ Q_r(phi_c(.+eta)-phi_c)
+ >=(eta/2-(C-1)J eta^2) B_c
+ >=eta B_c/4.
+
+On the other hand its Fourier vector is the Fourier
+vector of phi_c multiplied by a difference of two unit
+characters, of modulus at most 2. Positivity gives
+ Q_r(phi_c(.+eta)-phi_c)<=4 Q_r(phi_c).
+Thus
+
+ Q_r(phi_c)>=eta B_c/16.                             (TC15)
+
+An elementary rational discrete Poincare bound suffices:
+ c_i=sum_(j=0)^(i-1) d_j, so |c_i|^2<=i B_c.
+Summing gives
+ sum_i |c_i|^2 <= m(m+1)B_c/2.
+Consequently
+
+ Q_r(phi_c) >= c_step ||phi_c||_2^2,
+ c_step=eta/[8 m(m+1) l_max] >0.                    (TC16)
+
+A sharper finite constant could be obtained from the exact
+Dirichlet tridiagonal difference matrix; the chosen bound
+requires only rational arithmetic for rational endpoints.
+
+From TC4 and Cauchy-Schwarz on the support of length S,
+
+ Q_r(phi_c) <= C_step ||phi_c||_2^2,
+ C_step=1/2+(C-1) S.                                (TC17)
+
+At C=8 both constants are independent of the chosen
+subsequence, of the vector c, and of the unknown pair
+density. They may deteriorate with interval count and
+minimum separation. No uniformity for a growing number
+of intervals is asserted.
+
+Thus the residual Gram on the fixed step-space has a
+prescribed strictly positive two-sided bound, regardless
+of whether the Poisson pair law is true. Its reference
+metric is D=diag(l_1,...,l_m). The target under the open
+pair law would be exactly D/2, not merely these bounds.
+
+For cumulative windows instead of interval increments
+use the invertible integral prefix incidence matrix U
+from Round 46: the raw residual Gram changes by U* G U,
+and its reference metric changes by U* D U. The same
+generalized lower and upper bounds hold with the
+transported reference metric, not with an incorrectly
+chosen independent diagonal metric.
+
+======================================================================
+6. TRANSFER TO EXACT FINITE RATIONAL PRIME-RESIDUAL GRAMS
+======================================================================
+
+INDEX:=OZI_UPSF_CRITICAL_LOG_ACTUAL_RATIONAL_MULTWINDOW_COERCIVITY
+
+For finite X retain the actual prime data and prescribed
+Selberg weight of LCV10-LCV12. On 1<=n<=X put
+
+ g_X(n)=H 1_prime(n)-lambda_Q(n),
+ lambda_Q(n)=sum_(q<=Q) mu(q)c_q(n)/phi(q),
+
+and extend g_X by zero outside [1,X].
+This is a real rational finite sequence.
+
+For the fixed interval endpoints in Section 5 put
+ k_i=floor(t_i H), i=0,...,m.
+Define the padded window increments
+ x_i(n)=sum_(k_(i-1)<j<=k_i) g_X(n+j), n in Z.
+Define their exact finite rational Gram
+
+ M_X(i,j)=(1/(X H^2)) sum_(n in Z) x_i(n)x_j(n).
+
+For finite X only finitely many anchors are nonzero.
+For rational endpoints the k_i are exact integer floor
+operations once H is supplied. D is an exact rational
+positive diagonal reference metric.
+
+We now show that, along any pair-convergent subsequence
+of P1-P4, the quadratic forms c* M_X c tend to Q_r(phi_c).
+
+First use the actual centered log signal
+ f(n)=Lambda(n)-1 and log-weighted residual f(n)-t_Q(n)
+on the same finite support. Its normalized positive
+spectral measure is r_X,Q from HM and CL. For the discrete
+multiplier
+ A_(H,c)(alpha)=sum_i c_i sum_(k_(i-1)<j<=k_i) e(j alpha)
+the exact padded Parseval identity gives its corresponding
+quadratic form as
+ int |A_(H,c)(alpha)/H|^2 dr_X,Q(alpha).
+
+For u=H alpha, A_(H,c)(u/H)/H tends uniformly on
+compact u sets to int phi_c(s)e(us)ds, by the finite
+Riemann sums. A finite number of geometric sums gives
+ the uniform bound
+ |A_(H,c)(u/H)/H| <= C_(c,t) min(1,1/|u|)
+ for |u|<=H/2,
+with the natural convention at zero. The actual residual
+measure rescaled by H/L has vague convergence and the
+unconditional weighted tail bound (P3).
+Since L/H->1, compact-cutoff convergence and the tail
+bound give the limit Q_r(phi_c). The sign convention
+in the Fourier transform is immaterial by evenness.
+
+It remains to justify the replacement by rational g_X.
+Let d_X=(H 1_prime-Lambda) on [1,X], zero elsewhere.
+The proof of LCV12 establishes
+ E_(X,1)(d_X)=o(1)
+in the exact positive Toeplitz norm of LCV10, with
+ r=H/(H+1).
+In frequency notation this is
+ int (P_r(alpha)/H)dmu_(d_X)(alpha)=o(1),
+where P_r is the Poisson kernel and
+ dmu_d=|sum d(n)e(n alpha)|^2 dalpha/X.
+
+For fixed c and endpoints the geometric-sum estimate above
+and
+ P_r(alpha)/H ~ 1/[1+H^2||alpha||_T^2]
+up to positive absolute factors give the pointwise
+domination
+ |A_(H,c)(alpha)/H|^2 <= C_(c,t) P_r(alpha)/H.
+The implied constants are fixed as X grows.
+For example the Poisson denominator is
+ (1-r)^2+4r sin^2(pi alpha); substituting r=H/(H+1)
+ proves comparability directly for H>=1.
+
+Thus the normalized padded multiwindow norm squared
+of the difference between rational and log signals is
+bounded by C_(c,t) E_(X,1)(d_X)=o(1).
+The triangle inequality in the finite anchor Hilbert
+space transfers the quadratic-form limit to rational g_X.
+This is a justified proxy transfer ONLY in the specified
+fixed critical-log window norms.
+
+By finite-dimensional polarization, or evaluating the
+forms on the finitely many basis vectors and their sums,
+all matrix entries tend to those of the limiting residual
+step Gram. Every sequence of X has a subsequence with
+this limiting description. Therefore TC16-TC17 imply
+
+ liminf_X lambda_min(D^(-1/2) M_X D^(-1/2))
+      >= c_step,
+ limsup_X lambda_max(D^(-1/2) M_X D^(-1/2))
+      <= C_step.                                   (TC18)
+
+In particular the actual finite rational Gram is
+eventually positive definite in its fixed prescribed
+metric, with a quantitative asymptotic lower bound.
+This does not follow from the finite rank test alone.
+No effective threshold X_0 is given by the proof,
+nor is convergence to D/2 established.
+
+Example: m=4 equal unit intervals.
+With C=8, eta=1/140, l_max=1 and S=4.
+The simple rational bound is
+ c_step=1/22400, C_step=57/2.
+These constants are conservative; they are not fitted
+to observed data and not claimed optimal.
+
+======================================================================
+7. EXACT ARITHMETIC AND BOUNDED CHECKS
+======================================================================
+
+The core commutator in TC6 has a direct discrete version.
+For a zero-extended finite signal a(n), set
+ U_h(n)=sum_(j=1)^h a(n+j).
+For positive integer h,T,
+
+ U_h(n+T)-U_h(n)=U_T(n+h)-U_T(n).
+
+Both sides are the difference of the two ways to subtract
+U_h(n) and U_T(n) from U_(T+h)(n). Over all integer
+anchors translations preserve the sum-of-squares norm.
+Consequently ||U_h(.+T)-U_h||^2<=4||U_T||^2.
+These finite identities hold in exact integer/rational
+arithmetic and require no Fourier evaluation.
+
+For finite rational signals g_X, a prefix sum over the
+zero-extended support constructs all x_i. The Gram can
+be retained as M_X with rational D and checked through
+M_X-cD and CD-M_X using the existing fraction-free
+Gram verifier. Any finite numerical lower or upper
+certificate must concern its exact X,H,Q, window family
+and coefficients. The asymptotic inequality TC18 is not
+a finite certificate with a universal effective X_0.
+
+Bounded exact integer regressions performed independently:
+ (a) the discrete translation commutator and its squared
+     norm bound for nontrivial signed sequences of lengths
+     1..32 and all h,T in 1..12;
+ (b) the jump norm identities and elementary Poincare
+     inequality for integer-valued interval step vectors
+     with varying integer lengths and all shifts up to
+     the minimum interval length.
+These check algebraic identities only, not a prime limit,
+native C/HIP runtime or Lean proof.
+
+======================================================================
+8. INDEX AND OPEN SPINE
+======================================================================
+
+TC01 OZI_UPSF_RESIDUAL_STEP_COVARIANCE_FORM
+ DERIVED: exact positive limiting covariance form TC3,
+ with half the diagonal and bounded pair-density correction.
+
+TC02 OZI_UPSF_CRITICAL_LOG_RESIDUAL_WINDOW_COERCIVITY
+ DERIVED: explicit uniform residual variance floor 1/256
+ for fixed s>=1/32, and a strictly positive margin above
+ half variance at every fixed s>0.
+
+TC03 OZI_UPSF_PAIR_LAPLACE_QUANTITATIVE_TRANSLATION_COERCIVITY
+ DERIVED: explicit additional positive term TC11-TC12
+ beyond B_8(a), replacing the nonquantitative margin of LCV9.
+
+TC04 OZI_UPSF_CRITICAL_LOG_RESIDUAL_STEP_GRAM_COERCIVITY
+ DERIVED: two-sided prescribed-metric bounds TC16-TC17
+ for every fixed consecutive interval family.
+
+TC05 OZI_UPSF_CRITICAL_LOG_ACTUAL_RATIONAL_MULTWINDOW_COERCIVITY
+ DERIVED: actual rational finite residual Gram asymptotic
+ coercivity TC18. No empirical fitting or whitening.
+
+OPEN:
+ OZI_UPSF_CRITICAL_LOG_RATIONAL_RESIDUAL_HALF_RESPONSE:
+ E_(X,1+1/j)(g_X)->1/2 for every fixed j>=1.
+ The new bounds do not identify this limit.
+ OZI_UPSF_CRITICAL_LOG_RATIONAL_MULTWINDOW_HALF_GRAM:
+ M_X -> D/2 on all fixed interval families.
+ This is a consequence of the open pair law, not proved.
+
+The fixed logarithmic local Gram has quantitative nondegeneracy,
+but the target identity still requires cancellation of the
+pair-density term g-1. Further arithmetic-specific input is
+necessary; positivity by itself is insufficient (LCV07).
+
+Polynomial-window variance, canonical W/e_0/R identification,
+universal odd-zeta irrationality and full master closure remain
+open. No claim is made for growing step dimension or beyond
+the critical logarithmic scale.
+
+Existing branch and master preserved. Provider main patch
+notes observed; consumer pin not located or adopted.
+No Lean/Lake/kernel run, CI request, native C/HIP build,
+explicit hashing, renderer change, binary/database admission,
+or final certification. B-Tier source publication only.
+
+FINITE_REGRESSION:=translation 135936; norm 4608; jumps 837.
+
+END_DOCUMENT
