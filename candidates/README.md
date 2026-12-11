@@ -14,6 +14,7 @@ A candidate may contain a derivation, a machine-readable manifest, and a referen
 | [OZI/UPSF mixed prime–shell Gram](ozi-upsf-mixed-prime-shell-gram/) | `ozi-upsf-mixed-prime-shell-gram-v1` | B-Tier; exact common-row shell block and rank-obstruction source prepared and statically inspected; compilation, Windows/HIP and repository admission pending |
 | [OZI/UPSF growing mixed prime–shell–log Gram](ozi-upsf-growing-mixed-log-gram/) | `ozi-upsf-growing-mixed-log-gram-v1` | B-Tier; strict portable C17 five-row full-rank and six-row formal-log determinant certificates passed; Baker step is mathematical, Windows/HIP and repository admission pending |
 | [OZI/UPSF Schur-growth certificate](ozi-upsf-schur-growth-certificate/) | `ozi-upsf-schur-growth-certificate-v1` | B-Tier; strict portable C17 five-to-six-row Schur residual, leverage and determinant-recurrence tests passed; actual receiver, Windows/HIP and repository admission pending |
+| [OZI/UPSF block Schur and receiver quotient](ozi-upsf-block-schur-receiver/) | `ozi-upsf-block-schur-receiver-v1` | B-Tier; strict portable C17 block residual, scaled range projector and kernel-equivalent receiver tests passed; actual critical receiver, Windows/HIP and repository admission pending |
 
 ## Admission path
 
