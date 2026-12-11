@@ -1,0 +1,187 @@
+DOCUMENT:=OZI_UPSF_ALGEBRA_ROUNDS_26_28_INDEX
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_ALGEBRA_CONTINUATION_INDEX
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PRIMARY_MASTER_FILE:=logic/OZI_UPSF_MASTER_ISOMETRY_B_TIER.txt
+EARLIER_INDEX_22_25:=logic/OZI_UPSF_ALGEBRA_ROUNDS_22_25_INDEX.txt
+
+======================================================================
+0. AUTHORITY AND NUMBERING RECONCILIATION
+======================================================================
+
+The unique primitive umbrella identity remains
+
+\[
+\mathcal A_{X,H,T}^*\mathcal A_{X,H,T}
+\longrightarrow
+I_{\mathbb C\oplus\mathscr H_1\oplus\mathscr H_2}.
+\]
+
+The reconciled actual-prime arithmetic spine already occupies Rounds 22-25:
+
+22. rational phase direct limit;
+23. actual-prime Gram arithmetic;
+24. Ramanujan-window exact Gram;
+25. arithmetic receiver transfer.
+
+The split-projector, Schur, and raster developments are therefore numbered
+Rounds 26-28. Earlier transient files carrying duplicate Round 22-24 labels are
+superseded by this index and removed.
+
+======================================================================
+1. ROUND 26 — SPLIT IDEMPOTENT FUNCTIONAL CALCULUS
+======================================================================
+
+FILE:
+
+logic/OZI_UPSF_ALGEBRA_ROUND_26_SPLIT_IDEMPOTENT_FUNCTIONAL_CALCULUS.txt
+
+PUBLISHED COMMIT:
+
+e630a780a0ff4147789d52d0496c54f07d298318
+
+CORE:
+
+- primitive central idempotents of F_p[C_N];
+- exact finite PVM;
+- forward and inverse split transforms;
+- complete componentwise finite functional calculus;
+- exact matrix and Gram projectors.
+
+CENTRAL IDENTITIES:
+
+\[
+e_x=N^{-1}\sum_j\omega^{-xj}u^j,
+\]
+
+\[
+e_xe_y=\delta_{xy}e_x,
+\qquad
+\sum_xe_x=1,
+\]
+
+\[
+a=\sum_xa(\omega^x)e_x.
+\]
+
+RAW-C RESULT:
+
+```text
+PASS exact split projectors: delta, completeness, Fourier roundtrip
+```
+
+======================================================================
+2. ROUND 27 — SCHUR / LDU BLOCK CERTIFICATES
+======================================================================
+
+FILE:
+
+logic/OZI_UPSF_ALGEBRA_ROUND_27_SCHUR_LDU_BLOCK_POSITIVITY.txt
+
+PUBLISHED COMMIT:
+
+714153ac39a19ba85044d909ae8b19e804476eed
+
+CORE:
+
+- exact block LDU;
+- Schur determinant and rank identities;
+- fraction-free Schur numerators;
+- incremental channel admission;
+- shell-innovation residuals;
+- master-grade leakage diagnostics.
+
+CENTRAL IDENTITIES:
+
+\[
+S=D-B^*A^{-1}B,
+\]
+
+\[
+\det G=\det A\det S,
+\]
+
+\[
+\widetilde S=(\det A)D-B^*\operatorname{adj}(A)B.
+\]
+
+RAW-C RESULT:
+
+```text
+PASS exact Schur: determinant factorization, inverse pivot, dependence
+```
+
+======================================================================
+3. ROUND 28 — CERTIFIED RASTER DECISION DAG
+======================================================================
+
+FILE:
+
+logic/OZI_UPSF_ALGEBRA_ROUND_28_CERTIFIED_RASTER_DECISION_DAG.txt
+
+PUBLISHED COMMIT:
+
+a8a9b86e4dec71badac7d12e8e94c61e4b962889
+
+CORE:
+
+- operator/machine/observable/pixel authority boundary;
+- exact integer decision DAG;
+- exact 1080-square descriptor atlas;
+- rational-interval route for strict amplitude thresholds;
+- exact phase and Gram-defect views;
+- canonical raster manifest and PPM output.
+
+CENTRAL RULE:
+
+\[
+\boxed{\text{operator authority stops before palette conversion}.}
+\]
+
+RAW-C RESULTS:
+
+```text
+PASS exact descriptor raster: reflection and zero-time descriptors
+COMPLETE exact descriptor raster ... 1080x1080
+```
+
+======================================================================
+4. RECONCILED ARITHMETIC CHAIN
+======================================================================
+
+The combined Rounds 22-28 chain is now:
+
+```text
+rational OZI phase descriptors
+    -> exact actual-prime finite Gram
+    -> exact Ramanujan-window shell Gram
+    -> quantitative arithmetic receiver transfer
+    -> complete split-character PVM
+    -> recursive Schur/block certificates
+    -> certified exact display projection
+```
+
+This sequence preserves the distinction between:
+
+- actual arithmetic channel construction;
+- exact finite algebra;
+- receiver perturbation;
+- finite certification;
+- presentation.
+
+======================================================================
+5. REFERENCE RULE
+======================================================================
+
+For the actual-prime arithmetic spine cite:
+
+logic/OZI_UPSF_ALGEBRA_ROUNDS_22_25_INDEX.txt
+
+For the projector/Schur/raster continuation cite:
+
+logic/OZI_UPSF_ALGEBRA_ROUNDS_26_28_INDEX.txt
+
+No round promotes an open arithmetic asymptotic endpoint to a theorem.
+
+END_DOCUMENT
