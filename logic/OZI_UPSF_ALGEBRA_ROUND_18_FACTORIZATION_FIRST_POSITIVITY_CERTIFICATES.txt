@@ -1,0 +1,566 @@
+DOCUMENT:=OZI_UPSF_ALGEBRA_ROUND_18_FACTORIZATION_FIRST_POSITIVITY_CERTIFICATES
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_ALGEBRA_DEVELOPMENT
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT_ROUND:=OZI_UPSF_ALGEBRA_ROUND_17_FIXED_LIMB_DYADIC_GROUP_RING
+
+======================================================================
+0. AUTHORITY AND CLAIM BOUNDARY
+======================================================================
+
+The unique primitive umbrella identity remains
+
+\[
+\mathcal A_{X,H,T}^*\mathcal A_{X,H,T}\longrightarrow I.
+\]
+
+This round identifies the arithmetic form in which positivity, independence,
+and lower bounds should be certified. The main rule is:
+
+\[
+\boxed{
+\text{preserve a factorization whenever possible; do not recover positivity
+from rounded eigenvalues or expanded determinants.}
+}
+\]
+
+The round gives sound finite certificates. It does not prove the asymptotic
+second-order Gram limit.
+
+======================================================================
+1. ANALYSIS MATRIX OVER A STAR-RING
+======================================================================
+
+Let R be a commutative star-ring such as the dyadic cyclic group ring R_N or a
+faithful exact specialization of it.
+
+Let
+
+\[
+B\in M_{m\times q}(R)
+\]
+
+be a finite exact analysis matrix. Define
+
+\[
+\boxed{
+G=B^*B.
+}
+\]
+
+Then G is Hermitian:
+
+\[
+G^*=G.
+\]
+
+For every column vector c,
+
+\[
+\boxed{
+c^*Gc=(Bc)^*(Bc).}
+\]
+
+Under every positive star-representation into a Hilbert space, this implies
+positive semidefiniteness.
+
+Thus the pair
+
+```text
+B
+claim: G = B* B
+```
+
+is a stronger and cheaper positivity certificate than a list of approximate
+eigenvalues.
+
+======================================================================
+2. FORMAL POSITIVITY VERSUS ORDERED POSITIVITY
+======================================================================
+
+There are three different statements.
+
+FORMAL GRAM POSITIVITY
+
+\[
+G=B^*B.
+\]
+
+This is an exact algebraic identity in the star-ring.
+
+POSITIVITY IN A REPRESENTATION
+
+For a star-representation pi on a Hilbert space,
+
+\[
+\pi(G)=\pi(B)^*\pi(B)\succeq0.
+\]
+
+STRICT POSITIVITY
+
+\[
+\pi(G)\succ0
+\]
+
+requires injectivity of pi(B) on the selected column space.
+
+The first statement is purely algebraic. The second follows functorially. The
+third requires a rank or lower-bound certificate.
+
+======================================================================
+3. POSITIVE DEFINITENESS BY A NONZERO MINOR
+======================================================================
+
+Assume R embeds into a field K after the selected exact specialization. If B
+has q columns, then
+
+\[
+G=B^*B\succ0
+\]
+
+in a positive complex embedding whenever B has full column rank q.
+
+Full column rank is certified by one nonzero q-by-q minor of B.
+
+Equivalently, if G is q-by-q, a nonzero determinant of G certifies full rank
+when the Gram representation is faithful and positive.
+
+The preferred certificate is a minor of B because it avoids squaring the
+condition number and avoids unnecessary determinant expansion.
+
+======================================================================
+4. MODULAR NONVANISHING WITNESS
+======================================================================
+
+Let
+
+\[
+\rho:R\to\mathbb F_p
+\]
+
+be a ring homomorphism in which all required dyadic denominators are
+invertible.
+
+For a formal minor d in R,
+
+\[
+\boxed{
+\rho(d)\ne0
+\Longrightarrow
+d\ne0.
+}
+\]
+
+Therefore a nonzero determinant or maximal minor modulo one admissible prime
+is a sound characteristic-zero nonvanishing certificate.
+
+The converse is not valid:
+
+\[
+\rho(d)=0
+\]
+
+is inconclusive because the prime may divide the exact nonzero value or the
+chosen specialization may annihilate it.
+
+A certificate must include:
+
+```text
+prime p
+exact-order root omega
+matrix or minor descriptor
+pivot order
+modular determinant
+```
+
+and the root-order proof obligations.
+
+======================================================================
+5. PUBLISHED REGRESSION MINOR
+======================================================================
+
+For N=1080, p=2161, omega=529, and the four clocks
+
+\[
+(0,0),
+(1,0),
+(1,1),
+(2,3),
+\]
+
+use the exact formal Gram descriptors
+
+\[
+G_{ij}=\Gamma_{1080}(s_i+s_j,r_i-r_j).
+\]
+
+The published raw-C elimination gives
+
+\[
+\boxed{
+\det\rho_{2161,529}(G)=1937\ne0\pmod{2161}.
+}
+\]
+
+This proves that the represented formal determinant is nonzero.
+
+It is a finite arithmetic regression certificate. It is not a statement
+about the limiting OZI/UPSF Gram matrix and not a Montgomery theorem.
+
+======================================================================
+6. LOWER BOUNDS BY EXACT SUM-OF-SQUARES FACTORIZATION
+======================================================================
+
+Suppose a rational or dyadic constant c is selected and one constructs an
+exact matrix C such that
+
+\[
+\boxed{
+G-cI=C^*C.
+}
+\]
+
+Then every positive representation satisfies
+
+\[
+\pi(G)\succeq cI.
+\]
+
+This is the preferred exact lower-bound certificate.
+
+It contains no eigenvalue calculation and no algebraic sign decision beyond
+the exact nonnegativity of c.
+
+If c is represented as a dyadic rational, all arithmetic remains in the same
+fixed-limb coefficient system.
+
+For a block-diagonal or shell-resolved matrix, separate factorizations may be
+published for every block.
+
+======================================================================
+7. EXACT ISOMETRY DEFECT
+======================================================================
+
+For a selected finite compression, define
+
+\[
+D=G-I.
+\]
+
+Exact finite isometry is the coefficientwise identity
+
+\[
+\boxed{D=0.}
+\]
+
+In the regular group-ring representation this means every coefficient limb of
+every matrix entry vanishes.
+
+Approximate finite isometry is not a raw algebraic statement until a norm and
+a certified embedding are specified.
+
+The asymptotic master identity requires a family of finite defects and a
+convergence theorem. Exact arithmetic supplies the defects without rounding;
+it does not supply the convergence theorem.
+
+======================================================================
+8. ADJOINT AND HERMITIAN CERTIFICATES
+======================================================================
+
+For each matrix entry, the descriptor relation
+
+\[
+G_{ji}=G_{ij}^*
+\]
+
+reduces to
+
+\[
+\boxed{
+\sigma_{ji}=\sigma_{ij},
+\qquad
+\delta_{ji}=-\delta_{ij}\pmod N.
+}
+\]
+
+Thus Hermitian symmetry can be checked at the descriptor level before any
+coefficient expansion.
+
+For an expanded regular-basis element, involution is the coefficient
+permutation
+
+\[
+c_j\mapsto c_{-j\bmod N}.
+\]
+
+The raw-C certificate should test both descriptor symmetry and expanded
+coefficient symmetry.
+
+======================================================================
+9. FACTORIZATION-FIRST DETERMINANTS
+======================================================================
+
+If G=B^*B and B is square, then formally
+
+\[
+\det G=(\det B)^*\det B.
+\]
+
+If B is rectangular, Cauchy-Binet gives
+
+\[
+\boxed{
+\det(B^*B)
+=
+\sum_{S,\ |S|=q}
+(\det B_S)^*\det B_S.
+}
+\]
+
+This identity is the exact sum-of-squares determinant certificate.
+
+It is structurally superior to computing det(G) first because it displays
+which maximal minors carry rank.
+
+In a positive complex embedding, det(G)>0 exactly when at least one maximal
+minor is nonzero.
+
+A modular nonzero witness for one maximal minor is therefore sufficient for
+strict positivity after the positive representation has been fixed.
+
+======================================================================
+10. WHEN A REAL SIGN ORACLE IS ACTUALLY REQUIRED
+======================================================================
+
+A real algebraic sign oracle is needed only for claims not already supplied by
+factorization, such as:
+
+- the sign of a general self-adjoint group-ring element;
+- comparison with a non-factorized irrational threshold;
+- ordering two unrelated algebraic eigenvalues;
+- strict boundary tests lacking a sum-of-squares certificate.
+
+For symmetric cyclic elements, introduce
+
+\[
+y=u+u^{-1}.
+\]
+
+Define
+
+\[
+C_0(y)=2,
+\qquad
+C_1(y)=y,
+\qquad
+C_{m+1}(y)=yC_m(y)-C_{m-1}(y).
+\]
+
+Then
+
+\[
+u^m+u^{-m}=C_m(y).
+\]
+
+Thus every self-adjoint cyclic polynomial can be reduced to the maximal real
+subfield
+
+\[
+\mathbb Q(y),
+\qquad
+y=2\cos(2\pi/N).
+\]
+
+For N=1080, the real degree is
+
+\[
+\varphi(1080)/2=144.
+\]
+
+After an exact minimal polynomial for y and an isolating rational interval are
+published, the sign of q(y) can be decided using integer pseudo-remainder or
+Sturm sequences and rational interval refinement.
+
+This route still requires only raw integer arithmetic, but it is a fallback.
+Factorization should be used first whenever available.
+
+======================================================================
+11. FRACTION-FREE LINEAR ALGEBRA
+======================================================================
+
+For exact rank and determinant calculations over integral coefficient rings,
+use fraction-free elimination such as Bareiss reduction.
+
+For a matrix A over an integral domain, the Bareiss update is
+
+\[
+\boxed{
+a_{ij}^{(k+1)}
+=
+\frac{
+ a_{kk}^{(k)}a_{ij}^{(k)}
+-a_{ik}^{(k)}a_{kj}^{(k)}
+}{d_{k-1}},
+}
+\]
+
+where the division is exact and d_{k-1} is the previous pivot, with the
+standard initial convention.
+
+The implementation must certify every exact division. In the fixed-limb
+setting this requires signed coefficient arithmetic and published bounds.
+
+For regression and nonvanishing certificates, modular Gaussian elimination is
+cheaper and already sufficient.
+
+======================================================================
+12. PROOF-CARRYING CERTIFICATE OBJECT
+======================================================================
+
+A complete finite positivity certificate has the following layers.
+
+DESCRIPTOR LAYER
+
+```text
+clock list
+Gram descriptor matrix (N,sigma,delta)
+```
+
+EXACT REPRESENTATION LAYER
+
+```text
+fixed-limb group-ring entries
+or injective CRT tuples
+```
+
+FACTORIZATION LAYER
+
+```text
+analysis matrix B
+claim G = B* B
+optional lower-bound factor C with G-cI=C* C
+```
+
+NONVANISHING LAYER
+
+```text
+selected maximal minor
+prime/root specialization
+pivot transcript
+nonzero determinant residue
+```
+
+OPTIONAL ORDER LAYER
+
+```text
+real-subfield polynomial
+isolating interval
+Sturm or interval sign transcript
+```
+
+Every layer is independently checkable by raw C.
+
+======================================================================
+13. RELATION TO THE MASTER ALGEBRA
+======================================================================
+
+The finite master analysis operator is the natural source of B. Therefore the
+finite Gram matrix should be stored as a derived object rather than as an
+unstructured matrix.
+
+The exact hierarchy is
+
+\[
+\boxed{
+B
+\longmapsto
+G=B^*B
+\longmapsto
+D=G-I
+\longmapsto
+\text{finite exact certificates}.
+}
+\]
+
+For the second-order project block, the open asymptotic statement remains
+
+\[
+G_{X,H,T}^{(2)}\to I.
+\]
+
+Round 18 specifies the finite arithmetic evidence object that such a theorem
+would act on.
+
+======================================================================
+14. RAW-C REFERENCE TEST
+======================================================================
+
+The published test
+
+```text
+candidates/ozi-upsf-exact-clock-monomial/test_gram.c
+```
+
+checks:
+
+1. collapse from two clock states to one Gram descriptor;
+2. compact residue agreement with direct monomial summation;
+3. common unitary-translation invariance;
+4. formal adjoint under inverse root;
+5. fixed-limb numerator reconstruction;
+6. the N=1080, sigma=64 limb bound;
+7. the published nonzero 4-by-4 modular minor;
+8. the zero-clock norm.
+
+The portable strict-C17 result is
+
+```text
+PASS exact clock Gram: descriptor, adjoint, fixed limbs, residue, nonzero minor
+```
+
+No numerical package or floating-point instruction is used.
+
+======================================================================
+15. NEW NAMED ENDPOINTS
+======================================================================
+
+OZI_UPSF_FACTORIZATION_FIRST_GRAM_CERTIFICATE
+
+Every selected finite positive Gram claim is carried by an exact analysis
+factorization.
+
+OZI_UPSF_MODULAR_MAXIMAL_MINOR_CERTIFICATE
+
+A published admissible prime/root specialization gives a nonzero maximal
+minor.
+
+OZI_UPSF_EXACT_LOWER_FRAME_FACTORIZATION
+
+A finite lower frame bound is certified by G-cI=C* C.
+
+OZI_UPSF_REAL_SUBFIELD_SIGN_ORACLE
+
+The remaining non-factorized strict comparisons are decided in the maximal
+real subfield by a package-free exact sign transcript.
+
+OZI_UPSF_PROOF_CARRYING_FINITE_MASTER_GRAM
+
+The descriptor, exact representation, factorization, and nonvanishing data
+form one replayable finite certificate.
+
+======================================================================
+16. NON-CLAIMS
+======================================================================
+
+This round does not claim:
+
+- the published four-clock minor is an arithmetic OZI or Montgomery result;
+- one modular determinant proves a lower bound;
+- formal star-ring positivity selects a real embedding automatically;
+- a finite positive Gram matrix proves asymptotic master closure;
+- the real-subfield sign path has already been implemented for N=1080;
+- the actual receiver analysis matrix B has already been reduced to the exact
+  clock language.
+
+END_DOCUMENT
