@@ -16,6 +16,7 @@ A candidate may contain a derivation, a machine-readable manifest, and a referen
 | [OZI/UPSF Schur-growth certificate](ozi-upsf-schur-growth-certificate/) | `ozi-upsf-schur-growth-certificate-v1` | B-Tier; strict portable C17 five-to-six-row Schur residual, leverage and determinant-recurrence tests passed; actual receiver, Windows/HIP and repository admission pending |
 | [OZI/UPSF block Schur and receiver quotient](ozi-upsf-block-schur-receiver/) | `ozi-upsf-block-schur-receiver-v1` | B-Tier; strict portable C17 block residual, scaled range projector and kernel-equivalent receiver tests passed; actual critical receiver, Windows/HIP and repository admission pending |
 | [OZI/UPSF prefix windows and receiver-defect completion](ozi-upsf-prefix-defect-completion/) | `ozi-upsf-prefix-defect-completion-v1` | B-Tier; strict portable C17 prefix Gram/Schur congruence and exact positive defect-channel completion passed; actual prime windows, actual receiver, Windows/HIP and repository admission pending |
+| [OZI/UPSF relative defect and clock filtration](ozi-upsf-relative-defect-clock-filtration/) | `ozi-upsf-relative-defect-clock-filtration-v1` | B-Tier; exact rational defect pencils, nested output tail and clock-covariant completion source prepared and statically inspected; compilation, actual receiver, Windows/HIP and repository admission pending |
 
 ## Admission path
 
