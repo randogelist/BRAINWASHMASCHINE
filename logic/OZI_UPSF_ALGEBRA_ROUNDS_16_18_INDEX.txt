@@ -1,0 +1,295 @@
+DOCUMENT:=OZI_UPSF_ALGEBRA_ROUNDS_16_18_INDEX
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_ALGEBRA_CONTINUATION_INDEX
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PRIMARY_MASTER_FILE:=logic/OZI_UPSF_MASTER_ISOMETRY_B_TIER.txt
+EARLIER_INDEX_13_15:=logic/OZI_UPSF_ALGEBRA_ROUNDS_13_15_INDEX.txt
+
+======================================================================
+0. AUTHORITY
+======================================================================
+
+The unique primitive umbrella identity remains
+
+\[
+\boxed{
+\mathcal A_{X,H,T}^*\mathcal A_{X,H,T}
+\longrightarrow
+I_{\mathbb C\oplus\mathscr H_1\oplus\mathscr H_2}.
+}
+\]
+
+Rounds 16-18 complete the next exact-arithmetic reduction: faithful regular
+representation, bounded fixed-limb expansion, and factorization-first finite
+positivity certificates. They do not prove any asymptotic arithmetic theorem.
+
+======================================================================
+1. ROUND 16 — REGULAR REPRESENTATION AND EXACT GRAM
+======================================================================
+
+REFERENCE:
+
+OZI_UPSF_ALGEBRA_ROUND_16_REGULAR_REPRESENTATION_EXACT_GRAM
+
+FILE:
+
+logic/OZI_UPSF_ALGEBRA_ROUND_16_REGULAR_REPRESENTATION_EXACT_GRAM.txt
+
+PUBLISHED COMMIT:
+
+2ecbc59a9a302fec39af84cb43d98a1779a74169
+
+CORE DEVELOPMENT:
+
+- replace separate algebraic pixels by the faithful dyadic cyclic group ring;
+- represent the exact clock state as a finite Hilbert module vector;
+- collapse each clock Gram entry to three integers (N,sigma,delta);
+- derive adjoint and common-unitary-translation identities;
+- use the faithful regular circulant representation for exact equality;
+- separate operator authority from optional character/pixel evaluations;
+- identify Toeplitz and circulant finite Gram families.
+
+CENTRAL IDENTITIES:
+
+\[
+R_N=\mathbb Z[1/2][C_N],
+\]
+
+\[
+\Gamma_N(\sigma,\delta)
+=1+2\sum_{m=1}^{N/2-1}2^{-\sigma m}u^{\delta m}
++2^{-\sigma N/2}u^{\delta N/2},
+\]
+
+\[
+\lambda_N(a)_{x,y}=a_{x-y\bmod N},
+\]
+
+\[
+G_{ij}=\Gamma_N(s_i+s_j,r_i-r_j).
+\]
+
+NEW ENDPOINTS:
+
+- OZI_UPSF_EXACT_REGULAR_REPRESENTATION;
+- OZI_UPSF_EXACT_GRAM_DESCRIPTOR;
+- OZI_UPSF_EXACT_CIRCULANT_OPERATOR_REALIZATION;
+- OZI_UPSF_EXACT_GRAM_DEFECT_SERIALIZATION.
+
+======================================================================
+2. ROUND 17 — FIXED-LIMB DYADIC GROUP RING
+======================================================================
+
+REFERENCE:
+
+OZI_UPSF_ALGEBRA_ROUND_17_FIXED_LIMB_DYADIC_GROUP_RING
+
+FILE:
+
+logic/OZI_UPSF_ALGEBRA_ROUND_17_FIXED_LIMB_DYADIC_GROUP_RING.txt
+
+PUBLISHED COMMIT:
+
+3cb5a9aa93e0b03618d2eaa46eedb3f1b543eaf1
+
+CORE DEVELOPMENT:
+
+- clear one canonical power-of-two denominator;
+- prove a finite coefficient bound;
+- derive the exact compile-time limb count;
+- build coefficients only by adding powers of two with carry;
+- define exact equality, involution, and serialization;
+- cross-check fixed limbs with compact prime-field evaluation;
+- state CRT soundness and CPU/HIP bitwise equivalence.
+
+CENTRAL IDENTITIES:
+
+\[
+P_{N,\sigma,\delta}
+=2^{\sigma N/2}\Gamma_N(\sigma,\delta),
+\]
+
+\[
+L(N,\sigma)
+=\left\lceil
+\frac{\sigma N/2+\lceil\log_2N\rceil+1}{32}
+\right\rceil,
+\]
+
+\[
+L(1080,64)=1081,
+\]
+
+\[
+\rho_{p,\omega}(\Gamma)
+=2^{-E}\sum_j(c_j\bmod p)\omega^j.
+\]
+
+NEW ENDPOINTS:
+
+- OZI_UPSF_FIXED_LIMB_GROUP_RING_REALIZATION;
+- OZI_UPSF_EXACT_GRAM_EXPANSION_CERTIFICATE;
+- OZI_UPSF_CRT_COEFFICIENT_COVERAGE;
+- OZI_UPSF_CPU_HIP_FIXED_LIMB_EQUIVALENCE.
+
+======================================================================
+3. ROUND 18 — FACTORIZATION-FIRST POSITIVITY CERTIFICATES
+======================================================================
+
+REFERENCE:
+
+OZI_UPSF_ALGEBRA_ROUND_18_FACTORIZATION_FIRST_POSITIVITY_CERTIFICATES
+
+FILE:
+
+logic/OZI_UPSF_ALGEBRA_ROUND_18_FACTORIZATION_FIRST_POSITIVITY_CERTIFICATES.txt
+
+PUBLISHED COMMIT:
+
+1999fb3483cc20de50c65045e5e1dd7b8f59fc0b
+
+CORE DEVELOPMENT:
+
+- preserve G=B*B as the authoritative positivity certificate;
+- certify strict positivity by a nonzero maximal minor;
+- use a nonzero modular minor as a sound characteristic-zero witness;
+- certify lower bounds through G-cI=C* C;
+- retain exact finite isometry defects coefficientwise;
+- use Cauchy-Binet rather than expanded determinant sign recovery;
+- reserve maximal-real-subfield sign oracles for non-factorized comparisons;
+- define a proof-carrying finite master Gram certificate.
+
+CENTRAL IDENTITIES:
+
+\[
+G=B^*B,
+\qquad
+c^*Gc=(Bc)^*(Bc),
+\]
+
+\[
+\det(B^*B)
+=\sum_{S,|S|=q}(\det B_S)^*\det B_S,
+\]
+
+\[
+G-cI=C^*C,
+\]
+
+\[
+\det\rho_{2161,529}(G)=1937\ne0.
+\]
+
+NEW ENDPOINTS:
+
+- OZI_UPSF_FACTORIZATION_FIRST_GRAM_CERTIFICATE;
+- OZI_UPSF_MODULAR_MAXIMAL_MINOR_CERTIFICATE;
+- OZI_UPSF_EXACT_LOWER_FRAME_FACTORIZATION;
+- OZI_UPSF_REAL_SUBFIELD_SIGN_ORACLE;
+- OZI_UPSF_PROOF_CARRYING_FINITE_MASTER_GRAM.
+
+======================================================================
+4. PERFECT FINITE REPRESENTATION RESULT
+======================================================================
+
+For the finite common-clock delta orbit, the authoritative data reduce to:
+
+CLOCK STATE
+
+\[
+(N,s,r).
+\]
+
+PAIR GRAM ENTRY
+
+\[
+(N,\sigma=s+s',\delta=r-r').
+\]
+
+EXPANDED EXACT GRAM
+
+\[
+2^{-E}(c_0,\ldots,c_{N-1}),
+\qquad
+E=\sigma N/2,
+\]
+
+with fixed-limb nonnegative integer coefficients.
+
+FINITE POSITIVITY
+
+An exact factorization B*B plus a nonzero maximal-minor certificate.
+
+No mathematical package, floating point, FFT, numerical integration, or
+approximate eigenvalue solver is required for these finite objects.
+
+======================================================================
+5. PUBLISHED RAW-C REGRESSION
+======================================================================
+
+The candidate directory now contains:
+
+```text
+reference_kernel.h
+exact_gram.h
+test_reference.c
+test_gram.c
+```
+
+The second test verifies:
+
+```text
+PASS exact clock Gram: descriptor, adjoint, fixed limbs, residue, nonzero minor
+```
+
+For the published four-clock family, the modular determinant is
+
+\[
+1937\pmod{2161}.
+\]
+
+The reference is a sound finite nonvanishing witness, not an injective CRT
+realization of every possible coefficient and not an asymptotic theorem.
+
+======================================================================
+6. REMAINING EXACT-ARITHMETIC SPINE
+======================================================================
+
+1. Reduce selected actual OZI/UPSF receiver channels to finite exact analysis
+   columns B.
+
+2. Publish maximum parameter ranges and fixed-limb coefficient bounds.
+
+3. Prove B*B agrees with the selected finite master Gram matrix.
+
+4. Publish sufficient modular maximal-minor witnesses or exact rank data.
+
+5. For strict non-factorized inequalities, implement the degree-144 maximal
+   real-subfield sign oracle for N=1080.
+
+6. Implement identical descriptor and limb semantics in plain HIP.
+
+7. Keep palette and pixel rounding outside operator authority.
+
+The primary project obstruction remains
+
+\[
+G_{X,H,T}^{(2)}\to I_{\mathscr H_2}.
+\]
+
+======================================================================
+7. REFERENCE RULE
+======================================================================
+
+For Rounds 16-18 cite:
+
+logic/OZI_UPSF_ALGEBRA_ROUNDS_16_18_INDEX.txt
+
+The exact raw-C implementation remains under:
+
+candidates/ozi-upsf-exact-clock-monomial/
+
+No round promotes an open arithmetic asymptotic endpoint to a theorem.
+
+END_DOCUMENT
