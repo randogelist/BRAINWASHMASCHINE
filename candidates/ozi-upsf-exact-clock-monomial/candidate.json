@@ -80,5 +80,6 @@
   "projector_test": "test_projectors.c",
   "schur_test": "test_schur.c",
   "raster_test": "test_raster.c",
-  "derivation": "B_TIER.md"
+  "derivation": "B_TIER_V4.md",
+  "legacy_derivation": "B_TIER.md"
 }
