@@ -1,0 +1,351 @@
+DOCUMENT:=OZI_UPSF_ARITHMETIC_ROUND_34_TYPED_COMMON_ANALYSIS_MATRIX
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_FINITE_ARITHMETIC_DEVELOPMENT
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_ARITHMETIC_ROUND_33_DENOMINATOR_PUSHOUT_COMMON_RING.txt
+ENDPOINT:=OZI_UPSF_TYPED_COMMON_ANALYSIS_MATRIX
+
+======================================================================
+0. AUTHORITY AND CLAIM BOUNDARY
+======================================================================
+
+The unique primitive umbrella identity remains
+
+  A_(X,H,T)^* A_(X,H,T) -> I_(C direct_sum H_1 direct_sum H_2).
+
+Round 33 supplies one exact coefficient ring for every fixed finite phase
+family. Round 34 identifies the additional data required to place finite OZI,
+Ramanujan-shell, innovation and receiver columns into one analysis matrix.
+
+The central correction is:
+
+  common coefficient ring != common target space.
+
+A mixed Gram is authoritative only after its row set, measure, source metric,
+column types and adjoint convention have all been frozen.
+
+======================================================================
+1. FINITE TYPED TARGET
+======================================================================
+
+Fix a finite target row set Omega. Each row omega carries:
+
+  row identifier;
+  arithmetic sampling meaning;
+  positive rational weight w_omega;
+  coefficient-domain tag;
+  optional receiver tag.
+
+Let
+
+  W=diag(w_omega).
+
+Let R_M be the common rational cyclic group ring from Round 33, or a declared
+extension that supports every finite coefficient. A source channel is a pair
+
+  (type, column b:Omega -> R_M).
+
+Recommended source types are:
+
+  VACUUM
+  OZI_CHARACTER
+  COMMON_CLOCK
+  RAMANUJAN_SHELL
+  INNOVATION
+  RECEIVER_AUXILIARY
+
+The type is part of the certificate. It prevents a vector from being admitted
+under an algebraically incompatible normalization or interpreted as a
+primitive cumulant when it is only a reducible readout.
+
+======================================================================
+2. ANALYSIS MATRIX AND ADJOINT
+======================================================================
+
+For source columns b_1,...,b_d define
+
+  B_(omega,j)=b_j(omega).
+
+The weighted adjoint is
+
+  B^sharp=B^* W,
+
+where star combines matrix transpose with the group-ring involution. The
+finite Gram is
+
+  G=B^sharp B=B^* W B.
+
+Entrywise,
+
+  G_(i,j)=sum_(omega in Omega) w_omega b_i(omega)^* b_j(omega).
+
+Every entry lies in R_M. No complex evaluation is required to construct the
+formal Gram.
+
+For uniform counting measure on r rows,
+
+  w_omega=1/r.
+
+The rational scalar denominator r is retained outside the sparse group-ring
+numerator whenever convenient.
+
+======================================================================
+3. SOURCE METRIC
+======================================================================
+
+The finite isometry target need not be the literal identity before
+normalization. Let H_src be a positive Hermitian source metric. Examples:
+
+- vacuum and OZI characters: unit diagonal;
+- unnormalized shell columns: exact energy matrix E;
+- direct sums of already normalized finite blocks: identity;
+- a receiver-induced source metric: separately supplied positive matrix.
+
+The exact generalized defect is
+
+  Delta=B^* W B-H_src.
+
+The finite generalized isometry condition is
+
+  B^* W B=H_src.
+
+Square roots of shell energies are not needed in the authoritative arithmetic.
+One can retain E and certify the generalized Gram identity or inequalities
+
+  (1-delta)E <= G <= (1+delta)E
+
+in an ordered physical representation.
+
+======================================================================
+4. BLOCK DECOMPOSITION
+======================================================================
+
+Order the source columns as
+
+  B=[B_0 | B_1 | B_S | B_I],
+
+where
+
+  B_0 = vacuum block,
+  B_1 = first-order OZI/common-clock block,
+  B_S = structured Ramanujan-shell block,
+  B_I = innovation block.
+
+Then
+
+  G=
+  [ G_00  G_01  G_0S  G_0I
+    G_10  G_11  G_1S  G_1I
+    G_S0  G_S1  G_SS  G_SI
+    G_I0  G_I1  G_IS  G_II ].
+
+The diagonal blocks test normalization and within-family isometry. The
+off-diagonal blocks test actual coupling or decorrelation. No off-diagonal
+block may be set to zero merely because the source labels are different.
+
+If a tagged disjoint target was chosen, the corresponding cross block is zero
+by construction and must be marked SYNTHETIC_ORTHOGONALITY.
+
+======================================================================
+5. EXACT CROSS-BLOCK ARITHMETIC
+======================================================================
+
+Suppose OZI and shell columns are both evaluated on the same row set Omega.
+The mixed block is
+
+  C=B_1^* W B_S.
+
+Under the common denominator pushout, each summand is a sparse rational element
+of R_M. Thus C has the same exact machine representation as every other Gram
+entry.
+
+The cross block is the first nonduplicate datum in a genuine mixed finite
+compression. The diagonal OZI and shell blocks may already have independent
+certificates, but they do not determine C.
+
+A mixed finite master certificate therefore contains:
+
+  certificate for G_11;
+  certificate for G_SS;
+  exact cross block C;
+  source metric for both blocks;
+  one conclusion derived from the complete block matrix.
+
+======================================================================
+6. SCHUR RESIDUAL AND IRREDUCIBLE CONTENT
+======================================================================
+
+Write a finite mixed Gram as
+
+  G=[A C; C^* D],
+
+where A is an admitted lower-grade or structured block. If A is invertible,
+define
+
+  S=D-C^* A^(-1) C.
+
+The Schur block S is the Gram of the component of the new columns orthogonal to
+the span of the old columns in the physical target metric. It is the finite
+arithmetic residual not explained by the admitted block.
+
+For integral or rational group-ring arithmetic, use the fraction-free Schur
+numerator
+
+  S_tilde=(det A)D-C^* adj(A) C.
+
+The interpretations are:
+
+  S=0     : every new column lies in the old finite row span;
+  S>0     : the new columns add independent directions;
+  rank S  : number of genuinely new finite directions;
+  S approx target metric : finite innovation isometry after lower-block
+                            orthogonalization.
+
+A zero Schur residual at one finite sample is a row-span statement. It is not a
+proof that the corresponding infinite arithmetic sector is reducible.
+
+======================================================================
+7. SAMPLE-RANK BUDGET
+======================================================================
+
+Let r=|Omega| and d be the number of source columns. Over any field
+specialization,
+
+  rank(B)<=r,
+
+and therefore
+
+  rank(G)=rank(B^* W B)<=r
+
+when W is nondegenerate.
+
+Consequently, if H_src is nondegenerate of rank d, the exact finite isometry
+
+  G=H_src
+
+is impossible whenever
+
+  d>r.
+
+This gives the mandatory sample-rank budget
+
+  number of target rows >= number of independent source channels.
+
+The obstruction is representation-independent. It should be checked before
+any determinant, Schur or interval work.
+
+For growing finite compressions, row growth must at least match source-rank
+growth. Otherwise finite rank alone prevents convergence to an isometry on the
+selected compression.
+
+======================================================================
+8. RECEIVER POSTMAP
+======================================================================
+
+Let R be a finite exact receiver matrix on the target rows. Its induced source
+Gram is
+
+  G_R=B^* R^* W R B.
+
+The receiver defect relative to the source-side Gram is
+
+  E_R=B^*(R^* W R-W)B.
+
+A source isometry certificate and a receiver near-isometry certificate are
+separate:
+
+  B^* W B approx H_src,
+
+  B^*(R^* W R-W)B approx 0.
+
+They combine by addition of defects. No receiver result follows from exact
+source arithmetic alone.
+
+If R contains coefficients outside R_M, its coefficient extension, involution
+and ordered embedding must be declared before G_R is authoritative.
+
+======================================================================
+9. CANONICAL FINITE MANIFEST
+======================================================================
+
+A typed common-matrix manifest contains:
+
+  format version;
+  coefficient ring and phase modulus;
+  target row count and ordered row identifiers;
+  exact rational row weights;
+  ordered source channel identifiers and types;
+  source metric H_src;
+  column construction rules;
+  involution rule;
+  receiver rule, if any;
+  exact width and capacity bounds;
+  certificate types requested.
+
+Canonical bytes serialize fields, not native structs. Padding, addresses,
+compiler metadata, timestamps and floating approximations are excluded.
+
+======================================================================
+10. EXACT CERTIFICATE HIERARCHY
+======================================================================
+
+The finite verifier should proceed in this order:
+
+1. validate coefficient and row domains;
+2. validate every column independently;
+3. reconstruct B;
+4. reconstruct H_src and W;
+5. compute G=B^* W B;
+6. check Hermitian symmetry;
+7. check sample-rank budget;
+8. verify diagonal-block certificates;
+9. verify exact cross blocks;
+10. verify Schur, rank or generalized-isometry claims;
+11. apply an optional receiver and verify its separate defect.
+
+A later stage may not repair failure of an earlier stage.
+
+======================================================================
+11. NEW ENDPOINTS
+======================================================================
+
+OZI_UPSF_TYPED_COMMON_ANALYSIS_MATRIX
+
+Every admitted finite column is bound to one exact row space, coefficient ring,
+type and normalization.
+
+OZI_UPSF_EXACT_MIXED_GRAM_BLOCK
+
+Actual cross-family couplings are represented as sparse rational group-ring
+entries on a genuine common row set.
+
+OZI_UPSF_FINITE_SAMPLE_RANK_BUDGET
+
+A finite isometry certificate is rejected whenever source rank exceeds target
+row rank.
+
+OZI_UPSF_FINITE_INNOVATION_SCHUR_RESIDUAL
+
+The finite component not explained by admitted lower-grade or shell columns is
+represented by an exact fraction-free Schur block.
+
+OZI_UPSF_SOURCE_RECEIVER_DEFECT_SEPARATION
+
+Source Gram closure and receiver near-isometry remain distinct exact records.
+
+======================================================================
+12. EXPLICIT NON-CLAIMS
+======================================================================
+
+This round does not claim:
+
+- that the actual project has supplied one common target row set;
+- that the canonical innovation column has been identified;
+- that the shell and OZI cross blocks vanish;
+- that the critical receiver has exact rational coefficients;
+- that a finite Schur residual determines an infinite cumulant sector;
+- asymptotic OZI, Montgomery or master closure;
+- native Windows/HIP admission.
+
+END_DOCUMENT
