@@ -1,0 +1,749 @@
+DOCUMENT:=OZI_UPSF_ALGEBRA_ROUND_01_STINESPRING_MULTIPLICATIVE_DOMAIN
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_ALGEBRA_DEVELOPMENT_ROUND_01
+PARENT:=OZI_UPSF_MASTER_ISOMETRY
+PARENT_FILE:=logic/OZI_UPSF_MASTER_ISOMETRY_B_TIER.txt
+ROUND:=1_OF_3
+
+======================================================================
+0. PURPOSE AND CLAIM BOUNDARY
+======================================================================
+
+This text develops the operator algebra implicit in
+
+\[
+\mathcal A_{X,H,T}^{*}\mathcal A_{X,H,T}\longrightarrow I.
+\]
+
+It is subordinate to the frozen master specification. It does not introduce
+another primitive master identity. Its purpose is to distinguish three
+logically different statements:
+
+1. Gram normalization:
+
+\[
+\mathcal A^*\mathcal A\to I;
+\]
+
+2. spectral-sector transport;
+
+3. multiplicative transport of an output operator algebra.
+
+Only the first is contained in the frozen master identity by itself. The
+second and third require control of the range of the analysis operator.
+
+No OZI, RH, Montgomery, PLSI-conservation, or prime-side theorem is proved
+here. All statements below are exact Hilbert-space algebra or explicitly
+labelled conditional closure criteria.
+
+======================================================================
+1. FINITE COMPRESSION AND POLAR NORMALIZATION
+======================================================================
+
+Fix a finite-rank source projection P and abbreviate
+
+\[
+A:=\mathcal A_{X,H,T}P,
+\qquad
+G:=A^*A=P\mathcal A^*\mathcal A P.
+\]
+
+Assume
+
+\[
+\|G-P\|<1.
+\]
+
+Then G is strictly positive on P\mathscr H and has a bounded inverse square
+root. Define the polar-normalized analysis operator
+
+\[
+\boxed{
+V:=A G^{-1/2}:P\mathscr H\longrightarrow\mathscr Y.
+}
+\]
+
+It satisfies the exact finite-scale isometry identity
+
+\[
+\boxed{V^*V=P.}
+\]
+
+Let
+
+\[
+Q:=VV^*
+\]
+
+be the orthogonal projection onto the normalized analysis range.
+
+Thus every sufficiently good finite compression factors canonically as
+
+\[
+\boxed{A=V G^{1/2}.}
+\]
+
+The two factors have different meanings:
+
+- G^{1/2} is the empirical Gram distortion on the source;
+- V is an exact isometric embedding into the receiver space.
+
+If
+
+\[
+\|G-P\|\le\varepsilon<1,
+\]
+
+then the spectrum of G on P\mathscr H lies in
+
+\[
+[1-\varepsilon,1+\varepsilon],
+\]
+
+and functional calculus gives
+
+\[
+\|G^{-1/2}-P\|
+\le
+(1-\varepsilon)^{-1/2}-1.
+\]
+
+Hence V and A differ only by a controlled normalization when the master Gram
+defect is small.
+
+This polar normalization is canonical on each good finite compression. It
+removes normalization error before asking whether the receiver algebra is
+transported multiplicatively.
+
+======================================================================
+2. THE STINESPRING COMPRESSION
+======================================================================
+
+Let \mathfrak N\subseteq B(\mathscr Y) be a selected receiver von Neumann
+algebra. Define
+
+\[
+\boxed{
+\Phi(B):=V^*BV,
+\qquad B\in\mathfrak N.
+}
+\]
+
+Because V is an isometry, \Phi is normal, unital, and completely positive:
+
+\[
+\Phi(I)=P.
+\]
+
+It is the canonical Stinespring compression of the receiver algebra to the
+finite source compression.
+
+The original, unnormalized pullback is
+
+\[
+\Phi_A(B):=A^*BA
+=G^{1/2}\Phi(B)G^{1/2}.
+\]
+
+Therefore every finite-scale algebraic defect separates into:
+
+- the source Gram distortion G-P;
+- the range-leakage defect of the exact isometry V.
+
+This separation is structurally useful because the frozen master identity
+controls only the first item directly.
+
+======================================================================
+3. EXACT KADISON DEFECT
+======================================================================
+
+For B\in\mathfrak N define the positive Kadison defect
+
+\[
+\mathcal K_V(B)
+:=
+\Phi(B^*B)-\Phi(B)^*\Phi(B).
+\]
+
+Using Q=VV^*, one obtains the exact identity
+
+\[
+\boxed{
+\mathcal K_V(B)
+=
+V^*B^*(I-Q)BV
+\ge0.
+}
+\]
+
+Equivalently,
+
+\[
+\mathcal K_V(B)
+=
+\bigl((I-Q)BV\bigr)^*
+\bigl((I-Q)BV\bigr).
+\]
+
+Thus the positive defect measures the part of BV that escapes the analysis
+range.
+
+Define the leakage seminorm
+
+\[
+\boxed{
+\delta_V(B):=\|(I-Q)BV\|.
+}
+\]
+
+Then
+
+\[
+\|\mathcal K_V(B)\|=\delta_V(B)^2.
+\]
+
+This is the exact algebraic obstruction hidden behind the phrase
+"receiver faithfulness".
+
+======================================================================
+4. EXACT MULTIPLICATIVE DEFECT
+======================================================================
+
+For B,C\in\mathfrak N,
+
+\[
+\Phi(BC)-\Phi(B)\Phi(C)
+=
+V^*B(I-Q)CV.
+\]
+
+Therefore
+
+\[
+\boxed{
+\mathcal M_V(B,C)
+:=
+\Phi(BC)-\Phi(B)\Phi(C)
+=
+V^*B(I-Q)CV.
+}
+\]
+
+The Cauchy-Schwarz estimate in the receiver Hilbert space gives
+
+\[
+\boxed{
+\|\mathcal M_V(B,C)\|
+\le
+\delta_V(B^*)\,\delta_V(C).
+}
+\]
+
+Consequently, algebra transport is controlled by one-sided range leakage on
+the generators and their adjoints.
+
+The sign convention is important:
+
+\[
+\Phi(BC)-\Phi(B)\Phi(C)
+=
++A^*B(I-Q)CA
+\]
+
+for an exact isometry. Reversing the order of the two terms reverses the
+sign.
+
+======================================================================
+5. MULTIPLICATIVE DOMAIN
+======================================================================
+
+The multiplicative domain of \Phi is
+
+\[
+\operatorname{MD}(\Phi)
+=
+\{B\in\mathfrak N:
+\mathcal K_V(B)=0
+\text{ and }
+\mathcal K_V(B^*)=0\}.
+\]
+
+By the exact defect identity,
+
+\[
+B\in\operatorname{MD}(\Phi)
+\]
+
+if and only if
+
+\[
+(I-Q)BV=0
+\quad\text{and}\quad
+(I-Q)B^*V=0.
+\]
+
+Every such B satisfies
+
+\[
+\Phi(BC)=\Phi(B)\Phi(C),
+\qquad
+\Phi(CB)=\Phi(C)\Phi(B)
+\]
+
+for all C\in\mathfrak N.
+
+A strong sufficient condition is
+
+\[
+[B,Q]=0.
+\]
+
+If the complete receiver algebra reduces the analysis range,
+
+\[
+\boxed{Q\in\mathfrak N',}
+\]
+
+then
+
+\[
+\boxed{\Phi|_{\mathfrak N}:\mathfrak N\to B(P\mathscr H)}
+\text{ is a normal unital *-homomorphism}.}
+\]
+
+In a minimal Stinespring realization, reduction of the Stinespring range is
+also the natural exact criterion for the compression to become a
+representation of the whole selected algebra.
+
+======================================================================
+6. ASYMPTOTIC MULTIPLICATIVE DOMAIN
+======================================================================
+
+Let P be fixed and let V_{X,H,T,P} be the polar-normalized analysis isometry.
+For a finite-dimensional operator system \mathcal S\subseteq\mathfrak N,
+define
+
+\[
+\epsilon_{X,H,T,P}(\mathcal S)
+:=
+\sup_{\substack{B\in\mathcal S\\\|B\|\le1}}
+\max\{\delta_V(B),\delta_V(B^*)\}.
+\]
+
+If
+
+\[
+\epsilon_{X,H,T,P}(\mathcal S)\longrightarrow0,
+\]
+
+then for B,C in the unit ball of \mathcal S,
+
+\[
+\|\Phi(BC)-\Phi(B)\Phi(C)\|
+\longrightarrow0.
+\]
+
+If \mathcal S generates a finite-dimensional C*-algebra \mathfrak N_0 and
+the leakage estimate is stable under products, then \Phi converges on
+\mathfrak N_0 to a *-representation.
+
+This motivates the derived closure condition
+
+\[
+\boxed{
+\mathrm{OZI\_UPSF\_MASTER\_ASYMPTOTIC\_MULTIPLICATIVE\_DOMAIN}.
+}
+\]
+
+Its content is not merely
+
+\[
+A^*A\to I,
+\]
+
+but additionally
+
+\[
+\delta_V(B)\to0
+\]
+
+for a determining family of receiver observables B.
+
+The frozen master isometry does not imply this condition without further
+range information.
+
+======================================================================
+7. SOURCE DIAGONAL ALGEBRA
+======================================================================
+
+The frozen source diagonal algebra is
+
+\[
+\mathfrak D_{\rm src}
+=
+\mathbb CP_0
+\oplus
+\mathfrak D_1
+\oplus
+\mathfrak D_2.
+\]
+
+The first-order algebra \mathfrak D_1 is generated by:
+
+- radial spectral projections;
+- finite-support OZI character projections;
+- their finite direct sums and strong limits.
+
+The second-order algebra \mathfrak D_2 is generated by:
+
+- the innovation projection;
+- disjoint Ramanujan/log-shell projections;
+- any explicitly admitted continuous innovation spectral measure.
+
+Let \mathsf E_{\rm src} be the associated source PVM.
+
+A receiver PVM \widehat{\mathsf E} transports this decomposition exactly
+through V when
+
+\[
+\boxed{
+\widehat{\mathsf E}(\Delta)V
+=
+V\mathsf E_{\rm src}(\Delta)
+}
+\]
+
+for every measurable sector \Delta.
+
+This intertwining implies
+
+\[
+Q\widehat{\mathsf E}(\Delta)
+=
+\widehat{\mathsf E}(\Delta)Q,
+\]
+
+and
+
+\[
+V^*\widehat{\mathsf E}(\Delta)V
+=
+\mathsf E_{\rm src}(\Delta).
+\]
+
+Hence the source PVM intersection law becomes an exact multiplicative-domain
+statement for the receiver spectral projections.
+
+======================================================================
+8. PVM, POVM, AND RANGE LEAKAGE
+======================================================================
+
+Without range reduction, the compressed effects
+
+\[
+\mathsf F(\Delta):=V^*\widehat{\mathsf E}(\Delta)V
+\]
+
+form a POVM but need not form a PVM.
+
+Indeed,
+
+\[
+\mathsf F(\Delta)^2-\mathsf F(\Delta)
+=
+-\,V^*\widehat{\mathsf E}(\Delta)
+(I-Q)
+\widehat{\mathsf E}(\Delta)V.
+\]
+
+Equivalently,
+
+\[
+\boxed{
+\mathsf F(\Delta)-\mathsf F(\Delta)^2
+=
+V^*\widehat{\mathsf E}(\Delta)
+(I-Q)
+\widehat{\mathsf E}(\Delta)V
+\ge0.
+}
+\]
+
+Thus the failure of a pulled-back spectral effect to be projective is exactly
+its leakage outside the analysis range.
+
+For disjoint \Delta and \Gamma,
+
+\[
+\mathsf F(\Delta)\mathsf F(\Gamma)
+=
+-\,V^*\widehat{\mathsf E}(\Delta)
+(I-Q)
+\widehat{\mathsf E}(\Gamma)V.
+\]
+
+The sign here follows because
+
+\[
+\widehat{\mathsf E}(\Delta)
+\widehat{\mathsf E}(\Gamma)=0.
+\]
+
+Therefore asymptotic projectivity and asymptotic orthogonality are the same
+range-leakage problem viewed on diagonal and off-diagonal sector pairs.
+
+======================================================================
+9. KINGS AS NORMALIZER OR CONJUGATE MASA
+======================================================================
+
+Let
+
+\[
+U_K:\mathscr H_1^{\rm OZI}\to\mathscr H_1^{\rm KINGS}
+\]
+
+be the KINGS unitary realization. Then
+
+\[
+\mathfrak D_1^{\rm KINGS}
+=
+U_K\mathfrak D_1^{\rm OZI}U_K^*.
+\]
+
+There are three algebraic cases.
+
+CASE A: NORMALIZER / RELABELING
+
+\[
+U_K\mathfrak D_1^{\rm OZI}U_K^*
+=
+\mathfrak D_1^{\rm OZI}.
+\]
+
+Then U_K belongs to the normalizer of the OZI diagonal algebra and KINGS is a
+measurable relabeling, phase multiplication, or permutation of the same
+spectral decomposition.
+
+CASE B: DISTINCT CONJUGATE DIAGONAL ALGEBRA
+
+\[
+\mathfrak D_1^{\rm KINGS}
+\ne
+\mathfrak D_1^{\rm OZI}.
+\]
+
+Then the two algebras are abstractly isomorphic but occupy different spatial
+positions in B(\mathscr H_1). The generated algebra
+
+\[
+W^*(\mathfrak D_1^{\rm OZI},\mathfrak D_1^{\rm KINGS})
+\]
+
+may be noncommutative.
+
+CASE C: JOINT COMMUTING MASAS
+
+If both algebras are maximal abelian and commute, then each lies in the
+commutant of the other, forcing equality. Hence two genuinely distinct
+maximal diagonal realizations cannot also produce a strictly finer joint
+PVM merely by commuting.
+
+This prevents KINGS from being counted as an additional independent unity
+axis unless a genuinely larger multiplicity space has been identified.
+
+======================================================================
+10. PLSI SPECTRAL COMPRESSION
+======================================================================
+
+Let L\ge0 be the PLSI generator and
+
+\[
+\mathfrak A_{\rm PLSI}=W^*(L).
+\]
+
+The compressed spectral effects are
+
+\[
+\mathsf F_L(B)
+=
+V^*E_L(B)V.
+\]
+
+They form a PVM exactly when the analysis range reduces W^*(L), for example
+when
+
+\[
+[Q,E_L(B)]=0
+\]
+
+for every Borel B.
+
+Under that condition there is a positive source operator
+
+\[
+L_{\rm src}
+=
+\int\lambda\,d\mathsf F_L(\lambda)
+\]
+
+with exact functional-calculus transport
+
+\[
+\boxed{
+V^*f(L)V=f(L_{\rm src})
+}
+\]
+
+for every bounded Borel f.
+
+Without reduction, V^*E_L(\cdot)V is only a POVM. In general there need not be
+one source self-adjoint operator whose spectral PVM equals that compressed
+POVM.
+
+This is the precise algebraic distinction between:
+
+- transporting one family of positive scale effects;
+- transporting the complete PLSI spectral algebra.
+
+======================================================================
+11. TWO INDEPENDENT DEFECT AXES
+======================================================================
+
+For a fixed compression P define:
+
+NORMALIZATION DEFECT
+
+\[
+\eta_{\rm Gram}:=\|P\mathcal A^*\mathcal A P-P\|.
+\]
+
+ALGEBRA LEAKAGE DEFECT
+
+\[
+\eta_{\rm alg}(\mathcal S)
+:=
+\sup_{\substack{B\in\mathcal S\\\|B\|\le1}}
+\max\{\delta_V(B),\delta_V(B^*)\}.
+\]
+
+Then:
+
+\[
+\eta_{\rm Gram}\to0
+\]
+
+is the finite-compression content of the frozen master isometry, whereas
+
+\[
+\eta_{\rm alg}\to0
+\]
+
+is the additional condition needed for asymptotic multiplication.
+
+They are logically independent at the level of abstract operator theory. An
+isometric embedding can have a range that is not invariant under the chosen
+receiver algebra.
+
+The correct algebraic closure target is therefore the ordered pair
+
+\[
+\boxed{
+(\eta_{\rm Gram},\eta_{\rm alg})\longrightarrow(0,0).
+}
+\]
+
+======================================================================
+12. ROUND-01 THEOREM PACKAGE
+======================================================================
+
+The exact finite-scale statements established algebraically in this round
+are:
+
+R01-T01 POLAR NORMALIZATION
+
+\[
+A=VG^{1/2},
+\qquad V^*V=P.
+\]
+
+R01-T02 KADISON LEAKAGE IDENTITY
+
+\[
+\Phi(B^*B)-\Phi(B)^*\Phi(B)
+=V^*B^*(I-Q)BV.
+\]
+
+R01-T03 MULTIPLICATIVE DEFECT IDENTITY
+
+\[
+\Phi(BC)-\Phi(B)\Phi(C)
+=V^*B(I-Q)CV.
+\]
+
+R01-T04 PULLED-BACK PVM DEFECT
+
+\[
+\mathsf F(\Delta)-\mathsf F(\Delta)^2
+=V^*\widehat E(\Delta)(I-Q)\widehat E(\Delta)V.
+\]
+
+R01-T05 ALGEBRA REPRESENTATION CRITERION
+
+If Q commutes with the selected receiver algebra, the Stinespring pullback is
+a normal unital *-homomorphism on that algebra.
+
+The new open project condition isolated by these identities is:
+
+\[
+\boxed{
+\mathrm{OZI\_UPSF\_MASTER\_ASYMPTOTIC\_MULTIPLICATIVE\_DOMAIN}.
+}
+\]
+
+It is stronger than OZI_UPSF_MASTER_ISOMETRY and should never be silently
+inferred from the latter.
+
+======================================================================
+13. STATUS LEDGER
+======================================================================
+
+EXACT ABSTRACT ALGEBRA:
+
+- polar normalization on good finite compressions;
+- Stinespring UCP pullback;
+- Kadison defect identity;
+- multiplicative defect identity;
+- PVM-to-POVM leakage identity;
+- reducing-range sufficient criterion for a representation.
+
+CONDITIONAL PROJECT IDENTIFICATIONS:
+
+- the selected receiver algebra for the complete OZI/UPSF package;
+- exact KINGS unitary realization;
+- exact receiver PVM corresponding to source sectors;
+- source/receiver PLSI spectral intertwining.
+
+OPEN PROJECT CLOSURE:
+
+- uniform range leakage zero on a determining receiver algebra;
+- asymptotic multiplicativity beyond fixed finite systems;
+- second-order receiver faithfulness on the innovation/log-shell block.
+
+======================================================================
+14. CANONICAL ROUND-01 REFERENCE
+======================================================================
+
+This round should be cited as
+
+OZI_UPSF_ALGEBRA_ROUND_01_STINESPRING_MULTIPLICATIVE_DOMAIN
+
+and by the file
+
+logic/OZI_UPSF_ALGEBRA_ROUND_01_STINESPRING_MULTIPLICATIVE_DOMAIN.txt
+
+It is subordinate to, and does not replace,
+
+OZI_UPSF_MASTER_ISOMETRY.
+
+END_DOCUMENT
