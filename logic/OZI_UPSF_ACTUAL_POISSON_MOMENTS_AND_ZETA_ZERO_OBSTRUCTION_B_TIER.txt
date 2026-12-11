@@ -1,0 +1,387 @@
+DOCUMENT:=OZI_UPSF_ACTUAL_POISSON_MOMENTS_AND_ZETA_ZERO_OBSTRUCTION_B_TIER
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_SPARSE_MOMENT_CLOSURE_AND_ZERO_FREE_NECESSARY_CONDITION
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_POISSON_MOMENT_ISOMETRY_B_TIER.txt
+RELATED:=logic/OZI_UPSF_EXPONENTIAL_SPECTRAL_TRANSFER_B_TIER.txt
+RELATED:=logic/OZI_UPSF_INNOVATION_VARIANCE_LAW_B_TIER.txt
+OBSERVED_BASE:=e04afecb3ac229ab77ad6d43e09d577a0429df2f
+
+======================================================================
+0. CLAIM BOUNDARY
+======================================================================
+
+Retain the frozen master A* A -> I. This supplement proves actual
+von Mangoldt moment convergence for H->infinity, H=o(log X), directly
+in the rational damped filter model of PM01. It also proves a
+necessary zero-free half-plane condition for bounded actual Poisson
+moments in any fixed positive power-window regime.
+
+The sparse-window result is an explicit realization of the previously
+derived sparse variance law, not a proof of polynomial-window
+convergence. The zero-free implication is an unconditional theorem
+about a conditional input; it is NOT an unconditional zero-free strip,
+RH proof, or new admitted axiom. No literature novelty is asserted.
+Canonical UPSF W, e_0 and critical R remain to be identified.
+
+This is source-only B-Tier publication. No Lean/Lake/kernel run,
+C/HIP build, CI request, hashing, provider pin adoption, renderer
+admission, database admission or final certification was performed.
+
+======================================================================
+1. AM01: FIXED RATIONAL DAMPED PRIME DATA
+======================================================================
+
+Let X>=3, 1<=H<X be integers, and put
+ L=log(X/H), r_X=X/(X+1), r_H=H/(H+1),
+ R=r_H/r_X=H(X+1)/(X(H+1)),
+ N=16 X ceil(log_2(2X)),
+ f(n)=Lambda(n)-1 for n>=1,
+ g_n=r_X^n f(n) for 1<=n<=N, zero otherwise.
+
+Define the real autocorrelations
+ gamma_X(d)=X^(-1)sum_(n in Z) g_n g_(n+d).
+They are even and finite in support. The positive spectral measure
+ p_X(dalpha)=X^(-1)|sum_n g_n e(n alpha)|^2 d alpha
+has Fourier coefficients gamma_X(d), up to a harmless sign.
+
+Use the PM compact coordinate
+ z_R(alpha)=(1-R)^2/|1-R e(alpha)|^2.
+The raw moments are
+ m_k(X,H)=(H/L) integral_T z_R(alpha)^(k+1) dp_X(alpha)
+         =H/(X L) ||F_R^(k+1) g||_2^2,
+ F_R=(1-R)(I-RU)^(-1),
+ where (Ug)_n=g_(n-1).
+
+All these are the original PM01/PM06 definitions, with no fitting,
+empirical rescaling or deletion of the small-frequency region.
+
+======================================================================
+2. AM02: EXACT FINITE LAPLACE DIRECTION AND RANK-ONE LOWER BOUND
+======================================================================
+
+For p>=1 let w=F_R^p g, so w is supported on n>=1.
+For the exponentially decaying test sequence b_n=r_X^n, n>=1,
+its squared norm is exactly
+ ||b||_2^2=r_X^2/(1-r_X^2)=X^2/(2X+1).
+
+The filter pairing is
+ <b,w>=[(1-R)/(1-Rr_X)]^p <b,g>.
+To check, use the absolutely convergent geometric filter expansion
+ and shift the summation n by each nonnegative lag.
+Both g and w are absolutely summable for finite g, R<1.
+Since Rr_X=r_H,
+ (1-R)/(1-Rr_X)=(X-H)/X.
+
+Define the finite rationally damped prime-number-theorem remainder
+ S_X=sum_(n=1)^N r_X^(2n) f(n).
+Then <b,g>=S_X. Cauchy-Schwarz yields the exact inequality
+ m_(p-1)(X,H)
+ >= [H(2X+1)/(X^3 L)] (1-H/X)^(2p) |S_X|^2.
+
+This is valid for EVERY finite X,H in the domain and fixed pole
+count p; it is simply a rank-one lower bound inside the positive
+filter energy, not a new estimate of S_X. Equality would require
+the filtered signal to be proportional to b, which is not asserted.
+
+The particular case p=1 is the zeroth-moment certificate.
+It is an exact rational/log-expression comparison before the
+final positive scale L. The filter norm contains a low-frequency
+direction that cannot be discarded without changing the model.
+
+======================================================================
+3. AM03: TRUE EXPONENTIAL REMAINDER COMPARISON
+======================================================================
+
+Write B(t)=sum_(n>=1) f(n) exp(-nt), t>0.
+Then
+ S_X=B(2/X)+O(log(2X)).
+
+Proof: lambda=log(1+1/X) obeys
+ 1/(2X)<=lambda<=1/X,
+ 0<=1/X-lambda<=1/(2X^2).
+Thus |r_X^(2n)-exp(-2n/X)| <= (n/X^2) exp(-n/X)
+by the mean value theorem. Multiply by |f(n)|<=1+log n
+and sum over n>=1. Elementary exponential summation gives
+O(log(2X)), since sum n exp(-n/X)(1+log n)
+is O(X^2 log(2X)).
+For n>N the omitted rational tail is bounded by
+ sum_(n>N) exp(-n/X)(1+log n)
+ <= exp(-N/(2X)) sum_(n>=1) exp(-n/(2X))(1+log n)
+ = O(X log(2X) exp(-N/(2X))) = o(1).
+This proves the comparison.
+
+Integer X estimates extend to real X>=3 for B(2/X):
+the derivative in real X of B(2/X) is
+ sum_n f(n) (2n/X^2) exp(-2n/X)
+ = O(log(2X)) in absolute value, by the same elementary
+summation estimate (termwise differentiation is locally justified).
+Replacing X by a neighboring integer costs only O(log(2X)).
+
+======================================================================
+4. AM04: POISSON MOMENT BOUNDEDNESS IMPLIES ZERO-FREE HALF-PLANE
+======================================================================
+
+Fix 0<theta<1, H=floor(X^theta), and an integer p>=1.
+Suppose
+ m_(p-1)(X,H)=O(1) as X->infinity.
+
+By AM02 and H/X->0, L~(1-theta)log X,
+ |S_X| <<_(theta,p) X sqrt(L/H)
+       <<_(theta,p) X^(1-theta/2) sqrt(log X).
+AM03 therefore gives
+ B(t)=O_(theta,p)(t^(-(1-theta/2)) sqrt(log(2/t)))
+ as t->0 through positive real values.
+
+For Re(s)>1, absolute convergence and the gamma integral give
+ integral_0^infty B(t)t^(s-1)dt
+   =Gamma(s) sum_(n>=1) (Lambda(n)-1)n^(-s)
+   =Gamma(s)(-zeta'(s)/zeta(s)-zeta(s)).
+
+The first integral converges absolutely and defines a holomorphic
+function on Re(s)>1-theta/2: at zero use the preceding bound, on
+compact subsets retain a positive exponent margin, and at infinity
+use exponential decay of B(t) from the elementary coefficient bound.
+The identity extends by uniqueness of meromorphic continuation.
+
+The pole at s=1 cancels in -zeta'/zeta-zeta. At a nontrivial
+zero rho of multiplicity m, -zeta'/zeta has a simple pole of
+residue -m, while zeta itself vanishes. Gamma is holomorphic
+and nonzero in Re(s)>0. Such a zero is therefore impossible
+in Re(s)>1-theta/2.
+
+Hence, for every fixed p>=1,
+ [m_(p-1)(X,floor(X^theta))=O(1)]
+   => [zeta has no zero in Re(s)>1-theta/2].
+
+Only boundedness, not the exact limiting moment, is needed.
+More generally if m_(p-1)=O(X^kappa), 0<=kappa<theta,
+the same proof gives a zero-free half-plane
+ Re(s)>1-(theta-kappa)/2.
+If m_(p-1)=O_eps(X^eps) for every eps>0, apply the last
+bound for arbitrarily small eps to get Re(s)>1-theta/2.
+
+These are implications, not claims that their hypotheses hold.
+They use classical Mellin calculus, the Euler-product logarithmic
+derivative and meromorphic continuation of zeta. No explicit
+formula with an uncontrolled zero-sum remainder is required.
+
+======================================================================
+5. AM05: OFF-LINE ZERO FORCES MOMENT GROWTH
+======================================================================
+
+Let rho be a nontrivial zero with real part beta>1-theta/2.
+For every sufficiently small eps>0, B(2/X) cannot be
+O(X^(beta-eps)) on positive real X tending to infinity:
+otherwise the same Mellin integral would be holomorphic in
+Re(s)>beta-eps and contradict the pole at rho.
+By AM03 and the integer-scale extension, S_X cannot be
+O(X^(beta-eps)) on integers either. Thus along arbitrarily
+large integer X the ratio |S_X|/X^(beta-eps) is unbounded.
+
+Substitute into AM02. For every fixed p>=1,
+ limsup_(X->infty)
+   [m_(p-1)(X,H) log X]/X^(2 beta+theta-2-2 eps)=infinity.
+Consequently
+ limsup_(X->infty) log(1+m_(p-1)(X,H))/log X
+    >=2 beta+theta-2.
+
+There is no assertion of an actual off-line zero or of a
+particular computable subsequence. The inequality is conditional
+on such a zero. The first statement also explains the log factor
+in the second; the lower exponent follows by letting eps decrease
+to zero.
+
+Cofinal consequence: if the zeroth moment is bounded at every
+fixed theta_j in a sequence theta_j->1 from below (no uniformity
+in j required), then each nontrivial zeta zero has beta<=1/2.
+The functional equation and conjugation symmetry give RH.
+The weaker hypothesis of subpolynomial zeroth-moment growth
+at every such theta_j is also sufficient.
+
+In particular the proposed universal polynomial-window PM09
+moment-defect closure implies RH already through k=0. This does
+not prove a converse RH->PM09, nor strong Montgomery from RH.
+A single fixed theta only forces the corresponding weaker strip.
+
+======================================================================
+6. AM06: UNCONDITIONAL POSITIVE SIEVE CONTROL OF CORRELATIONS
+======================================================================
+
+Now assume 1<=H<=log X. For the actual f and g of AM01,
+the ordinary PNT and partial summation give
+ gamma_X(0)=(1/2)log X+O(1).
+
+For detail the undamped prefix satisfies
+ sum_(n<=y) f(n)^2=y log y-2y+o(y)
+as shown in IV01. Summation by parts with exp(-2y/X) yields
+ (1/X)sum_(n>=1) exp(-2n/X) f(n)^2
+    =(1/2)log X+O(1):
+the main y log y term gives coefficient
+ integral_0^infty exp(-2u)du=1/2, and the remaining integrals
+are O(1). The o(y) remainder is bounded by O(y) globally
+after adjusting the constant. The rational damping and
+cutoff error in this second moment is O(log^2(2X)/X)+o(1)
+by the AM03 mean-value estimate with |f(n)|^2 in place of
+|f(n)|, so the same diagonal asymptotic holds for gamma_X.
+
+Let S_2(d) be the classical pair singular series as in IV02.
+For integers 1<=d<=(log X)^3, the classical Selberg upper-bound
+sieve gives
+ |gamma_X(d)| << S_2(d)+1                         (AM-C)
+with an absolute constant.
+
+Proof: for all y>=X and sufficiently large X, d<=y. The
+dimension-two prime-tuple upper bound for admissible shifts
+0,d is O(y S_2(d)/(log y)^2). For odd d the only prime-pair
+exceptions involve prime 2 and cost O(1) pairs.
+For a convenient exact literature form see J. D. Lichtman and
+J. Teravainen, On the Hardy-Littlewood-Chowla conjecture on average,
+Forum of Mathematics, Sigma 10 (2022), Lemma 2.3:
+ https://www.cambridge.org/core/journals/forum-of-mathematics-sigma/article/on-the-hardylittlewoodchowla-conjecture-on-average/C19085D31D180641DCE8C6208B5061DA
+Only the standard upper-bound sieve for two distinct shifts
+uniformly bounded by y is used, not a Hardy-Littlewood asymptotic.
+
+Weight prime pairs by log^2(2y). If either argument is a proper
+prime power, bound by the crude O(sqrt(y)log y) count and
+log^2(2y) weight. Thus sum_(n<=y) Lambda(n)Lambda(n+d)
+<<y(S_2(d)+1). Also sum Lambda(n) and sum Lambda(n+d)
+are O(y) by PNT since d<=y. From
+ |f(n)f(n+d)|<=(Lambda(n)+1)(Lambda(n+d)+1)
+we obtain the same upper bound for the sum of absolute products.
+
+The rational factor r_X^(2n+d) is at most exp(-n/X).
+On n<=X use the bound with y=X. On each dyadic block
+2^j X<n<=2^(j+1)X use the bound at y=2^(j+1)X and multiply
+by exp(-2^j). The summable dyadic factors prove AM-C;
+the finite truncation can only decrease this absolute bound.
+
+For all d, Cauchy-Schwarz instead gives
+ |gamma_X(d)|<=gamma_X(0)=O(log X).
+Finally the elementary nonnegative divisor expansion of S_2
+in IV02 proves sum_(1<=d<=D) (S_2(d)+1)<<D for every D>=1.
+By summation by parts or division into blocks of length H,
+ sum_(d>=1) exp(-c d/H)(S_2(d)+1)<<_c H
+for every fixed c>0. These bounds require no unproved
+correlation cancellation.
+
+======================================================================
+7. AM07: POSITIVE CONVOLUTION KERNEL AND ALL FIXED MOMENTS
+======================================================================
+
+The Poisson Fourier identity gives
+ z_R(alpha)=sum_(d in Z) b_R(d)e(d alpha),
+ b_R(d)=(1-R)/(1+R) R^|d|.
+
+The b_R are nonnegative, even, and have total sum 1.
+For p>=1 write B_p=b_R^{*p} (p-fold integer convolution).
+All coefficients are nonnegative, even and sum to 1.
+Thus exactly
+ m_(p-1)=(H/L) sum_(d in Z) B_p(d) gamma_X(d).
+
+Uniformly for 1<=H<=log X, X sufficiently large, there
+exist absolute constants c,C>0 such that
+ B_p(d)<=C_p/H exp(-c |d|/H).                     (AM-K)
+
+To prove: R=1-(X-H)/(X(H+1)), so 1-R is comparable to 1/H
+and R^|d|<=exp(-c_1 |d|/H). Choose c<c_1.
+The tilted nonnegative sequence btilde(d)=exp(c |d|/H)b_R(d)
+has l_infty norm O(1/H) and l1 norm O(1).
+By the triangle inequality for absolute lags,
+ exp(c |d|/H) B_p(d)<=btilde^{*p}(d).
+Use ||btilde^{*p}||_infty<=||btilde||_infty||btilde||_1^(p-1)
+to establish AM-K, with p fixed.
+
+For 1<=d<=(log X)^3 combine AM-C, AM-K and the weighted
+singular-series mean bound:
+ sum_(1<=d<=(log X)^3) B_p(d)|gamma_X(d)|=O_p(1).
+For larger d use Cauchy-Schwarz and AM-K, giving
+ O_p(log X exp(-c' log^3 X/H))=o(1)
+uniformly for H<=log X (absorb rounding in constants).
+The same applies to negative d. Therefore the exact
+diagonal/off-diagonal decomposition yields
+ m_(p-1)(X,H)=(gamma_X(0)/L) H B_p(0)+O_p(H/L).
+
+Suppose now H->infinity and H=o(log X).
+Then H/L->0 and gamma_X(0)/L->1/2.
+Also Fourier inversion gives
+ H B_p(0)=H integral_T z_R(alpha)^p d alpha
+         =int_(-H/2)^(H/2) z_R(u/H)^p du.
+By PM01, z_R(u/H)->1/(1+4pi^2 u^2) on every fixed u,
+and z_R(u/H)<=C/(1+u^2) uniformly. Extend the integrands
+by zero outside their intervals and apply dominated convergence.
+For fixed p>=1,
+ H B_p(0)->int_R (1+4pi^2 u^2)^(-p)du
+          = (1/2) binom(2p-2,p-1)/4^(p-1),
+by substitution and the beta integral.
+
+We have thus proved directly for actual von Mangoldt data
+ m_k(X,H)->binom(2k,k)/4^(k+1), for EVERY FIXED k>=0,
+ under H->infinity, H=o(log X).
+
+No prime-number-tuple conjecture, RH, or spectral envelope
+admission is needed. This is the entire arcsine moment system
+in the sparse growing-window regime, not just the first energy.
+It is consistent with the earlier sparse-window variance
+theorem. The derivation is on the actual rational filter,
+rather than a periodic reference substitution.
+
+======================================================================
+8. AM08: FIXED WINDOW CALIBRATION AND COFINAL CONSEQUENCES
+======================================================================
+
+For a fixed integer H=h>=1, the diagonal formula of AM07
+instead gives
+ lim_X m_(p-1)(X,h)
+   =(h/2) integral_T z_(h/(h+1))(alpha)^p d alpha.
+The error O_p(h/L) tends to zero and R->h/(h+1).
+In particular
+ lim_X m_0(X,h)=h/[2(2h+1)],
+because b_R(0)=(1-R)/(1+R).
+The target 1/4 emerges only as h->infinity. This verifies
+that the compactified arcsine target requires growing H;
+it must not be assigned to a fixed finite window.
+
+Under H->infinity and H=o(log X), the PM03 measure proof,
+PM05 finite Chebyshev Gram and PM09 cofinal defect proof
+apply without a power-window hypothesis: these particular
+arguments require H->infinity, H=o(X), L comparable to
+log X, and the given moment limits. All hold here.
+Therefore omega_X->omega_* weakly, every fixed Chebyshev
+Gram tends to I, and the PM09 positive scalar defect tends
+to zero for any prescribed K_X->infinity. The same compact
+argument supplies local spectral flatness and weighted tail
+tightness in the damped model. No uniformity of raw moments
+over arbitrarily growing k is asserted.
+
+For H of order log X, AM07's error is only O_p(1); for
+logarithmic powers beyond that it can grow. It cannot
+establish the missing half from HM or the polynomial-window
+target. The sparse moment proof must not be advertised as
+an unconditional mesoscopic convergence theorem.
+
+======================================================================
+9. INDEX AND MASTER INTERFACE
+======================================================================
+
+AM01 OZI_UPSF_ACTUAL_RATIONAL_POISSON_DATA
+AM02 OZI_UPSF_FINITE_LAPLACE_DIRECTION_LOWER_BOUND
+AM03 OZI_UPSF_RATIONAL_EXPONENTIAL_PNT_REMAINDER_COMPARISON
+AM04 OZI_UPSF_BOUNDED_POISSON_MOMENT_ZERO_FREE_HALF_PLANE
+AM05 OZI_UPSF_OFFLINE_ZERO_POISSON_GROWTH_OBSTRUCTION
+AM06 OZI_UPSF_DAMPED_PRIME_CORRELATION_SIEVE_CONTROL
+AM07 OZI_UPSF_UNCONDITIONAL_SPARSE_ARCSINE_MOMENTS
+AM08 OZI_UPSF_SPARSE_COFINAL_CHEBYSHEV_ISOMETRY
+
+DERIVED: exact finite lower bound; zero-free implications and
+off-line-zero growth obstruction; unconditional actual sparse
+arcsine moments and cofinal finite Gram closure.
+OPEN: boundedness or exact moment limit at positive fixed
+power exponent, missing local residual density beyond sparse
+regime, canonical W/e_0 identification and critical receiver.
+The master isometry is unchanged. No promotion of a
+conditional zero-free implication into an unconditional RH
+claim, and no native build or certification.
+
+END_DOCUMENT
