@@ -1,0 +1,701 @@
+DOCUMENT:=OZI_UPSF_CRITICAL_LOG_LAPLACE_COERCIVITY_B_TIER
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_UNCONDITIONAL_SCALAR_COERCIVITY_AND_RATIONAL_RESIDUAL_GRAM
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PROJECT:=BRAINWASHMASCHINE
+BRANCH:=work/ozi-upsf-common-clock-notebook
+REVIEWED_BASE:=dd86f26def4f3cd40db66acdd68a45e2133088f1
+PARENT:=logic/OZI_UPSF_CRITICAL_LOG_SUCCESSOR_LAPLACE_B_TIER.txt
+RELATED:=logic/OZI_UPSF_CRITICAL_LOG_PAIR_STRUCTURE_FACTOR_B_TIER.txt
+RELATED:=logic/OZI_UPSF_SPECTRAL_HALF_MASS_RECOVERY_B_TIER.txt
+RELATED:=logic/OZI_UPSF_LOGARITHMIC_TRANSITION_INDEX.txt
+
+======================================================================
+0. LOCKED STATEMENT AND CLAIM BOUNDARY
+======================================================================
+
+Retain the frozen OZI_UPSF_MASTER_ISOMETRY, A* A -> I on
+C (+) H_1 (+) H_2. This is a separate B-Tier development
+of the actual arithmetic critical-log pair-Laplace law.
+
+We derive an unconditional explicit lower bound for each
+fixed positive Laplace parameter, sharpen it using the
+classical sieve density cap, and prove that the resulting
+scalar bound cannot be attained under the already-derived
+full residual spectral positivity constraint.
+
+We also identify the remaining pair-Laplace defect with a
+positive rational arithmetic residual energy (not a signed
+pair count and not an empirically whitened column), and
+construct its exact finite Stieltjes-Lowener Gram matrices.
+
+The Poisson pair law remains OPEN. In particular these
+constraints do not establish the target 1/a for any fixed
+a in the selected rational determining family. No claim
+of optimality or novelty over all prime-gap literature is
+made. The full canonical W/R receiver and polynomial window
+regime remain independent open obligations.
+
+======================================================================
+1. NOTATION, COMPACTNESS, AND INPUTS
+======================================================================
+
+Let X->infinity through integers, ell=log X, H=floor(ell),
+L=log(X/H), M=pi(X). Then H~L~ell and HM/X->1 by PNT.
+
+For all prime pairs p<p'<=X define
+
+ Gamma_X=(H/X) sum_(p<p'<=X) delta_((p'-p)/H),
+
+ L_X(a)=integral r^(H u) dGamma_X(u)
+       =(H/X) sum_(p<p'<=X) r^(p'-p),
+ r=H/(H+a), a>0.
+
+By SL16-SL17 in the parent, the exponential tails are
+uniformly negligible after first taking X->infinity and
+then the distance cutoff ->infinity. Every sequence of X
+has a further subsequence on which Gamma_X converges
+vaguely to a positive measure Gamma on [0,infinity).
+Along such a subsequence all fixed-a scalar limits are
+
+ L_Gamma(a)=int_0^infinity exp(-a s) dGamma(s).
+
+The same subsequence can be used for all fixed parameters,
+because vague convergence plus the tail estimates apply to
+each fixed test. No growing-parameter uniformity is asserted.
+
+By CL10 in the structure-factor parent, for each fixed s>=0
+the corresponding actual normalized window variance tends to
+
+ v(s)=s-s^2+2F(s),
+ F(s)=int_0^s(s-u)dGamma(u).
+
+The previous unconditional BV scalar transfer gives v(s)>=s/2.
+The parent CL6 and CL13 also yield a positive even residual
+spectral limit nu_r with
+
+ Fourier(nu_r)=(1/2)delta_0+Gamma_sym-ds.             (LCV1)
+
+Here Gamma_sym is Gamma plus its reflection, with no atom at
+zero. nu_r([-t,t])=O(1+t), and Fourier transforms use
+the kernel exp(-2 pi i s u) in tempered distributions.
+
+For the precise density cap, use the classical
+Klimov-Selberg two-tuple upper-bound sieve and the mean
+singular series. Both inputs are stated on page 5,
+equations (3)-(4), in P. X. Gallagher, On the distribution
+of primes in short intervals, Mathematika 23 (1976), 4-9,
+DOI https://doi.org/10.1112/S0025579300016442 .
+The original page was inspected. For two shifts the
+upper-bound constant there is 2^2*2!=8, uniformly for
+shifts in the relevant small logarithmic cubes.
+The anchored mean of the pair singular series S(d) is
+
+ sum_(1<=d<=D) S(d) ~ D,
+
+as also derived by elementary divisor summation in the
+companion logarithmic gap-intensity text and SL5.
+
+For fixed 0<=b<c, sum the sieve inequality over
+bH<=d<=cH. Inadmissible odd shifts contribute at most
+one pair per d, negligible after normalization. The
+difference of the singular-series means at cH and bH
+is (c-b)H+o(H). Thus
+
+ limsup_X Gamma_X([b,c]) <= 8(c-b).
+ 
+Use enclosing intervals and continuous tests to pass
+to vague limits. It follows that every Gamma is
+absolutely continuous, Gamma(ds)=g(s)ds, and
+
+ 0<=g(s)<=C=8 almost everywhere.                      (LCV2)
+
+In particular F is continuously differentiable,
+F(0)=F'(0)=0, F''=g almost everywhere. This numerical cap
+is not asserted to be the sharpest available sieve bound.
+No Hardy-Littlewood asymptotic is used.
+
+======================================================================
+2. POSITIVE TRIANGULAR COERCIVITY
+======================================================================
+
+INDEX:=OZI_UPSF_PAIR_LAPLACE_POSITIVE_COERCIVITY
+
+By v(s)>=s/2 and F>=0,
+
+ F(s)>=G_+(s), G(s)=s^2/2-s/4, G_+(s)=max(0,G(s)).
+
+For a>0, two integrations of the positive measure
+(or Tonelli applied to F) give the exact relation
+
+ L_Gamma(a)=a^2 int_0^infinity exp(-a s) F(s) ds.      (LCV3)
+
+Indeed int_(s>=u) e^(-as)(s-u)ds=e^(-au)/a^2.
+The envelope G_+ is zero up to 1/2 and equals G later.
+Substituting it into LCV3 gives
+
+ L_Gamma(a)>=exp(-a/2)(1/a+1/4).                     (LCV4)
+
+This is the integrated positive improvement over the
+simpler bound 1/a-1/4 from residual positivity at the
+single Poisson scale. It also follows by integrating the
+variance lower envelope in the logarithmic innovation
+coercivity companion. The next section uses the density cap
+to obtain a further strict quantitative strengthening.
+
+======================================================================
+3. DENSITY-CAPPED LOWER ENVELOPE
+======================================================================
+
+INDEX:=OZI_UPSF_PAIR_LAPLACE_DENSITY_CAPPED_COERCIVITY
+
+Keep C>1 in the algebra below; use the proved C=8 at the end.
+Since 0<=F''<=C and F'(0)=0, for every t>=0,
+
+ F'(t)^2 <= 2 C F(t).                                (LCV5)
+
+Proof: m=F'(t) satisfies 0<=m<=Ct, and
+F'(u)>=max(0,m-C(t-u)) for 0<=u<=t. Integrating gives
+F(t)>=m^2/(2C). Also for h>=0,
+
+ F(t+h)<=F(t)+h F'(t)+ C h^2/2
+        <=(sqrt(F(t))+sqrt(C/2)h)^2.
+
+Consequently, whenever s>=t,
+
+ sqrt(F(t)) >= (sqrt(G_+(s))-sqrt(C/2)(s-t))_+.       (LCV6)
+
+Set rho=sqrt((C-1)/C), and
+
+ t_-= (1+rho)/4,
+ t_+= (1+1/rho)/4.
+
+Then 0<t_-<1/2<t_+. Define the explicit convex envelope
+
+ F_*(s)=0                              for 0<=s<=t_-,
+        C(s-t_-)^2/2                   for t_-<=s<=t_+,
+        s^2/2-s/4                      for s>=t_+.
+
+At t_+ the value and derivative of the middle quadratic
+match G, since C(t_+-t_-)=t_+-1/4 and
+C(t_+-t_-)^2/2=G(t_+). Thus F_* is C^1 and F_*'' is
+0, C, 1 on the three respective open intervals.
+
+For t<=t_+ apply LCV6 with s=t_+. The tangency value
+sqrt(G(t_+))=sqrt(C/2)(t_+-t_-) gives
+F(t)>=C(t-t_-)_+^2/2. For t>=t_+ the previous G bound
+gives F(t)>=G(t). Therefore
+
+ F(t)>=F_*(t) for all t>=0.                          (LCV7)
+
+The envelope is itself admissible for the reduced
+conditions F>=G_+, F(0)=F'(0)=0, 0<=F''<=C:
+on its middle interval it is tangent to G at t_+ and
+has strictly larger curvature; on the zero interval
+G is negative. Hence it is the pointwise least profile
+under just these scalar convexity and density constraints.
+It need not be admissible under full spectral positivity.
+
+Use LCV3 and integrate the second derivative of F_*.
+For every fixed a>0,
+
+ liminf_X L_X(a)>=B_C(a),
+
+ B_C(a)=[C exp(-a t_-)-(C-1) exp(-a t_+)]/a.          (LCV8)
+
+Proof: for every vague subsequential limit use LCV7
+and its Laplace integral; SL17 transfers the bound to
+the prelimit liminf. The expression strictly exceeds
+LCV4 because F_*>G_+ on an interval of positive length.
+This is the best lower bound implied by these scalar
+profile constraints alone.
+
+For C=8 the endpoints are
+ t_-=(1+sqrt(7/8))/4,
+ t_+=(1+sqrt(8/7))/4.
+For illustration at a=2, B_8(a) is approximately
+0.27592666, whereas the target 1/a is 0.5. Numerical
+approximations are explanatory only; the symbolic
+formula LCV8 is the exact bound.
+
+The bound says nothing about a proof percentage.
+Neither the density cap nor the lower variance law
+supplies a matching upper bound with target constant 1.
+
+======================================================================
+4. SPECTRAL POSITIVITY EXCLUDES THE SCALAR EXTREMIZER
+======================================================================
+
+INDEX:=OZI_UPSF_PAIR_LAPLACE_STRICT_COERCIVITY
+
+The actual limit also satisfies LCV1, not just the
+scalar convexity constraints of Section 3.
+
+Suppose equality held in LCV8 for some actual limiting
+Gamma and a>0. Since F-F_* is a nonnegative continuous
+function and e^(-as)>0, LCV3 forces F=F_* everywhere.
+Hence its density g_* is 0 below t_-, C between
+t_- and t_+, and 1 above t_+.
+
+Let h(s)=g_*(|s|)-1 on R. This is real, even, bounded
+and compactly supported. Its integral is -1/2, because
+
+ int_0^infinity (g_*(s)-1) ds
+       =(C-1)t_+-C t_-=-1/4.
+
+Its second moment on the half-line is strictly positive:
+
+ I_2=int_0^infinity s^2 (g_*(s)-1) ds
+    =[(C-1)t_+^3-C t_-^3]/3
+    =C rho^2(1-rho)t_+^3/3 >0,
+
+using t_-=rho t_+.
+
+By LCV1 and Fourier injectivity, the candidate residual
+spectral distribution must then be the continuous
+density
+
+ nu_r(du)=[1/2+2 int_0^infinity
+                  (g_*(s)-1) cos(2 pi s u) ds]du.
+
+At u=0 this density is zero. Its expansion near zero,
+using compact support of h, is
+
+ density(u)=-4 pi^2 I_2 u^2+O(u^4).
+
+It is strictly negative for sufficiently small nonzero
+u. This contradicts positivity of the actual residual
+spectral limit. Thus no actual pair-limit measure can
+attain B_C(a).
+
+In fact for each fixed a>0,
+
+ liminf_X L_X(a)>B_8(a).                              (LCV9)
+
+Otherwise choose a sequence realizing equality in the
+liminf. The positive pair compactness and unconditional
+exponential tail bound give a further vague limit
+attaining equality, which was just excluded. The finite
+upper bound limsup L_X(a)<=8/a follows from (LCV2)
+and the same subsequence argument.
+
+The strict inequality LCV9 supplies a nonzero additional
+gap above the explicit expression, but this proof does
+not supply its numerical size. It does NOT prove that
+the true limit equals or lies on a given side of 1/a.
+
+======================================================================
+5. EXACT RATIONAL POSITIVE RESIDUAL ENERGY
+======================================================================
+
+INDEX:=OZI_UPSF_CRITICAL_LOG_RATIONAL_POISSON_RESIDUAL
+
+The parent residual uses actual log-prime coefficients.
+At the critical scale only, we can rigorously replace
+those coefficients by a rational indicator signal for
+the following fixed-parameter energy readouts.
+
+Choose Q=floor(sqrt(X)/ell^B), with B sufficiently large
+for the weighted localization theorem HM9 at logarithmic
+scales. Let
+
+ t_Q(n)=sum_(2<=q<=Q) mu(q)c_q(n)/phi(q),
+ lambda_Q(n)=1+t_Q(n),
+ f(n)=Lambda(n)-1,
+ f_I(n)=H 1_prime(n)-1,
+ g_X(n)=H 1_prime(n)-lambda_Q(n)=f_I(n)-t_Q(n)
+
+for 1<=n<=X, zero otherwise.
+The residual g_X is prescribed by the arithmetic data;
+its coefficients are not fitted to the observed sample.
+
+For a fixed rational a>0 put r=H/(H+a) and define
+
+ E_(X,a)(v)=1/(XH) sum_(n,m=1)^X r^|n-m| v(n)v(m)
+
+for a real finite vector v. The Toeplitz kernel is
+positive definite. For direct exact arithmetic let
+
+ z_0=0, z_n=r z_(n-1)+v(n).
+
+Then exactly
+
+ E_(X,a)(v)
+   =[(1-r^2)sum_(n=1)^(X-1) z_n^2+z_X^2]/(XH).
+                                                        (LCV10)
+
+To verify the identity expand the right-hand side.
+For a pair of indices i,j the sum of coefficients
+of v(i)v(j) is
+ (1-r^2) sum_(n=max(i,j))^(X-1) r^(2n-i-j)
+      +r^(2X-i-j)=r^|i-j|.
+This also proves positivity (strict for nonzero vectors).
+In particular E_(X,a)(g_X) is a nonnegative EXACT
+RATIONAL scalar for rational a, with no logarithmic
+coefficient or Fourier evaluation.
+
+The finite spectral interpretation uses the Poisson
+kernel
+ P_r(alpha)=(1-r^2)/(1-2r cos(2 pi alpha)+r^2).
+For d mu_v=|sum_(n<=X)v(n)e(n alpha)|^2 d alpha/X,
+the geometric Fourier series of P_r gives
+
+ E_(X,a)(v)=H^(-1) integral_T P_r d mu_v.
+
+The factor 1/H is essential at the critical scale.
+
+======================================================================
+6. ACTUAL-PRIME IDENTIFICATION OF THE RATIONAL ENERGY
+======================================================================
+
+INDEX:=OZI_UPSF_RATIONAL_RESIDUAL_HALF_RESPONSE_EQUIVALENCE
+
+First expand E on the rational indicator signal f_I.
+Let M=pi(X) and let
+ S_X(n)=sum_(m=1)^X r^|n-m|.
+The exact identity is
+
+ E_(X,a)(f_I)
+  = HM/X+2 L_X(a)
+    -(2/X)sum_(p<=X)S_X(p)
+    +(1/(XH))sum_(n=1)^X S_X(n).
+
+For s_inf=(1+r)/(1-r)=(2H+a)/a we have
+ S_X(n)=s_inf-(r^n+r^(X-n+1))/(1-r).
+The sum of the omitted tails over all n is O_a(H^2),
+by the geometric series. The same bound applies to
+the sum over primes. Using H~ell and PNT therefore
+
+ E_(X,a)(f_I)=1+2 L_X(a)-2/a+o(1).                   (LCV11)
+
+Now compare f_I with the actual f. Write d=f_I-f.
+We prove E_(X,a)(d)=o(1), so that the comparison is
+in the relevant positive kernel norm, not merely
+pointwise.
+
+Split d into small-prime, higher-prime-power and
+remaining large-prime parts. For small primes
+p<=X/ell^4, |d|=O(H); the number of such indices
+is at most X/ell^4. For prime powers p^j, j>=2,
+the number is O(sqrt(X) log X), again |d|=O(H).
+The row-sum bound s_inf=O_a(H) gives, by
+2|v(n)v(m)|<=v(n)^2+v(m)^2,
+
+ E_(X,a)(v) <= O_a(X^(-1) sum_n v(n)^2).
+
+Thus the first two parts have energy o(1).
+For the remaining primes,
+ |H-log p|=O(log ell)=o(H).
+The matrix entries r^|n-m| are nonnegative, so
+the energy of this part is bounded by
+ O((log ell/H)^2) E_(X,a)(H 1_prime).
+The latter energy equals HM/X+2 L_X(a)=O_a(1)
+by PNT and the parent exponential pair tail bound.
+Hence this part too has energy o(1).
+The triangle inequality in the positive kernel norm
+proves E_(X,a)(d)=o(1).
+
+From HM9 in the parent the weighted cross term
+between the actual f-t_Q and t_Q vanishes at this
+scale. Explicitly apply that result with
+ w(alpha)=P_r(alpha)/H, a bounded real Lipschitz
+test, with sup norm O_a(1) and Lipschitz norm
+O_a(H). The latter follows by differentiating
+the rational sine formula for P_r and bounding
+the derivative using |sin| and 1-r~a/H.
+The bounds are covered by the fixed logarithmic-power
+choice of Q and weighted error in HM8-HM9.
+It follows that
+
+ E_(X,a)(t_Q)=H^(-1) int P_r dm_Q+o(1),
+ E_(X,a)(f)=E_(X,a)(f-t_Q)+H^(-1)int P_r dm_Q+o(1).
+
+The reference integral has limit 1/2:
+under u=H alpha, the rescaled reference measure
+(H/L) pushforward(m_Q) tends locally to (1/2)du
+and obeys the linear envelope from the reference
+arc law. The normalized kernel tends locally uniformly to
+
+ P_r(u/H)/H -> 2a/(a^2+4 pi^2 u^2),
+
+which has integral one on R. Its tails are bounded
+by O_a((1+u^2)^(-1)), uniformly on the rescaled torus.
+The reference linear envelope controls the tails,
+and L/H->1. Thus the reference term tends to 1/2.
+
+Combining, E_(X,a)(f-t_Q) is bounded (also follows
+from the triangle inequality and bounded energies
+of f and t_Q). The estimate E(d)=o(1) and
+Cauchy-Schwarz in the positive kernel norm imply
+
+ E_(X,a)(g_X)=E_(X,a)(f-t_Q)+o(1).
+
+We obtain the central arithmetic identity
+
+ E_(X,a)(g_X)
+       = 1/2+2[L_X(a)-1/a]+o(1).                    (LCV12)
+
+For every fixed a>0 the pair-Laplace law at that a
+is therefore equivalent to
+
+ E_(X,a)(g_X) -> 1/2.
+
+For the determining family a=1+1/j, j>=1, these
+are exact rational positive-energy targets with
+the SAME rational right side 1/2. By SL17 and
+analytic uniqueness, convergence for all those tests
+is equivalent to the full critical-log pair law.
+The convergence itself is OPEN.
+
+This is a justified rational reduction for this
+particular critical-log energy metric. It does not
+replace Lambda by a prime-indicator proxy in the
+frozen canonical receiver or in arbitrary polynomial
+window regimes.
+
+======================================================================
+7. STIELTJES-LOWENER GRAM: EXACT FINITE CERTIFICATE
+======================================================================
+
+INDEX:=OZI_UPSF_CRITICAL_LOG_RATIONAL_STIELTJES_GRAM
+
+For the SAME prescribed vector g_X (independent of a),
+define t(alpha)=4H^2 sin^2(pi alpha), and let
+ sigma_X be the positive pushforward of mu_g by
+alpha->t(alpha). For b>0 define its Stieltjes transform
+
+ S_X(b)=int_[0,4H^2] 1/(b+t) d sigma_X(t).
+
+For r=H/(H+a), put b_X(a)=H^2(1-r)^2/r
+                           =H a^2/(H+a).
+Then the exact finite relation is
+
+ S_X(b_X(a))= E_(X,a)(g_X)/(a(1+r)).                 (LCV13)
+
+Indeed P_r(alpha)/H=a(1+r)/(b_X(a)+t(alpha)).
+At a rational a, the right side is rational by LCV10,
+and b_X(a) is rational. Derivatives with respect to b
+at these points are rational too: differentiate the
+finite rational recurrence with respect to a and use
+db_X/da=H a(2H+a)/(H+a)^2>0.
+
+For distinct positive b_i, define two real symmetric
+matrices, including their continuous diagonal values:
+
+ K_ij = [S_X(b_i)-S_X(b_j)]/(b_j-b_i), i!=j,
+ K_ii = -S_X'(b_i);
+
+ J_ij = [b_i S_X(b_i)-b_j S_X(b_j)]/(b_i-b_j), i!=j,
+ J_ii = S_X(b_i)+b_i S_X'(b_i).
+
+They satisfy exactly
+
+ K_ij=int [(b_i+t)(b_j+t)]^(-1) d sigma_X(t),
+ J_ij=int t[(b_i+t)(b_j+t)]^(-1) d sigma_X(t).
+
+Thus K and J are both positive semidefinite Gram matrices.
+These are finite rational certificates when b_i=b_X(a_i)
+with distinct rational a_i. They are not independent
+assumptions on the prime data. Their positivity follows
+from the prescribed residual signal. No algebraic sign
+oracle or numerical eigenvalues are needed to assert
+positivity; all finite minors can be checked in exact
+rational arithmetic if desired.
+
+For a subsequential pair limit Gamma, let nu_r be the
+corresponding positive residual spectrum from LCV1.
+Its Stieltjes transform is
+
+ S_Gamma(b)=int_R 1/(b+4 pi^2 u^2)d nu_r(u)
+           =[1/2+2(L_Gamma(sqrt b)-1/sqrt b)]/(2sqrt b).
+                                                        (LCV14)
+
+Proof: the actual residual Poisson energy has limit
+int [2a/(a^2+4 pi^2 u^2)] dnu_r(u), by local convergence
+and CL6's unconditional weighted tail bound. LCV12
+identifies this limit with 1/2+2(L_Gamma(a)-1/a).
+Set b=a^2. The same two Gram identities apply to
+S_Gamma, with integrals against the positive nu_r.
+
+In particular S_Gamma is completely monotone and
+both signed divided-difference matrices are positive.
+For any distinct b,c>0 this yields the rank-two bound
+
+ (-S_Gamma'(b))(-S_Gamma'(c))
+      >= [(S_Gamma(b)-S_Gamma(c))/(c-b)]^2.
+
+At the Poisson pair law the predicted residual spectrum
+is (1/2)du, so the exact target is
+
+ S_*(b)=1/(4 sqrt b).
+
+This gives a common algebraic Stieltjes-Gram structure
+for the rational pair tests and the geometric-clock
+residual. Positivity or complete monotonicity alone
+cannot identify S_Gamma with S_*.
+
+======================================================================
+8. WHY THE TARGET IS NOT FORCED BY THESE CONSTRAINTS
+======================================================================
+
+INDEX:=OZI_UPSF_CRITICAL_LOG_COERCIVITY_NONIMPLICATION
+
+There are abstract stationary unit-intensity simple
+point-process models satisfying the density cap, the
+positive residual structure factor, and factorial
+moment upper bounds, whose pair-Laplace law differs
+from 1/a in EITHER direction.
+
+For a lower example superpose two independent
+stationary processes:
+ (i) a homogeneous Poisson process of intensity 1/2;
+ (ii) a random-shift partition into cells of length 2,
+      with exactly one independent uniform point in each.
+
+The second process has intensity 1/2. Two distinct
+locations lie in the same shifted cell with probability
+(1-|s|/2)_+. Its ordered second factorial density
+is (1/4)[1-(1-|s|/2)_+]. Adding the Poisson and
+cross contributions gives total reduced pair density
+ g_-(s)=1-(1/4)(1-|s|/2)_+.
+
+The residual spectrum is the nonnegative continuous
+density (1/2)[1-(sin(2pi u)/(2pi u))^2]du,
+because the triangular deficit has Fourier transform
+2 times the displayed sinc square. The value at zero
+is interpreted continuously. The pair-Laplace scalar
+is strictly less than 1/a, namely
+
+ L_-(a)=1/a-(1/4)[1/a-(1-exp(-2a))/(2a^2)].
+
+Conditional on the shift the factorial densities
+of the one-point-per-cell process are bounded by
+(1/2)^k, because configurations with multiple points
+in a cell have density zero; those in different
+cells have density (1/2)^k. After independent Poisson
+superposition the kth factorial density is at most 1.
+
+For an upper example take a Cox process with random
+uniform phase U on [0,2pi), and conditional Poisson
+intensity lambda(s)=1+eps cos(2pi b s+U),
+with b>0, 0<eps<1. It is stationary, simple, unit
+intensity, and its pair density is
+ g_+(s)=1+(eps^2/2)cos(2pi b s).
+Its residual spectral measure is (1/2)du plus
+positive atoms eps^2/4 at each of +/-b. Hence
+
+ L_+(a)=1/a+(eps^2/2)*a/(a^2+4pi^2 b^2)>1/a.
+
+All factorial joint densities are bounded by 2^k.
+These two examples also meet the fixed-order Palm
+upper bounds of SL7 by integrating over ordered
+positive successor locations and dividing by r!;
+their intensities are 1. They are examples about
+abstract processes, NOT constructions of primes or
+claimed prime subsequential limits. They show that
+the presently derived general positivity, density
+and moment constraints cannot by themselves force
+the missing equality.
+
+A genuinely arithmetic cancellation or additional
+arithmetic-specific rigidity theorem is required.
+
+======================================================================
+9. FINITE MACHINE READOUT AND REGRESSION
+======================================================================
+
+The proposed exact interface stores X,H,Q, the complete
+prime indicator, phi, mu, Ramanujan divisor sums and the
+positive rational parameter a. It builds g_X, executes
+the recurrence LCV10, and returns its rational energy.
+For a rational signal, clear the fixed input denominators
+and apply the integer recurrence to the cleared signal,
+then restore the square denominator in the metric.
+
+If r=u/v in lowest terms, a cleared integer signal
+g(n) can use integers Z_1=g(1) and
+Z_n=u Z_(n-1)+g(n)v^(n-1). Then
+z_n=Z_n/v^(n-1). The positive numerator of LCV10
+at denominator v^(2X-2) is
+
+ sum_(n=1)^(X-1) (v^2-u^2) Z_n^2 v^(2X-2-2n)
+      +Z_X^2.
+
+This does not assert practical linear bit complexity;
+the numerator/denominator widths must be checked, and
+a bounded approximation with certified tails could be
+used in a separate implementation. The finite Stieltjes
+matrices require a common fixed residual, not unrelated
+individually chosen residual vectors.
+
+Independent bounded exact integer/rational regression:
+ - the positive AR recurrence LCV10 against direct
+   Toeplitz quadratic evaluation for signed integer
+   sequences of lengths 1 through 80 at five rational
+   values of r;
+ - the centered prime-indicator expansion underlying
+   LCV11 for synthetic binary sequences;
+ - the two Stieltjes divided differences and the
+   rank-two determinant inequality for finite positive
+   rational atomic measures.
+
+These are finite identity checks only, not a prime
+asymptotic, native C/HIP verification or Lean proof.
+
+======================================================================
+10. INDEX AND REMAINING SPINE
+======================================================================
+
+LCV01 OZI_UPSF_PAIR_LAPLACE_POSITIVE_COERCIVITY
+ DERIVED: explicit bound exp(-a/2)(1/a+1/4).
+
+LCV02 OZI_UPSF_PAIR_LAPLACE_DENSITY_CAPPED_COERCIVITY
+ DERIVED: C=8 from classical sieve and exact envelope
+ F_*, lower bound B_8(a).
+
+LCV03 OZI_UPSF_PAIR_LAPLACE_STRICT_COERCIVITY
+ DERIVED: spectral positivity rules out attainment
+ of B_8(a); liminf strictly exceeds that explicit bound.
+ Size of the extra gap not quantified.
+
+LCV04 OZI_UPSF_CRITICAL_LOG_RATIONAL_POISSON_RESIDUAL
+ DERIVED: exact positive rational recurrence LCV10.
+
+LCV05 OZI_UPSF_RATIONAL_RESIDUAL_HALF_RESPONSE_EQUIVALENCE
+ DERIVED: justified indicator/log-weight comparison
+ at the critical scale and identity LCV12.
+ Actual convergence to 1/2 remains OPEN.
+
+LCV06 OZI_UPSF_CRITICAL_LOG_RATIONAL_STIELTJES_GRAM
+ DERIVED: exact finite and limiting Stieltjes Gram
+ constraints, target 1/(4 sqrt b) remains OPEN.
+
+LCV07 OZI_UPSF_CRITICAL_LOG_COERCIVITY_NONIMPLICATION
+ DERIVED: abstract countermodels on either side of
+ the target, showing general positivity constraints
+ and factorial upper bounds do not close the root.
+
+NEXT OPEN:
+ OZI_UPSF_CRITICAL_LOG_RATIONAL_RESIDUAL_HALF_RESPONSE:
+ E_(X,1+1/j)(g_X) -> 1/2 for all fixed j>=1.
+ The rational finite targets are uniform in form, not
+ proved. Equivalent to the prior critical-log pair
+ Laplace law by LCV12 and SL17.
+
+The frozen W/e_0/R identification, polynomial-window
+regime, universal OZI and full master closure remain open.
+The chosen indicator substitution is justified only in
+the stated critical-log kernel norms. No claim of
+frontier improvement over all classical literature.
+
+Existing branch and master preserved. Provider main
+patch notes observed, consumer pin not located or
+adopted. No Lean/Lake/kernel run, CI request, native
+C/HIP build, explicit hashing, renderer change,
+binary/database admission or final certification.
+B-Tier source publication only.
+
+FINITE_REGRESSION:=AR 400; centered 400; Stieltjes 990.
+
+END_DOCUMENT
