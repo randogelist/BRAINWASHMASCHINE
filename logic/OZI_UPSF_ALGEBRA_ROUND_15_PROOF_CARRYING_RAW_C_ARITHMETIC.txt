@@ -1,0 +1,526 @@
+DOCUMENT:=OZI_UPSF_ALGEBRA_ROUND_15_PROOF_CARRYING_RAW_C_ARITHMETIC
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_ALGEBRA_DEVELOPMENT
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT_ROUND:=OZI_UPSF_ALGEBRA_ROUND_14_CYCLOTOMIC_RESIDUE_CRT_REALIZATION
+
+======================================================================
+0. AUTHORITY AND CLAIM BOUNDARY
+======================================================================
+
+The unique primitive umbrella identity remains
+
+\[
+\mathcal A_{X,H,T}^*\mathcal A_{X,H,T}\longrightarrow I.
+\]
+
+Rounds 13 and 14 identified exact scalar and spatial representations. This
+round gives the machine-level contract required for a raw-C implementation to
+be called perfect on a declared finite domain.
+
+The contract is proof-carrying in the limited engineering sense that every
+binary result is accompanied by sufficient explicit metadata and invariant
+checks to determine the exact mathematical value represented. No external
+proof assistant, arbitrary-precision package, numerical framework, or hidden
+runtime is assumed.
+
+This round does not claim formal verification of a C compiler or hardware.
+
+======================================================================
+1. FOUR-LAYER EXECUTION CONTRACT
+======================================================================
+
+A compliant implementation separates four layers.
+
+LAYER 1 — MATHEMATICAL DESCRIPTOR
+
+Examples:
+
+\[
+(N,s,r,k)
+\]
+
+or a finite exact channel descriptor.
+
+LAYER 2 — EXACT MACHINE STATE
+
+Examples:
+
+- monomial pairs (a,b);
+- fixed signed limb arrays;
+- residue tuples with a CRT coverage certificate;
+- exact finite formal sums.
+
+LAYER 3 — CERTIFIED EMBEDDING
+
+An interval or exact reconstruction map from the machine state to a real or
+complex quantity.
+
+LAYER 4 — PRESENTATION
+
+Palette, exposure, image encoding, and UI controls.
+
+Only Layers 1 and 2 define the operator. Layer 3 may certify a comparison.
+Layer 4 has no mathematical authority.
+
+======================================================================
+2. RAW-C INSTRUCTION SUBSET
+======================================================================
+
+The canonical exact kernel is written in portable C17 using only:
+
+- uint32_t and uint64_t arithmetic;
+- size_t for array bounds;
+- exact addition, subtraction, multiplication, division, and remainder on
+  unsigned integers;
+- bitwise operations and shifts with checked counts;
+- finite loops;
+- exact comparisons;
+- standard fixed-width integer headers.
+
+The hot arithmetic core excludes:
+
+- math.h transcendental functions;
+- complex.h;
+- floating-point arithmetic;
+- FFT or NTT packages;
+- arbitrary-precision packages;
+- numerical integration;
+- numerical differentiation;
+- random arithmetic choices;
+- locale-dependent parsing;
+- implementation-defined signed overflow.
+
+Standard-library I/O may be used outside the hot kernel for tests and
+serialization.
+
+======================================================================
+3. NO-UNDEFINED-BEHAVIOR RULES
+======================================================================
+
+Every exact implementation must prove or check:
+
+1. every array index is in range;
+2. every shift count is below the bit width;
+3. every unsigned multiplication fits the selected wider type before modulo;
+4. every signed interpretation is reconstructed explicitly rather than by an
+   implementation-defined cast;
+5. every addition of exponents checks overflow;
+6. every modulus is nonzero;
+7. every root exponent is reduced canonically;
+8. no pointer escapes the lifetime of its object;
+9. no uninitialized object enters arithmetic;
+10. no strict result depends on NaN, infinity, or floating-point exception
+    behavior.
+
+Failure of any check produces an explicit invalid result and a safe stop.
+
+======================================================================
+4. CANONICAL EXACT DESCRIPTORS
+======================================================================
+
+The exact clock descriptor is
+
+\[
+\boxed{
+\operatorname{Clock}(N,s,r),
+\qquad
+N\text{ even},
+\quad0\le r<N.
+}
+\]
+
+The exact monomial descriptor is
+
+\[
+\boxed{
+\operatorname{Monomial}(a,b),
+\qquad
+a\in\mathbb N_0,
+\quad0\le b<N.
+}
+\]
+
+It denotes
+
+\[
+2^{-a}\zeta_N^b.
+\]
+
+Canonicality requires:
+
+- a is not reduced or rescaled implicitly;
+- b is always stored in [0,N);
+- the modulus N accompanies every state or is fixed by the operator revision;
+- the frequency convention is fixed in the manifest;
+- the Nyquist mode convention is fixed for even N.
+
+Equality of monomial descriptors is ordinary integer equality.
+
+======================================================================
+5. CANONICAL SERIALIZATION WITHOUT HASHING
+======================================================================
+
+The exact state may be serialized directly. No hash is required.
+
+A canonical little-endian record contains:
+
+1. schema version;
+2. operator revision string length and bytes;
+3. N;
+4. dissipative step s;
+5. unitary step r;
+6. frequency count;
+7. one pair (a_k,b_k) for every frequency in the frozen order;
+8. optional CRT prime/root tables;
+9. optional exact coefficient limbs;
+10. explicit byte count and completion marker.
+
+The decoder rejects:
+
+- unknown schema versions;
+- noncanonical b_k>=N;
+- inconsistent frequency counts;
+- truncated records;
+- surplus trailing arithmetic payload unless permitted by the schema;
+- a root table that fails exact-order checks.
+
+Direct serialization preserves the exact state. Hashing may be added later for
+transport integrity only when explicitly requested, but it is not part of the
+arithmetic identity.
+
+======================================================================
+6. CERTIFICATE FAMILY
+======================================================================
+
+A complete raw-C arithmetic certificate contains the following finite checks.
+
+CERTIFICATE A — PARAMETER DOMAIN
+
+\[
+N\ge2,
+\qquad N\text{ even},
+\qquad r<N.
+\]
+
+CERTIFICATE B — CLOCK SEMIGROUP
+
+For every represented frequency k,
+
+\[
+\mathbf m_{s,r}(k)\mathbf m_{s',r'}(k)
+=
+\mathbf m_{s+s',r+r'}(k).
+\]
+
+CERTIFICATE C — ROOT ORDER
+
+For every residue field,
+
+\[
+\omega^N=1
+\]
+
+and
+
+\[
+\omega^{N/q}\ne1
+\]
+
+for every prime q dividing N.
+
+CERTIFICATE D — RANGE
+
+The published coefficient bound is valid for all declared inputs.
+
+CERTIFICATE E — CRT COVERAGE
+
+\[
+\prod_ip_i>2B.
+\]
+
+CERTIFICATE F — DELTA LAUNCH
+
+\[
+K_{0,0}(x)=N\mathbf1_{x=0}.
+\]
+
+CERTIFICATE G — VACUUM
+
+\[
+M_{s,r}(0)=1.
+\]
+
+CERTIFICATE H — MASS
+
+\[
+\sum_xK_{s,r}(x)=N.
+\]
+
+CERTIFICATE I — INVOLUTION
+
+The conjugate descriptor is exactly (a,-b mod N).
+
+CERTIFICATE J — CROSS-IMPLEMENTATION AGREEMENT
+
+The formal descriptor, limb realization, and every finite-field realization
+agree under their declared representation maps.
+
+======================================================================
+7. PROOF-CARRYING STRAIGHT-LINE PROGRAM
+======================================================================
+
+A finite exact kernel is published as the tuple
+
+\[
+\boxed{
+(\mathcal P,
+ \mathcal D,
+ \mathcal R,
+ \mathcal I,
+ \mathcal C).
+}
+\]
+
+Here:
+
+- P is the raw-C straight-line program;
+- D is the declared finite input domain;
+- R is the exact scalar ring or semiring;
+- I is the list of algebraic invariants;
+- C is the finite certificate/test family.
+
+The program is accepted as an exact implementation on D only when:
+
+1. every instruction is defined on D;
+2. the output decodes to an element of R;
+3. the invariants hold for all exhaustive finite cases or are covered by a
+   proved symbolic range argument;
+4. independent representations agree.
+
+Random testing is supplementary and never replaces the finite contract.
+
+======================================================================
+8. EXACT COMPARISON POLICY
+======================================================================
+
+Strict comparisons are classified into three kinds.
+
+TYPE 1 — INTEGER/RESIDUE EQUALITY
+
+Decide exactly in the machine representation.
+
+TYPE 2 — ALGEBRAIC EQUALITY
+
+Decide by canonical cyclotomic coefficients or by an injective CRT
+representation.
+
+TYPE 3 — ORDER OR SIGN IN A REAL EMBEDDING
+
+A modular image alone is insufficient. Use one of:
+
+- exact algebraic-number isolation;
+- rational interval evaluation with a proved separating margin;
+- fixed-limb real-embedding bounds;
+- safe stop when the interval contains zero.
+
+A binary64 approximation without an error enclosure is never authoritative
+for a strict algebraic sign.
+
+======================================================================
+9. EXACT-TO-DISPLAY BOUNDARY
+======================================================================
+
+The renderer receives an exact state and a declared display projection.
+
+A display projection consists of:
+
+\[
+(\iota,
+ \varepsilon,
+ P),
+\]
+
+where:
+
+- iota is the selected complex or real embedding;
+- epsilon is an error bound for the numerical approximation;
+- P is the palette/exposure function.
+
+The pixel is
+
+\[
+P(\widetilde\iota(x)).
+\]
+
+The arithmetic state remains x, not the pixel.
+
+A mark or snapshot stores the exact descriptor in addition to the display
+controls. Replaying a mark regenerates the exact state first and then applies
+the presentation map.
+
+======================================================================
+10. DETERMINISM ACROSS COMPILERS
+======================================================================
+
+The exact kernel is deterministic across conforming implementations when:
+
+- only fixed-width unsigned arithmetic is used;
+- byte order is specified for serialization;
+- all shifts and conversions are explicit;
+- no padding bytes are serialized;
+- struct layout is not used as a file format;
+- loop order is frozen where it affects serialized term order;
+- no floating-point operation enters the exact state.
+
+The reference source may use structs internally, but the serialized form is
+field-by-field.
+
+======================================================================
+11. FINITE-FIELD TEST REPRESENTATION
+======================================================================
+
+For N=1080, the reference test field is
+
+\[
+p=2161,
+\qquad
+\omega=529.
+\]
+
+This field validates:
+
+- root order;
+- semigroup multiplication;
+- delta launch;
+- mass;
+- reflection at r=0;
+- vacuum invariance.
+
+The test field is a regression representation, not a complete CRT
+certificate.
+
+The strict portable C17 reference uses no math.h and no external package.
+
+======================================================================
+12. RELATION TO REPOSITORY ADMISSION
+======================================================================
+
+The BRAINWASHMASCHINE admission path remains:
+
+\[
+\text{freeze mathematics}
+\to
+\text{independent CPU kernel}
+\to
+\text{exact/adversarial tests}
+\to
+\text{HIP translation}
+\to
+\text{CPU/HIP agreement}
+\to
+\text{binary-range audit}
+\to
+\text{frame benchmark}
+\to
+\text{live catalogue admission}.
+\]
+
+The raw-C exactness contract strengthens the first three steps. It does not
+skip the remaining admission requirements.
+
+A GPU implementation may use the same integer semantics. CPU/HIP equivalence
+then compares exact descriptors or exact residue arrays rather than tolerance-
+based floating-point images.
+
+======================================================================
+13. RELATION TO THE MASTER ALGEBRA
+======================================================================
+
+The exact clock kernel realizes one finite representation of the common clock
+algebra.
+
+A full exact finite master compression would require exact descriptors for:
+
+- the selected grade-1 OZI/LINK channels;
+- the selected grade-2 innovation and shell channels;
+- the receiver map;
+- all finite Gram products.
+
+If these are supplied, the finite master identity becomes an equality or
+asymptotic statement in an explicit exact matrix algebra before any numerical
+embedding.
+
+The master exactness endpoint is named
+
+\[
+\boxed{
+\mathrm{OZI\_UPSF\_PROOF\_CARRYING\_RAW\_C\_ARITHMETIC}.
+}
+
+======================================================================
+14. ROUND-15 STRUCTURAL PACKAGE
+======================================================================
+
+The developed machine object is
+
+\[
+\boxed{
+(\operatorname{Descriptor},
+ \operatorname{ExactState},
+ \operatorname{Certificate},
+ \operatorname{EmbeddingInterval},
+ \operatorname{Presentation}).
+}
+
+The central rule is
+
+\[
+\boxed{
+\text{operator authority stops before presentation rounding}.
+}
+\]
+
+The exact state is the canonical referent. Every image, benchmark, and UI
+control is a derived view.
+
+======================================================================
+15. OPEN ENDPOINTS
+======================================================================
+
+OZI_UPSF_PROOF_CARRYING_RAW_C_ARITHMETIC
+
+A determining finite master compression must be supplied with a complete raw-
+C exactness contract and certificate family.
+
+OZI_UPSF_CPU_HIP_EXACT_DESCRIPTOR_EQUIVALENCE
+
+CPU and HIP kernels must produce identical exact descriptors or residue
+arrays on the declared domain.
+
+OZI_UPSF_EXACT_ALGEBRAIC_SIGN_CERTIFICATION
+
+Every strict real-embedding comparison must have an exact or interval-
+certified decision path.
+
+OZI_UPSF_CANONICAL_STATE_SERIALIZATION
+
+The exact state, operator revision, and all arithmetic metadata must be
+serialized canonically and replayed independently of the display.
+
+======================================================================
+16. NON-CLAIMS
+======================================================================
+
+This round does not claim:
+
+- formal verification of C17, GCC, Windows, HIP, or the hardware;
+- that exhaustive tests replace a symbolic proof outside the declared finite
+  domain;
+- that exact residue arithmetic alone determines real signs;
+- that the actual OZI/UPSF arithmetic has already been reduced to the exact
+  kernel;
+- that an exact implementation automatically satisfies the live frame budget.
+
+END_DOCUMENT
