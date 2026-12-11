@@ -1,0 +1,233 @@
+DOCUMENT:=OZI_UPSF_ALGEBRA_ROUND_26_SPLIT_IDEMPOTENT_FUNCTIONAL_CALCULUS
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_ALGEBRA_DEVELOPMENT
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT_INDEX:=logic/OZI_UPSF_ALGEBRA_ROUNDS_22_25_INDEX.txt
+RENAMED_FROM:=OZI_UPSF_ALGEBRA_ROUND_22_SPLIT_IDEMPOTENT_FUNCTIONAL_CALCULUS
+
+======================================================================
+0. AUTHORITY AND CLAIM BOUNDARY
+======================================================================
+
+The unique primitive umbrella identity remains
+
+\[
+\mathcal A_{X,H,T}^*\mathcal A_{X,H,T}
+\longrightarrow
+I_{\mathbb C\oplus\mathscr H_1\oplus\mathscr H_2}.
+\]
+
+This round develops the exact spectral projectors and complete finite
+functional calculus of the package-free cyclic group-ring realization. It was
+renumbered to Round 26 because the reconciled actual-prime arithmetic spine
+already occupies Rounds 22-25.
+
+No asymptotic OZI, UPSF, RH, or Montgomery statement is proved here.
+
+======================================================================
+1. SPLIT CYCLIC GROUP ALGEBRA
+======================================================================
+
+Let p be prime, p not divide N, N divide p-1, and let omega in F_p have exact
+order N. Then
+
+\[
+\mathbb F_p[C_N]
+\cong
+\mathbb F_p[X]/(X^N-1)
+\cong
+\prod_{x=0}^{N-1}\mathbb F_p.
+\]
+
+The split transform is
+
+\[
+a\longmapsto
+(a(\omega^0),a(\omega^1),\ldots,a(\omega^{N-1})).
+\]
+
+It is an exact algebra isomorphism, not an approximate FFT.
+
+======================================================================
+2. PRIMITIVE CENTRAL IDEMPOTENTS
+======================================================================
+
+Define
+
+\[
+e_x
+=N^{-1}\sum_{j=0}^{N-1}\omega^{-xj}u^j.
+\]
+
+Exact character orthogonality yields
+
+\[
+e_xe_y=\delta_{xy}e_x,
+\qquad
+\sum_xe_x=1.
+\]
+
+Hence the split field supplies an exact finite PVM. Every element has the
+reconstruction
+
+\[
+a=\sum_xa(\omega^x)e_x,
+\]
+
+or coefficientwise
+
+\[
+a_j=N^{-1}\sum_xa(\omega^x)\omega^{-xj}.
+\]
+
+The projectors are generated coefficientwise; they need not be stored as
+large permanent objects.
+
+======================================================================
+3. COMPLETE FINITE FUNCTIONAL CALCULUS
+======================================================================
+
+For any componentwise rule f defined on the values of a,
+
+\[
+f(a)=\sum_xf(a(\omega^x))e_x.
+\]
+
+For polynomial f this equals the ordinary group-ring calculus. A rational
+function P/Q is defined exactly when Q(a(omega^x)) is nonzero for every x.
+Therefore
+
+\[
+a\text{ invertible}
+\iff
+a(\omega^x)\ne0\quad\forall x,
+\]
+
+with
+
+\[
+a^{-1}=\sum_xa(\omega^x)^{-1}e_x.
+\]
+
+A group-ring idempotent is exactly a {0,1}-valued character table.
+
+======================================================================
+4. MATRIX BLOCKS AND GRAM PROJECTORS
+======================================================================
+
+For A in M_q(F_p[C_N]), let A_x=A(omega^x). The regular representation
+splits as
+
+\[
+\lambda_p(A)\sim\bigoplus_xA_x.
+\]
+
+Consequently,
+
+\[
+\operatorname{rank}\lambda_p(A)
+=\sum_x\operatorname{rank}A_x,
+\]
+
+\[
+\det\lambda_p(A)=\prod_x\det A_x,
+\]
+
+and A is invertible exactly when every A_x is invertible.
+
+The matrix projectors E_x=e_xI_q satisfy
+
+\[
+E_xE_y=\delta_{xy}E_x,
+\qquad
+\sum_xE_x=I_q.
+\]
+
+For an exact Gram factorization G=B^*B,
+
+\[
+G_x=B_x^*B_x.
+\]
+
+This combines characteristic-zero positivity with exact split-field rank
+certificates.
+
+======================================================================
+5. RAW-C NORMAL FORM
+======================================================================
+
+A projector coefficient is represented by
+
+```text
+N
+prime
+root
+character
+coefficient exponent
+```
+
+and evaluated as
+
+\[
+N^{-1}\omega^{-xj}\pmod p.
+\]
+
+The exact routines are
+
+```text
+PROJECTOR_COEFFICIENT
+SPLIT_EVALUATE
+SPLIT_RECONSTRUCT
+```
+
+and use only fixed-width unsigned arithmetic, modular exponentiation, finite
+loops, and exact comparisons.
+
+======================================================================
+6. PUBLISHED REGRESSION
+======================================================================
+
+The candidate files are
+
+```text
+exact_projectors.h
+test_projectors.c
+```
+
+For N=1080, p=2161, omega=529, the strict-C17 test verifies:
+
+1. selected primitive projectors evaluate to exact Kronecker deltas at all
+   1080 characters;
+2. the projectors sum to unity;
+3. a full 1080-component Gram coefficient vector survives exact forward and
+   inverse transforms.
+
+Observed result:
+
+```text
+PASS exact split projectors: delta, completeness, Fourier roundtrip
+```
+
+======================================================================
+7. STRUCTURAL ENDPOINTS
+======================================================================
+
+OZI_UPSF_SPLIT_PRIMITIVE_IDEMPOTENTS
+
+OZI_UPSF_SPLIT_FUNCTIONAL_CALCULUS
+
+OZI_UPSF_SPLIT_PVM_REALIZATION
+
+OZI_UPSF_SPLIT_PROJECTOR_CPU_HIP_EQUIVALENCE
+
+======================================================================
+8. NON-CLAIMS
+======================================================================
+
+This round does not claim that one finite field reconstructs unbounded
+characteristic-zero coefficients, that modular positivity alone proves real
+positivity, that the actual prime/zero receiver has been lowered to the cyclic
+ring, or that the asymptotic second-order Gram limit is closed.
+
+END_DOCUMENT
