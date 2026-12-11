@@ -1,0 +1,601 @@
+DOCUMENT:=OZI_UPSF_ALGEBRA_ROUND_14_CYCLOTOMIC_RESIDUE_CRT_REALIZATION
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_ALGEBRA_DEVELOPMENT
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT_ROUND:=OZI_UPSF_ALGEBRA_ROUND_13_EXACT_SEMIRING_STRAIGHT_LINE_NORMAL_FORM
+
+======================================================================
+0. AUTHORITY AND CLAIM BOUNDARY
+======================================================================
+
+The unique primitive umbrella identity remains
+
+\[
+\mathcal A_{X,H,T}^*\mathcal A_{X,H,T}\longrightarrow I.
+\]
+
+Round 13 gave the exact spectral monomial normal form. This round identifies
+two faithful raw-C realizations of the corresponding spatial arithmetic:
+
+1. an integral cyclotomic coefficient model with a common dyadic denominator;
+2. a residue-number model with explicit root-of-unity fields and a CRT
+   injectivity condition.
+
+Neither realization is asserted for the unresolved prime/zero receiver data.
+The construction applies exactly to finite cyclic common-clock compressions
+and to any later project channel reduced to the same scalar algebra.
+
+======================================================================
+1. EXACT SPATIAL EMBEDDING
+======================================================================
+
+Let N be even and let
+
+\[
+M=N/2.
+\]
+
+For exact time (s,r) and spatial residue x, define
+
+\[
+\boxed{
+K_{s,r}^{(N)}(x)
+=
+\sum_{k=0}^{N-1}
+2^{-s|\nu_k|}
+\zeta_N^{kx-r|\nu_k|}.
+}
+\]
+
+Multiplying by the common denominator 2^{sM} gives
+
+\[
+\boxed{
+A_{s,r}^{(N)}(x)
+=
+\sum_{k=0}^{N-1}
+2^{s(M-|\nu_k|)}
+\zeta_N^{kx-r|\nu_k|}.
+}
+\]
+
+Thus
+
+\[
+K_{s,r}^{(N)}(x)=2^{-sM}A_{s,r}^{(N)}(x),
+\]
+
+and A is an algebraic integer in the N-th cyclotomic ring.
+
+Every coefficient entering the sum is an exact nonnegative power of two.
+
+======================================================================
+2. THE N=1080 CYCLOTOMIC RING
+======================================================================
+
+For N=1080,
+
+\[
+\varphi(1080)=288.
+\]
+
+The cyclotomic polynomial is
+
+\[
+\boxed{
+\Phi_{1080}(X)
+=
+X^{288}+X^{252}-X^{180}-X^{144}-X^{108}+X^{36}+1.
+}
+\]
+
+Hence
+
+\[
+\mathbb Z[\zeta_{1080}]
+\cong
+\mathbb Z[X]/(\Phi_{1080}(X)).
+\]
+
+The basis
+
+\[
+1,\zeta,\ldots,\zeta^{287}
+\]
+
+represents every exact spatial value by 288 signed integers together with one
+common dyadic denominator exponent.
+
+The defining reduction is
+
+\[
+\boxed{
+\zeta^{288}
+=
+-\zeta^{252}
++\zeta^{180}
++\zeta^{144}
++\zeta^{108}
+-\zeta^{36}
+-1.
+}
+\]
+
+Multiplying by zeta^{n-288} gives the recurrence
+
+\[
+\boxed{
+\zeta^n
+=
+-\zeta^{n-36}
++\zeta^{n-108}
++\zeta^{n-144}
++\zeta^{n-180}
+-\zeta^{n-252}
+-\zeta^{n-288}
+}
+\]
+
+for n>=288.
+
+For 0<=n<1080, the reduced monomials have coefficients in {-1,0,1}; a safe
+implementation may nevertheless use signed 16-bit reduction-table entries
+and verify the bound at initialization.
+
+======================================================================
+3. FIXED-LIMB INTEGER REALIZATION
+======================================================================
+
+For a declared maximum dissipative step S, the largest common-denominator
+numerator exponent is
+
+\[
+SM.
+\]
+
+A safe coefficient bound before exploiting cancellation is
+
+\[
+\boxed{
+|c_j|
+\le
+N2^{SM}.
+}
+\]
+
+Therefore a signed fixed-limb representation requires at most
+
+\[
+\boxed{
+B_{\rm bits}
+=
+SM+\lceil\log_2N\rceil+2
+}
+\]
+
+bits per cyclotomic coefficient.
+
+For N=1080 and S=32,
+
+\[
+B_{\rm bits}
+\le17293.
+\]
+
+Using 32-bit limbs, one needs
+
+\[
+\left\lceil\frac{17293}{32}\right\rceil=541
+\]
+
+limbs per coefficient.
+
+The exact spatial state at one pixel therefore fits in approximately
+
+\[
+288\cdot541\cdot4
+\]
+
+bytes, below one megabyte, before optional sign metadata.
+
+No general big-integer multiplication is required to assemble the state.
+The construction only adds or subtracts powers of two to fixed signed
+coefficient arrays.
+
+A valid raw-C primitive is therefore:
+
+ADD_SIGNED_POWER(coefficient, sign, bit_index).
+
+Its implementation uses only:
+
+- limb selection by division or shift;
+- one bit mask;
+- carry or borrow propagation;
+- a proved guard limb.
+
+======================================================================
+4. WHOLE-STATE GROUP-ALGEBRA COMPRESSION
+======================================================================
+
+The most compact exact representation does not expand every spatial pixel.
+The entire state is represented in frequency space by
+
+\[
+\boxed{
+\left((s|\nu_k|,-r|\nu_k|\bmod N)\right)_{k<N}.
+}
+\]
+
+Equivalently, after common-denominator scaling, it is the group-ring element
+
+\[
+\boxed{
+P_{s,r}(Y,Z)
+=
+\sum_{k=0}^{N-1}
+Y^{s(M-|\nu_k|)}Z^{(k,-r|\nu_k|)}.
+}
+\]
+
+Spatial evaluation is a representation map, not part of the stored exact
+state.
+
+For the delta orbit, the state descriptor reduces further to
+
+\[
+(N,s,r),
+\]
+
+because every spectral coefficient is generated by a closed integer formula.
+
+This is the smallest perfect arithmetic representation of the orbit.
+
+======================================================================
+5. FINITE-FIELD REPRESENTATIONS
+======================================================================
+
+Let p be a prime satisfying
+
+\[
+p\equiv1\pmod N.
+\]
+
+Then F_p contains an element omega of exact order N. The representation
+
+\[
+\rho_{p,\omega}:\mathbb Z[1/2][C_N]\to\mathbb F_p
+\]
+
+is defined by
+
+\[
+2^{-1}\mapsto (p+1)/2,
+\qquad
+\zeta_N\mapsto\omega.
+\]
+
+A monomial descriptor (a,b) maps to
+
+\[
+\boxed{
+\rho_{p,\omega}(a,b)
+=
+2^{-a}\omega^b\pmod p.
+}
+\]
+
+This requires only modular exponentiation and multiplication.
+
+For N=1080, one valid test field is
+
+\[
+\boxed{
+p=2161,
+\qquad
+\omega=529.
+}
+\]
+
+Its exact-order checks are
+
+\[
+529^{1080}\equiv1\pmod{2161},
+\]
+
+\[
+529^{540}\equiv2160\not\equiv1,
+\]
+
+\[
+529^{360}\equiv593\not\equiv1,
+\]
+
+\[
+529^{216}\equiv953\not\equiv1.
+\]
+
+Since the prime divisors of 1080 are 2,3,5, these checks prove that 529 has
+order 1080.
+
+One field is suitable for identity tests but is not injective on unbounded
+integer coefficients.
+
+======================================================================
+6. CRT INJECTIVITY
+======================================================================
+
+Choose primes
+
+\[
+p_1,\ldots,p_R
+\]
+
+with
+
+\[
+p_i\equiv1\pmod N
+\]
+
+and exact-order roots omega_i.
+
+Let
+
+\[
+P=\prod_{i=1}^Rp_i.
+\]
+
+If every integral cyclotomic coefficient satisfies
+
+\[
+|c_j|<B
+\]
+
+and
+
+\[
+\boxed{P>2B,}
+\]
+
+then the residue tuple
+
+\[
+(c_j\bmod p_1,\ldots,c_j\bmod p_R)
+\]
+
+uniquely determines c_j by centered CRT reconstruction.
+
+Thus the full residue representation is injective on the declared input
+range.
+
+A correct implementation must publish:
+
+1. the coefficient bound B;
+2. the exact prime list;
+3. the exact root for every prime;
+4. the product-coverage proof P>2B;
+5. the reconstruction convention.
+
+Without item 4, the representation is only a family of congruence images,
+not a perfect arithmetic encoding.
+
+======================================================================
+7. RAW-C MODULAR ARITHMETIC
+======================================================================
+
+Using primes below 2^32, one modular product fits in uint64_t:
+
+\[
+0\le ab<(2^{32}-1)^2<2^{64}.
+\]
+
+The raw-C modular kernel therefore needs only:
+
+- uint32_t residues;
+- uint64_t products;
+- repeated squaring;
+- exact modulo operations;
+- checked modulus and root metadata.
+
+No compiler extension such as a 128-bit integer is required in this regime.
+
+Larger primes are optional performance variants, not part of the canonical
+semantics.
+
+======================================================================
+8. EXACT INVERSE DFT OPTIONS
+======================================================================
+
+There are three exact spatial-evaluation routes.
+
+ROUTE A — DIRECT FORMAL SUM
+
+For every x, generate N formal monomials
+
+\[
+(s|\nu_k|,kx-r|\nu_k|).
+\]
+
+This is simple and canonical.
+
+ROUTE B — CYCLOTOMIC COEFFICIENT REDUCTION
+
+Scale by 2^{sM}, reduce every root power modulo Phi_N, and accumulate fixed
+signed limbs.
+
+This yields one exact algebraic-number coefficient vector.
+
+ROUTE C — FINITE-FIELD DFT OR NTT
+
+Evaluate the spectral vector in each selected finite field and reconstruct by
+CRT when the coverage condition is met.
+
+A mixed-radix NTT for
+
+\[
+1080=8\cdot27\cdot5
+\]
+
+may reduce arithmetic cost, but direct O(N^2) modular evaluation remains an
+exact reference implementation and is preferable for auditing.
+
+======================================================================
+9. EXACT IDENTITIES AVAILABLE IN RAW C
+======================================================================
+
+The following statements reduce to exact integer or modular equalities.
+
+SEMIGROUP
+
+\[
+M_{s,r}M_{s',r'}=M_{s+s',r+r'}.
+\]
+
+VACUUM
+
+\[
+M_{s,r}(0)=1.
+\]
+
+DELTA LAUNCH
+
+\[
+K_{0,0}^{(N)}(x)=N\mathbf1_{x=0}.
+\]
+
+MASS
+
+For the unnormalized inverse DFT,
+
+\[
+\sum_{x=0}^{N-1}K_{s,r}^{(N)}(x)=N.
+\]
+
+REAL-TIME REFLECTION
+
+When r=0,
+
+\[
+K_{s,0}^{(N)}(x)=K_{s,0}^{(N)}(N-x).
+\]
+
+ROOT ORDER
+
+\[
+\omega^N=1
+\]
+
+and
+
+\[
+\omega^{N/q}\ne1
+\]
+
+for every prime q dividing N.
+
+All may be tested with no tolerance.
+
+======================================================================
+10. EXACT CORE VERSUS DISPLAY EMBEDDING
+======================================================================
+
+The exact cyclotomic state does not come with a canonical 24-bit color.
+A display requires a chosen real or complex embedding and a rounding rule.
+
+The architecture is:
+
+\[
+\boxed{
+\text{exact state}
+\xrightarrow{\text{declared embedding}}
+\text{bounded real/complex approximation}
+\xrightarrow{\text{palette}}
+\text{pixel}.
+}
+\]
+
+The first arrow may be implemented by fixed-point interval arithmetic or
+binary64 with an error bound. The second arrow is presentation-only.
+
+A strict admission decision may use the display approximation only when an
+interval certificate proves that the decision boundary is not crossed.
+Otherwise the implementation must stop or invoke an exact comparison route.
+
+======================================================================
+11. ROUND-14 STRUCTURAL PACKAGE
+======================================================================
+
+The developed exact realization is
+
+\[
+\boxed{
+(\mathbb Z[\zeta_N],
+ \Phi_N,
+ 2^{sM},
+ \operatorname{Limb}_B,
+ \rho_{p_i,\omega_i},
+ \operatorname{CRT}_P).
+}
+\]
+
+For N=1080 its canonical data include
+
+\[
+\Phi_{1080}(X)
+=X^{288}+X^{252}-X^{180}-X^{144}-X^{108}+X^{36}+1.
+\]
+
+The two principal realization endpoints are
+
+\[
+\boxed{
+\mathrm{OZI\_UPSF\_CYCLOTOMIC\_RAW\_C\_REALIZATION}
+}
+\]
+
+and
+
+\[
+\boxed{
+\mathrm{OZI\_UPSF\_CRT\_INJECTIVE\_REALIZATION}.
+}
+\]
+
+======================================================================
+12. OPEN ENDPOINTS
+======================================================================
+
+OZI_UPSF_CYCLOTOMIC_RAW_C_REALIZATION
+
+A selected finite project compression must be reduced to exact cyclotomic
+coefficient vectors with published range bounds.
+
+OZI_UPSF_CRT_INJECTIVE_REALIZATION
+
+A published finite prime family must cover the entire declared coefficient
+range and support exact reconstruction.
+
+OZI_UPSF_EXACT_SPATIAL_GRAM
+
+The spatial finite master Gram matrix must be formed exactly in the chosen
+cyclotomic or CRT representation.
+
+OZI_UPSF_EXACT_TO_DISPLAY_INTERVAL_CERTIFICATE
+
+The approximate renderer must carry an error interval sufficient to certify
+all strict display-dependent decisions.
+
+======================================================================
+13. NON-CLAIMS
+======================================================================
+
+This round does not claim:
+
+- that p=2161 alone is injective;
+- that modular images determine an algebraic sign without reconstruction;
+- that CRT coverage has been fixed for every future project depth;
+- that the actual prime/zero data lie in a bounded cyclotomic ring;
+- that an exact arithmetic representation is automatically fast enough for
+  the 2.50 ms renderer budget.
+
+END_DOCUMENT
