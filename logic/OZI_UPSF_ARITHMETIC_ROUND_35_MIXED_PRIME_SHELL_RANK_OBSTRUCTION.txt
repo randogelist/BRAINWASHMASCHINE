@@ -1,0 +1,364 @@
+DOCUMENT:=OZI_UPSF_ARITHMETIC_ROUND_35_MIXED_PRIME_SHELL_RANK_OBSTRUCTION
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_EXACT_FINITE_MIXED_GRAM_DERIVATION
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_ARITHMETIC_ROUND_34_TYPED_COMMON_ANALYSIS_MATRIX.txt
+ENDPOINT:=OZI_UPSF_MIXED_PRIME_SHELL_RANK_OBSTRUCTION
+
+======================================================================
+0. AUTHORITY AND CLAIM BOUNDARY
+======================================================================
+
+The unique primitive umbrella identity remains
+
+  A_(X,H,T)^* A_(X,H,T) -> I_(C direct_sum H_1 direct_sum H_2).
+
+This round gives one fully explicit mixed finite row-space calculation. It uses
+actual OZI Euler phases at the primes 2,3,5 and exact Ramanujan denominator
+columns evaluated on the same three prime rows.
+
+The result is a finite rank obstruction and an exact mixed-block diagnostic.
+It is not an asymptotic prime theorem, shell approximation theorem, innovation
+normalization or critical-receiver result.
+
+======================================================================
+1. COMMON ROW SET
+======================================================================
+
+Take the ordered target rows
+
+  Omega=(2,3,5)
+
+with uniform weight 1/3.
+
+For k=1, Rounds 23 and 30 give the exact OZI phases
+
+  C_1(2)=2/7,
+  C_1(3)=51/91,
+  C_1(5)=2770/2821.
+
+With common denominator
+
+  D=2821,
+
+the residues are
+
+  e=(806,1581,2770).
+
+Let u denote the formal generator of Q[C_2821]. The three OZI harmonic columns
+for m=0,1,2 are
+
+  v_m(p)=u^(m e_p).
+
+Their 3 by 3 analysis matrix is a Vandermonde matrix at the three distinct
+nodes u^806,u^1581,u^2770.
+
+======================================================================
+2. TWO EXACT RAMANUJAN COLUMNS
+======================================================================
+
+For a prime denominator q define the H=1 singleton-shell column
+
+  s_q(n)=mu(q)c_q(n)/phi(q)=-c_q(n)/(q-1).
+
+For prime q,
+
+  c_q(n)=q-1 when q|n,
+  c_q(n)=-1 otherwise.
+
+Hence on Omega=(2,3,5),
+
+  s_3=(1/2,-1,1/2),
+
+  s_5=(1/4,1/4,-1).
+
+These are rational scalar columns and therefore lie in Q[C_2821] at phase
+residue zero. No additional phase modulus is required for this evaluated
+mixed matrix.
+
+Use the common scalar denominator 4:
+
+  4 s_3=(2,-4,2),
+
+  4 s_5=(1,1,-4).
+
+======================================================================
+3. EXACT SHELL GRAM
+======================================================================
+
+Under uniform weight 1/3,
+
+  <s_3,s_3>=1/2,
+
+  <s_3,s_5>=-5/24,
+
+  <s_5,s_5>=3/8.
+
+Thus
+
+  G_shell=
+  [ 1/2   -5/24
+   -5/24   3/8 ].
+
+Its determinant is
+
+  det G_shell=83/576>0.
+
+Therefore the two shell columns are linearly independent on the three prime
+rows. They are not orthogonal under this prime-center measure. This is the
+finite exact manifestation of the warning in Round 24 that integer-center
+period orthogonality cannot be transferred freely to prime centers.
+
+======================================================================
+4. VACUUM/SHELL CROSS TERMS
+======================================================================
+
+The harmonic m=0 column is the constant vector 1. Its exact shell couplings are
+
+  <v_0,s_3>=0,
+
+  <v_0,s_5>=-1/6.
+
+Thus even the vacuum/shell mixed block is not automatically zero on these
+rows. The q=3 singleton shell happens to have zero mean on this sample; the
+q=5 shell does not.
+
+This finite example rules out any convention that sets all mixed blocks to
+zero merely from source labels.
+
+======================================================================
+5. MIXED ANALYSIS MATRIX
+======================================================================
+
+Form the 3 by 5 common-row analysis matrix
+
+  B_mix=[v_0 | v_1 | v_2 | s_3 | s_5].
+
+The OZI 3 by 3 submatrix
+
+  B_OZI=[v_0 | v_1 | v_2]
+
+is invertible in the physical cyclotomic field because its nodes are distinct.
+Round 23 gives an exact modular witness:
+
+  det B_OZI=15979 mod 16927 !=0
+
+under the specialization
+
+  u ->64 mod 16927.
+
+Therefore
+
+  rank B_mix=3.
+
+It cannot have rank 5 because it has only three rows.
+
+The full mixed Gram
+
+  G_mix=(1/3) B_mix^* B_mix
+
+has
+
+  rank G_mix=3.
+
+Hence
+
+  det G_mix=0,
+
+and
+
+  G_mix != I_5.
+
+This conclusion is independent of numerical approximation.
+
+======================================================================
+6. ZERO SCHUR RESIDUAL AFTER ROW SATURATION
+======================================================================
+
+Write
+
+  G_mix=[G_OZI C; C^* G_shell].
+
+Since B_OZI is a basis of the complete three-dimensional row-function space,
+each shell column is an exact linear combination of v_0,v_1,v_2 in the
+physical cyclotomic field. Therefore the shell Schur complement is
+
+  S_shell=G_shell-C^* G_OZI^(-1) C=0.
+
+The interpretation is finite and precise:
+
+  after three independent columns saturate a three-row target, no fourth or
+  fifth column can add a new target direction.
+
+This does not say that the Ramanujan shell sector is globally reducible to the
+OZI sector. It says only that this three-row finite compression cannot
+separate five source channels.
+
+======================================================================
+7. DIMENSION VERSUS ARITHMETIC INDEPENDENCE
+======================================================================
+
+Two statements coexist:
+
+1. the shell columns s_3,s_5 are mutually independent;
+2. both lie in the span of the three OZI harmonic columns on Omega.
+
+There is no contradiction. The first is a statement inside the two-column
+shell family. The second follows because the OZI family already spans every
+function on a three-point set.
+
+Thus finite independence within each block does not imply independence of the
+combined block.
+
+The new arithmetic datum is the exact cross block C. The rank budget then
+determines whether the combined family can be isometric.
+
+======================================================================
+8. MINIMUM ROW REQUIREMENT
+======================================================================
+
+For the five selected source channels, any nondegenerate five-dimensional
+source metric requires at least five target rows.
+
+More generally, for
+
+  d_OZI OZI columns,
+  d_shell shell columns,
+  d_innovation innovation columns,
+
+one needs at least
+
+  r>=d_OZI+d_shell+d_innovation
+
+common target rows before an exact full-rank Gram certificate is even
+possible.
+
+If source channels satisfy known exact relations, one may first quotient by
+the relation space. Otherwise the raw source dimension is the rank budget.
+
+======================================================================
+9. MODULAR SPECIALIZATION
+======================================================================
+
+Use
+
+  prime=16927,
+  root=64,
+  order=2821.
+
+The rational shell denominators 2 and 4 are invertible modulo 16927. The mixed
+matrix therefore specializes exactly to F_16927.
+
+The specialization verifies:
+
+  rank B_OZI=3,
+  rank B_mix=3,
+  rank G_mix=3,
+  det G_mix=0,
+  det G_shell=83/576 !=0 mod 16927,
+  <v_0,s_3>=0,
+  <v_0,s_5>=-1/6 mod 16927.
+
+The modular rank is a sound finite algebraic witness. Real positivity of the
+shell Gram comes from its explicit rational determinant and diagonal entries,
+not from an order on the finite field.
+
+======================================================================
+10. MACHINE NORMAL FORM
+======================================================================
+
+The exact finite manifest is
+
+  OZI k=1;
+  target rows=(2,3,5);
+  row weights=(1/3,1/3,1/3);
+  OZI harmonics=(0,1,2);
+  OZI phase modulus=2821;
+  OZI residues=(806,1581,2770);
+  shell columns=(q=3,H=1),(q=5,H=1);
+  shell common scalar denominator=4;
+  split field=(16927,64);
+  expected source columns=5;
+  expected target rows=3.
+
+The verifier reconstructs all values from these fields and returns
+
+  SAMPLE_RANK_OBSTRUCTION
+
+before any attempted five-dimensional isometry admission.
+
+It may continue to verify the exact finite block identities for diagnostic
+purposes.
+
+======================================================================
+11. STRUCTURAL CONSEQUENCE
+======================================================================
+
+The mixed finite master cannot be assembled by merely concatenating every
+available exact column at one small sample size.
+
+A valid growing compression requires a coordinated schedule
+
+  row_count r(X)
+  source_count d(X)
+
+with
+
+  r(X)>=d(X)
+
+and with quantitative control of the full mixed Gram, not only its diagonal
+blocks.
+
+This is the finite arithmetic reason to separate:
+
+- column construction;
+- sample-size budgeting;
+- within-block isometry;
+- cross-block decorrelation;
+- receiver transport.
+
+======================================================================
+12. NEW ENDPOINTS
+======================================================================
+
+OZI_UPSF_MIXED_PRIME_SHELL_RANK_OBSTRUCTION
+
+The explicit three-prime/five-column mixed compression has rank three and
+cannot be an isometry on five source channels.
+
+OZI_UPSF_MIXED_PRIME_SHELL_EXACT_GRAM
+
+The complete OZI/singleton-shell finite Gram is an exact sparse rational
+cyclotomic matrix.
+
+OZI_UPSF_PRIME_CENTER_SHELL_NONORTHOGONALITY
+
+The q=3 and q=5 singleton shells have cross term -5/24 under the three-prime
+measure.
+
+OZI_UPSF_ROW_SATURATION_SCHUR_ZERO
+
+After the three OZI columns span the three-row target, the shell Schur residual
+vanishes exactly.
+
+OZI_UPSF_GROWING_COMPRESSION_RANK_SCHEDULE
+
+Every proposed finite master compression must publish a row/source rank
+schedule before isometry certification.
+
+======================================================================
+13. EXPLICIT NON-CLAIMS
+======================================================================
+
+This round does not claim:
+
+- global reducibility of Ramanujan shells to OZI;
+- prime-center shell orthogonality;
+- a canonical innovation column;
+- a critical receiver;
+- any asymptotic mixed Gram limit;
+- Montgomery, RH or odd-zeta irrationality;
+- native Windows/HIP admission.
+
+END_DOCUMENT
