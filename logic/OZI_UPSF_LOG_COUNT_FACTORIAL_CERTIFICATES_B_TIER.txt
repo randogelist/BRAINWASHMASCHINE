@@ -1,0 +1,127 @@
+DOCUMENT:=OZI_UPSF_LOG_COUNT_FACTORIAL_CERTIFICATES_B_TIER
+DATE:=2026-12-11
+STATUS:=B_TIER_EXACT_COUNT_GRAM_AND_LIMIT_CRITERIA
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_LOG_COUNT_POLYNOMIAL_FRAME_B_TIER.txt
+RELATED:=logic/OZI_UPSF_LOGARITHMIC_GAP_INTENSITY_B_TIER.txt
+TRACK:=ACTUAL_LOGARITHMIC_COUNT_GRAM
+
+1. EXACT HISTOGRAM AND FACTORIAL ARITHMETIC
+Keep the true dyadic prime counts N=N_(X,s), with h=floor(s log X).
+Write m_k=#{n in I_X:N(n)=k}, k>=0. Only finitely many m_k
+are nonzero; sum_k m_k=X. Define the exact factorial moments
+ F_j=X^(-1)sum_k m_k (k)_j, F_0=1.
+The factorial-product identity is
+ (x)_i (x)_j=sum_(a=0)^min(i,j)
+                 binom(i,a)binom(j,a)a! (x)_(i+j-a).
+Proof for nonnegative integers x: classify a pair of injective
+ordered selections of lengths i,j by the number a of shared
+elements, choose the shared positions and their matching, and
+then inject the remaining i+j-a labels into the available x
+elements. The polynomial identity follows on all scalars.
+Thus every entry of the raw Charlier Gram is an explicit
+finite linear combination of F_j for j<=2D. At rational s,
+the coefficients and the unnormalized Gram are rational.
+The reference norm is the exact diagonal with entries j! s^j;
+square roots need not be evaluated to certify comparisons.
+
+2. FACTORIZATION-FIRST DETERMINANT
+For unnormalized monic Charlier columns C_0,...,C_D let
+ G_raw=(1/X)sum_k m_k c(k)c(k)^T, c(k)=(C_j(k;s))_(j=0)^D.
+This is a weighted positive factorization. Cauchy-Binet yields
+ det G_raw =
+  X^(-D-1) sum_(k_0<...<k_D) [prod_i m_(k_i)]
+                         [prod_(i<j)(k_j-k_i)^2].
+All terms are nonnegative and independent of s (the monic
+triangular change of basis has determinant one).
+In particular exact finite rank is D+1 iff there are at
+least D+1 occupied count values. A finite rank defect at a
+small X is not ruled out; the previous theorem gives a
+uniform eventual lower bound by separated occupied bands.
+For the normalized Gram divide this determinant by
+ prod_(j=0)^D j! s^j. This is an exact rational certificate
+at rational s. For D=0 interpret empty products as one.
+The actual input count histogram can be computed by a sliding
+integer window; no FFT, quadrature or numerical eigensolver
+is required for these arithmetic identities.
+
+3. UNIT GRAM AND FACTORIAL MOMENTS
+For a fixed s>0 and D>=1 the following are equivalent:
+ (A_D) G_(X,s,D) -> I_(D+1);
+ (B_D) F_j(X,s) -> s^j for every 0<=j<=2D.
+One implication follows by section 1 and the Poisson reference
+orthogonality. For the converse, the Gram specifies the
+expectations of every product of two polynomials of degree
+<=D by fixed basis expansion. Those products linearly span
+the polynomial space of degree <=2D: for 0<=j<=2D,
+x^j=x^min(j,D) x^(j-min(j,D)). The Poisson reference Gram
+thus determines every factorial moment up to 2D. No moment
+beyond this range is implied. This criterion does not assume
+higher-order prime tuples converge.
+
+At D=1, F_1->s by PNT. The additional condition is F_2->s^2.
+Equivalently, E_X (N-s)^2 ->s. By the previously proved
+logarithmic-scale log-weight transfer this is the local actual
+prime variance condition at the single parameter s.
+The complete logarithmic pair-intensity-one law, with all
+s>0, is equivalent to unit Gram convergence for D=1 at all
+s, using the earlier triangular profile theorem.
+It does not establish D>=2 unit Gram convergence.
+
+4. ALL FIXED DEGREES AND POISSON DISTRIBUTION
+For a fixed s>0, the following are equivalent:
+ (P1) G_(X,s,D)->I for every fixed D;
+ (P2) the law of N_(X,s) tends weakly to Poisson(s).
+If (P2) holds, the unconditional uniform bounds on every
+fixed higher count moment give uniform integrability of each
+fixed polynomial, so its expectations converge. Thus (P1).
+Conversely (P1) gives convergence of every factorial moment.
+Tightness by bounded mean ensures subsequential limits on
+the nonnegative integers. The higher moment bounds imply
+uniform integrability, so every limit N_* satisfies
+ E (N_*)_k=s^k for all k. For t>=0 use the finite binomial
+expansion for each integer count and monotone convergence:
+ E (1+t)^(N_*)=sum_(k>=0) t^k E (N_*)_k/k!
+             =exp(s t).
+This proves that its moment generating function is finite
+and equals the Poisson moment generating function on a
+positive neighborhood (and uniqueness follows by the
+standard uniqueness theorem, or power series of the pgf).
+Every subsequential limit is Poisson(s). This proves (P2).
+These equivalences concern a single-window count marginal.
+Even all such marginal statements do not by themselves
+assert independent increments or full prime point-process
+Poisson convergence.
+
+5. STRICT INTEGER-VARIANCE CONSTRAINT
+Write m=floor(s) and tau=s-m. Every nonnegative integer N
+satisfies (N-m)(N-m-1)>=0, with value >=2 on N>=m+2.
+For an actual sequence with E_X N->s,
+ E_X (N-s)^2 =
+ tau(1-tau)+E_X [(N-m)(N-m-1)]+o(1).
+The error is due only to E_X N-s: its coefficient is
+2m+1-2s. Hence the Maynard tail theorem gives, for every
+fixed s>0, a strict lower bound
+ liminf E_X (N-s)^2 >= tau(1-tau)+2 rho_(m+2)>tau(1-tau).
+The bound is strict relative to the minimum variance
+allowed by an integer law of mean s. It need not improve
+the independent Bombieri-Vinogradov half-variance bound
+s/2 at every s; take the maximum of the proved bounds.
+No claim of a variance greater than the Poisson variance
+is made. The same bound transfers to normalized actual
+log-weighted centered windows by the L2 approximation.
+
+6. EXACT FINITE REGRESSIONS
+Independent integer-arithmetic spot checks on synthetic
+counts (not primes):
+ (i) x=0,...,40 and i,j=0,...,8, all 3321 product identities;
+ (ii) integer reference s=1,...,5, eight synthetic occupancy
+      arrays with six distinct nodes and positive weights,
+      D=0,...,3: 160 weighted raw Gram determinant checks;
+ (iii) 2240 distinct Charlier row-minor checks against the
+       Vandermonde determinant in those cases.
+All agreed exactly using integer arithmetic, with the
+factor X^(-D-1) omitted from both sides in the raw integer
+matrix check. No compiler, native implementation, measured
+prime-limit test, or evidence promotion is asserted.
+END_DOCUMENT

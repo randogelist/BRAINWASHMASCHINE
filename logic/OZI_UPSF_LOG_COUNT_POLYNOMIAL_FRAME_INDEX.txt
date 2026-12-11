@@ -1,0 +1,64 @@
+DOCUMENT:=OZI_UPSF_LOG_COUNT_POLYNOMIAL_FRAME_INDEX
+DATE:=2026-12-11
+STATUS:=B_TIER_UNCONDITIONAL_FIXED_DEGREE_COERCIVITY
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_LOGARITHMIC_TRANSITION_INDEX.txt
+
+CP01 OZI_UPSF_LOG_COUNT_POLYNOMIAL_FRAME
+FILE:=logic/OZI_UPSF_LOG_COUNT_POLYNOMIAL_FRAME_B_TIER.txt
+For N=number of actual primes in (n,n+floor(s log X)],
+n uniform in (X,2X], Maynard arXiv:1405.2593v2 eq. (6.26)
+provides a strictly positive tail probability for every
+fixed threshold, uniformly on compact positive s ranges.
+The classical fixed-order sieve and elementary averaged
+singular-series estimate bound every fixed count moment.
+For every fixed D the actual Gram of the first D+1
+normalized Charlier columns in the prescribed Poisson(s)
+metric satisfies c I<=G<=C I eventually, uniformly on
+compact positive s intervals. Proof: separated finite
+count bands and the Vandermonde determinant, plus moment
+upper bound. Every fixed-degree Schur innovation is
+bounded away from zero. The same result holds for the
+raw actual log-weighted logarithmic window polynomials.
+This does not prove a unit Gram limit or identify the
+higher polynomial orders with the frozen UPSF grades.
+
+CP02 OZI_UPSF_FACTORIAL_GRAM_CERTIFICATES
+FILE:=logic/OZI_UPSF_LOG_COUNT_FACTORIAL_CERTIFICATES_B_TIER.txt
+Finite raw Gram determinant is a nonnegative sum of
+occupancy products times squared Vandermonde determinants.
+Unit Gram at degree D iff F_j->s^j, 0<=j<=2D.
+All fixed degree unit Grams iff Poisson count marginal
+limit, using unconditional higher moment bounds.
+Strict integer-variance lower correction follows from
+positive count tails; take its maximum with existing BV
+and GPY lower bounds rather than claiming a universal
+improvement over the BV half constant.
+Exact synthetic arithmetic checks: 3321 factorial
+products, 160 weighted Gram determinants, 2240
+Charlier Vandermonde minors.
+
+CP03 OZI_UPSF_LOG_LOCAL_COVARIANCE_OPERATOR
+FILE:=logic/OZI_UPSF_LOG_LOCAL_COVARIANCE_OPERATOR_B_TIER.txt
+Every subsequential local pair density g has a positive
+covariance form Q_g(phi,psi)=<phi,psi>+
+int (g(|u-v|)-1) conj(phi(u))psi(v)du dv.
+Thus delta_0+(g(|.|)-1)du has nonnegative Fourier
+transform as a tempered distribution. White-noise
+covariance on compact tests is equivalent to g=1.
+A stationary Poisson-doublet countermodel satisfies
+the qualitative positive frame and clustering constraints
+but has nonflat g; they do not prove the actual root.
+
+OPEN:
+ OZI_UPSF_LOG_PAIR_INTENSITY_ONE
+ OZI_UPSF_TRUE_GEOMETRIC_INNOVATION_MATCH
+ Universal OZI, canonical grade-2 realization and R.
+The polynomial count construction is subordinate local
+arithmetic and does not add a new primitive master.
+No growing-degree theorem, full Poisson law, polynomial
+window variance, or numerical lower frame constants
+are claimed. No native compiler, Lean/Lake, kernel audit,
+CI request, hashing operation, provider adoption,
+renderer, database or theorem-binary admission.
+END_DOCUMENT
