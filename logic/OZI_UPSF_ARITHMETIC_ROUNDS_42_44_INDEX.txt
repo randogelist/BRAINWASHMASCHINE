@@ -1,0 +1,230 @@
+DOCUMENT:=OZI_UPSF_ARITHMETIC_ROUNDS_42_44_INDEX
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_ARITHMETIC_AND_OPERATOR_TOPOLOGY_CONTINUATION_INDEX
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PRIMARY_MASTER_FILE:=logic/OZI_UPSF_MASTER_ISOMETRY_B_TIER.txt
+PARENT_INDEX:=logic/OZI_UPSF_ARITHMETIC_ROUNDS_39_41_INDEX.txt
+
+======================================================================
+0. AUTHORITY
+======================================================================
+
+The unique primitive umbrella identity remains
+
+  A_(X,H,T)^* A_(X,H,T) -> I_(C direct_sum H_1 direct_sum H_2).
+
+Rounds 42-44 extend the scalar innovation and range-localized receiver work to
+block innovations, identify the exact quotient of ambient receivers visible to
+a selected analysis range, and state the topology required to pass from
+cofinal finite certificates to strong Hilbert-space closure.
+
+No asymptotic arithmetic endpoint is promoted.
+
+======================================================================
+1. ROUND 42 — BLOCK INNOVATION SCHUR CALCULUS
+======================================================================
+
+FILE:
+
+  logic/OZI_UPSF_ARITHMETIC_ROUND_42_BLOCK_INNOVATION_SCHUR_CALCULUS.txt
+
+PUBLISHED COMMIT:
+
+  4238248689de0f5fa4ea3603a10ec9f9e376e427
+
+CORE:
+
+- arbitrary finite innovation block Z;
+- exact block LDL* factorization;
+- block Schur complement S=D-C^*A^(-1)C;
+- fraction-free Schur matrix S_ff=Delta D-C^*adj(A)C;
+- fraction-free residual R_ff=Delta Z-B adj(A)C;
+- exact structured/block orthogonality;
+- determinant and residual-rank certificates;
+- batch/sequential Schur compatibility;
+- explicit row/source rank budget.
+
+CENTRAL IDENTITIES:
+
+  B^*W R_ff=0,
+
+  R_ff^*W R_ff=Delta S_ff,
+
+  det(S_ff)=Delta^(r-1) det(G_aug).
+
+SIX-ROW REGRESSION:
+
+  Delta=2517278601,
+
+  S_ff=
+  [2285562588 7681128544
+   4293833317 1702495825]
+
+modulo 11927278273, with det(S_ff)=0 as forced by the six-row/five-structured-
+column budget.
+
+NEW ENDPOINTS:
+
+- OZI_UPSF_BLOCK_INNOVATION_SCHUR_CALCULUS;
+- OZI_UPSF_BLOCK_FRACTION_FREE_RESIDUAL;
+- OZI_UPSF_BLOCK_INNOVATION_PYTHAGORAS;
+- OZI_UPSF_BATCH_SEQUENTIAL_SCHUR_COMPATIBILITY;
+- OZI_UPSF_BLOCK_RESIDUAL_RANK_CERTIFICATE.
+
+======================================================================
+2. ROUND 43 — RECEIVER RANGE QUOTIENT AND LEFT INVERSE
+======================================================================
+
+FILE:
+
+  logic/OZI_UPSF_ARITHMETIC_ROUND_43_RECEIVER_RANGE_QUOTIENT_LEFT_INVERSE.txt
+
+PUBLISHED COMMIT:
+
+  7fd3b252e2fa0050274ae14e7c913c4a18eade75
+
+CORE:
+
+- receiver restriction map R -> RB;
+- quotient by the invisible kernel {N:NB=0};
+- canonical weighted left inverse L=G^(-1)B^*W;
+- W-orthogonal range projection P=BL;
+- compressed receiver Gram T^*JT with T=RB;
+- fraction-free left inverse L_ff=adj(G)B^*W;
+- scaled range projector Q=B L_ff;
+- exact kernel perturbations N=M(Delta I-Q).
+
+CENTRAL IDENTITIES:
+
+  Hom(K^m,K^q)/{N:NB=0} isomorphic_to Hom(K^d,K^q),
+
+  L_ff B=Delta I,
+
+  Q^2=Delta Q,
+
+  N B=0,
+
+  B^*R^*JRB=(RB)^*J(RB).
+
+The canonical coordinate receiver is an algebraic baseline manufactured from
+B. It is not the actual critical receiver.
+
+NEW ENDPOINTS:
+
+- OZI_UPSF_RECEIVER_RANGE_QUOTIENT;
+- OZI_UPSF_CANONICAL_WEIGHTED_LEFT_INVERSE;
+- OZI_UPSF_FRACTION_FREE_COORDINATE_RECEIVER;
+- OZI_UPSF_RECEIVER_KERNEL_EQUIVALENCE;
+- OZI_UPSF_RECEIVER_COORDINATE_GRAM_REDUCTION.
+
+======================================================================
+3. ROUND 44 — GROWING-COMPRESSION STRONG CLOSURE
+======================================================================
+
+FILE:
+
+  logic/OZI_UPSF_ARITHMETIC_ROUND_44_GROWING_COMPRESSION_STRONG_CLOSURE.txt
+
+PUBLISHED COMMIT:
+
+  00643b59844948cf686b1aae3edd0d4df01c8d9b
+
+CORE:
+
+- cofinal finite-rank source projections P_n -> I strongly;
+- zero-extension theorem for finite Grams;
+- proof that unpadded finite-rank norm closure is impossible;
+- identity-padded norm totalization and its claim boundary;
+- combined sample/receiver error budget;
+- row/source dimension schedule;
+- cross-block requirement for graded/cumulant closure;
+- optional leakage term for non-supported global operators.
+
+CENTRAL ESTIMATES:
+
+  ||(G_n^(0)-I)x||
+    <=epsilon_n ||P_n x||+||(I-P_n)x||,
+
+  ||G_n^recv-I||
+    <=epsilon_n+eta_n(1+epsilon_n).
+
+Therefore cofinal finite certificates with vanishing complete sample and
+receiver defects yield strong, not global unpadded operator-norm, closure.
+
+NEW ENDPOINTS:
+
+- OZI_UPSF_GROWING_COMPRESSION_STRONG_CLOSURE;
+- OZI_UPSF_ZERO_EXTENSION_STRONG_LIMIT;
+- OZI_UPSF_IDENTITY_PADDED_NORM_TOTALIZATION;
+- OZI_UPSF_SAMPLE_RECEIVER_ERROR_BUDGET;
+- OZI_UPSF_GRADED_COFINAL_COMPRESSION_SCHEDULE.
+
+======================================================================
+4. STRICT-C17 REGRESSION
+======================================================================
+
+DIRECTORY:
+
+  candidates/ozi-upsf-block-schur-receiver/
+
+PORTABLE RESULT:
+
+  PASS block Schur/receiver quotient: batch residual, scaled projector,
+       kernel-equivalent receiver
+
+The strict C17 reference verifies the Round 42 six-row block Schur identities
+and the Round 43 fraction-free receiver quotient. It uses no floating point,
+math.h, complex.h, FFT package, arbitrary-precision package, quadrature,
+numerical differentiation or tolerance comparison.
+
+It does not supply an actual critical receiver or a second physical innovation
+column.
+
+======================================================================
+5. NONDUPLICATE ADVANCE
+======================================================================
+
+Round 39 constructed one residual direction.
+
+Round 42 upgrades this to an arbitrary finite innovation block and exposes the
+residual-rank matrix.
+
+Round 43 removes ambient receiver nonuniqueness by passing to the exact
+restriction quotient.
+
+Round 44 identifies the correct strong-operator topology for a cofinal family
+of finite arithmetic certificates.
+
+The new chain is
+
+  scalar residual
+    -> block residual rank
+    -> receiver quotient coordinates
+    -> cofinal strong closure criterion.
+
+======================================================================
+6. NEXT NONDUPLICATE SPINE
+======================================================================
+
+The next substantive tasks are:
+
+1. publish a canonical growing source/row schedule;
+2. construct actual multiwindow innovation blocks in the formal-log algebra;
+3. prove quantitative lower control of their block Schur matrices;
+4. bind a concrete critical receiver coordinate matrix T_n and metric J_n;
+5. prove the sample and receiver error sequences vanish on the same schedule;
+6. invoke Round 44 only after those arithmetic estimates are available.
+
+======================================================================
+7. REFERENCE RULE
+======================================================================
+
+For Rounds 42-44 cite:
+
+  logic/OZI_UPSF_ARITHMETIC_ROUNDS_42_44_INDEX.txt
+
+No round proves OZI, universal odd-zeta irrationality, RH, Montgomery, PLSI
+conservation, actual critical-receiver closure or the full master isometry.
+
+END_DOCUMENT
