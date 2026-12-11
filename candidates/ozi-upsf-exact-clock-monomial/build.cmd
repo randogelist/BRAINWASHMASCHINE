@@ -7,9 +7,14 @@ if not defined qft_cc set "qft_cc=gcc.exe"
 for %%C in ("%qft_cc%") do if exist "%%~fC" set "PATH=%%~dpC;%PATH%"
 if not exist build mkdir build
 if not exist build exit /b 1
-"%qft_cc%" -std=c17 -O2 -Wall -Wextra -Wpedantic -Werror test_reference.c -o build\ozi_upfs_exact_clock_test.exe
+set "qft_flags=-std=c17 -O2 -Wall -Wextra -Wpedantic -Werror"
+"%qft_cc%" %qft_flags% test_reference.c -o build\ozi_upfs_exact_clock_test.exe
 if errorlevel 1 exit /b 1
 build\ozi_upfs_exact_clock_test.exe
 if errorlevel 1 exit /b 1
-echo BUILD_OK OZI_UPSF_EXACT_CLOCK_MONOMIAL
+"%qft_cc%" %qft_flags% test_gram.c -o build\ozi_upfs_exact_gram_test.exe
+if errorlevel 1 exit /b 1
+build\ozi_upfs_exact_gram_test.exe
+if errorlevel 1 exit /b 1
+echo BUILD_OK OZI_UPSF_EXACT_CLOCK_AND_GRAM
 exit /b 0
