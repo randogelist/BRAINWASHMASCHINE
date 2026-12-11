@@ -1,0 +1,204 @@
+DOCUMENT:=OZI_UPSF_ARITHMETIC_ROUNDS_33_35_INDEX
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_ARITHMETIC_CONTINUATION_INDEX
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PRIMARY_MASTER_FILE:=logic/OZI_UPSF_MASTER_ISOMETRY_B_TIER.txt
+PARENT_INDEX:=logic/OZI_UPSF_ARITHMETIC_ROUNDS_30_32_INDEX.txt
+
+======================================================================
+0. AUTHORITY
+======================================================================
+
+The unique primitive umbrella identity remains
+
+  A_(X,H,T)^* A_(X,H,T) -> I_(C direct_sum H_1 direct_sum H_2).
+
+Rounds 33-35 develop the first exact mixed-column layer after the native
+actual-prime OZI compiler. They distinguish coefficient-ring unification from
+row-space unification and derive a concrete finite rank obstruction.
+
+No asymptotic arithmetic endpoint is promoted.
+
+======================================================================
+1. ROUND 33 — DENOMINATOR PUSHOUT COMMON RING
+======================================================================
+
+FILE:
+
+  logic/OZI_UPSF_ARITHMETIC_ROUND_33_DENOMINATOR_PUSHOUT_COMMON_RING.txt
+
+PUBLISHED COMMIT:
+
+  606d76b4c89685a6d776e9b22b46d86bc39797b0
+
+CORE:
+
+- finite common phase modulus M=lcm(d_1,...,d_r);
+- coherent injective maps Q[C_d] -> Q[C_M];
+- preservation of product, unit and involution;
+- canonical sparse signed rational normal form;
+- actual-prime OZI, clock and Ramanujan-character embeddings;
+- formal/physical/regular representation separation;
+- explicit distinction between common coefficient ring and common row space;
+- checked-lcm safe-stop semantics.
+
+CENTRAL MAP:
+
+  iota_(d,M)(u_d^a)=u_M^(a M/d).
+
+NEW ENDPOINTS:
+
+- OZI_UPSF_FINITE_DENOMINATOR_PUSHOUT;
+- OZI_UPSF_COMMON_PHASE_RING_NORMAL_FORM;
+- OZI_UPSF_DENOMINATOR_REFINEMENT_NATURALITY;
+- OZI_UPSF_COMMON_RING_ROW_SPACE_SEPARATION;
+- OZI_UPSF_DENOMINATOR_PUSHOUT_SAFE_STOP.
+
+======================================================================
+2. ROUND 34 — TYPED COMMON ANALYSIS MATRIX
+======================================================================
+
+FILE:
+
+  logic/OZI_UPSF_ARITHMETIC_ROUND_34_TYPED_COMMON_ANALYSIS_MATRIX.txt
+
+PUBLISHED COMMIT:
+
+  9c335c402c9c4ac95b19dd0fecff8c7a785a21e9
+
+CORE:
+
+- finite target row set Omega and positive rational row weights;
+- typed source columns in one exact coefficient ring;
+- weighted adjoint and exact Gram G=B* W B;
+- explicit source metric H_src and generalized isometry defect;
+- exact mixed cross-block arithmetic;
+- fraction-free Schur residual for new/innovation directions;
+- mandatory finite sample-rank budget;
+- separate receiver postmap and receiver defect;
+- canonical typed finite manifest and certificate order.
+
+CENTRAL IDENTITIES:
+
+  G=B^* W B,
+
+  Delta=G-H_src,
+
+  S=D-C^* A^(-1) C,
+
+  rank G<=|Omega|.
+
+NEW ENDPOINTS:
+
+- OZI_UPSF_TYPED_COMMON_ANALYSIS_MATRIX;
+- OZI_UPSF_EXACT_MIXED_GRAM_BLOCK;
+- OZI_UPSF_FINITE_SAMPLE_RANK_BUDGET;
+- OZI_UPSF_FINITE_INNOVATION_SCHUR_RESIDUAL;
+- OZI_UPSF_SOURCE_RECEIVER_DEFECT_SEPARATION.
+
+======================================================================
+3. ROUND 35 — MIXED PRIME/SHELL RANK OBSTRUCTION
+======================================================================
+
+FILE:
+
+  logic/OZI_UPSF_ARITHMETIC_ROUND_35_MIXED_PRIME_SHELL_RANK_OBSTRUCTION.txt
+
+PUBLISHED COMMIT:
+
+  d212cb5c93196a09ba88c86ee667fd4facc3f800
+
+FINITE DATA:
+
+  target rows=(2,3,5);
+  OZI k=1;
+  phase modulus=2821;
+  phase residues=(806,1581,2770);
+  OZI harmonics=(0,1,2);
+  shell columns=(q=3,H=1),(q=5,H=1).
+
+SHELL VALUES:
+
+  s_3=(1/2,-1,1/2),
+  s_5=(1/4,1/4,-1).
+
+SHELL GRAM:
+
+  G_shell=
+  [ 1/2   -5/24
+   -5/24   3/8 ],
+
+  det G_shell=83/576>0.
+
+MIXED RESULT:
+
+  B_mix has 3 rows and 5 columns;
+  its OZI 3-column submatrix is invertible;
+  rank B_mix=rank G_mix=3;
+  det G_mix=0;
+  shell Schur residual after the OZI block is zero.
+
+INTERPRETATION:
+
+- the shell columns are mutually independent;
+- the OZI columns already span every function on the three-row target;
+- five source channels cannot be isometric in a three-row compression;
+- zero finite Schur residual is row saturation, not global sector
+  reducibility.
+
+NEW ENDPOINTS:
+
+- OZI_UPSF_MIXED_PRIME_SHELL_RANK_OBSTRUCTION;
+- OZI_UPSF_MIXED_PRIME_SHELL_EXACT_GRAM;
+- OZI_UPSF_PRIME_CENTER_SHELL_NONORTHOGONALITY;
+- OZI_UPSF_ROW_SATURATION_SCHUR_ZERO;
+- OZI_UPSF_GROWING_COMPRESSION_RANK_SCHEDULE.
+
+======================================================================
+4. NONDUPLICATE ADVANCE
+======================================================================
+
+Rounds 30-32 supplied an exact actual-prime OZI block.
+
+Rounds 33-35 add three genuinely new layers:
+
+  coefficient-domain unification;
+  common-row mixed Gram construction;
+  finite rank-budget certification.
+
+They do not repeat the earlier diagonal-block certificates. The mixed cross
+block and row-rank obstruction are new data.
+
+======================================================================
+5. NEXT ARITHMETIC SPINE
+======================================================================
+
+The next nonduplicate tasks are:
+
+1. select a growing common row family with row_count >= source_count;
+2. compile finite Ramanujan reference columns on those rows;
+3. compute exact OZI/shell cross blocks;
+4. define a canonical innovation column without treating logarithmic Lambda
+   values as rational;
+5. isolate an exact or interval-certified coefficient domain for that
+   innovation;
+6. bind an actual critical receiver and verify its separate near-isometry
+   defect;
+7. publish a row/source rank growth schedule for every claimed compression.
+
+The principal asymptotic obstruction remains the irreducible second-order
+Gram limit and its base innovation coefficient.
+
+======================================================================
+6. REFERENCE RULE
+======================================================================
+
+For Rounds 33-35 cite:
+
+  logic/OZI_UPSF_ARITHMETIC_ROUNDS_33_35_INDEX.txt
+
+No round proves OZI, odd-zeta irrationality, RH, Montgomery, critical receiver
+closure, or the full master isometry.
+
+END_DOCUMENT
