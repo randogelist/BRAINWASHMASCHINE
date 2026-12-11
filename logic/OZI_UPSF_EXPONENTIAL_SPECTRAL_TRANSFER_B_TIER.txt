@@ -1,0 +1,467 @@
+DOCUMENT:=OZI_UPSF_EXPONENTIAL_SPECTRAL_TRANSFER_B_TIER
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_BOUNDARY_FREE_CONDITIONAL_TRANSFER_AND_EXACT_POISSON_BUDGET
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_MESOSCOPIC_SPECTRAL_FLATNESS_B_TIER.txt
+COMPANION:=logic/OZI_UPSF_LOCAL_SPECTRAL_MASS_TRANSFER_B_TIER.txt
+RELATED:=logic/OZI_UPSF_INNOVATION_VARIANCE_LAW_B_TIER.txt
+OBSERVED_BASE:=09352e3ba0b4815d7865572d2fdc549a665bead5
+
+======================================================================
+0. CLAIM BOUNDARY
+======================================================================
+
+Preserve the frozen master A* A -> I. This supplement replaces the
+auxiliary hard-cutoff cyclic/zero-padded spectrum by an exponentially
+weighted spectrum, without changing the actual positive-anchor
+prime-window variance target. The spectral-to-variance implication
+now works for every fixed power exponent 0<theta<1.
+
+It also reduces the spectral weighted-tail condition, in the presence
+of local flatness, to one scalar exponential-window energy budget.
+This is compatible with the exact geometric-clock arithmetic, but
+does not identify the canonical UPSF critical receiver.
+
+Local flatness and the exponential energy budget for actual primes
+remain OPEN. The removal of a deterministic boundary restriction
+is a conditional transfer improvement, not a prime variance proof.
+No OZI, RH, Montgomery, canonical receiver closure, compiler, CI
+request, hashing, provider pin adoption or renderer admission is
+claimed. The preceding hard-cutoff theorem remains unchanged.
+
+======================================================================
+1. ET01: EXACT EXPONENTIALLY WEIGHTED PRIME WINDOW
+======================================================================
+
+Let f(n)=Lambda(n)-1 for integers n>=1 and f(n)=0 for n<=0.
+All positive-anchor windows use the actual data, including beyond X.
+Use real X>=3 in the analytic statements, with integer anchor sums
+over n<=X. For a>0 set
+ g_(a,X)(n)=exp(-a n/X) f(n), n in Z.
+For n<=0 the product is zero. Since |f(n)|<=1+log n for n>=1,
+g is absolutely summable and square summable.
+
+For integer m>=1 write Y_m(n)=sum_(h=1)^m f(n+h).
+There is an exact identity for ALL integer n:
+ exp(-a n/X) Y_m(n)
+   =sum_(h=1)^m exp(a h/X) g_(a,X)(n+h).
+
+Define the positive, even, continuous spectral measure
+ dmu_(a,X)(alpha)
+    =X^(-1)|sum_(n>=1)g_(a,X)(n)e(n alpha)|^2 d alpha
+ on the circle, where e(t)=exp(2 pi i t).
+Define
+ V_a(X,m)=X^(-1)sum_(n in Z)exp(-2a n/X)|Y_m(n)|^2,
+ K_(a,X,m)(alpha)=sum_(h=1)^m exp(a h/X)e(h alpha).
+By Plancherel (a sign in the multiplier is immaterial for real
+coefficients and an even measure),
+ V_a(X,m)=integral_T |K_(a,X,m)(alpha)|^2 dmu_(a,X).
+
+Both sides are finite. Negative anchors n<=-m give zero.
+There is no wrap, and no truncation of the signal at the right
+edge X. The negative-anchor partial windows are retained on both
+sides of this exact identity, not assumed negligible.
+
+Total mass is X^(-1)sum_n exp(-2a n/X) f(n)^2.
+The elementary bound gives O_a(log^2(2X)); the PNT diagonal
+asymptotic also gives (log X)/(2a)+O_a(1)+o(log X), by partial
+summation or positive integration against exp(-2a n/X).
+Only the elementary upper bound is needed for the finite arithmetic
+approximation in ET08.
+
+======================================================================
+2. ET02: DAMPED SINC LIMIT AND TAIL BOUND
+======================================================================
+
+Suppose H->infinity, H=o(X), L=log(X/H)->infinity.
+On symmetric circle representatives alpha in [-1/2,1/2] define
+ nu_(a,X,H)=(H/L)(alpha->H alpha)_* mu_(a,X).
+This is an even positive measure supported in [-H/2,H/2].
+Let m=floor(tH), t>0, and set
+ k_(a,X,H,t)(u)=|K_(a,X,m)(u/H)|^2/H^2.
+
+The exact normalized variance is
+ V_a(X,m)/(H L)=integral_R k_(a,X,H,t)(u) dnu_(a,X,H).
+
+Uniformly for t,u in compact sets, with t>=0,
+ k_(a,X,H,t)(u)->k_t(u),
+ k_t(u)=[sin(pi t u)/(pi u)]^2, k_t(0)=t^2.
+Indeed the difference between the damped and undamped window sums
+after division by H is at most
+ (m/H)(exp(a m/X)-1)=o(1).
+The undamped finite sum converges by its Riemann-sum form.
+
+For t in a fixed bounded interval and |u|<=H/2,
+ k_(a,X,H,t)(u)<=C_a,tmax min(1,u^(-2))
+ with the usual continuous interpretation at zero.
+Proof: the termwise sum is O(m). For z=exp(a/X)e(u/H),
+ the geometric sum is z(1-z^m)/(1-z). Its numerator is bounded,
+ while
+ |1-z|^2=(exp(a/X)-1)^2+4 exp(a/X) sin^2(pi u/H).
+Use |sin(pi u/H)|>=2|u|/H. The constants are uniform for all
+sufficiently large X on the stated H sequence.
+
+By Plancherel for an interval of length t,
+ integral_R k_t(u) du=t.
+
+======================================================================
+3. ET03: POSITIVE-MEASURE DAMPED FLATNESS EQUIVALENCE
+======================================================================
+
+Fix a>0 and a density c>=0. For the even positive measures of
+ET02 consider
+ LF_a: nu_(a,X,H) -> c du vaguely;
+ WT_a: lim_(R->infinity) limsup_(X->infinity)
+           int_(|u|>R) u^(-2) dnu_(a,X,H)(u)=0;
+ MV_a: V_a(X,floor(tH))/(HL)->c t uniformly for t in every
+       compact subinterval of (0,infinity).
+
+Then (LF_a and WT_a) iff MV_a.
+
+Sufficiency follows by compact cutoff, uniform kernel convergence,
+and the kernel bound of ET02, exactly as SF04. The tail of c du
+is O(c/R). Vague convergence gives locally bounded masses and
+uniformity for the compact family of truncated kernels.
+
+For necessity, MV_a gives local boundedness: for fixed R choose
+a small fixed t>0 with tR<=1/8; k_t is bounded below by a positive
+constant on [-R,R]. Uniform kernel convergence gives the same
+positive lower bound for sufficiently large X.
+
+For weighted-tail necessity average over all integers
+ ceil(sH)<=m<=floor(2sH), for small fixed s>0.
+Write z=r e(u/H), r=exp(a/X). Then
+ |1-z^m|^2=(r^m-1)^2+4r^m sin^2(pi m u/H)
+            >=4 sin^2(pi m u/H).
+For |u|>=4/s, |u|<=H/2, the denominator satisfies
+ |1-z|^2 <= C_a u^2/H^2
+ because H/X->0. The number M of m's is >=sH/2 eventually.
+The average of sin^2(pi m u/H) is at least
+ 1/2-H/(4 M |u|)>=1/4 by the geometric-sum bound.
+Hence the averaged normalized kernel is >=c_a/u^2 on this tail,
+with c_a>0 independent of small fixed s (for X sufficiently large).
+Positivity and MV_a give
+ limsup_X int_(|u|>=4/s) u^(-2) dnu <=C_a c s.
+For c=0 the right side is zero. Sending s->0 proves WT_a.
+
+Every vague subsequential limit nu_* is even, positive,
+and integrable against (1+u^2)^(-1). Compact-cutoff convergence
+using WT_a yields int k_t dnu_*=c t for every t>0.
+Extend evenly in t. By the SF05 distributional argument,
+two derivatives in t give 2 Fourier(nu_*)=2c delta_0:
+test against a compactly supported smooth function in t and
+integrate twice by parts using k_t''(u)=2 cos(2 pi t u).
+Fubini before differentiation is justified by weighted
+integrability; afterwards the test Fourier transform decays
+rapidly. Evenness removes the sine part. Fourier injectivity
+on tempered distributions yields nu_*=c du.
+Uniqueness of all vague limits proves LF_a.
+
+This is a measure-theoretic equivalence. It does not show that
+the actual primes have the target density c=1/(2a).
+
+======================================================================
+4. ET04: SPATIAL LAPLACE RECOVERY WITHOUT AN ENDPOINT ESTIMATE
+======================================================================
+
+Fix a sequence H->infinity with H=o(X), L->infinity, and t>0.
+For m=floor(tH) define the locally finite positive spatial measure
+ eta_(X,t)=1/(X H L) sum_(n in Z) |Y_m(n)|^2 delta_(n/X).
+Its support is in [(1-m)/X,infinity). Its exact Laplace transform is
+ int exp(-2a x) d eta_(X,t)(x)=V_a(X,m)/(HL).
+
+The following is sufficient for the actual sharp-anchor limit:
+ for each integer j>=1,
+ V_(j/2)(X,m)/(HL)->t/j.                        (ET-L)
+
+Proof. Let xi_X be the pushforward of exp(-x) eta_(X,t)
+under y=exp(-x). It is a finite positive measure supported
+in [0,exp((m-1)/X)], contained in [0,2] eventually.
+For every integer k>=0 its moment is exactly
+ int y^k dxi_X(y)
+   =int exp(-(k+1)x) d eta_(X,t)(x)
+   =V_((k+1)/2)(X,m)/(HL)
+   ->t/(k+1).
+These are the moments of t dy on [0,1]. Total masses are bounded
+(the k=0 case). By uniform polynomial approximation to continuous
+functions on [0,2], xi_X converges weakly to this reference measure.
+
+For any fixed 0<=b<c<infinity, the target interval of anchor
+coordinates (b,c] corresponds to y in [exp(-c),exp(-b)).
+Its endpoints have zero limiting xi mass, and y^(-1) is bounded
+and continuous on that interval. Therefore
+ eta_(X,t)((b,c]) -> int_(exp(-c))^(exp(-b)) t dy/y
+                    =t(c-b).
+
+In particular
+ (1/(XHL))sum_(1<=n<=X)|Y_m(n)|^2 ->t.
+The negative anchors plus n=0 have eta mass tending to zero:
+their y support shrinks to y=1 from above, and the weak limit
+has no atom at 1. On that support y^(-1)<=1.
+
+This argument needs no deterministic estimate of the negative
+partial windows, no RH, and no square-root boundary restriction.
+They are controlled by the assumed Laplace transform limits
+and positivity, rather than discarded beforehand.
+
+If ET-L is uniform over t in compact intervals, the conclusion
+is uniform there as well. In the polynomial approximation
+proof the moment convergence and total-mass bound are uniform.
+The endpoint discontinuities are bracketed by continuous
+functions with arbitrarily small limiting discrepancy uniformly
+for t bounded above. Alternatively use sequences t_X in a compact
+interval and subsequences t_X->t_0>0.
+
+This is a one-direction transfer; a sharp-window limit at one
+X scale does not automatically imply ET-L. For a converse one
+would need all spatial prefix limits and control of the
+negative anchors and the exponential spatial tail.
+
+======================================================================
+5. ET05: ONE DAMPING FAMILY SUFFICES AT POWER SCALES
+======================================================================
+
+Fix 0<theta<1 and take H(X)=floor(X^theta), L(X)=log(X/H(X)).
+Assume, for the single family a=1, LF_1 with c=1/2 and WT_1
+along X->infinity. By ET03 it follows that
+ V_1(X,floor(tH(X)))/(H(X)L(X))->t/2
+ uniformly on compact positive t intervals.
+
+For every fixed a>0 there is an exact scaling identity
+ V_a(X,m)=a^(-1) V_1(X/a,m).
+Let X'=X/a. Then
+ H(X')/H(X)->a^(-theta),
+ L(X')/L(X)->1,
+ m/H(X')->t a^theta
+ for m=floor(tH(X)).
+The uniform dilation theorem at X' therefore yields
+ V_a(X,m)/(H(X)L(X))
+  =(1/a)[H(X')L(X')/(H(X)L(X))]
+         [V_1(X',m)/(H(X')L(X'))]
+  ->t/(2a).
+
+In particular ET-L holds for all j. ET04 then implies
+ V_act(X,floor(tH))/(H L)->t,
+ V_act(X,m)=X^(-1)sum_(1<=n<=X)|Y_m(n)|^2.
+Since m log(X/m)/(H L)->t, this is precisely the required
+sharp-window variance asymptotic at every fixed dilation.
+It holds for every fixed theta in (0,1) FOR WHICH THE
+SPECTRAL HYPOTHESES HAVE BEEN ESTABLISHED.
+
+Unlike SF02 and SM6, this conditional implication has no
+H<=X^(1/2-eps) restriction. It applies to polynomial H
+above the square-root scale as well.
+
+The analytic X parameter may be real. Integer-scale spectral
+hypotheses suffice too: replacing X by a nearest positive
+integer changes exp(-n/X) in normalized l2 by
+O(log(2X)/X), as in ET08, and the factor 1/X by relative
+O(1/X); the resulting rescaled measure discrepancy in total
+variation at a common H is o(1) for theta<1.
+The H and L ratios tend to one, so vague convergence and
+weighted tail tightness persist under the o(1) rescaling.
+
+======================================================================
+6. ET06: SINGLE POISSON ENERGY BUDGET FOR THE WEIGHTED TAIL
+======================================================================
+
+The weighted-tail condition can itself be replaced by one
+scalar equality when local flatness is known.
+
+Keep fixed a>0, H=o(X), and put r_H=H/(H+1) in (0,1).
+Define the actual geometric-window signal
+ P_H(n)=sum_(h>=1) r_H^h f(n+h), n in Z.
+The sum converges absolutely for each n. Its weighted l2
+energy is finite for sufficiently large X because
+ R=r_H exp(a/X)<1 (as H/X->0). Indeed
+ exp(-a n/X) P_H(n)=sum_(h>=1) R^h g_(a,X)(n+h);
+the l1 sum of multiplier coefficients is finite.
+
+Define the normalized geometric energy
+ B_(a,X,H)=(1/(X H L))sum_(n in Z)
+                       exp(-2a n/X)|P_H(n)|^2.
+
+By Plancherel and the geometric sum,
+ B_(a,X,H)=int_R J_(a,X,H)(u) dnu_(a,X,H)(u),
+ J_(a,X,H)(u)=R^2/[H^2 |1-R e(u/H)|^2].
+
+Since H(1-R)->1 and R->1,
+ J_(a,X,H)(u)->J(u)=1/(1+4 pi^2 u^2)
+uniformly on compact sets. For all |u|<=H/2 and X sufficiently
+large, there exist absolute positive constants c0,C0 with
+ c0/(1+u^2)<=J_(a,X,H)(u)<=C0/(1+u^2).
+Use the exact denominator identity
+ H^2 |1-R e(u/H)|^2
+   =H^2(1-R)^2+4 R H^2 sin^2(pi u/H)
+and 2|u|/H<=|sin(pi u/H)|<=pi |u|/H.
+
+Assume LF_a: nu_(a,X,H)->c du vaguely.
+Then WT_a is equivalent to the SINGLE scalar budget
+ B_(a,X,H)->c/2,                               (ET-P)
+since int_R J(u)du=1/2.
+
+Proof WT_a->ET-P: compact-cutoff convergence plus uniform
+upper bound J_(a,X,H)<=C0/(1+u^2) controls the tail.
+Proof ET-P->WT_a: take a continuous cutoff chi_R equal to
+one on [-R,R], zero outside [-2R,2R], 0<=chi_R<=1.
+Its kernel integral tends to c int chi_R J. Subtract from
+the total scalar limit ET-P. On |u|>2R the remaining
+integrand is J_(a,X,H), which is at least c0/(1+u^2).
+For R>=1 this bounds a fixed positive multiple of u^(-2).
+The limsup of the weighted tail is therefore bounded by
+a constant times c int (1-chi_R) J, tending to zero.
+Also LF_a alone yields liminf B_(a,X,H)>=c/2 by positivity.
+
+For the single a=1 family, the full target is
+ LF_1: nu_(1,X,H)([-t,t])->t for every fixed t>0,
+ ET-P: B_(1,X,H)->1/4.
+
+Together they are necessary and sufficient for the damped
+multi-dilation variance law by ET03; they suffice for the
+actual sharp-window variance by ET05. Neither equality
+for actual primes is proved here. Local flatness at one
+scale without a tail budget is not enough.
+
+The geometric-window formula is a Poisson/Cauchy-type positive
+readout of the same spectral measure, not a replacement of
+the frozen master or a proof of PLSI source-free transport.
+
+======================================================================
+7. ET07: FINITE-TO-MEASURE TAIL LOCALIZATION
+======================================================================
+
+A simple useful unconditional outer-tail bound follows from
+the total spectral mass. For H=X^theta+O(1), L comparable
+to log X, the PNT diagonal total mass in ET01 gives
+ nu_(a,X,H)(R)=O_a(H).
+Consequently, for any R_X>0,
+ int_(|u|>R_X) u^(-2) dnu <=O_a(H/R_X^2).
+For R_X=H^(1/2) log(2H), this is o(1).
+Even the elementary mass O_a(H log X) gives o(1) at
+R_X=H^(1/2) log^2(2X).
+
+This discards the very distant spectral band unconditionally.
+It does NOT prove WT_a, which requires an iterated fixed-R
+tail bound, not a cutoff growing at this rate. The unresolved
+weighted energy is confined to the intermediate band between
+a fixed R and the chosen R_X. ET-P is an exact scalar test
+for this remaining energy when LF_a holds.
+
+Classical context: Languasco and Perelli, Pair Correlation of
+Zeros, Primes in Short Intervals and Exponential Sums over
+Primes, J. Number Theory 84 (2000), 292-304,
+ https://www.research.unipd.it/handle/11577/2457531?mode=complete .
+Their zero-side equivalence is under RH and with uniform
+scale ranges. The present arithmetic implication is not a
+proof of that zero-side statement or of a logarithm-free
+upper bound for actual prime variances.
+
+======================================================================
+8. ET08: RATIONAL DAMPING AND GUARDED FINITE LOWERING
+======================================================================
+
+For integer X>=3 and a=1 let
+ r_X=X/(X+1), b_X=ceil(log_2(2X)), N=16 X b_X.
+Use the finite rationally damped signal
+ ghat_X(n)=r_X^n f(n) for 1<=n<=N, zero otherwise.
+
+The rational clock requires no exp or transcendental weight
+evaluation. True f(n) still uses log primes as in VP09.
+In the norm ||g||_(2,X)=(X^(-1)sum_n |g(n)|^2)^(1/2),
+we have
+ ||ghat_X-g_(1,X)||_(2,X)=O(log(2X)/X).
+
+Proof: lambda=log(1+1/X) lies between 1/(2X) and 1/X,
+and 0<=1/X-lambda<=1/(2X^2).
+For n>=1 the difference of the two exponential weights is
+ at most n/(2X^2) exp(-n/(2X)).
+Sum squares times (1+log n)^2/X; elementary exponential
+summation yields O(log^2(2X)/X^2).
+For the truncation n>N, r_X^(2n)<=exp(-n/X);
+extract exp(-N/(2X)) and bound the remaining weighted sum
+by O(log^2(2X)). Its square-root error is
+O(exp(-N/(4X))log(2X))=O(X^(-4)log(2X)).
+This proves the claimed total approximation.
+
+Both damped signals have ||.||_(2,X)=O(log(2X)) by the
+elementary pointwise bound. Plancherel and Cauchy-Schwarz
+therefore give total variation distance between their
+normalized spectral measures O(log^2(2X)/X).
+After multiplying by H/L, the rescaled total variation
+error is O(H log(2X)/X)=o(1) for each fixed theta<1.
+This preserves LF and WT (the weighted tail at R>=1 has
+weight <=1); also the scalar Poisson energy integral error
+is o(1) by the uniform upper bound for its kernel.
+
+The exact rational geometric multiplier for this finite model
+is based on
+ Rhat=r_H/r_X = H(X+1)/(X(H+1)),
+ which is strictly less than 1 if H<X.
+H(1-Rhat)->1 for H=o(X), and the corresponding Jhat has
+the same compact limit and uniform two-sided bounds as ET06.
+In the LF+WT regime replacing J by Jhat is therefore valid
+by compact convergence plus tails. Conversely under LF and
+the Jhat scalar budget, the ET06 lower-bound proof supplies
+WT and hence the analytic budget. No exact equality between
+finite J and Jhat is asserted.
+
+For finite ghat, the spectral measure is the modulus square
+of a trigonometric polynomial with rational/log-prime
+coefficients. The scalar Jhat integral can be computed without
+infinite sums of signal values: since 0<Rhat<1,
+ |sum_(h>=1) Rhat^h e(h alpha)|^2
+   = Rhat^2/(1-Rhat^2) sum_(d in Z) Rhat^|d| e(d alpha).
+This follows by grouping h-j=d in the absolutely convergent
+double sum. Orthogonality then gives the exact normalized
+scalar budget
+ Bhat = [Rhat^2/(1-Rhat^2)]/(X H L)
+          sum_(1<=n,m<=N) ghat_X(n) ghat_X(m) Rhat^|n-m|.
+The quadratic form is positive by its integral representation.
+
+The double sum has a linear-time arithmetic recurrence:
+ A_0=0, S_0=0;
+ for n=1,...,N,
+   S_n=S_(n-1)+ghat(n)^2+2 ghat(n) Rhat A_(n-1),
+   A_n=ghat(n)+Rhat A_(n-1).
+Induction gives A_n=sum_(m<=n) Rhat^(n-m) ghat(m),
+ S_n=sum_(1<=i,j<=n) ghat(i)ghat(j) Rhat^|i-j|.
+Hence Bhat=Rhat^2 S_N/[(1-Rhat^2) X H L].
+This is O(N) scalar arithmetic operations, NOT a claim of
+O(N) bit complexity with unrestricted rational denominators.
+Retain exact rational factors and symbolic log-prime
+coefficients, or use certified intervals with checked bounds.
+No native implementation, exact arbitrary-log sign oracle,
+or finite-to-asymptotic inference is asserted.
+
+======================================================================
+9. INDEX AND OPEN ROOT
+======================================================================
+
+ET01 OZI_UPSF_EXACT_EXPONENTIAL_PRIME_WINDOW_PLANCHEREL
+ET02 OZI_UPSF_DAMPED_SINC_SCALING
+ET03 OZI_UPSF_DAMPED_SPECTRAL_FLATNESS_EQUIVALENCE
+ET04 OZI_UPSF_SPATIAL_LAPLACE_ANCHOR_RECOVERY
+ET05 OZI_UPSF_BOUNDARY_FREE_MESOSCOPIC_TRANSFER
+ET06 OZI_UPSF_SINGLE_POISSON_SPECTRAL_BUDGET
+ET07 OZI_UPSF_OUTER_SPECTRAL_TAIL_LOCALIZATION
+ET08 OZI_UPSF_RATIONAL_DAMPED_POISSON_RECURRENCE
+
+DERIVED: exact identities, positive-measure equivalence,
+boundary-free conditional implication for every fixed theta
+in (0,1), outer-tail localization, finite rational damping
+and exact scalar recurrence.
+
+OPEN ACTUAL PRIME ENDPOINTS (a=1, H=floor X^theta):
+ OZI_UPSF_EXPONENTIAL_LOCAL_SPECTRAL_FLATNESS
+   (H/L) mu_(1,X)([-t/H,t/H])->t for every fixed t>0.
+ OZI_UPSF_EXPONENTIAL_POISSON_BUDGET_ONE_QUARTER
+   B_(1,X,H)->1/4.
+
+The two endpoints suffice for the local actual variance law
+and the explicit logarithmic-shell innovation Gram of IV06.
+They do not by themselves identify the frozen canonical W
+or R. Actual high-denominator shell projection and critical
+receiver transport remain separate. No closure promotion.
+
+END_DOCUMENT
