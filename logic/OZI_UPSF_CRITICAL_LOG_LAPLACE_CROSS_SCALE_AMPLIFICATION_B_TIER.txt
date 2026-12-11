@@ -1,0 +1,276 @@
+DOCUMENT:=OZI_UPSF_CRITICAL_LOG_LAPLACE_CROSS_SCALE_AMPLIFICATION_B_TIER
+DATE:=2026-12-11
+STATUS:=B_TIER_UNCONDITIONAL_OPTIMIZED_SPECTRAL_KERNEL_LOWER_BOUNDS
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_CRITICAL_LOG_TRANSLATION_COERCIVITY_B_TIER.txt
+RELATED:=logic/OZI_UPSF_CRITICAL_LOG_EXPLICIT_SPECTRAL_DUAL_COERCIVITY_B_TIER.txt
+RELATED:=logic/OZI_UPSF_CRITICAL_LOG_LAPLACE_COERCIVITY_B_TIER.txt
+INSPECTED_TRANSLATION_REVISION:=f7037cd95b210d09876434b2a895e2c9d14b9568
+TRACK:=ACTUAL_CRITICAL_LOG_PAIR_LAPLACE
+
+0. CLAIM BOUNDARY
+Preserve the frozen master OZI_UPSF_MASTER_ISOMETRY. Work with the
+actual initial-interval critical-log pair model of LCV and TC, not
+a change to the canonical receiver. Those texts derive a positive
+residual spectral measure and the scalar least integrated profile
+F_*. TC11-TC12 use translated-window triangle bounds to improve
+the scalar baseline. Here integrate the exact residual window
+kernel on the exponential tail. It gives a stronger pointwise
+lower bound and a joint cross-parameter transfer inequality.
+The latter has a finite contracting positive iteration, with
+explicit lower bounds at all selected parameters. No actual
+prime-pair limit, full variance law, receiver identification,
+RH, strong pair correlation, universal OZI or master closure
+is asserted. The bounds are not claimed optimal.
+
+1. REVIEWED INPUTS
+For X integer, H=floor(log X), a>0, put
+ Gamma_X=(H/X)sum_(p<p'<=X) delta_((p'-p)/H),
+ L_X(a)=(H/X)sum_(p<p'<=X)(H/(H+a))^(p'-p).
+All primes in this model are positive and <=X.
+Use the pair compactness, unconditional exponential-tail bounds,
+density cap, and actual residual structure-factor theorem recorded
+in the parent sources. Along any sequence of X there is a further
+subsequence with a positive pair limit Gamma=g(s)ds, 0<=g<=8,
+and for each fixed a>0 the associated limit is
+ L_g(a)=int_0^infty exp(-as)g(s)ds.
+Every such limit has a positive even residual spectral measure
+with Fourier transform (1/2)delta_0+[g(|s|)-1]ds.
+For the present proof use its pushforward under u->omega=2*pi*u,
+so that angular-frequency characters are exp(i omega t).
+Call this positive measure nu_r; no spectral mass normalization
+is changed by the pushforward.
+
+Let
+ F(s)=int_0^s(s-u)g(u)du,
+ W(s)=int_R |J_s(omega)|^2 dnu_r(omega),
+ J_s(omega)=(exp(i omega s)-1)/(i omega), J_s(0)=s.
+Then by the parent structure-factor formula
+ W(s)=s/2-s^2+2F(s).
+In particular
+ max(0,s/2-s^2)<=W(s)<=s/2+7s^2.
+The parent proves F>=F_*, where with rho=sqrt(7/8),
+ l=(1+rho)/4, b=(1+1/rho)/4,
+ F_*(s)=0          (0<=s<=l),
+         4(s-l)^2   (l<=s<=b),
+         s^2/2-s/4  (s>=b).
+The baseline and the nonnegative baseline residual profile are
+ B_8(a)=[8 exp(-al)-7 exp(-ab)]/a,
+ W_*(s)=s/2-s^2+2F_*(s)>=0.
+W_*(s)=0 for s>=b and W>=W_* everywhere.
+These are reviewed B-Tier inputs, not new conjectural assumptions.
+This text does not independently certify their classical literature
+inputs or Lean realizations.
+
+2. RESIDUAL EXPONENTIAL ENERGY
+Define
+ E_g(a)=L_g(a)-1/a+1/4,
+ E_*(a)=B_8(a)-1/a+1/4,
+ I_a(b0)=int_(b0)^infty exp(-at) W(t)dt.
+By the polynomial growth bounds and Tonelli,
+ E_g(a)=a^2 I_a(0)/2, 
+ E_*(a)=a^2/2 int_0^infty exp(-at)W_*(t)dt.
+In particular E_g(a)>=E_*(a)>=0. Since W_*=0 beyond b,
+ E_g(a)-E_*(a)>=a^2 I_a(b)/2.                       (XS1)
+All integrals here are finite. The same identities follow
+from the previous excess transform with D=F-F_*.
+
+3. EXACT TAIL KERNEL AND A ONE-WINDOW LOWER BOUND
+For a>0, b0>=0, define
+ A_(a,b0)(omega)=int_(b0)^infty exp(-at)|J_t(omega)|^2dt.
+For omega!=0, direct integration gives
+ A_(a,b0)(omega)=2 exp(-a b0)/(a omega^2)
+  *[1-a(a cos(omega b0)-omega sin(omega b0))/(a^2+omega^2)].
+At omega=0 the exact value is
+ exp(-a b0)[b0^2/a+2b0/a^2+2/a^3].
+The value at zero is also the continuous extension of the
+nonzero formula. Write R=sqrt(a^2+omega^2).
+Cauchy-Schwarz for the cosine and sine gives the universal
+pointwise minorant
+ A_(a,b0)(omega)>= 2 exp(-a b0)/[a R(R+a)].           (XS2)
+For nonzero omega use 1-a/R=omega^2/[R(R+a)].
+At zero the bound follows from the displayed exact value.
+For b0=0 the exact kernel is
+ A_(c,0)(omega)=2/[c(c^2+omega^2)] for every omega.
+
+For h>0 and omega!=0,
+ (1-cos(omega h))/(1-a/R)
+ <=min((omega h)^2/2,2)/(1-a/R).
+For 0<|omega|<=2/h the last quotient is
+ h^2 R(R+a)/2, increasing in |omega|.
+For |omega|>=2/h the quotient is 2/(1-a/R),
+decreasing in |omega|. Thus its maximum is
+ 2/[1-ah/sqrt(4+a^2 h^2)].
+The comparison extends at zero by continuity of the
+kernel inequality. Consequently
+ A_(a,b0)(omega)>=exp(-a b0)/(2a)
+             *[1-ah/sqrt(4+a^2 h^2)] |J_h(omega)|^2.
+Integrate with respect to the positive nu_r and apply Tonelli:
+ I_a(b0)>=exp(-a b0)/(2a)
+             *[1-ah/sqrt(4+a^2 h^2)] W(h).           (XS3)
+No stationary finite-block or endpoint approximation is used.
+
+Combine XS1, XS3, W(h)>=h/2-h^2 for 0<h<1/2.
+For all such h and every fixed a>0 every actual subsequential
+limit obeys
+ L_g(a)>=B_8(a)+a exp(-ab)/4
+             *[1-ah/sqrt(4+a^2 h^2)](h/2-h^2).
+At h=1/4 this gives
+ liminf_X L_X(a)>=B_8(a)+a exp(-ab)/64
+                         *[1-a/sqrt(a^2+64)].       (XS4)
+Compactness and exponential-tail convergence from Section 1
+transfer the bound to the actual liminf. The choice h can
+be optimized, but no global optimum is asserted.
+
+4. EXACT ALGEBRAIC KERNEL COMPARISON BETWEEN PARAMETERS
+For a,c>0 put k=c/a, y=R/a>=1. From XS2 and the exact
+A_(c,0),
+ A_(a,b0)(omega)/A_(c,0)(omega)
+ >=exp(-a b0)(c/a) (y^2+k^2-1)/(y(y+1)).
+Define the exact positive coefficient
+ m(k)=inf_(y>=1) (y^2+k^2-1)/(y(y+1)).
+Its closed form is
+ m(k)=k^2/2,                                      k^2<=4/3;
+ m(k)=2Y/(2Y+1), Y=d+sqrt(d(d+1)), d=k^2-1,        k^2>4/3.
+Proof: differentiating the displayed quotient yields
+ numerator y^2-2dy-d over a positive denominator.
+When d<=1/3 the quotient increases for y>=1 and
+the minimum occurs at y=1. When d>1/3 the unique
+minimizer in y>=1 is Y. The critical equation
+d=Y^2/(2Y+1) gives the stated minimum. In all cases
+ 0<m(k)<=min(k^2/2,1).
+These comparisons include omega=0.
+
+Integrating the pointwise inequality proves
+ I_a(b0)>=exp(-a b0)(c/a)m(c/a) I_c(0).             (XS5)
+With b0=b and XS1 we obtain the central cross-scale law
+ E_g(a)>=E_*(a)+p(a,c) E_g(c),
+ p(a,c)=exp(-ab)(a/c)m(c/a).                         (XS6)
+This is valid SIMULTANEOUSLY for all fixed positive a,c on
+each actual limiting spectral measure. It is a necessary
+inequality; it does not assert equality, an actual limit,
+or any independence of parameters. It is stronger than
+a collection of separate scalar positivity assertions.
+
+5. EXPLICIT SELF-AMPLIFIED BOUND VIA c=6
+For c=a, m(1)=1/2, and XS6 gives
+ E_g(c)>=E_*(c)/(1-exp(-cb)/2).
+The denominator is positive. Select c=6 and note
+ E_*(6)=B_8(6)+1/12.
+Insert this lower bound into XS6 for arbitrary a>0:
+ liminf_X L_X(a)>=B_8(a)
+    +[a exp(-ab)/6] m(6/a)
+                  [B_8(6)+1/12]/[1-exp(-6b)/2].     (XS7)
+The exact expression uses only elementary real algebraic
+and exponential constants. It has a specified positive
+margin at every fixed a>0 and requires no unknown
+small-gap constants. It is compatible with taking the
+maximum of all other already-proved bounds.
+
+In the rational determining range 1<=a<=2 the new bound
+provably exceeds the translation margin of TC11-TC12:
+ k=6/a>=3 implies d=k^2-1>=8. Directly,
+ 33(y^2+d)-32y(y+1)
+      =(y-16)^2+33d-256>=8>0
+for y>=1. Hence m(6/a)>=32/33.
+Since B_8(6)>0, and 1-exp(-6b)/2<1, the new margin
+is >=(4/297) a exp(-ab). In contrast the TC11
+margin is <=a exp(-ab)/128, and the TC8 margin is
+a exp(-ab)/512. The rational comparison 4/297>1/128
+is exact. Thus XS7 strictly improves both earlier
+translation margins over that entire parameter interval.
+This algebraic certificate needs no optimization or
+floating-point decision. XS7 also improves the older
+explicit dual correction a^2 exp(-2a)/840 there:
+after division by a exp(-ab), its coefficient is
+a exp(-(2-b)a)/840<=2/840<4/297, since b<2.
+No comparison with every conceivable prior bound
+or optimality is claimed.
+
+Illustrative decimal evaluations of the analytic expressions,
+NOT measured prime data or certified decimal interval signs:
+ a        TC11 lower      XS7 lower      target
+ 1        0.7622645       0.7686764      1
+ 5/4      0.5663832       0.5735267      0.8
+ 4/3      0.5178212       0.5251506      0.75
+ 3/2      0.4374478       0.4450713      0.6666667
+ 2        0.2801845       0.2881705      0.5
+All claims of inequality are based on the exact formulas,
+not these rounded values.
+
+6. FINITE POSITIVE CROSS-SCALE ITERATION
+Fix any finite set of positive parameters a_1,...,a_d,
+specified independently of X. Let
+ e_i=E_*(a_i), p_ij=p(a_i,a_j), E_i=E_g(a_i).
+The central inequalities give
+ E_i>=e_i+max_j p_ij E_j.
+Define the map on R^d
+ (Tz)_i=e_i+max_j p_ij z_j.
+It is order preserving. Because m(k)<=min(k^2/2,1),
+ 0<p(a,c)<=min(k/2,1/k)<=1/sqrt(2)<3/4.
+It follows directly from the max inequality that T is a
+contraction in sup norm with factor <=3/4.
+Start z^(0)=e and iterate z^(n+1)=Tz^(n).
+Since e>=0, the sequence is componentwise increasing.
+By induction E>=z^(n) for every n. Banach's contraction
+theorem gives a unique fixed point z^*, with
+ ||z^*-z^(n)||_infty
+ <=4(3/4)^n ||z^(1)-z^(0)||_infty.
+Thus E>=z^*. Every finite iterate is itself a proved
+lower bound, without a numerical convergence test.
+This gives simultaneous actual liminf bounds
+ liminf_X L_X(a_i)>=1/a_i-1/4+z_i^(n)
+for each fixed n, and also the limiting fixed-point bound.
+The proof of these statements uses actual pair compactness
+for the fixed finite family; it does not take a uniform
+limit over a parameter grid growing with X.
+
+Equivalently one may choose one fixed destination j for each
+row, or a probability mixture of destinations, giving a
+nonnegative matrix P of row sums <=3/4. The resulting
+linear lower bound (I-P)^(-1)e=sum_(n>=0)P^n e follows
+by positive iteration. Taking the maximum at each step
+avoids a need to choose a single best destination in advance.
+No equality between the actual residual responses and this
+iteration's fixed point is proved. Adding parameters can
+only improve the bounds at previously included parameters,
+since existing destinations remain available; the optimal
+bound over arbitrary families is not evaluated here.
+
+For implementation in exact finite arithmetic, retain the
+positive coefficients m(k) in their algebraic normal form,
+and use certified rational intervals for exp at prescribed
+rational parameters if numerical lower bounds are wanted.
+At a rational parameter the original residual signal still
+has the exact positive rational filter semantics of LCV.
+Interval lower approximants to nonnegative e and p can be
+used in each finite update to obtain rigorous lower bounds.
+The finite iteration computes a consequence of asymptotic
+inequalities, not a certificate that any finite prime sample
+already obeys those asymptotic lower bounds.
+No new native machine performance or bit-complexity claim.
+
+7. INDEX AND OPEN FRONTIER
+XS01 OZI_UPSF_EXACT_RESIDUAL_LAPLACE_TAIL_KERNEL
+  Exact angular-frequency integral and universal positive minorant.
+XS02 OZI_UPSF_CRITICAL_LOG_INTEGRATED_WINDOW_COERCIVITY
+  Derived actual liminf improvement XS4.
+XS03 OZI_UPSF_CROSS_SCALE_LAPLACE_KERNEL_COMPARISON
+  Exact algebraic ratio m(k), transfer XS6.
+XS04 OZI_UPSF_CRITICAL_LOG_SELF_AMPLIFIED_LAPLACE_BOUND
+  Derived explicit actual bound XS7; strict symbolic improvement
+  over TC11-TC12 on 1<=a<=2.
+XS05 OZI_UPSF_FINITE_CROSS_SCALE_POSITIVE_ITERATION
+  Derived contraction and certified simultaneous lower bounds.
+OPEN: L_X(a)->1/a for the critical-log determining family,
+the actual residual half-response, polynomial-window variance,
+canonical W/e_0/R identification, universal OZI and master closure.
+The spectral tail comparison, choice c=6, and finite parameter
+iteration are selected analytical constructions. They leave the
+original canonical master unchanged. The actual pair law is
+not inferred from improving lower bounds alone.
+Source-only B-Tier derivation. No native compiler, Lean/Lake/kernel
+run, CI request, hashing operation, provider pin adoption, runtime,
+renderer, database or theorem-binary admission. No final certification.
+
+END_DOCUMENT
