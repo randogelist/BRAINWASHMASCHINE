@@ -10,6 +10,8 @@ A candidate may contain a derivation, a machine-readable manifest, and a referen
 |---|---|---|
 | [Dyadic proper-time relativistic oscillator](rho-dyadic-proper-time-binomial-kernel/) | `rho-dyadic-proper-time-binomial-kernel-v1` | B-Tier; reference kernel prepared; uncompiled |
 | [OZI/UPSF exact clock, Gram, projectors, Schur, and raster](ozi-upsf-exact-clock-monomial/) | `ozi-upsf-exact-clock-gram-projector-schur-v4` | B-Tier; strict portable C17 clock, fixed-limb Gram, all-character Fourier, primitive projector, Schur and exact descriptor-raster tests passed; Windows/HIP, interval-display and repository admission pending |
+| [OZI/UPSF bounded actual-prime harmonic Gram](ozi-upsf-actual-prime-gram/) | `ozi-upsf-actual-prime-gram-v1` | B-Tier; strict portable C17 finite Euler phases, sparse rational Gram and modular determinant reference prepared; target Windows/HIP admission pending |
+| [OZI/UPSF mixed prime–shell Gram](ozi-upsf-mixed-prime-shell-gram/) | `ozi-upsf-mixed-prime-shell-gram-v1` | B-Tier; exact common-row shell block and rank-obstruction source prepared and statically inspected; compilation, Windows/HIP and repository admission pending |
 
 ## Admission path
 
