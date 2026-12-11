@@ -1,0 +1,312 @@
+DOCUMENT:=OZI_UPSF_ARITHMETIC_ROUND_30_NATIVE_EULER_PHASE_COMPILER
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_FINITE_ARITHMETIC_DEVELOPMENT
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=OZI_UPSF_RATIONAL_PHASE_DIRECT_LIMIT
+RELATED:=logic/OZI_UPSF_ALGEBRA_ROUND_22_RATIONAL_PHASE_DIRECT_LIMIT.txt
+
+======================================================================
+0. AUTHORITY AND CLAIM BOUNDARY
+======================================================================
+
+The unique primitive umbrella identity remains
+
+  A_(X,H,T)^* A_(X,H,T) -> I_(C direct_sum H_1 direct_sum H_2).
+
+This round supplies a native exact compiler for bounded finite OZI Euler
+phases. It does not prove any prime exponential-sum limit, OZI, odd-zeta
+irrationality, RH, Montgomery, or receiver theorem.
+
+The target is narrower:
+
+  mathematical finite Euler phase
+      -> exact reduced rational number
+      -> explicit success or explicit range failure.
+
+No approximate or rounded value is permitted in the authoritative phase
+record.
+
+======================================================================
+1. EXACT PHASE FORMULA
+======================================================================
+
+For k>=1, prime p, and s=2k+1, define
+
+  U_k(p)=product_(ell<=p, ell prime) ell^s,
+
+  V_k(p)=product_(ell<=p, ell prime) (ell^s-1).
+
+The prescribed rational phase is
+
+  C_k(p)=a_k(p)/V_k(p) in [0,1),
+
+where
+
+  a_k(p)=(p^k U_k(p)) mod V_k(p).
+
+Reduce by
+
+  g=gcd(a_k(p),V_k(p)).
+
+The canonical output is
+
+  numerator=a_k(p)/g,
+  denominator=V_k(p)/g.
+
+When a_k(p)=0, the canonical output is 0/1.
+
+This is exactly the fractional part of p^k times the finite Euler product.
+No zeta value or transcendental constant is evaluated.
+
+======================================================================
+2. WHY A TWO-PASS COMPILER IS REQUIRED
+======================================================================
+
+The final modulus V_k(p) depends on every prime ell<=p. Therefore a residue
+computed modulo a partial product cannot be reused as though it had been
+computed modulo the completed product.
+
+The correct bounded compiler has two passes.
+
+PASS 1 — DENOMINATOR
+
+1. Enumerate the primes ell<=p.
+2. Compute ell^(2k+1) with checked integer multiplication.
+3. Form ell^(2k+1)-1.
+4. Multiply this factor into V with a pre-multiplication overflow check.
+
+PASS 2 — NUMERATOR MODULO THE COMPLETED DENOMINATOR
+
+1. Re-enumerate the same primes.
+2. Compute ell^(2k+1) mod V by modular exponentiation.
+3. Multiply all terms modulo V.
+4. Compute p^k mod V.
+5. Multiply modulo V.
+6. Reduce the resulting fraction by gcd.
+
+The full integer U_k(p) is never required.
+
+======================================================================
+3. RAW-C MODULAR MULTIPLICATION
+======================================================================
+
+A product a*b mod m cannot use an unchecked uint64_t multiplication when the
+product may overflow. Use repeated doubling:
+
+  result=0,
+  while b>0:
+    if b is odd: result=(result+a) mod m,
+    b=floor(b/2),
+    if b>0: a=(a+a) mod m.
+
+The modular addition itself is implemented without overflow. For reduced
+0<=a,b<m,
+
+  a+b mod m =
+    a-(m-b), if a>=m-b,
+    a+b, otherwise.
+
+This supplies portable C17 semantics without a nonstandard 128-bit type.
+
+======================================================================
+4. PRIME ENUMERATION
+======================================================================
+
+The frozen reference uses trial division:
+
+1. reject values below 2;
+2. handle 2 separately;
+3. test odd divisors d while d*d<=n using uint64_t for the product.
+
+The prime list is finite and bounded by a manifest capacity. Capacity failure
+is an exact failure code, not a truncated phase computation.
+
+A sieve may replace trial division in a later performance implementation, but
+it must reproduce the same ordered prime list and exact phase bytes.
+
+======================================================================
+5. BOUNDED RANGE CONTRACT
+======================================================================
+
+The initial implementation uses uint64_t for the completed denominator V.
+Before every authoritative multiplication x*y, it verifies
+
+  x=0 or y<=UINT64_MAX/x.
+
+The compiler fails before the operation otherwise.
+
+This means the implemented domain is
+
+  D_64={ (k,p): every ell^(2k+1) and V_k(p) fits the frozen uint64_t path }.
+
+The mathematical phase exists beyond D_64. The present compiler makes no
+claim there.
+
+A larger exact domain requires one of:
+
+- fixed-limb denominator arithmetic with a published limb bound;
+- an injective CRT denominator representation with a published centered
+  reconstruction bound;
+- another explicitly specified exact representation.
+
+Silent wraparound, floating fallback, and tolerance-based acceptance are
+forbidden.
+
+======================================================================
+6. COMMON-DENOMINATOR COMPILATION
+======================================================================
+
+For a finite prime sample P={p_1,...,p_n}, let the reduced phases be
+
+  C_k(p_i)=a_i/v_i.
+
+Define
+
+  D=lcm(v_1,...,v_n).
+
+The common residue is
+
+  e_i=a_i*(D/v_i) mod D.
+
+The authoritative finite phase record is
+
+  (k; p_1,...,p_n; D; e_1,...,e_n),
+
+plus the individually reduced fractions when auditability is required.
+
+The lcm is formed as
+
+  lcm(a,b)=(a/gcd(a,b))*b
+
+with the multiplication checked before execution.
+
+The common denominator is sample-generated. It is not replaced by a fixed
+clock modulus unless an explicit divisibility embedding is provided.
+
+======================================================================
+7. EXACT EXAMPLE
+======================================================================
+
+For k=1:
+
+PRIME p=2
+
+  V=(2^3-1)=7,
+  p^k U=2*8,
+  a=16 mod 7=2,
+  C_1(2)=2/7.
+
+PRIME p=3
+
+  V=(2^3-1)(3^3-1)=7*26=182,
+  p^k U=3*(8*27),
+  a=102,
+  gcd(102,182)=2,
+  C_1(3)=51/91.
+
+PRIME p=5
+
+  V=7*26*124=22568,
+  p^k U=5*(8*27*125),
+  a=22160,
+  gcd(22160,22568)=8,
+  C_1(5)=2770/2821.
+
+The common denominator is
+
+  D=lcm(7,91,2821)=2821,
+
+with residues
+
+  (806,1581,2770).
+
+These are the exact finite phase records used by the next round.
+
+======================================================================
+8. CANONICAL SERIALIZATION
+======================================================================
+
+A phase certificate is serialized field by field:
+
+  format_version,
+  k,
+  prime_count,
+  ordered prime list,
+  for every prime: reduced numerator, reduced denominator,
+  common denominator D,
+  ordered common residues,
+  success/failure status.
+
+Integers use little-endian fixed-width fields in the initial bounded format.
+No native struct image, pointer, padding byte, timestamp, compiler name, or
+floating value is part of the mathematical record.
+
+Hashing is not needed to define identity. The canonical byte sequence itself
+is the state record.
+
+======================================================================
+9. PUBLISHED RAW-C REFERENCE
+======================================================================
+
+The candidate is stored under
+
+  candidates/ozi-upsf-actual-prime-gram/.
+
+The arithmetic header implements:
+
+- checked integer powers and products;
+- overflow-free modular multiplication;
+- prime enumeration;
+- exact Euler phase reduction;
+- checked lcm and common residues.
+
+The strict portable C17 regression verifies the phases
+
+  2/7, 51/91, 2770/2821,
+
+and the common record
+
+  D=2821,
+  residues=(806,1581,2770).
+
+It also checks an input beyond the frozen uint64_t range and requires an
+explicit safe failure.
+
+======================================================================
+10. ENDPOINTS
+======================================================================
+
+OZI_UPSF_NATIVE_EULER_PHASE_COMPILER
+
+A bounded finite OZI phase is compiled to its exact reduced rational value by
+portable checked arithmetic.
+
+OZI_UPSF_ACTUAL_PHASE_COMMON_DENOMINATOR
+
+A finite prime sample is compiled to one exact cyclic denominator and ordered
+residue list.
+
+OZI_UPSF_EULER_PHASE_SAFE_STOP
+
+Every out-of-range bounded computation fails before authoritative overflow.
+
+OZI_UPSF_EULER_PHASE_CPU_HIP_EQUIVALENCE
+
+A future CPU and HIP implementation must emit identical canonical phase
+records or identical explicit failure codes.
+
+======================================================================
+11. OPEN EXTENSIONS
+======================================================================
+
+- fixed-limb phase denominators for substantially larger p and k;
+- multi-coordinate joint OZI phase compilation;
+- exact parameter-range manifests for selected project compressions;
+- CPU/HIP parity;
+- connection to the actual shell and critical receiver columns.
+
+The phase compiler supplies finite arithmetic inputs. It does not supply the
+asymptotic cancellation of their prime means.
+
+END_DOCUMENT
