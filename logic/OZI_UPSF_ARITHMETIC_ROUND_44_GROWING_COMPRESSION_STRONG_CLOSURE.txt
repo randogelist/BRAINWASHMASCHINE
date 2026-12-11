@@ -1,0 +1,276 @@
+DOCUMENT:=OZI_UPSF_ARITHMETIC_ROUND_44_GROWING_COMPRESSION_STRONG_CLOSURE
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_FINITE_TO_STRONG_OPERATOR_CLOSURE_THEOREM
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_ARITHMETIC_ROUND_43_RECEIVER_RANGE_QUOTIENT_LEFT_INVERSE.txt
+ENDPOINT:=OZI_UPSF_GROWING_COMPRESSION_STRONG_CLOSURE
+
+======================================================================
+0. AUTHORITY AND CLAIM BOUNDARY
+======================================================================
+
+The unique primitive umbrella identity remains
+
+  A_(X,H,T)^* A_(X,H,T) -> I_(C direct_sum H_1 direct_sum H_2).
+
+The preceding rounds construct exact finite Grams and receiver defects. This
+round states the topology needed to pass from a cofinal family of finite
+certificates to an infinite Hilbert-space statement. It is a functional-
+analytic closure theorem. It does not prove that the arithmetic errors in the
+OZI/UPSF project tend to zero.
+
+======================================================================
+1. GROWING SOURCE COMPRESSIONS
+======================================================================
+
+Let H be a Hilbert space and let
+
+  P_1 <= P_2 <= ...
+
+be finite-rank orthogonal projections with
+
+  P_n -> I strongly.
+
+Write H_n=P_n H. Let G_n be a positive operator on H_n. Extend it by zero to
+H:
+
+  G_n^(0)=P_n G_n P_n.
+
+Assume
+
+  epsilon_n=||G_n-I_(H_n)|| ->0.
+
+Then for every x in H,
+
+  ||(G_n^(0)-I)x||
+    <=epsilon_n ||P_n x||+||(I-P_n)x||.
+
+Therefore
+
+  G_n^(0) -> I strongly.
+
+No global operator-norm convergence is possible while P_n !=I, because every
+nonzero vector in H_n^perp satisfies
+
+  (G_n^(0)-I)x=-x.
+
+Hence
+
+  ||G_n^(0)-I|| >=1
+
+for every proper finite compression. This is the precise reason the project
+must not promote fixed finite-rank Gram certification to global norm closure.
+
+======================================================================
+2. PADDED TOTALIZATION
+======================================================================
+
+Define the identity-padded Gram
+
+  G_n^(pad)=P_n G_n P_n+(I-P_n).
+
+Then
+
+  ||G_n^(pad)-I||=epsilon_n.
+
+Thus the padded operators converge in global operator norm. They are realized
+by adjoining an identity bypass channel on the unresolved complement. This is
+a useful algebraic totalization, but it is not the original finite-rank
+analysis operator and must not be used as evidence that the actual receiver
+already controls H_n^perp.
+
+The two closures therefore have different meanings:
+
+  zero extension + cofinality  -> genuine strong convergence;
+
+  identity padding             -> manufactured norm convergence.
+
+======================================================================
+3. SAMPLE AND RECEIVER ERROR BUDGET
+======================================================================
+
+On H_n let
+
+  G_n^sample=B_n^* W_n B_n,
+
+and let
+
+  G_n^recv=T_n^* J_n T_n
+
+be the receiver Gram in the quotient coordinates of Round 43. Suppose
+
+  ||G_n^sample-I|| <=epsilon_n.
+
+Assume the receiver satisfies the relative inequality
+
+  (1-eta_n)G_n^sample
+     <=G_n^recv
+     <=(1+eta_n)G_n^sample,
+
+with 0<=eta_n<1. Then
+
+  ||G_n^recv-G_n^sample||
+     <=eta_n ||G_n^sample||
+     <=eta_n(1+epsilon_n).
+
+Consequently
+
+  ||G_n^recv-I||
+     <=epsilon_n+eta_n(1+epsilon_n).
+
+Define
+
+  tau_n=epsilon_n+eta_n(1+epsilon_n).
+
+If
+
+  tau_n ->0,
+
+then the zero-extended receiver Grams converge strongly to I. If an additive
+receiver defect delta_n is certified instead, the corresponding bound is
+
+  ||G_n^recv-I|| <=epsilon_n+delta_n.
+
+This separates the two asymptotic obligations:
+
+  source/sample arithmetic closure;
+  receiver closure on the selected range.
+
+Neither can replace the other.
+
+======================================================================
+4. ROW/SOURCE SCHEDULE
+======================================================================
+
+Let d_n=dim H_n and let m_n be the number of target rows. Every finite
+certificate must satisfy
+
+  d_n <=m_n.
+
+If the source contains graded counts
+
+  d_n=d_n^(0)+d_n^(1)+d_n^(2)+...,
+
+then the row budget must cover the complete selected source, not each block
+separately. Blockwise full rank does not prevent rank loss after
+concatenation.
+
+A canonical growing schedule therefore records
+
+  n,
+  selected OZI harmonics,
+  selected shell coordinates,
+  selected innovation coordinates,
+  d_n,
+  target row set Omega_n,
+  m_n,
+  sample defect epsilon_n,
+  receiver defect eta_n or delta_n.
+
+Cofinality means that every fixed source vector or fixed finite sector is
+contained in H_n for all sufficiently large n.
+
+======================================================================
+5. FIXED-SECTOR AND DIAGONAL FORMULATIONS
+======================================================================
+
+An equivalent fixed-sector formulation is:
+
+  for every fixed finite-rank P,
+  ||P(G_X-I)P|| ->0,
+
+provided the selected compression eventually contains ran(P), and the
+zero-extended finite Grams are uniformly bounded. A diagonal schedule n=n(X)
+then yields strong convergence when
+
+  P_(n(X)) ->I strongly,
+  epsilon_X ->0,
+  receiver_error_X ->0.
+
+If the finite operators are not supported on P_(n(X)), one must also control
+leakage
+
+  lambda_X=||(I-P_(n(X)))G_X P_(n(X))||.
+
+The strong estimate becomes
+
+  ||(G_X-I)x||
+    <=(epsilon_X+lambda_X)||P_(n(X))x||
+      +(sup||G_X||+1)||(I-P_(n(X)))x||.
+
+For the finite matrix Grams constructed in the arithmetic rounds, the zero
+extension has lambda_X=0 by definition.
+
+======================================================================
+6. DIRECT-SUM AND CUMULANT SECTORS
+======================================================================
+
+Suppose
+
+  H=direct_sum_(j>=0) H^[j]
+
+is the graded or cumulant decomposition. A growing compression may include
+only finitely many grades and finitely many coordinates in each grade. Strong
+closure follows when:
+
+1. the grade/coordinate projections are cofinal;
+2. the complete concatenated finite Gram defect tends to zero;
+3. the receiver quotient defect tends to zero on the same concatenated range.
+
+Separate convergence on every diagonal block is insufficient without control
+of the cross blocks. The complete finite defect must include all selected
+cross-grade, OZI/shell, shell/innovation and receiver-leakage entries.
+
+======================================================================
+7. MASTER CLOSURE INTERFACE
+======================================================================
+
+For a declared schedule, let A_n be the finite total analysis map and put
+
+  G_n=A_n^* A_n.
+
+If
+
+  ||G_n-I_(H_n)|| ->0,
+  P_n ->I strongly,
+
+then
+
+  P_n G_n P_n ->I strongly.
+
+If G_n is assembled as sample analysis followed by a receiver, it suffices to
+prove
+
+  epsilon_n ->0,
+  eta_n ->0
+
+in the error budget of Section 3.
+
+This is the exact topology-compatible target for the growing finite
+certificates. It does not provide either limit. In the current project the
+substantive unresolved inputs remain uniform innovation control and actual
+critical-receiver control.
+
+======================================================================
+8. ENDPOINTS
+======================================================================
+
+Derived:
+
+  OZI_UPSF_GROWING_COMPRESSION_STRONG_CLOSURE;
+  OZI_UPSF_ZERO_EXTENSION_STRONG_LIMIT;
+  OZI_UPSF_IDENTITY_PADDED_NORM_TOTALIZATION;
+  OZI_UPSF_SAMPLE_RECEIVER_ERROR_BUDGET;
+  OZI_UPSF_GRADED_COFINAL_COMPRESSION_SCHEDULE.
+
+Open:
+
+  OZI_UPSF_CANONICAL_GROWING_ROW_SOURCE_SCHEDULE;
+  OZI_UPSF_UNIFORM_SAMPLE_GRAM_DEFECT_ZERO;
+  OZI_UPSF_UNIFORM_RECEIVER_DEFECT_ZERO;
+  OZI_UPSF_FULL_STRONG_MASTER_CLOSURE.
+
+No global operator-norm closure of unpadded finite-rank Grams is claimed.
+
+END_DOCUMENT
