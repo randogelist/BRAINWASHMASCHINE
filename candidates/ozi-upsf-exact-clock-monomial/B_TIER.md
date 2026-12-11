@@ -1,9 +1,9 @@
-# OZI_UPSF_EXACT_CLOCK_AND_GRAM
+# OZI_UPSF_EXACT_CLOCK_GRAM_SPLIT_FOURIER
 
 **Tier:** B-Tier exact-arithmetic candidate  
-**Operator revision:** `ozi-upsf-exact-clock-gram-v2`  
+**Operator revision:** `ozi-upsf-exact-clock-gram-split-v3`  
 **Target branch:** `main`  
-**Implementation status:** portable strict-C17 clock and Gram references compiled and tested; Windows/HIP admission pending
+**Implementation status:** portable strict-C17 clock, Gram, fixed-limb, and all-character split-Fourier references compiled and tested; Windows/HIP admission pending
 
 ## 1. Purpose
 
@@ -97,7 +97,7 @@ Thus the full pair Gram entry is represented perfectly by:
 N, sigma, delta
 ```
 
-The descriptor obeys:
+The descriptor obeys
 
 \[
 \Gamma_N(\sigma,\delta)^*
@@ -130,7 +130,7 @@ Its left regular representation is the circulant matrix
 
 This representation is faithful. Exact finite operator equality therefore reduces to coefficient equality; no complex embedding is required.
 
-Character evaluations are optional pixel/readout maps. The full family of all `N` evaluations is injective, but a single cyclotomic evaluation is not.
+A single character evaluation is not faithful on the full group ring. A complete split-field Fourier representation must evaluate all `N` characters.
 
 ## 5. Fixed-limb canonical numerator
 
@@ -172,9 +172,9 @@ The complete exact numerator uses 1080 coefficients of 1081 little-endian `uint3
 
 Each coefficient is assembled only by adding powers of two with carry. No general big-integer package is used.
 
-## 6. Prime-field readout
+## 6. Split-prime Fourier representation
 
-For `N = 1080`, the regression field is
+For `N = 1080`, use
 
 \[
 p=2161,
@@ -182,25 +182,74 @@ p=2161,
 \omega=529.
 \]
 
-The root has exact order 1080. The evaluation is
+The root has exact order 1080. Since `p` does not divide `N`,
 
 \[
-2^{-a}u^b
-\mapsto
-((2161+1)/2)^a529^b\pmod{2161}.
+u^{1080}-1
+=
+\prod_{x=0}^{1079}(u-\omega^x)
 \]
 
-One field gives exact identity regression and sound nonvanishing witnesses. It is not an injective representation of arbitrary large coefficients.
-
-A complete CRT representation requires a published coefficient bound `B` and primes satisfying
+with distinct factors in \(\mathbb F_{2161}[u]\). Therefore
 
 \[
-\prod_i p_i>2B.
+\boxed{
+\mathbb F_{2161}[C_{1080}]
+\cong
+\prod_{x=0}^{1079}\mathbb F_{2161}.
+}
 \]
 
-The fixed-limb regular representation is already injective for the frozen finite range.
+The exact finite Fourier coordinate of a group-ring element is the complete tuple
 
-## 7. Factorization-first positivity
+\[
+(a(1),a(\omega),\ldots,a(\omega^{1079})).
+\]
+
+This is a finite-field isomorphism after reduction modulo `2161`. It is not a floating FFT.
+
+## 7. All-character Gram certificate
+
+For a clock family, construct one small Gram matrix at every character \(\omega^x\). The exact regular determinant modulo `p` is
+
+\[
+\det\lambda_p(G)
+=
+\prod_{x=0}^{N-1}\det G(\omega^x).
+\]
+
+For
+
+```text
+(0,0), (1,0), (2,0), (3,0)
+```
+
+every one of the 1080 character determinants is
+
+```text
+128 mod 2161
+```
+
+so
+
+```text
+zero determinant count = 0
+regular determinant product = 1 mod 2161
+```
+
+This is a sound characteristic-zero nonvanishing certificate for the exact regular Gram determinant.
+
+For the dependent family
+
+```text
+(1,0), (1,1)
+```
+
+the trivial-character block is singular, and the verifier records first zero character `0`.
+
+A zero residue is inconclusive in characteristic zero; a nonzero residue is a sound nonvanishing witness.
+
+## 8. Factorization-first positivity
 
 For an exact analysis matrix `B`, retain
 
@@ -216,21 +265,21 @@ Then
 c^*Gc=(Bc)^*(Bc).
 \]
 
-Strict positivity is reduced to full column rank. A nonzero maximal minor modulo an admissible prime is a sound characteristic-zero nonvanishing witness.
+Strict positivity is reduced to full column rank. If every split-field character block of `B` has full column rank, the characteristic-zero regular representation has full column rank and every complex character Gram block is positive definite.
 
-For the clocks
-
-\[
-(0,0),(1,0),(1,1),(2,3),
-\]
-
-the published modular Gram determinant is
+Thus
 
 \[
-\boxed{1937\ne0\pmod{2161}.}
+\boxed{
+G=B^*B
++
+\text{all-character modular full rank}
+\Longrightarrow
+\text{strict finite Gram positivity}.
+}
 \]
 
-This is a finite regression certificate only.
+No approximate eigenvalue or algebraic-sign oracle is required.
 
 A lower bound should be certified, when possible, by an exact factorization
 
@@ -240,7 +289,7 @@ G-cI=C^*C
 
 rather than by approximate eigenvalues.
 
-## 8. Raw-C instruction set
+## 9. Raw-C instruction set
 
 The exact core uses only:
 
@@ -253,6 +302,7 @@ remainder
 modular exponentiation
 finite loops
 comparisons
+fixed-size arrays
 ```
 
 It uses no:
@@ -268,7 +318,7 @@ quadrature
 tolerance-based equality
 ```
 
-## 9. Portable test obligations
+## 10. Portable test obligations
 
 `test_reference.c` verifies:
 
@@ -290,29 +340,74 @@ tolerance-based equality
 7. a nonzero four-clock modular minor;
 8. the zero-clock norm.
 
+`test_split_fourier.c` verifies:
+
+1. exact order of the split root;
+2. traversal of all 1080 characters;
+3. no singular character block for the full-rank family;
+4. the published determinant product;
+5. detection of a dependent family at the trivial character.
+
 Observed results:
 
 ```text
 PASS exact clock monomial: root, semigroup, delta, mass, reflection, vacuum
 PASS exact clock Gram: descriptor, adjoint, fixed limbs, residue, nonzero minor
+PASS exact split Fourier: root, all characters, full rank, dependence
 ```
 
-## 10. Perfect representation result
+## 11. Perfect representation result
 
-For the finite common-clock delta orbit:
+For a finite common-clock compression:
 
 ```text
-clock state  -> (N,s,r)
-pair Gram    -> (N,sigma,delta)
-exact value  -> common denominator + fixed-limb Z[C_N] coefficients
-rank witness -> modular maximal-minor certificate
+clock state       -> (N,s,r)
+pair Gram         -> (N,sigma,delta)
+exact scalar      -> common denominator + fixed-limb Z[C_N] coefficients
+finite spectrum   -> all-character split-prime tuple
+positivity        -> exact factorization B* B
+strict rank       -> all-character full-rank or maximal-minor certificate
+complete lattice  -> optional kernel / Bareiss / Hermite / Smith certificate
+machine identity  -> canonical serialized bytes
 ```
 
 This is a perfect finite arithmetic representation in the sense that every authoritative field is exact, finite, package-free, and deterministic.
 
 Presentation remains non-authoritative. A palette or floating rendering may be generated from the exact object, but no rounded pixel feeds back into the operator state.
 
-## 11. Optional exact sign route
+## 12. Proof-carrying exact linear algebra
+
+For a general selected finite matrix, clear dyadic denominators and use the faithful integral regular representation.
+
+The fallback certificate hierarchy is:
+
+```text
+nonzero modular maximal minor
+exact kernel vector
+Bareiss fraction-free transcript
+Hermite normal form certificate
+Smith normal form certificate
+```
+
+The raw-C verifier checks exact products, exact divisions, unimodular inverse records, divisibility chains, and canonical normalization. Producing the normal form may be expensive; verifying a supplied certificate is smaller and deterministic.
+
+## 13. Static exact-program route
+
+A complete finite operator may be lowered to a typed SSA program over:
+
+```text
+clock descriptors
+monomials
+dyadic cyclic group-ring scalars
+exact matrices
+certificates
+```
+
+Every instruction has a recomputed width bound. The authoritative interpreter uses fixed buffers, checked operations, canonical field-by-field serialization, and explicit failure codes.
+
+CPU and HIP admission requires byte-identical exact outputs. Floating pixels are compared only after the presentation boundary.
+
+## 14. Optional exact sign route
 
 Formal Gram factorization removes most sign problems. If a non-factorized real algebraic comparison remains, pass to
 
@@ -324,7 +419,7 @@ and the maximal real subfield. For `N=1080` the degree is 144. A package-free si
 
 This sign oracle is specified structurally but not yet implemented.
 
-## 12. Claim boundary
+## 15. Claim boundary
 
 This candidate does not prove:
 
@@ -336,11 +431,12 @@ This candidate does not prove:
 - the second-order master Gram closure;
 - reduction of the actual prime/zero receiver to the clock ring;
 - Windows/HIP equivalence;
-- injective CRT coverage;
+- injective CRT coverage for arbitrary coefficient ranges;
 - the real-subfield sign oracle;
+- the complete static exact VM;
 - the 2.50 ms frame budget.
 
-## 13. Admission path
+## 16. Admission path
 
 ```text
 freeze exact descriptors
@@ -348,9 +444,11 @@ freeze exact descriptors
 → audit fixed-limb bounds
 → implement actual selected analysis columns
 → retain B*B factorization
-→ add exact rank/nonvanishing certificates
-→ implement identical HIP descriptors and limbs
-→ compare CPU/HIP bitwise
+→ run all-character split-prime rank certificates
+→ add exact kernel/Bareiss/normal-form certificates where needed
+→ freeze exact program bytes and canonical serialization
+→ implement identical HIP semantics
+→ compare CPU/HIP authoritative bytes
 → keep display outside operator authority
 → benchmark
 → admit only after review
