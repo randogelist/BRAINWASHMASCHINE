@@ -1,0 +1,344 @@
+DOCUMENT:=OZI_UPSF_MASTER_ISOMETRY_ALGEBRA_ROUNDS
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_ALGEBRA_ROUND_INDEX
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+CANONICAL_MASTER_FILE:=logic/OZI_UPSF_MASTER_ISOMETRY_B_TIER.txt
+
+======================================================================
+0. AUTHORITY
+======================================================================
+
+The unique primitive umbrella identity remains
+
+\[
+\boxed{
+\mathrm{OZI\_UPSF\_MASTER\_ISOMETRY}:
+\qquad
+\mathcal A_{X,H,T}^*\mathcal A_{X,H,T}
+\longrightarrow
+I_{\mathbb C\oplus\mathscr H_1\oplus\mathscr H_2}.
+}
+\]
+
+The files indexed below develop its algebra. They are subordinate analytical
+rounds, not competing master identities.
+
+======================================================================
+1. ROUND 01 — STINESPRING AND MULTIPLICATIVE DOMAIN
+======================================================================
+
+REFERENCE:
+
+OZI_UPSF_ALGEBRA_ROUND_01_STINESPRING_MULTIPLICATIVE_DOMAIN
+
+FILE:
+
+logic/OZI_UPSF_ALGEBRA_ROUND_01_STINESPRING_MULTIPLICATIVE_DOMAIN.txt
+
+PUBLISHED COMMIT:
+
+0cf46d791c28954719fb2f455f680f1211f7756d
+
+CORE DEVELOPMENT:
+
+- polar-normalize every good finite master compression;
+- separate Gram distortion from receiver-range leakage;
+- identify the exact Kadison defect;
+- identify the exact multiplicative defect;
+- characterize the multiplicative domain;
+- distinguish a pulled-back PVM from a general POVM;
+- isolate asymptotic multiplicativity as a stronger condition than the
+  master isometry.
+
+CENTRAL IDENTITIES:
+
+\[
+A=VG^{1/2},
+\qquad
+V^*V=P,
+\]
+
+\[
+\Phi(B^*B)-\Phi(B)^*\Phi(B)
+=
+V^*B^*(I-Q)BV,
+\]
+
+\[
+\Phi(BC)-\Phi(B)\Phi(C)
+=
+V^*B(I-Q)CV.
+\]
+
+NEW OPEN ALGEBRAIC ENDPOINT:
+
+OZI_UPSF_MASTER_ASYMPTOTIC_MULTIPLICATIVE_DOMAIN.
+
+======================================================================
+2. ROUND 02 — COMMON-CLOCK COVARIANCE
+======================================================================
+
+REFERENCE:
+
+OZI_UPSF_ALGEBRA_ROUND_02_COMMON_CLOCK_COVARIANCE
+
+FILE:
+
+logic/OZI_UPSF_ALGEBRA_ROUND_02_COMMON_CLOCK_COVARIANCE.txt
+
+PUBLISHED COMMIT:
+
+e1d2aae962bbc836398e391c683b0e67489ceee6
+
+CORE DEVELOPMENT:
+
+- represent all sectors as modules over one abstract clock algebra;
+- identify generator, semigroup, resolvent, PVM, and functional-calculus
+  covariance;
+- define the complex completely positive time flow;
+- derive real-time and imaginary-time Gram derivatives;
+- identify the KINGS clock mismatch as a one-cocycle;
+- classify commuting, crossed-product, and generic KINGS-PLSI algebras;
+- identify the Calderon depth as a Markov smearing of the true clock
+  spectrum;
+- second-quantize the common clock over all cumulant occupations.
+
+CENTRAL IDENTITIES:
+
+\[
+\mathbb S_z=e^{-z\mathbb L},
+\qquad \operatorname{Re}z\ge0,
+\]
+
+\[
+(\widehat{\mathbb L}+\lambda)^{-1}V
+=
+V(\mathbb L+\lambda)^{-1},
+\]
+
+\[
+C_t
+=
+U_K^*e^{itL_K}U_Ke^{-itL_O},
+\qquad
+C_{t+s}=C_t\alpha_t^O(C_s),
+\]
+
+\[
+P_{\ker L}+
+\int_0^\infty2Le^{-2bL}\,db=I.
+\]
+
+NEW OPEN ALGEBRAIC ENDPOINTS:
+
+- OZI_UPSF_MASTER_RESOLVENT_INTERTWINING;
+- KINGS_CLOCK_COCYCLE_ZERO.
+
+======================================================================
+3. ROUND 03 — CUMULANT FOCK AND HOPF RESOLUTION
+======================================================================
+
+REFERENCE:
+
+OZI_UPSF_ALGEBRA_ROUND_03_CUMULANT_FOCK_HOPF
+
+FILE:
+
+logic/OZI_UPSF_ALGEBRA_ROUND_03_CUMULANT_FOCK_HOPF.txt
+
+PUBLISHED COMMIT:
+
+aa9044fe37b5fc3e9da928f7bf78648683f3505f
+
+CORE DEVELOPMENT:
+
+- extract irreducible cumulants by partition-lattice Mobius inversion;
+- introduce one primitive Hilbert space c_n for each correlation order;
+- separate reducible products from primitive higher correlations;
+- build the weighted cumulant Fock space;
+- construct the exact occupation decomposition of unity;
+- identify the symmetric Hopf algebra with primitive cumulant generators;
+- second-quantize primitive analysis operators;
+- factor every universal Gram block into primitive Gram blocks;
+- extend the common clock and spectral PVM to all finite occupations.
+
+CENTRAL IDENTITIES:
+
+\[
+M_n
+=
+\sum_{\pi\in\Pi_n}
+\prod_{B\in\pi}K_{|B|},
+\]
+
+\[
+\mathscr F_{\rm cum}
+=
+\widehat\bigotimes_{n\ge1}\Gamma_s(\mathfrak c_n),
+\]
+
+\[
+I_{\mathscr F_{\rm cum}}
+=
+\sum_{\mathbf m}P_{\mathbf m},
+\]
+
+\[
+\mathbb A_{\mathbf m}^*\mathbb A_{\mathbf m}
+=
+\bigotimes_n\operatorname{Sym}^{m_n}(G_n).
+\]
+
+FUTURE DERIVED TARGET:
+
+OZI_UPSF_UNIVERSAL_CUMULANT_ISOMETRY.
+
+======================================================================
+4. COMBINED ALGEBRAIC OBJECT
+======================================================================
+
+The developed system is the tuple
+
+\[
+\boxed{
+(\mathfrak D_{\rm src},
+ \mathfrak N_{\rm out},
+ \Phi,
+ \mathfrak T,
+ \mathscr F_{\rm cum},
+ \mathsf E_{\rm cum}).
+}
+\]
+
+Its components are:
+
+\[
+\mathfrak D_{\rm src}
+=
+\mathbb C\oplus\mathfrak D_1\oplus\mathfrak D_2,
+\]
+
+the frozen source sector algebra;
+
+\[
+\mathfrak N_{\rm out},
+\]
+
+the selected receiver von Neumann algebra;
+
+\[
+\Phi(B)=V^*BV,
+\]
+
+the polar-normalized Stinespring pullback;
+
+\[
+\mathfrak T=W^*(\Lambda),
+\]
+
+the common clock algebra;
+
+\[
+\mathscr F_{\rm cum}
+=
+\widehat\bigotimes_{n\ge1}\Gamma_s(\mathfrak c_n),
+\]
+
+the universal nonduplicate cumulant space;
+
+and
+
+\[
+\mathsf E_{\rm cum},
+\]
+
+the second-quantized spectral resolution of unity.
+
+======================================================================
+5. FOUR DISTINCT CLOSURE AXES
+======================================================================
+
+The full algebraic program has four logically independent closure axes.
+
+AXIS A — GRAM CLOSURE
+
+\[
+\mathcal A^*\mathcal A\to I.
+\]
+
+AXIS B — MULTIPLICATIVE-DOMAIN CLOSURE
+
+\[
+\delta_V(B)\to0
+\]
+
+for a determining receiver algebra.
+
+AXIS C — COMMON-CLOCK CLOSURE
+
+\[
+(\widehat{\mathbb L}+\lambda)^{-1}V
+-
+V(\mathbb L+\lambda)^{-1}
+\to0.
+\]
+
+AXIS D — CUMULANT IDENTIFICATION
+
+The actual arithmetic n-point object must land in the primitive sector
+\mathfrak c_n rather than a reducible occupation built from lower orders.
+
+No one of these axes should be silently substituted for another.
+
+======================================================================
+6. CURRENT MINIMAL OPEN SPINE
+======================================================================
+
+For the frozen OZI/UPSF project, the minimal open algebraic spine is:
+
+1. SECOND-ORDER GRAM CLOSURE
+
+\[
+G_{X,H,T}^{(2)}\to I_{\mathscr H_2}.
+\]
+
+2. BASE INNOVATION COEFFICIENT
+
+\[
+\langle e_0,G_{X,H,T}^{(2)}e_0\rangle\to1.
+\]
+
+3. RECEIVER RANGE LEAKAGE ZERO
+
+The critical receiver range must asymptotically reduce the determining
+second-order receiver algebra.
+
+4. COMMON-CLOCK RESOLVENT INTERTWINING
+
+The source and critical receiver must carry the same clock functional
+calculus.
+
+5. PRIMITIVE PAIR IDENTIFICATION
+
+The Montgomery/Ramanujan innovation law must be located in the irreducible
+pair sector \mathfrak c_2, not merely in Sym^2 \mathfrak c_1.
+
+======================================================================
+7. REFERENCE RULE
+======================================================================
+
+For the primitive umbrella statement cite:
+
+OZI_UPSF_MASTER_ISOMETRY
+logic/OZI_UPSF_MASTER_ISOMETRY_B_TIER.txt
+
+For the developed algebra cite this index plus the relevant round:
+
+logic/OZI_UPSF_MASTER_ISOMETRY_ALGEBRA_ROUNDS.txt
+
+The three rounds may be cited independently by their frozen names. None
+changes the project goal or promotes any open arithmetic endpoint to a
+proved statement.
+
+END_DOCUMENT
