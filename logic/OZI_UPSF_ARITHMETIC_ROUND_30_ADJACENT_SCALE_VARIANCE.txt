@@ -1,0 +1,180 @@
+DOCUMENT:=OZI_UPSF_ARITHMETIC_ROUND_30_ADJACENT_SCALE_VARIANCE
+DATE:=2026-12-11
+STATUS:=B_TIER_UNCONDITIONAL_EXACT_MULTISCALE_REDUCTION
+ENDPOINT:=OZI_UPSF_ADJACENT_SCALE_VARIANCE_EQUIVALENCE
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_ARITHMETIC_ROUND_29_UNIFORM_WINDOW_VARIANCE_REDUCTION.txt
+RELATED:=logic/OZI_UPSF_MESOSCOPIC_INNOVATION_VARIANCE_B_TIER.txt
+RELATED:=logic/OZI_UPSF_INNOVATION_VARIANCE_LAW_B_TIER.txt
+RELATED_REVISION:=13b0bfbaa3a69e7fd69168d2ba8d94185438efa5
+
+1. FIXED MODEL AND CLAIM BOUNDARY
+Use the actual centered von Mangoldt function f(n)=Lambda(n)-1,
+integer anchors I_X={X+1,...,2X}, metric
+ <g,k>_X=X^(-1)sum_(n in I_X) conjugate(g(n))k(n),
+and windows Y_h(n)=sum_(u=1)^h f(n+u).
+The target from Round 29 is V(X,H)=||Y_H||_X^2/[H log(X/H)]
+with fixed positive mesoscopic exponents. The local Gram
+equivalence remains the local model only, not the frozen
+canonical receiver. The present reduction is exact in finite
+arithmetic and unconditional as an equivalence; the remaining
+adjacent covariance convergence is not proved.
+
+2. BINARY WINDOW TREE: EXACT GENERAL INTEGER H IDENTITY
+For H>=1 partition the shift indices 1,...,H into a binary
+tree. Root has offset t=0 and length L=H. An internal node
+v=(t,L), L>=2, is split into contiguous left and right
+children (t,a),(t+a,b) with positive integers a+b=L.
+One may take a=floor(L/2), b=ceil(L/2). Leaves are length 1.
+For each internal node define the actual real covariance
+ C_v(X)=<Y_a(.+t),Y_b(.+t+a)>_X.
+The identity Y_L(.+t)=Y_a(.+t)+Y_b(.+t+a) gives
+ ||Y_L(.+t)||^2=||Y_a(.+t)||^2+||Y_b(.+t+a)||^2+2C_v.
+Telescoping over the finite tree yields
+ ||Y_H||_X^2 = D_(X,H)+2 sum_(v internal) C_v(X),
+ D_(X,H)=sum_(h=1)^H <f(.+h),f(.+h)>_X.
+Equivalently each pair of distinct shift indices is counted
+exactly once at its least common ancestor. Every shifted anchor
+is retained, without translation-invariance or stationarity
+assumptions. H=1 has an empty internal-node sum.
+
+3. DYADIC DIAGONAL, INCLUDING SECONDARY CONSTANT
+For each fixed eps>0 and 1<=H<=X^(1-eps), the quantitative
+ordinary PNT and partial summation yield, uniformly for h<=H,
+ X^(-1)sum_(X<n<=2X)(Lambda(n+h)-1)^2
+    = log X+2 log 2-2+o(1).
+Indeed sum_(m<=t) Lambda(m)^2=t log t-t+o(t) by the ordinary
+quantitative PNT applied to theta(t), partial summation, and
+the negligible O(sqrt(t)log^3 t) higher-prime-power contribution.
+Subtract the values at 2X and X. Centering Lambda by 1
+subtracts 2(1+o(1)) and adds 1. Shifting the endpoints by h
+costs O(H log^2(3X)/X)=o(1), uniformly in the stated range.
+Thus
+ D_(X,H)/H=log X+2log 2-2+o(1).
+This differs from the initial-interval [1,X] secondary constant
+log X-2; do not interchange their anchor conventions.
+
+4. ENTROPY-TELESCOPING ROOT FOR ARBITRARY H
+For each internal node set
+ w_v=L/H,
+ kappa_v=2 C_v/L,
+ entropy_v=log L-(a/L)log a-(b/L)log b.
+Then
+ sum_v w_v entropy_v=log H,
+because L log L-a log a-b log b telescopes from the root to
+the leaves (1 log 1=0). This is binary entropy in natural logs,
+not a new probabilistic independence assumption.
+By Sections 2-3, for H<=X^(1-eps),
+ V(X,H)-1 =
+ [2log 2-2+sum_v w_v(kappa_v+entropy_v)+o(1)]
+          / log(X/H).
+Therefore
+ V(X,H)->1 iff
+ sum_v w_v(kappa_v+entropy_v)=o(log(X/H)).
+This is necessary and sufficient on the stated range; the
+equivalence holds uniformly when the error condition does.
+A balanced tree has depth <=ceil(log_2 H), and the sum of w_v
+over any single depth is <=1. Hence the total weight is
+at most ceil(log_2 H), although the number of internal
+nodes is H-1. The normalized root is naturally log-scale
+weighted, not an unweighted sum over H-1 nodes.
+
+5. DYADIC SCALE-AVERAGE FORM
+For H=2^m, h_j=2^j, 0<=j<m, define
+ kappa_j(X,H)=(2/H)sum_(0<=r<H/(2h_j))
+       <Y_(h_j)(.+2r h_j),Y_(h_j)(.+(2r+1)h_j)>_X.
+Each level has total weight 1. The exact tree identity and
+diagonal give
+ ||Y_H||^2/H=log X+2log 2-2+sum_j kappa_j+o(1).
+The expected cumulative signed covariance is -log H=-m log 2.
+For sequences with log H/log X -> theta in (0,1),
+ m comparable to log(X/H), so
+ V(X,H)->1 iff (1/m)sum_j kappa_j -> -log 2.
+No per-scale limit is necessary. For example, a uniform
+O(1) bound on the errors kappa_j+log 2 plus vanishing average
+absolute error away from o(m) exceptional scales would suffice.
+Such uniform bounds and cancellation for actual primes are
+not established here. Signed cancellation is enough.
+
+6. EXACT SINGULAR-SERIES ADJACENT MODEL
+Let S(d) be the classical pair singular series, and
+ T(h)=2 sum_(1<=d<h)(h-d)(S(d)-1), T(1)=0.
+The model covariance between contiguous windows of lengths
+a,b is
+ C_ref(a,b)=sum_(1<=u<=a,a<v<=a+b)(S(v-u)-1).
+By the same partition of pairs,
+ 2 C_ref(a,b)=T(a+b)-T(a)-T(b).
+Thus for any binary tree,
+ (2/H)sum_v C_ref(a_v,b_v)=T(H)/H.
+The classical unconditional Cesaro evaluation (Vaughan 2001;
+Goldston-Suriajaya, Acta Arithmetica 200 (2021), eq. (1.4);
+also Montgomery-Soundararajan, Primes in Short Intervals) is
+ T(h)=-h log h+(2-gamma-log(2 pi))h+o(h).
+Reference:
+ https://arxiv.org/abs/2007.16099
+ https://doi.org/10.4064/aa200821-24-2
+Only this arithmetic singular-series summation is used,
+not a conjectural actual-prime pair asymptotic.
+For equal adjacent lengths h,
+ C_ref(h,h)/h=[T(2h)-2T(h)]/(2h)->-log 2.
+For balanced unequal splits with L->infinity, similarly
+ 2 C_ref(a,b)/L=-entropy_v+o(1)->-log 2.
+Even the weaker reference T(h)=-h log h+O(h), derived in
+the concurrent mesoscopic supplement, suffices for the
+aggregate tree root because T(H)/H=-log H+O(1).
+
+The exact signed actual-minus-reference pair defect equals
+ 2 sum_v [C_v(X)-C_ref(a_v,b_v)].
+It is the same centered triangular defect of the mesoscopic
+variance supplement, now organized into adjacent window
+scales. No actual-pair correlation theorem is supplied.
+
+7. UNCONDITIONAL REMOVAL OF INITIAL SPARSE SCALES
+Suppose H=2^m, H<=X^(1-eps), and let h0=2^j0<=H
+with h0=o(log X). The classical dimension-two upper-bound
+sieve, used in the existing actual-prime-shell transfer and
+innovation variance texts, gives uniformly for distinct
+shifts u,v with 1<=|v-u|<=2h<=log X and anchors contained
+in [X,3X],
+ |<f(.+u),f(.+v)>_X| <= C (S(|v-u|)+1)+o(1).
+The bound is uniform also after a common shift of the
+anchor interval: the uncentered product of Lambda values
+is nonnegative and may be bounded by the sieve count on
+[1,3X], while the first moments are O(1) by PNT. Proper
+prime powers contribute O(X^(-1/2)log^3 X) after averaging.
+For odd differences the prime-only exception is bounded;
+no exact vanishing of the Lambda product is assumed.
+The mean bound sum_(d<=u) S(d)=O(u), from the convergent
+squarefree divisor expansion, is recorded in IV02.
+Hence each adjacent covariance with equal length h<=h0/2
+has absolute value O(h^2), since each difference occurs at
+most h times. Consequently |kappa_j|=O(h_j) for j<j0 and
+ sum_(j<j0)|kappa_j|=O(h0).
+The target reference term from those levels is j0 log 2
+=log h0=o(log X). Their entire contribution to the
+normalized mesoscopic defect is therefore o(1)
+unconditionally. Taking for example h0 a dyadic integer
+of order sqrt(log X) removes the initial sparse levels.
+This does not control the remaining O(log X) logarithmic
+scales. No conjecture is smuggled into their contribution.
+
+8. REGRESSION AND OPEN ROOT
+For X=2,...,25, H=1,...,X and seed=0,1,2, an independent
+integer arithmetic spot check used f(n)=((n^2+11n+7seed)
+mod 23)-11. The unnormalized direct window square matched
+the leaf-plus-tree sum in 972 cases. For the dyadic H
+subfamily the grouped level sum also matched in 294 cases.
+These are checks of exact identities on synthetic sequences,
+not prime variance evidence or native C/HIP verification.
+
+OPEN:
+ OZI_UPSF_SIGNED_ADJACENT_SCALE_COVARIANCE_ZERO
+ sum_v (L_v/H)(kappa_v+entropy_v)=o(log(X/H))
+ for the intended mesoscopic regime.
+Equivalent for dyadic H with exponent in (0,1) to mean
+kappa_j -> -log 2. This is equivalent to the local
+mesoscopic variance condition; not a new independent
+axiom of the master, not proved by the reference calculation.
+The canonical W, e_0 normalization, R and receiver
+identification remain open. No RH or pair-correlation proof.
+END_DOCUMENT
