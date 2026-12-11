@@ -1,0 +1,455 @@
+DOCUMENT:=OZI_UPSF_ALGEBRA_ROUND_23_SCHUR_LDU_BLOCK_POSITIVITY
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_ALGEBRA_DEVELOPMENT
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT_ROUND:=OZI_UPSF_ALGEBRA_ROUND_22_SPLIT_IDEMPOTENT_FUNCTIONAL_CALCULUS
+
+======================================================================
+0. AUTHORITY AND CLAIM BOUNDARY
+======================================================================
+
+The unique primitive umbrella identity remains
+
+\[
+\boxed{
+\mathcal A_{X,H,T}^*\mathcal A_{X,H,T}
+\longrightarrow
+I_{\mathbb C\oplus\mathscr H_1\oplus\mathscr H_2}.
+}
+\]
+
+This round develops exact block elimination, Schur-complement, LDU, rank, and
+positivity certificates for finite master Gram compressions. It does not
+prove the asymptotic master identity or any number-theoretic conjecture.
+
+======================================================================
+1. BLOCK GRAM FORM
+======================================================================
+
+Let R be an exact *-ring or field in which the required pivot is invertible.
+Consider a Hermitian block matrix
+
+\[
+G=
+\begin{pmatrix}
+A&B\\
+B^*&D
+\end{pmatrix}.
+\]
+
+Assume A is invertible. Define the Schur complement
+
+\[
+\boxed{
+S=D-B^*A^{-1}B.}
+\]
+
+Then the exact block LDU factorization is
+
+\[
+\boxed{
+G=
+\begin{pmatrix}
+I&0\\
+B^*A^{-1}&I
+\end{pmatrix}
+\begin{pmatrix}
+A&0\\
+0&S
+\end{pmatrix}
+\begin{pmatrix}
+I&A^{-1}B\\
+0&I
+\end{pmatrix}.}
+\]
+
+Every identity is algebraic; no eigenvalue calculation is required.
+
+======================================================================
+2. DETERMINANT AND RANK IDENTITIES
+======================================================================
+
+The determinant factorizes as
+
+\[
+\boxed{
+\det G=\det A\,\det S.}
+\]
+
+Over a field,
+
+\[
+\boxed{
+\operatorname{rank}G
+=
+\operatorname{rank}A+
+\operatorname{rank}S.}
+\]
+
+A kernel vector of S lifts to a kernel vector of G:
+
+\[
+Sy=0
+\quad\Longrightarrow\quad
+\begin{pmatrix}-A^{-1}By\\y\end{pmatrix}
+\in\ker G.
+\]
+
+Conversely, every kernel vector of G is obtained this way when A is
+invertible.
+
+Thus dependence may be localized to a smaller exact block.
+
+======================================================================
+3. POSITIVITY OVER AN ORDERED *-FIELD
+======================================================================
+
+Suppose R is represented faithfully in an ordered real *-field and G is
+Hermitian. Then
+
+\[
+\boxed{
+G>0
+\iff
+A>0\text{ and }S>0.}
+\]
+
+Likewise,
+
+\[
+G\ge0
+\]
+
+is characterized by the corresponding generalized Schur-complement
+conditions when A may be singular, together with the range condition
+
+\[
+\operatorname{Ran}B\subseteq\operatorname{Ran}A.
+\]
+
+For the project arithmetic, strict positivity should normally be certified by
+retaining
+
+\[
+G=C^*C
+\]
+
+and proving full column rank. The Schur criterion provides a recursive
+factorization of that rank or positivity certificate.
+
+======================================================================
+4. FRACTION-FREE SCHUR NUMERATOR
+======================================================================
+
+Division by A^{-1} can be avoided in characteristic zero. Let
+
+\[
+a=\det A
+\]
+
+and let adj(A) be the adjugate. Define the fraction-free Schur numerator
+
+\[
+\boxed{
+\widetilde S
+=
+aD-B^*\operatorname{adj}(A)B.}
+\]
+
+Then
+
+\[
+S=a^{-1}\widetilde S
+\]
+
+and
+
+\[
+\boxed{
+\det G
+=
+a^{1-m}\det\widetilde S,}
+\]
+
+where m is the dimension of D.
+
+After clearing the project’s dyadic denominators, every entry of
+\(\widetilde S\) lies in the same integral cyclic group ring. This supports
+fixed-limb or Bareiss verification without rational matrix arithmetic.
+
+======================================================================
+5. SPLIT-CHARACTER BLOCK ELIMINATION
+======================================================================
+
+At a split prime, evaluate every group-ring coefficient at every character:
+
+\[
+G_x=G(\omega^x).
+\]
+
+For each character with A_x invertible, define
+
+\[
+S_x=D_x-B_x^*A_x^{-1}B_x.
+\]
+
+Then
+
+\[
+\boxed{
+\det G_x
+=
+\det A_x\det S_x.}
+\]
+
+The complete regular determinant is
+
+\[
+\boxed{
+\det\lambda_p(G)
+=
+\prod_x\det A_x
+\prod_x\det S_x.}
+\]
+
+Therefore a large regular block certificate can be replaced by a sequence of
+small exact Schur certificates.
+
+This is especially useful for the graded master matrix, where natural blocks
+are:
+
+- vacuum versus nonconstant first order;
+- radial versus OZI-character modes;
+- structured shell algebra versus innovation;
+- previously admitted shell depth versus one new shell;
+- reducible versus irreducible pair channels.
+
+======================================================================
+6. INCREMENTAL GRAM ADMISSION
+======================================================================
+
+Suppose a finite family of q analysis columns has Gram matrix G_q and a new
+column v is appended. Then
+
+\[
+G_{q+1}
+=
+\begin{pmatrix}
+G_q&c\\
+c^*&d
+\end{pmatrix},
+\]
+
+where
+
+\[
+c=B_q^*v,
+\qquad
+d=v^*v.
+\]
+
+If G_q is invertible, the one-dimensional Schur complement is
+
+\[
+\boxed{
+s=d-c^*G_q^{-1}c.}
+\]
+
+Then
+
+\[
+\det G_{q+1}
+=
+\det G_q\,s.
+\]
+
+In an ordered representation,
+
+\[
+s>0
+\]
+
+means the new column adds a genuinely new direction. In a split finite field,
+
+\[
+s\ne0
+\]
+
+is a sound nondependence witness at that character.
+
+Thus the exact notebook or explorer catalogue can admit one arithmetic channel
+at a time without recomputing the full determinant from scratch.
+
+======================================================================
+7. SHELL FILTRATION INTERPRETATION
+======================================================================
+
+Let G_j be the Gram matrix of the innovation plus the first j shell
+differences. The passage
+
+\[
+G_j\longrightarrow G_{j+1}
+\]
+
+has a Schur complement measuring the component of shell j+1 orthogonal to all
+previously admitted channels.
+
+In the ideal martingale geometry of Round 06, the off-diagonal correlations
+vanish and the Schur complement is simply the shell norm.
+
+Empirically, the Schur defect is
+
+\[
+\boxed{
+\mathfrak s_{j+1}
+=
+d_{j+1}-c_{j+1}^*G_j^{-1}c_{j+1}.}
+\]
+
+This is the exact incremental version of shell decorrelation.
+
+It must not be confused with the asymptotic shell theorem: a finite nonzero
+Schur certificate establishes only finite independence.
+
+======================================================================
+8. MASTER-GRADE SCHUR DECOMPOSITION
+======================================================================
+
+For a finite compression of the frozen master Gram matrix, write
+
+\[
+G_{m master}
+=
+\begin{pmatrix}
+G_{01}&C\\
+C^*&G_2
+\end{pmatrix},
+\]
+
+where G_01 is the vacuum plus first-order block and G_2 is the irreducible
+second-order block.
+
+If G_01 is invertible, define
+
+\[
+S_2=G_2-C^*G_{01}^{-1}C.
+\]
+
+Then
+
+\[
+\det G_{m master}
+=
+\det G_{01}\det S_2.
+\]
+
+The ideal frozen grading has C=0, so S_2=G_2. If a concrete receiver
+realization produces nonzero mixed terms, the Schur complement isolates the
+part of the second-order block not explained by lower grades.
+
+This gives a finite exact diagnostic for accidental leakage between the
+structural grades.
+
+======================================================================
+9. RAW-C MODULAR REALIZATION
+======================================================================
+
+The package-free modular routines require only:
+
+```text
+matrix copy
+pivot search
+row swap
+modular inverse by exponentiation
+multiply-add modulo p
+exact zero tests
+```
+
+The published candidate adds:
+
+```text
+exact_schur.h
+test_schur.c
+```
+
+The regression verifies:
+
+1. modular matrix inversion for an admitted pivot block;
+2. exact Schur-complement construction;
+3. the determinant identity det(G)=det(A)det(S);
+4. a dependent family whose Schur complement vanishes.
+
+The observed result is
+
+```text
+PASS exact Schur: determinant factorization, inverse pivot, dependence
+```
+
+======================================================================
+10. EXACT CERTIFICATE RECORD
+======================================================================
+
+A canonical Schur certificate contains:
+
+```text
+matrix dimensions
+split position
+prime and split root
+input matrix character block
+pivot permutation
+pivot-block inverse or elimination transcript
+Schur block
+pivot determinant
+total determinant
+```
+
+The verifier recomputes every field operation. The certificate is invalid if
+any pivot is zero, any modular inverse fails, or the determinant identity does
+not hold.
+
+For characteristic-zero reconstruction, the modular certificate is paired
+with the original exact group-ring matrix and the factorization or CRT/rank
+argument that justifies the intended conclusion.
+
+======================================================================
+11. NEW ENDPOINTS
+======================================================================
+
+OZI_UPSF_EXACT_SCHUR_COMPLEMENT_CERTIFICATE
+
+Finite master blocks admit package-free recursive determinant and rank
+certificates.
+
+OZI_UPSF_INCREMENTAL_GRAM_ADMISSION
+
+One new channel is admitted by an exact Schur nondependence certificate.
+
+OZI_UPSF_SHELL_SCHUR_INNOVATION
+
+The new shell component orthogonal to earlier shell depth is represented by a
+fraction-free Schur numerator.
+
+OZI_UPSF_MASTER_GRADE_LEAKAGE_SCHUR_ZERO
+
+Mixed-grade leakage vanishes exactly or asymptotically after Schur
+orthogonalization.
+
+OZI_UPSF_CPU_HIP_SCHUR_CERTIFICATE_EQUIVALENCE
+
+CPU and HIP recompute identical finite-field Schur records.
+
+======================================================================
+12. EXPLICIT NON-CLAIMS
+======================================================================
+
+This round does not claim:
+
+- that modular nonvanishing is an ordered positivity proof without the retained
+  characteristic-zero factorization;
+- that all required pivot blocks are invertible;
+- that the actual second-order master block is closed;
+- that one finite Schur certificate proves an asymptotic theorem;
+- Windows/HIP admission.
+
+END_DOCUMENT
