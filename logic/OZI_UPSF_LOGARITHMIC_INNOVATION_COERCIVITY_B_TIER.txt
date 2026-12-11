@@ -1,0 +1,260 @@
+DOCUMENT:=OZI_UPSF_LOGARITHMIC_INNOVATION_COERCIVITY_B_TIER
+DATE:=2026-12-11
+STATUS:=B_TIER_UNCONDITIONAL_LOCAL_COERCIVITY_AND_GEOMETRIC_LOWER_BOUND
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_LOGARITHMIC_GAP_INTENSITY_B_TIER.txt
+RELATED:=logic/OZI_UPSF_BOMBIERI_VINOGRADOV_SPECTRAL_LOWER_BOUND_B_TIER.txt
+RELATED:=logic/OZI_UPSF_ARITHMETIC_ROUND_29_UNIFORM_WINDOW_VARIANCE_REDUCTION.txt
+RELATED:=logic/OZI_UPSF_BOUNDARY_FREE_GEOMETRIC_INNOVATION_B_TIER.txt
+TRACK:=ACTUAL_LOGARITHMIC_TRANSITION
+SCOPE:=LOCAL_PRE_RECEIVER; NO_FULL_MASTER_CLOSURE
+
+1. DYADIC BOMBIERI-VINOGRADOV HALF-BOUND
+The previous Bombieri-Vinogradov spectral supplement
+works with initial-interval anchors 1,...,X. Here retain
+the true dyadic anchors X+1,...,2X of Round 29 and the
+geometric-response model. The same proof extends without
+a short-interval prime-distribution assumption.
+
+Write f=Lambda-1, ell=log X, and
+ W_q(n,h)=sum_(j=1)^h c_q(n+j),
+ F_(Q,h)(n)=sum_(2<=q<=Q) mu(q)/phi(q) W_q(n,h),
+ E_(Q,h)=sum_(2<=q<=Q) mu(q)^2/phi(q)^2 D_(q,h)
+where D_(q,h) is the periodic integer Fejer energy.
+Use the empirical dyadic mean-square norm, and take
+ Q=floor(sqrt(X)/(log X)^B) for a sufficiently large
+fixed B depending on the desired logarithmic window
+range 1<=h<=ell^A, A fixed.
+
+For q>=1 define the periodic unit model
+ g_q(m)=q/phi(q) 1_((m,q)=1),
+and the maximal residue-prefix discrepancy
+ E_q^prefix(3X)=max_(b mod q,0<=t<=3X)
+ |sum_(1<=m<=t,m=b mod q)f(m)
+                   -t(g_q(b)-1)/q|.
+By the classical maximal-prefix Bombieri-Vinogradov
+theorem, as in BV1 of the companion, for any fixed D>0
+one may take B large enough that
+ sum_(q<=Q) E_q^prefix(3X) <<_D X ell^(-D).
+The removal of nonunit prime powers and the count of
+integer residues cost O(Q log^2 X), absorbed by this
+bound. Using 3X instead of 2X only changes constants
+and possibly the required fixed B.
+
+For each pair of window shifts u,v<=h, expand
+ c_q(n+v)=sum_(d|q) d mu(q/d)1_(n+v=0 mod d).
+With m=n+u, the interval is (X+u,2X+u], contained
+in [1,3X] for large X. Its discrepancy from the
+periodic reference is bounded by the difference
+of two prefix errors. By the unit reduction identity
+and the primitive Fourier mean of g_q-1,
+ |<f(.+u),c_q(.+v)>_X
+        -mu(q)c_q(v-u)/phi(q)|
+    <= (2/X)sum_(d|q) d |mu(q/d)| E_d^prefix(3X).
+Multiplying by the prescribed coefficients, summing
+the shifts, and using
+ sum_(m<=z)1/phi(m)<<log(2z),
+ phi(dm)>=phi(d)phi(m), d/phi(d)<<log(2Q),
+as in BV6, yields
+ |<Y_h,F_(Q,h)>_X-E_(Q,h)|
+    << h^2 log(2Q)^2 / X sum_(d<=Q) E_d^prefix(3X)
+    =o(h ell)
+uniformly for 1<=h<=ell^A after selecting D>A+3.
+No replacement of actual shifted endpoints by a periodic
+or stationary model occurs in the error bound.
+
+The separated-frequency Gram defect at Q is
+ delta=O(Q^2 log(2Q)/X)=o(1), after enlarging B.
+The exact reference coefficient vector of F_(Q,h)
+has squared norm E_(Q,h); thus
+ ||F_(Q,h)||_X^2=E_(Q,h)+O(delta E_(Q,h)).
+The already-derived uniform periodic energy law gives
+ E_(Q,h)=h log(Q/h)+O(h)=(1/2+o(1))h ell
+uniformly on the selected range (Q/h tends to infinity).
+Expand the nonnegative square ||Y_h-F_(Q,h)||_X^2.
+It follows that
+ V_X(h)>=E_(Q,h)+o(h ell)
+       >=(1/2-o(1))h ell.                            (LC1)
+This is the dyadic version of the companion half-variance
+bound. It is a scalar transfer, not full normalized
+Fourier projection at the near-square-root cutoff.
+The same input does not establish a half-bound for
+h=X^theta: the h^2 loss cannot be absorbed by the
+available fixed logarithmic savings.
+
+2. ACTUAL LOGARITHMIC VARIANCE PROFILE BOUNDS
+Use the actual pair-intensity profile theorem of the
+parent. Every subsequential profile v(s) satisfies,
+for all s>=0,
+ max(s/2,s-s^2+2 c_eta(s-eta)_+) <= v(s)
+                                  <= s+(C-1)s^2.
+Here eta>0 is fixed and sufficiently small, and c_eta>0
+is from the GPY theorem. The lower s/2 follows from
+LC1 at h=floor(s ell) and the upper bound follows from
+the bounded limiting all-pair intensity 0<=g<=C.
+At s=0 use v(0)=0. The simpler universal lower
+max(s/2,s-s^2) is often sufficient.
+In particular there is a positive improvement over
+half at s=1/2 and, by continuity of the displayed
+lower bound, on an open neighborhood of s=1/2.
+No numerical size for this positive improvement is
+claimed. The exact full profile v(s)=s is still open.
+
+3. TRUE FINITE GEOMETRIC RESPONSE: STRICT HALF-REFERENCE LOWER
+Let H=H(X) be a positive integer with H/ell->lambda,
+0<lambda<infinity, and put L=log(X/H), r=H/(H+1).
+Use the boundary-free true-window response
+ R_X(t)=(H^2 L)^(-1)sum_(h=1)^floor(tH) r^h V_X(h),
+ t>0. Its reference target is
+ F(t)=int_0^t x exp(-x)dx=1-(1+t)exp(-t).
+Here H->infinity and H=o(X); there is no padded
+approximation to the geometric response.
+
+For any sequence X->infinity select a subsequence
+along which the actual pair measures converge vaguely.
+The parent gives uniform convergence of the normalized
+profiles v_X(s)=V_X(floor(s ell))/ell^2 on compact s
+intervals. Along this subsequence, for fixed t>0,
+ R_X(t)-> (1/lambda)int_0^t exp(-u)v(lambda u)du.
+Indeed H L/ell^2->lambda, r^floor(uH)->exp(-u)
+uniformly on bounded u intervals, and the sum divided
+by H is the corresponding Riemann sum. The changing
+ratio H/ell presents no problem by the continuity
+of v and uniform convergence on compacts.
+The same convergence is uniform on bounded t intervals.
+Every possible limiting response is obtained along a
+further subsequence in this way.
+
+The universal lower v(s)>=max(s/2,s-s^2) therefore
+implies the actual lower bound
+ liminf_X R_X(t)
+  >= (1/2) F(t)+Delta(lambda,t),                       (LC2)
+ Delta(lambda,t)=int_0^b exp(-u)(u/2-lambda u^2)du,
+ b=min(t,1/(2lambda)).
+For every lambda,t>0 the correction is strictly positive.
+It has the explicit closed expression
+ Delta=(1/2)[1-(1+b)exp(-b)]
+       -lambda[2-(b^2+2b+2)exp(-b)].
+The integrand is nonnegative on [0,b] and positive in
+its interior, which avoids any numerical cancellation
+issue in the displayed expression. This proves a
+strict improvement over half of the conjectured
+geometric reference at EVERY fixed positive lambda and t.
+Using the GPY lower in section 2 can further improve
+the integrated lower on dilations meeting its strict
+improvement interval.
+
+Similarly, the upper profile bound yields
+ limsup_X R_X(t)
+   <= F(t)+(C-1)lambda int_0^t u^2 exp(-u)du.          (LC3)
+Thus the true logarithmic-transition geometric response
+is bounded above and bounded strictly away from half
+of its reference value. These are inequalities, not
+a proof of the reference response limit. The strict
+positive correction tends to be small for large
+lambda; no uniform improvement as lambda->infinity
+or as H/ell grows with X is asserted. For H=o(ell)
+the existing sparse full asymptotic is stronger.
+
+4. UNCONDITIONAL COERCIVITY OF THE LOCAL AUGMENTED GRAM
+Keep the actual small-denominator cutoff Q0<=ell^C0
+for a fixed C0, and a selected family of disjoint
+positive-reference-energy shell columns. As in
+Round 29 the normalized periodic shell map T is
+asymptotically isometric and its prescribed residual
+ Z=Y_h-F_(Q0,h) has vanishing dual inner products
+against the full frequency space. Its squared norm
+satisfies
+ ||Z||_X^2=V_X(h)-E_(Q0,h)+o(1)
+uniformly for 1<=h<=ell^A. The periodic reference
+E_(Q0,h) is O(h log(2Q0))=o(h ell).
+If only some denominators are selected, the
+corresponding prescribed model and energy satisfy
+the same bounds by the disjoint-support estimates.
+One may also use the actual projected shell map of
+Round 29, since its operator difference from T is o(1).
+
+Normalize the innovation by sqrt(h log(X/h)),
+not by its measured empirical norm.
+Define the explicit local pre-receiver matrix
+ B_X=[ Z/sqrt(h log(X/h)), T ].
+It follows that
+ ||B_X*B_X-diag(a_X,I)||_op=o(1),
+ a_X=||Z||_X^2/[h log(X/h)].
+Proof: the shell block tends to I; the mixed block
+norm tends to zero by the full frequency dual bound
+and the prescribed normalization. The diagonal is
+exact by definition. No uniform bound on the actual
+raw innovation norm is needed for this particular
+block estimate.
+
+Using LC1 and E_(Q0,h)=o(h ell), with
+log(X/h)/ell->1 uniformly on logarithmic-power
+windows, gives
+ liminf_X lambda_min(B_X*B_X)>=1/2                    (LC4)
+along every sequence 1<=h<=ell^A with the stated
+shell conditions, even when the number of shell
+coordinates grows. Equivalently the squared
+lower singular-value bound has the same liminf.
+For h=floor(ell/2), section 7 of the parent yields
+ liminf_X lambda_min(B_X*B_X)
+     >= min(1,1/2+2c_eta(1-2eta))>1/2.               (LC5)
+The normalization remains prescribed. No artificial
+whitening or innovation renormalization is used.
+
+For 1<=h<=T0 ell with T0 fixed, the upper-bound sieve
+and the ordinary PNT diagonal give uniformly
+ V_X(h)<=h ell(1+o(1))+O(h^2).
+Indeed the diagonal centered Lambda^2 sum is
+h(ell+O(1)+o(1)) by the dyadic diagonal calculation,
+while the absolute sum of off-diagonal centered
+correlations is O(h^2) by the dimension-two upper
+bound and sum_(d<=h) S(d)=O(h). Proper prime powers
+contribute negligibly: for any fixed pair of shifts
+up to T0 ell at most O(sqrt(X) log X) anchors have a
+proper prime power in one shifted argument, each
+product bounded by O(log^2 X); the normalized
+aggregate is o(h ell) on this scale.
+Thus the augmented Gram also has a uniform finite
+upper bound on this logarithmic-transition range.
+This proves unconditional local pre-receiver frame
+bounds there; the eigenvalues need not converge to
+one. The upper estimate is not asserted uniformly
+for all logarithmic powers h> T0 ell.
+
+5. BOUNDARIES AND OPEN ROOTS
+These estimates advance the explicit local arithmetic
+innovation Gram, not its unidentified critical
+receiver R. They do not prove the frozen master
+isometry or Montgomery pair correlation.
+The remaining logarithmic transition endpoint is
+ OZI_UPSF_LOG_PAIR_INTENSITY_ONE:
+ eta_X -> du vaguely on [0,infinity).
+The remaining polynomial-window endpoint is still
+ OZI_UPSF_TRUE_GEOMETRIC_INNOVATION_MATCH,
+or the corresponding weighted prime-correlation
+condition. The logarithmic gap-intensity proof
+cannot be transferred to polynomial H by treating
+the log-weighted prime powers or endpoints as
+negligible at an unproved error scale.
+
+LC01 OZI_UPSF_DYADIC_BV_HALF_VARIANCE (derived)
+LC02 OZI_UPSF_TRUE_GEOMETRIC_STRICT_HALF_LOWER (derived)
+LC03 OZI_UPSF_LOG_GEOMETRIC_UPPER_BOUND (derived)
+LC04 OZI_UPSF_LOG_POWER_LOCAL_GRAM_COERCIVITY (derived)
+LC05 OZI_UPSF_GPY_STRICT_TRANSITION_GRAM (derived)
+All proofs use unconditional literature (PNT,
+Bombieri-Vinogradov, the classical upper-bound sieve,
+and GPY small-gap density), finite identities and
+the existing on-paper reference estimates.
+No new theorem about true mesoscopic prime variance
+or novelty over all prior literature is claimed.
+
+Source-only B-Tier publication. No provider pin
+adoption, master target change, native C/HIP build,
+Lean/Lake/kernel run, CI request, hashing, renderer
+or database admission, final certification, or
+theorem-binary publication. The selected geometric
+test and local normalized Gram are not newly
+recovered definitions of canonical W/e_0/R.
+END_DOCUMENT

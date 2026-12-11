@@ -1,0 +1,65 @@
+DOCUMENT:=OZI_UPSF_LOGARITHMIC_TRANSITION_INDEX
+DATE:=2026-12-11
+STATUS:=B_TIER_ACTUAL_PRIME_LOWER_BOUNDS_AND_PROFILE_STRUCTURE
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_BOUNDARY_FREE_GEOMETRIC_INNOVATION_INDEX.txt
+RELATED:=logic/OZI_UPSF_BOMBIERI_VINOGRADOV_SPECTRAL_LOWER_BOUND_B_TIER.txt
+RELATED:=logic/OZI_UPSF_SPECTRAL_HALF_MASS_RECOVERY_B_TIER.txt
+TRACK:=ACTUAL_LOGARITHMIC_TRANSITION
+
+LG01-LG05
+FILE:=logic/OZI_UPSF_LOGARITHMIC_GAP_INTENSITY_B_TIER.txt
+For ell=log X and prime pairs in (X,2X],
+ eta_X=(ell/X)sum_(p<p') delta_((p'-p)/ell).
+At h=floor(s ell), with true dyadic windows,
+ V_X(h)/ell^2=s-s^2+2int_0^s(s-u)d eta_X(u)+o(1)
+ uniformly on bounded s intervals.
+The upper-bound sieve and the mean singular series
+give local compactness; every subsequential measure
+has density 0<=g<=C. The corresponding limiting
+profile satisfies v''=2(g-1), v(0)=0, v'(0+)=1.
+Actual full log-scale variance iff eta_X->du vaguely.
+This convergence is OPEN.
+The GPY positive-density small-gap theorem yields
+ int_0^eta g>=c_eta>0 for every fixed eta>0, and
+ v(s)>=s-s^2+2 c_eta(s-eta)_+.
+Thus at s=1/2 the actual normalized variance liminf
+is strictly greater than 1/2. This is derived from
+unconditional literature; no novelty claim.
+Exact finite indicator gap histogram:
+ A_h=h|P|+2sum_(d<h)(h-d)T_d,
+ A_(h+1)-2A_h+A_(h-1)=2T_h.
+Exact synthetic regression: 3050 triangular, 2890
+second-difference, 160 geometric transform checks.
+
+LC01-LC05
+FILE:=logic/OZI_UPSF_LOGARITHMIC_INNOVATION_COERCIVITY_B_TIER.txt
+Extend the companion scalar BV half-variance bound
+to actual dyadic anchors for h<=log^A X. Then the
+local prescribed innovation-plus-shell Gram has
+unconditional lower eigenvalue liminf >=1/2.
+For h=floor((log X)/2), GPY gives a strictly larger
+lower bound. A finite upper bound holds for
+h<=T log X with T fixed.
+For H/log X->lambda>0 and r=H/(H+1),
+ true geometric response R_X(t) has
+ liminf R_X(t)>F(t)/2 for all fixed lambda,t>0,
+ F(t)=1-(1+t)e^-t.
+The explicit positive correction is
+ int_0^min(t,1/(2lambda)) exp(-u)(u/2-lambda u^2)du.
+A finite upper envelope also follows from the
+sieve-bounded pair-intensity profiles.
+These are unconditional inequalities, not the full
+actual geometric response asymptotic.
+
+OPEN
+ OZI_UPSF_LOG_PAIR_INTENSITY_ONE
+ OZI_UPSF_TRUE_GEOMETRIC_INNOVATION_MATCH
+ Universal OZI, canonical grade-2 W/e_0 realization,
+ critical receiver near-isometry.
+No claim of polynomial-window variance closure,
+RH, strong pair correlation, or maximal PNT.
+No new conjecture introduced as a proved input.
+No native execution, CI scheduling, provider pin
+adoption, renderer or theorem-binary admission.
+END_DOCUMENT
