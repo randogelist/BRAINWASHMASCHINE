@@ -16,5 +16,9 @@ if errorlevel 1 exit /b 1
 if errorlevel 1 exit /b 1
 build\ozi_upfs_exact_gram_test.exe
 if errorlevel 1 exit /b 1
-echo BUILD_OK OZI_UPSF_EXACT_CLOCK_AND_GRAM
+"%qft_cc%" %qft_flags% test_split_fourier.c -o build\ozi_upfs_split_fourier_test.exe
+if errorlevel 1 exit /b 1
+build\ozi_upfs_split_fourier_test.exe
+if errorlevel 1 exit /b 1
+echo BUILD_OK OZI_UPSF_EXACT_CLOCK_GRAM_AND_SPLIT_FOURIER
 exit /b 0
