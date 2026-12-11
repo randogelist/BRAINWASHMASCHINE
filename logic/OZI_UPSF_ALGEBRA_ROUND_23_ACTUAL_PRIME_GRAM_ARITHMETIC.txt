@@ -1,0 +1,115 @@
+DOCUMENT:=OZI_UPSF_ALGEBRA_ROUND_23_ACTUAL_PRIME_GRAM_ARITHMETIC
+DATE:=2026-12-11
+STATUS:=B_TIER_FINITE_ARITHMETIC_DERIVATION
+ENDPOINT:=OZI_UPSF_ACTUAL_PRIME_GRAM_ARITHMETIC
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=OZI_UPSF_RATIONAL_PHASE_DIRECT_LIMIT
+
+1. EXACT HARMONIC MATRIX
+Let P be a nonempty finite set of primes, n=|P|, and F a finite set of
+distinct finite-support integer multi-indices. Include 0 for grade 0.
+For each p form theta_p=(C_k(p)) for the finitely many coordinates used.
+The formal analysis matrix over R=Q[Q/Z] is
+  B_{p,m}=[sum_k m_k C_k(p)].
+The uniform normalized Gram is G=(1/n) B*B. Equivalently keep B and n
+separate. Under the physical character [t]->e(t), this is exactly the
+empirical Gram of the indicated OZI characters. All diagonal entries are
+1. Define a_h=(1/n) sum_p [sum h_k C_k(p)]. Then
+  G_{m,j}=a_{j-m}.
+For a nonuniform positive rational measure sum w_p=1 the same formula
+holds with G=B* diag(w_p) B. No floating-point evaluation is involved in
+the formal arithmetic.
+
+2. FINITE DEFECT AND LIMIT CRITERION
+At the physical embedding let alpha_h=ev(a_h) and d=|F|.
+  ||G-I||_HS^2 = sum_{m != j} |alpha_{j-m}|^2
+               = sum_{h!=0} N_F(h)|alpha_h|^2,
+where N_F(h)=#{(m,j) in F^2:j-m=h}.
+This follows entry by entry. Hence
+  ||G-I||_op <= ||G-I||_HS <= sqrt(d(d-1)) max_{h in F-F,h!=0}|alpha_h|.
+For d>=2, any single off-diagonal entry is bounded by the operator norm.
+For every fixed finite F this proves the equivalence between vanishing
+of the required difference characters and convergence of its Gram to I.
+This is the harmonic compression of the frozen master, not the entire
+radial grade nor grade 2. Positive definiteness at finite n is weaker
+than a small isometry defect.
+
+3. ACTUAL OZI DATA (k=1, primes 2,3,5)
+The products and reduced residues are
+  p=2: U=8, V=7, a=2, C=2/7.
+  p=3: U=216, V=182, a=102, C=51/91.
+  p=5: U=27000, V=22568, a=22160, C=2770/2821.
+Their least common denominator is D=2821=7*13*31; the three numerators
+over D are 806,1581,2770. Since gcd(D,1080)=1, these nontrivial phases
+cannot live faithfully in the original cyclic clock of order 1080.
+
+Let F={0,1,2} and u=exp(2*pi*i/D). Then
+  B=[[1,u^806,u^1612],
+     [1,u^1581,u^341],
+     [1,u^2770,u^2719]],
+  G=(1/3)B*B.
+The nodes are distinct, so the Vandermonde determinant is nonzero.
+The corresponding complex Gram is strictly positive definite. The
+regular group-ring matrix is NOT strictly positive at every character:
+at the trivial character all entries of B are 1. This is intentionally
+a primitive physical-embedding certificate, not a regular full-rank claim.
+
+4. EXACT MODULAR CERTIFICATE
+Use q=16927=6*2821+1 and omega=64. Integer modular exponentiation gives
+  omega^2821 = 1 mod q,
+  omega^403  = 10016 mod q,
+  omega^217  = 2566 mod q,
+  omega^91   = 11311 mod q.
+The gcds of 10015,2565,11310 with q are all 1. For any prime divisor
+r of q, the order of omega modulo r is exactly D (the only prime
+divisors of D are 7,13,31). Thus D divides r-1 and r>=2822.
+A composite q would have a prime divisor <=sqrt(q)<131. Contradiction.
+This proves q is prime without assuming it for the order test.
+The three evaluated nodes in F_q are
+  z_1=10854, z_2=11296, z_3=1108.
+Using det B=prod_{i<j}(z_j-z_i) gives 15979 mod q.
+For B* evaluate inverse nodes, not the ordinary transpose of the
+already evaluated B. The inverse-node Vandermonde determinant is
+7706 mod q. Therefore
+  det rho(G)=3^(-3)*15979*7706 =15312 mod q.
+All stated residues are exact integer arithmetic. The nonzero result
+certifies nonvanishing in the primitive characteristic-zero field.
+No positivity order is defined on F_q; complex positivity follows
+from the actual B*B factorization and rank.
+
+5. AN EXPLICIT NON-MODULAR LOWER FRAME CERTIFICATE
+The minimal circular distances between the three exponent residues
+are 775,857,1189. For any d in [0,D/2],
+  |e(d/D)-1|=2 sin(pi*d/D) >=4d/D
+by concavity of sin on [0,pi/2]. Cauchy-Binet/Vandermonde gives
+  det G = (1/27)prod_{i<j}|z_j-z_i|^2
+where z_j now denotes the complex node.
+The three positive eigenvalues sum to tr G=3. If lambda_min is the
+smallest, the product of the other two is <=9/4. Consequently
+  lambda_min(G) >= (4/243) prod_{d in {775,857,1189}} (4d/2821)^2
+    =10632253181224960000/127438720621939995723
+    >1/12.
+The last strict inequality is integer cross multiplication. Therefore
+  G >= (1/12) I_3
+in the physical complex embedding. This is an exact, conservative
+lower frame bound on the actual three-prime harmonic compression.
+It neither states G=I nor predicts the asymptotic defect.
+
+6. GENERAL VANDERMONDE CERTIFICATE
+For F={0,...,r-1} in one phase, any r distinct sampled phase residues
+give a nonzero square Vandermonde minor. With n total samples and
+uniform weight, the Cauchy-Binet formula bounds det G below by
+n^(-r) times the squared absolute value of this minor. Pairwise
+circular separation can be lower-bounded by the same rational sine
+inequality, and the trace r bounds the product of the other r-1
+eigenvalues by (r/(r-1))^(r-1) for r>=2. Thus exact rational
+lower-frame certificates extend to arbitrary finite harmonic blocks
+whenever the distinct-residue witness is supplied. This is not a
+uniform-in-n bound and says nothing by itself about prime equidistribution.
+
+7. REALIZATION STATUS
+The mathematical finite matrix, modular residues and lower bound are
+derived. Native raw-C sparse rational phase storage, prime enumeration,
+bounded multiprecision and CPU/HIP parity remain implementation work.
+No native compile, renderer admission or asymptotic OZI proof is claimed.
+END_DOCUMENT
