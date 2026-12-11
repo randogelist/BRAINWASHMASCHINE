@@ -1,0 +1,544 @@
+DOCUMENT:=OZI_UPSF_BOMBIERI_VINOGRADOV_SPECTRAL_LOWER_BOUND_B_TIER
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_UNCONDITIONAL_LOG_POWER_WINDOW_LOWER_BOUNDS
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PROJECT:=BRAINWASHMASCHINE
+BRANCH:=work/ozi-upsf-common-clock-notebook
+REVIEWED_BASE:=16131443a09e76024423da9f41c10a5f239dfa21
+PARENT:=logic/OZI_UPSF_LOCAL_SPECTRAL_MASS_TRANSFER_B_TIER.txt
+PARENT:=logic/OZI_UPSF_MESOSCOPIC_INNOVATION_VARIANCE_B_TIER.txt
+PARENT:=logic/OZI_UPSF_ACTUAL_PRIME_SHELL_TRANSFER_B_TIER.txt
+
+======================================================================
+0. LOCKED STATEMENT AND CLAIM BOUNDARY
+======================================================================
+
+Retain the frozen OZI_UPSF_MASTER_ISOMETRY. This text proves a
+one-sided actual-prime result for the integer-anchor von Mangoldt
+model using the classical Bombieri-Vinogradov theorem.
+
+For each fixed A>0, uniformly for integers 1<=H<=log(X)^A,
+as X->infinity,
+
+  (1/X) sum_(n<=X) |sum_(h<=H)(Lambda(n+h)-1)|^2
+       >= (1/2-o(1)) H log X.                         (BV0a)
+
+For each fixed A>0, uniformly for log(X)^(-A)<=xi<=1/4,
+
+  (1/X) integral_(-xi)^xi |sum_(n<=X)(Lambda(n)-1)e(n alpha)|^2
+                   d alpha
+       >= (1-o(1)) xi log X.                          (BV0b)
+
+The expected leading constants in the two regimes are 1 and 2
+respectively. These lower bounds use an almost square-root
+denominator cutoff and one-point distribution of primes. The
+sublogarithmic full asymptotic of the earlier text remains stronger
+on its smaller range. No literature novelty or optimality of the
+present lower bounds is asserted.
+
+The proof also extends the scalar variance-transfer identity to
+denominator cutoffs Q=floor(sqrt(X)/log(X)^B) for logarithmic-power
+H, with error o(H log X), not the earlier absolute o(1) precision
+for a whole growing Fourier dual norm.
+
+No polynomial-window variance, two-sided mesoscopic spectral mass,
+strong Montgomery pair correlation, universal OZI, or frozen master
+receiver closure is asserted.
+
+======================================================================
+1. BOMBIERI-VINOGRADOV INPUT AND PROGRESSION ERROR
+======================================================================
+
+For clarity denote e(t)=exp(2 pi i t), f(n)=Lambda(n)-1.
+For modulus q>=1, let
+  g_q(r)=q/phi(q) 1_((r,q)=1).
+Define
+  E_q(X)=max_(r mod q, 0<=t<=2X)
+    |sum_(1<=m<=t, m=r mod q) f(m)
+                  -(t/q)(g_q(r)-1)|.
+
+Here t can be real; finite sums use the positive integer m<=t.
+Unlike the usual Bombieri-Vinogradov error, E_q includes
+nonreduced classes, centering by 1, and all prefixes.
+
+For any fixed D>0 there is B_0(D) such that, if
+  Q<=sqrt(X)/log(X)^B, B>=B_0(D),
+then
+  sum_(q<=Q) E_q(X) <<_D X log(X)^(-D).                (BV1)
+
+Proof: the main term for Lambda is t/phi(q) in a reduced
+class, and zero otherwise. The count of integers in a residue
+class differs from t/q by at most 1. In a nonreduced class,
+any contributing prime power has base dividing q, so the total
+Lambda weight is at most omega(q) log(2X).
+Hence E_q is bounded by the usual maximal reduced-class
+Bombieri-Vinogradov error at 2X plus 1+omega(q)log(2X).
+The extra aggregate O(Q log(2X)^2) is negligible at the stated
+cutoff for every fixed D. The usual maximal-prefix version of
+Bombieri-Vinogradov applies at 2X; shrinking Q by a larger
+fixed power of log X if needed preserves its validity.
+
+We use the classical unconditional theorem, not GRH, a conjectural
+level beyond 1/2, or a pointwise square-root error for every q.
+Reference for its exact maximal-prefix form:
+https://mathworld.wolfram.com/Bombieri-VinogradovTheorem.html
+with Davenport, Multiplicative Number Theory, chapter on
+Bombieri's theorem, and the original Bombieri/Vinogradov results.
+
+For q<=sqrt(X) and X large, elementary bounds also give
+  E_q(X) << X log X/q.                                (BV2)
+Indeed each residue has at most 2X/q+1 integers, the summands
+are bounded by log(2X)+1, and q/phi(q)<<log(2q).
+The last estimate follows from
+ q/phi(q)=sum_(d|q) mu(d)^2/phi(d)
+         <=sum_(d<=q) mu(d)^2/phi(d)=O(log(2q))
+by the parent's MV10.
+
+A weighted form of BV1 will be needed. With tau(q) the number
+of divisors and any fixed D'>0, choose B sufficiently large:
+  sum_(q<=Q) tau(q) E_q(X) <<_(D') X log(X)^(-D').     (BV3)
+Use Cauchy-Schwarz for the positive E_q:
+  (sum tau E_q)^2 <= (sum E_q)(sum tau^2 E_q).
+By BV2 and tau(q)^2<=tau_4(q) (check prime powers),
+ sum_(q<=Q) tau(q)^2 E_q
+   << X log X sum_(q<=Q) tau_4(q)/q
+   << X log(X)^5.
+The last inequality follows by expanding the four-factor
+divisor sum and bounding each harmonic factor by O(log(2Q)).
+Taking D sufficiently large in BV1 gives BV3. No unproved
+weighted equidistribution estimate is inserted.
+
+All constants may be ineffective. B is fixed depending on
+the desired A and error exponent; there is no assertion
+uniform in an arbitrarily growing A or B.
+
+======================================================================
+2. EXACT PERIODIC LOCAL WINDOW CORRELATION
+======================================================================
+
+INDEX:=OZI_UPSF_BV_RAMANUJAN_WINDOW_TRANSFER
+
+Let
+ Y_H(n)=sum_(h=1)^H f(n+h),
+ W_q(n,H)=sum_(j=1)^H c_q(n+j),
+ F_(Q,H)(n)=sum_(2<=q<=Q) mu(q)/phi(q) W_q(n,H),
+ Z_(Q,H)=Y_H-F_(Q,H).
+
+Use the empirical inner product
+ <u,v>_X=X^(-1)sum_(n=1)^X conj(u(n))v(n).
+All these particular functions are real.
+
+For each d|q, uniform unit residues mod q reduce uniformly
+to unit residues mod d. This follows from the surjectivity
+of the reduction homomorphism on the unit groups (CRT or
+prime-power lifting); every fibre has phi(q)/phi(d) units.
+Therefore the periodic mean of g_q-1 on the residue class
+m=r mod d is exactly (g_d(r)-1)/d.
+
+For q>1 and any integer k, finite Fourier orthogonality gives
+
+ (1/q) sum_(m mod q)(g_q(m)-1)c_q(m+k)
+             =mu(q)/phi(q) c_q(k).                   (BV4)
+
+Proof: expand c_q into primitive additive characters. The
+g_q Fourier coefficient at a primitive a/q is mu(q)/phi(q)
+because the sum over unit residues is c_q(a)=mu(q).
+The constant -1 contributes zero. The surviving sum of
+primitive phases at k is c_q(k). Alternatively BV4 follows
+from the exact divisor expansion and the residue consistency
+above. This does not rely on a conjectural Ramanujan
+expansion of Lambda.
+
+For 1<=h,j<=H<=X, put m=n+h and k=j-h.
+Expand c_q(m+k)=sum_(d|q) d mu(q/d)1_(m=-k mod d).
+The average over m=h+1,...,X+h is compared with the
+periodic reference in BV4 using two prefixes. BV1's definition
+gives, exactly as an inequality,
+
+ | X^(-1)sum_(n<=X)f(n+h)c_q(n+j)
+                  - mu(q)/phi(q)c_q(j-h) |
+       <= (2/X) sum_(d|q) d |mu(q/d)| E_d(X).         (BV5)
+
+This retains the actual shifted endpoints up to 2X.
+It uses only a one-point progression discrepancy.
+The bound is uniform in h and j.
+
+======================================================================
+3. SCALAR TRANSFER AT ALMOST SQUARE-ROOT DENOMINATORS
+======================================================================
+
+Let
+ E_(Q,H)=sum_(2<=q<=Q) mu(q)^2/phi(q)^2 K_q(H),
+ K_q(H)=sum_(|k|<H)(H-|k|)c_q(k).
+
+Multiply BV5 by |mu(q)|/phi(q), sum over h,j and q.
+The reference terms combine to E_(Q,H), so
+
+ |<Y_H,F_(Q,H)>_X-E_(Q,H)|
+   <= (2H^2/X)sum_(q<=Q) (1/phi(q))
+                              sum_(d|q) d E_d(X).
+
+Use phi(dm)>=phi(d)phi(m), valid by the Euler factors,
+and the elementary bound sum_(m<=u)1/phi(m)<<log(2u).
+For the latter, n/phi(n)=sum_(d|n)mu(d)^2/phi(d)
+implies by harmonic summation
+ sum_(n<=u)1/phi(n)
+ <= O(log(2u)) sum_d mu(d)^2/(d phi(d))=O(log(2u));
+the Euler product for the final sum converges absolutely.
+Hence
+
+ sum_(q<=Q,d|q) 1/phi(q)
+       <= (1/phi(d))sum_(m<=Q/d)1/phi(m)
+       << log(2Q)/phi(d).
+
+As d/phi(d)<<log(2Q), we obtain the quantitative estimate
+
+ |<Y_H,F>-E_(Q,H)|
+    << (H^2 log(2Q)^2/X) sum_(d<=Q) E_d(X).           (BV6)
+
+The same right-hand side bounds the sum over q of the
+absolute discrepancies of the individual prescribed
+weighted denominator-window inner products. This gives
+aggregate scalar control across any disjoint shell
+partition, before normalizing individual shell columns.
+
+For a fixed A>0 choose B so that Q=floor(sqrt(X)/log(X)^B)
+satisfies BV1 with D>A+3, and B>1. Then uniformly for
+1<=H<=log(X)^A, BV6 gives
+
+ <Y_H,F>=E_(Q,H)+o(H log X).
+
+In fact increasing D, and hence the selected B, permits
+any fixed logarithmic saving in this scalar error.
+
+The separated-frequency Gram estimate of PT3 states
+ ||G_Q-I||_op << Q^2 log(2Q)/X.
+At the present Q this tends to zero. To justify the bound
+independently, reduced frequencies of denominator <=Q
+are separated by at least 1/Q^2 on the circle. Their
+normalized finite inner products have modulus at most
+1/(2X||alpha-beta||_T) off diagonal. Summing the harmonic
+bound on each side of a fixed frequency gives the displayed
+row sum, and Hermitian symmetry bounds the operator norm.
+
+The coefficient vector for F is
+ a_(a/q)=mu(q)/phi(q) sum_(h<=H)e(ha/q).
+Its Euclidean norm squared is E_(Q,H).
+Thus
+ ||F||_X^2=E_(Q,H)+O((Q^2 log(2Q)/X) E_(Q,H)).       (BV7)
+
+By the parent's uniform energy law MV7 and Q>>H,
+ E_(Q,H)=H log(Q/H)+O(H)=(1/2+o(1))H log X
+uniformly on the selected range. Combining BV6 and BV7,
+
+ ||Z_(Q,H)||_X^2=||Y_H||_X^2-E_(Q,H)+o(H log X).      (BV8)
+
+This is the promised polynomial-denominator scalar transfer.
+It is not the full dual-norm orthogonality at that cutoff,
+nor a replacement for PT6, which controls all normalized
+tests at logarithmic Q with absolute o(1) error.
+
+======================================================================
+4. UNCONDITIONAL HALF-VARIANCE LOWER BOUND
+======================================================================
+
+INDEX:=OZI_UPSF_LOG_POWER_PRIME_VARIANCE_LOWER_BOUND
+
+Nonnegativity of the residual norm in BV8 gives
+
+ inf_(1<=H<=log(X)^A) ||Y_H||_X^2/(H log X)
+                         >= 1/2-o(1).                (BV9)
+
+Equivalently this follows by testing Y_H against the one
+prescribed periodic F and applying Cauchy-Schwarz:
+ ||Y_H||_X^2 >= |<Y_H,F>|^2/||F||_X^2.
+
+For the previously established actual logarithmic-cutoff
+innovation Z_(Q0,H), Q0<=log(X)^C for fixed C, PT7 and
+E_(Q0,H)=o(H log X) imply the same lower bound:
+
+ ||Z_(Q0,H)||_X^2 >= (1/2-o(1))H log X.
+
+In the parent normalization H log(X/H), the logarithmic
+window restriction makes log(X/H)/log X->1 uniformly.
+Thus the local innovation coefficient has liminf >=1/2
+throughout this enlarged H range. It is not shown to
+converge to 1. The earlier unconditional sublogarithmic
+isometry has coefficient 1 and remains stronger there.
+
+The specific source of the constant is the log-denominator
+mass log Q ~ (1/2)log X. The proof does not rule out a
+stronger lower bound by another method. It also does not
+show that the actual arithmetic residual after Q is
+exactly half the total variance.
+
+======================================================================
+5. INCOMPLETE PRIMITIVE FREQUENCY TEST
+======================================================================
+
+INDEX:=OZI_UPSF_BV_LOCAL_RATIONAL_FREQUENCY_MATCH
+
+Define P_X(alpha)=sum_(n<=X) f(n)e(n alpha),
+ dp_X=|P_X|^2 d alpha/X, as in the spectral parent.
+For fixed A>0 let log(X)^(-A)<=xi<=1/4.
+Set eta=1/log X, xi'=(1-eta)xi, and
+ Q=floor(sqrt(X)/log(X)^B).
+
+For q>1 let A_q={a mod q: (a,q)=1, ||a/q||_T<=xi'}.
+Include both sides of this symmetric arc. There is no
+zero-frequency or Nyquist atom in it.
+Let I consist of all corresponding distinct reduced
+frequencies beta=a/q, 2<=q<=Q.
+Define real coefficients a_beta=mu(q)/phi(q) and set
+
+ E=sum_(beta in I)|a_beta|^2=m_Q([-xi',xi']),
+ t(n)=sum_(beta in I)a_beta e(-n beta),
+ T_X(alpha)=sum_(n<=X)t(n)e(n alpha)
+           =sum_(beta in I)a_beta D_X(alpha-beta).
+
+The test t is real by the symmetry of I. Its coefficients
+are prescribed, not fitted to P_X. The reference local
+mass law SM2 gives
+
+ E=2xi' log^+(Q xi')+O(xi')=(1+o(1))xi log X.         (BV10)
+
+The o(1) is uniform in the stated xi range, since
+log(Q xi')=(1/2)log X+O_A,B(log log X).
+
+Let b_beta=X^(-1)P_X(beta). For each primitive beta the
+periodic reference coefficient is a_beta. To estimate the
+weighted inner product error summed over many frequencies,
+group the numerator sum by residues mod q. Define
+ e_q(r)=sum_(n<=X,n=r mod q)f(n)
+                 -(X/q)(g_q(r)-1),
+so |e_q(r)|<=E_q(X). Then exactly
+
+ b_(a/q)-mu(q)/phi(q)
+      =X^(-1)sum_(r mod q)e_q(r)e(ar/q).              (BV11)
+
+The complete primitive-frequency coefficient of g_q-1
+is again mu(q)/phi(q), as used in BV4.
+For a positive integer k<=q/2 use the identity
+
+ sum_(1<=a<=k,(a,q)=1)e(ar/q)
+      =sum_(d|q) mu(d)sum_(1<=j<=k/d)e(jr/(q/d)).    (BV12)
+
+This is ordinary Mobius inclusion-exclusion. For modulus
+v=q/d, the inner geometric sum has length at most v.
+Its absolute values summed over r mod v are
+ O(v log(2v)), since the r=0 term is at most v and
+ the other terms are bounded by 1/(2||r/v||).
+Over r mod q each value repeats d times, giving
+ O(q log(2q)). After summing d and including both
+sides of A_q,
+
+ sum_(r mod q)|sum_(a in A_q)e(ar/q)|
+                   << q tau(q) log(2q).               (BV13)
+
+Combining BV11 and BV13,
+
+ |sum_(beta in I) a_beta(b_beta-a_beta)|
+ << X^(-1)sum_(q<=Q) E_q(X) (q/phi(q)) tau(q)log(2q)
+ << log(X)^2/X sum_(q<=Q)tau(q) E_q(X).               (BV14)
+
+By BV3 choose the fixed B large enough that BV14 is
+o(xi log X), uniformly in xi. This step uses the averaged
+weighted error, not a simultaneous PNT approximation for
+every individual rational frequency.
+
+======================================================================
+6. SPECTRAL LEAKAGE AND HALF-MASS LOWER BOUND
+======================================================================
+
+INDEX:=OZI_UPSF_LOG_POWER_PRIME_SPECTRAL_LOWER_BOUND
+
+Use the normalized Fourier L^2 inner product
+ [P,T]=X^(-1)integral_T P(alpha)conj(T(alpha))d alpha.
+By Parseval and BV14,
+
+ [P_X,T_X]=sum_(beta in I)a_beta b_beta=E+o(E).       (BV15)
+
+The separated-frequency estimate of Section 3 (signs
+may be reversed with no change in the Gram norm) gives
+
+ [T_X,T_X]=(1+o(1))E.                                (BV16)
+
+Let I_out be the complement of [-xi,xi] on the torus.
+For alpha in I_out and beta in I, circular distance
+||alpha-beta||>=eta xi. By the geometric-sum bound,
+ |D_X(alpha-beta)|<=1/(2 eta xi).
+The number of reduced frequencies is <=Q^2, so
+ sum_(beta in I)|a_beta|<=Q sqrt(E).
+Consequently
+
+ L_out:=X^(-1)integral_(I_out)|T_X(alpha)|^2 d alpha
+             <= Q^2 E/(4 X eta^2 xi^2).              (BV17)
+
+This bound is crude but sufficient for xi>=log(X)^(-A).
+By PNT and partial summation,
+ p_X(T)=X^(-1)sum_(n<=X) f(n)^2~log X.
+Cauchy-Schwarz on the outside interval gives
+
+ |X^(-1)integral_(I_out)P_X conj(T_X)|
+      <= sqrt(p_X(T) L_out)
+      << E (Q/sqrt(X))/(eta xi^(3/2)).
+
+The last step uses BV10. Choose B>1+3A/2 in addition
+to the earlier BV requirements. Since eta=1/log X,
+the right-hand side is o(E), uniformly in xi.
+It follows from BV15 that the inside cross term is
+E+o(E). By another Cauchy-Schwarz and BV16,
+
+ p_X([-xi,xi])
+ >= |X^(-1)integral_(-xi)^xi P_X conj(T_X)|^2
+      / (X^(-1)integral_(-xi)^xi |T_X|^2)
+ >= (1-o(1)) E
+ = (1-o(1)) xi log X.                               (BV18)
+
+All inequalities are for the true centered von Mangoldt
+exponential sum, with no rational proxy and no unproved
+major-arc pointwise asymptotic. The normalization is
+with respect to X, not the number of primes.
+
+For H->infinity, H<=log(X)^A, fixed t>0, set xi=t/H
+and if needed use a slightly larger exponent A' to
+absorb the constant t. With L=log(X/H), BV18 yields
+
+ liminf (H/L)p_X([-t/H,t/H]) >= t.                   (BV19)
+
+The reference limit from SM3 is 2t. Hence the lower
+bound supplies half of the conjectured symmetric arc
+mass in this logarithmic-power regime. It does NOT
+give vague domination of Lebesgue measure on arbitrary
+subintervals merely from symmetric cumulative bounds,
+nor the spectral upper envelope for all shorter windows.
+
+======================================================================
+7. EXACT ERROR INTERFACE AND LIMIT OF THIS ROUTE
+======================================================================
+
+INDEX:=OZI_UPSF_BV_AGGREGATE_ERROR_CERTIFICATE
+
+The finite quantitative inputs are explicit:
+ (i) residue-prefix discrepancies E_q(X);
+ (ii) weighted sum sum_(q<=Q)tau(q)E_q(X);
+ (iii) separation defect Q^2 log(2Q)/X;
+ (iv) off-arc leakage Q^2 E/(4 X eta^2 xi^2);
+ (v) exact rational E_(Q,H) or m_Q([-xi',xi']).
+
+For example, the scalar transfer to any growing Q,H
+follows to o(H log X) provided
+
+ H log(2Q)^2 sum_(q<=Q) E_q(X)/(X log X) ->0,
+ Q^2 log(2Q)/X ->0,
+ E_(Q,H)=O(H log X).
+
+If H,Q<=X^(1-eps) then H log X is comparable to the
+parent mesoscopic scale. The displayed error conditions
+are sufficient, not claimed necessary. The first is not
+provided by BV1 when H=X^theta with fixed theta>0,
+because BV1 supplies only fixed logarithmic savings.
+
+For the spectral result, BV14 must be o(E), and the
+Cauchy-Schwarz leakage of BV17 must be o(E). At
+xi=X^(-theta) these sufficient estimates are also
+not supplied by BV1/BV3 at an almost square-root cutoff.
+The argument therefore stops at logarithmic-power
+windows/arcs.
+
+Increasing a pointwise AP cutoff beyond sqrt(X) is
+not by itself a solution: the separated-frequency
+Gram estimate ceases to be small, and a complete
+Fourier family of ~Q^2 frequencies cannot be
+orthonormal in X sampled coordinates when Q^2>X.
+The cutoff X used in the reference spectral density
+is not an actual orthogonal prime projection.
+
+Remaining mathematical target:
+  actual matching upper and lower prime spectral mass
+  at xi=t/H for polynomial-scale H, with tail control
+  or a different localization.
+In the logarithmic-power range a factor-of-two gap
+remains between the present lower bound and the
+expected full leading mass (except smaller ranges
+already covered by prior results). No upper bound
+with the correct constant is supplied by this proof.
+
+======================================================================
+8. EXACT FINITE ARITHMETIC AND CHECKS
+======================================================================
+
+The local identities need only mu, phi and divisor incidence.
+For BV4 clear denominators to get the integer test
+
+ sum_(m mod q) [q 1_((m,q)=1)-phi(q)] c_q(m+k)
+                        = q mu(q)c_q(k), q>1.
+
+The residue consistency used before BV4 is checked by
+counting unit lifts modulo each divisor d|q. For BV12
+the coefficient identity in the cyclic group ring is
+sum_(d|q,d|a)mu(d)=1_((a,q)=1) for each selected numerator.
+No floating-point evaluation of roots is needed for
+these finite checks.
+
+Independent exact bounded arithmetic checks:
+ q=2,...,96, k=0,...,q-1 for the cleared BV4 identity;
+ all divisors of q, all r mod q for unit projection;
+ q=2,...,96 and all positive one-sided cutoffs k<q/2
+ and numerator positions 1<=a<=k for BV12 coefficients.
+
+The log-weighted actual prime prefix sums still require
+the symbolic log-prime domain or certified interval
+evaluation described in PT05. The Gram and arc arithmetic
+do not decide arbitrary logarithmic expression signs.
+No native VM implementation, compile, or runtime admission
+is made by these mathematical regressions.
+
+======================================================================
+9. INDEX AND STATUS
+======================================================================
+
+BV01 OZI_UPSF_WEIGHTED_PROGRESSION_ERROR
+ DERIVED from classical maximal-prefix Bombieri-Vinogradov
+ and the divisor-function mean bound.
+
+BV02 OZI_UPSF_BV_RAMANUJAN_WINDOW_TRANSFER
+ DERIVED: explicit one-point discrepancy bound BV6.
+
+BV03 OZI_UPSF_BV_SCALAR_INNOVATION_TRANSFER
+ DERIVED: almost square-root Q, log-power H, relative
+ o(H log X) variance splitting. Not full Fourier dual closure.
+
+BV04 OZI_UPSF_LOG_POWER_PRIME_VARIANCE_LOWER_BOUND
+ DERIVED UNCONDITIONALLY: liminf normalized variance >=1/2
+ for any fixed logarithmic-power upper window bound.
+
+BV05 OZI_UPSF_BV_LOCAL_RATIONAL_FREQUENCY_MATCH
+ DERIVED: prescribed test cross pairing via weighted BV.
+
+BV06 OZI_UPSF_LOG_POWER_PRIME_SPECTRAL_LOWER_BOUND
+ DERIVED UNCONDITIONALLY: lower arc mass (1-o(1))xi log X
+ uniformly for log(X)^(-A)<=xi<=1/4.
+
+BV07 OZI_UPSF_BV_AGGREGATE_ERROR_CERTIFICATE
+ DERIVED: explicit sufficient finite-error thresholds and
+ limitations of the chosen argument.
+
+OZI_UPSF_WEIGHTED_PRIME_SPECTRAL_MASS_MATCH
+ PARTIAL ONE-SIDED RESULT at log-power scales.
+ Full actual spectral matching and envelope OPEN.
+
+Frozen master W/R identification, actual critical receiver,
+universal odd-zeta irrationality and full master closure OPEN.
+
+The selected reference test, cutoff and local model are
+explicit subordinate constructions, not a change of goal.
+Provider main patch notes observed; consumer pin not located
+or adopted. No Lean/Lake/kernel run, CI request, native
+C/HIP build, explicit hashing, renderer change, binary/database
+admission or final certification.
+
+END_DOCUMENT
+
+FINITE_REGRESSION:=BV4 4655; unit projection 24602; BV12 36848.
