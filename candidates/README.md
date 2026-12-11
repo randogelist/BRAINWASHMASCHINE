@@ -9,7 +9,7 @@ A candidate may contain a derivation, a machine-readable manifest, and a referen
 | Candidate | Operator revision | Status |
 |---|---|---|
 | [Dyadic proper-time relativistic oscillator](rho-dyadic-proper-time-binomial-kernel/) | `rho-dyadic-proper-time-binomial-kernel-v1` | B-Tier; reference kernel prepared; uncompiled |
-| [OZI/UPSF exact clock and Gram](ozi-upsf-exact-clock-monomial/) | `ozi-upsf-exact-clock-gram-v2` | B-Tier; strict portable C17 clock and fixed-limb Gram references compiled and tested; Windows/HIP, injective CRT and sign-oracle admission pending |
+| [OZI/UPSF exact clock, Gram, and split Fourier](ozi-upsf-exact-clock-monomial/) | `ozi-upsf-exact-clock-gram-split-v3` | B-Tier; strict portable C17 clock, fixed-limb Gram and all-character split-Fourier tests passed; Windows/HIP, exact VM and repository admission pending |
 
 ## Admission path
 
