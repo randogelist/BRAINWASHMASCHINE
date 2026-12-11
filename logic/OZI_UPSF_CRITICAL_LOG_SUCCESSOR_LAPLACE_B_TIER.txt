@@ -1,0 +1,643 @@
+DOCUMENT:=OZI_UPSF_CRITICAL_LOG_SUCCESSOR_LAPLACE_B_TIER
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_UNCONDITIONAL_SUCCESSOR_TAIL_AND_RATIONAL_LAPLACE_EQUIVALENCE
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PROJECT:=BRAINWASHMASCHINE
+BRANCH:=work/ozi-upsf-common-clock-notebook
+REVIEWED_BASE:=090096a91d53c86c696bf61ca5cb7eb83022b344
+PARENT:=logic/OZI_UPSF_CRITICAL_LOG_PAIR_STRUCTURE_FACTOR_B_TIER.txt
+RELATED:=logic/OZI_UPSF_SPECTRAL_HALF_MASS_RECOVERY_B_TIER.txt
+RELATED:=logic/OZI_UPSF_POISSON_STIELTJES_EQUIVALENCE_B_TIER.txt
+
+======================================================================
+0. LOCKED STATEMENT AND CLAIM BOUNDARY
+======================================================================
+
+Retain the frozen OZI_UPSF_MASTER_ISOMETRY, A* A -> I on
+C (+) H_1 (+) H_2. This is a separate subordinate arithmetic
+derivation and does not renumber the parallel algebra tracks.
+
+At the critical logarithmic scale H=floor(log X) the parent CL11
+reduces the actual residual local spectral half-density to the
+positive unweighted prime-pair law Gamma_X -> Lebesgue on R_+.
+
+We establish:
+ (i) exact successor-order decomposition of Gamma_X;
+ (ii) an anchored singular-series average with the leading
+      coefficient one, derived from Gallagher's cube average;
+ (iii) unconditional fixed-order Palm factorial moment bounds
+       and exponential control of the omitted successor orders;
+ (iv) a rational geometric pair-Laplace recurrence, with unconditional
+      weighted-tail control and a countable determining test family;
+ (v) a non-Poisson stationary point-process countermodel illustrating
+     that second-order Poisson pair correlation alone does not force
+     the individual successor distributions to have Erlang laws.
+
+The prime-pair Poisson law and the rational scalar limits themselves
+are NOT proved. No proof of the full point-process law, OZI, RH,
+Montgomery, polynomial-window variance, or canonical W/R closure
+is asserted. All new limits and bounds retain the fixed parameter
+then X->infinity order stated below.
+
+======================================================================
+1. EXACT SUCCESSOR COUNT AND FINITE PALM DATA
+======================================================================
+
+INDEX:=OZI_UPSF_CRITICAL_LOG_SUCCESSOR_DECOMPOSITION
+
+For integer X sufficiently large let ell=log X and H=floor(ell).
+List all primes p_1<...<p_M<=X, M=pi(X). Define the parent measure
+
+ Gamma_X=(H/X) sum_(1<=i<j<=M) delta_((p_j-p_i)/H).
+
+For t>=0 and 1<=i<=M define
+
+ N_i(t)=#{j>i : p_j-p_i<=tH},
+ F_(X,k)(t)=(H/X) #{i : i+k<=M, p_(i+k)-p_i<=tH},
+ k>=1.
+
+Then by sorting successors,
+
+ F_(X,k)(t)=(H/X) sum_i 1_(N_i(t)>=k),
+ Gamma_X([0,t])=(H/X) sum_i N_i(t)
+               =sum_(k>=1) F_(X,k)(t).             (SL1)
+
+All sums are finite for finite X. A complete prime list is required.
+There is no boundary assumption about successors beyond X: those
+are excluded from both definitions. For K a nonnegative integer,
+
+ Gamma_X([0,t])-sum_(k=1)^K F_(X,k)(t)
+    =(H/X) sum_i (N_i(t)-K)_+.                      (SL2)
+
+The Palm count law in this text means the empirical law of N_i(t)
+at a uniformly selected prime in the finite list:
+
+ rho_(X,t)=M^(-1) sum_i delta_(N_i(t)) on N_0.
+
+This is a finite empirical probability law; we do not assume the
+existence of a canonical infinite prime point process. By PNT,
+
+ HM/X -> 1.                                        (SL3)
+
+Consequently normalizing by H/X or by 1/M is asymptotically
+equivalent for bounded empirical moments. This equivalence is
+not used for unbounded moments before proving their bounds.
+
+======================================================================
+2. CLASSICAL LITERATURE INPUTS
+======================================================================
+
+For a fixed r>=1 and distinct shifts d_1,...,d_r define the
+nonnegative singular series
+
+ S({d_1,...,d_r})=prod_l (1-nu_l/l)(1-1/l)^(-r),
+
+where l runs over primes and nu_l is the number of occupied
+residue classes of the shifts mod l. Inadmissible tuples
+have S=0. The value is invariant under common translation.
+
+Use the following two classical inputs, both stated in
+P. X. Gallagher, On the distribution of primes in short intervals,
+Mathematika 23 (1976), 4-9, p. 5, equations (3) and (4):
+ https://doi.org/10.1112/S0025579300016442
+ https://www.cambridge.org/core/journals/mathematika/article/on-the-distribution-of-primes-in-short-intervals/DCE557AC8750333E68426FCEEC11858C
+
+(1) For each fixed r, the sum of S over ordered distinct
+r-tuples of integer shifts in [1,h] is asymptotic to h^r
+as h->infinity (Gallagher's average).
+
+(2) The classical Klimov/Selberg upper-bound sieve gives, for
+fixed r and admissible distinct shifts in a small cube,
+
+ #{n<=X : n+d_i all prime}
+   <= (2^r r! + o(1)) S({d_i}) X/ell^r,
+
+uniformly over those tuples. We use only logarithmic-power
+shift ranges, including O(log^2 X) for r=2. The o(1) here is
+for each fixed r and fixed shift-range exponent, not uniform
+for unbounded r. Translation permits shifts starting at 0.
+Changing a base endpoint by a bounded amount is immaterial.
+
+For an inadmissible r-tuple, a prime modulus l<=r has every
+residue occupied, so any simultaneous prime occurrence must
+have some n+d_i=l. There are at most r such base values.
+These exceptional tuples contribute negligibly in every
+fixed logarithmic cube considered below.
+
+The original equations and their constants were inspected
+on p. 5. Gallagher's Poisson distribution theorem for primes
+uses additional uniform Hardy-Littlewood asymptotics. We use
+only his unconditional averaged singular series and upper
+sieve, not the conditional Poisson theorem. The unconditional
+exponential upper bounds for prime counts in short intervals
+are also classical (his Theorem 2). We make no novelty claim
+for the general sieve estimates or a new prime gap theorem.
+
+======================================================================
+3. ANCHORED SINGULAR-SERIES MEAN WITH EXACT COEFFICIENT
+======================================================================
+
+INDEX:=OZI_UPSF_ANCHORED_SINGULAR_SERIES_AVERAGE
+
+For r>=1 fixed and integer h>=0 put
+
+ A_r(h)=sum_(1<=d_1,...,d_r<=h distinct)
+                        S({0,d_1,...,d_r}),
+
+and let B_(r+1)(h) be the unanchored ordered distinct
+(r+1)-tuple singular-series sum over [1,h].
+Choosing the unique smallest shift, its label and its value,
+and translating that shift to 0 gives the exact identity
+
+ B_(r+1)(h)=(r+1) sum_(j=0)^(h-1) A_r(j).            (SL4)
+
+Indeed the other r coordinates remain ordered by their labels
+and lie in [1,h-m] after subtracting the minimum m. There is
+no additional r! factor in this ordered identity.
+
+Gallagher's average gives
+
+ sum_(j<h) A_r(j) ~ h^(r+1)/(r+1).
+
+Since A_r(j) is nondecreasing by positivity of the singular
+series, its leading growth follows from finite differences.
+For 0<eta<1 and large h,
+
+ [sum_(j<h) A_r(j)-sum_(j<floor((1-eta)h)) A_r(j)]
+           /[h-floor((1-eta)h)]
+       <= A_r(h)
+       <= [sum_(j<floor((1+eta)h)) A_r(j)-sum_(j<h) A_r(j)]
+           /[floor((1+eta)h)-h].
+
+Divide by h^r, take liminf and limsup, and then eta->0.
+The lower coefficient tends to 1 from
+ [1-(1-eta)^(r+1)]/[(r+1)eta];
+the upper coefficient tends to 1 from
+ [(1+eta)^(r+1)-1]/[(r+1)eta].
+Thus
+
+ A_r(h) ~ h^r.                                      (SL5)
+
+In particular, the singular series averaged over ordered
+positive successor offsets from a fixed base has mean one.
+This deduction is unconditional; it is not an asymptotic
+for actual (r+1)-tuples of primes.
+
+======================================================================
+4. FIXED-ORDER PALM FACTORIAL MOMENT BOUNDS
+======================================================================
+
+INDEX:=OZI_UPSF_CRITICAL_LOG_PALM_FACTORIAL_ENVELOPE
+
+Fix t>0 and let h=floor(tH). For r>=1 the exact binomial
+moment count is
+
+ sum_(i=1)^M binom(N_i(t),r)
+  =sum_(1<=d_1<...<d_r<=h)
+        #{p prime: p+d_1,...,p+d_r prime, p+d_r<=X}. (SL6)
+
+Upper bound the inner count by the simultaneous prime count
+with integer base n<=X and no upper restriction on shifted
+primes, using the fixed-(r+1) sieve of Section 2. The
+unordered offset singular-series sum equals A_r(h)/r!.
+The inadmissible contribution is O_r(h^r), which after
+multiplication by H/X tends to zero. By (SL5),
+
+ limsup_(X->infinity) (H/X) sum_i binom(N_i(t),r)
+    <= 2^(r+1) (r+1) t^r.                           (SL7)
+
+This uses h/ell->t and H/ell->1.
+It also holds for rho_(X,t) in place of H/X by SL3.
+The case t=0 is trivial (no positive differences).
+The r=0 moment is exactly 1 under the probability law.
+In particular the first two binomial moments are uniformly
+bounded for all sufficiently large X at each fixed t.
+
+A subsequential limit of rho_(X,t) on N_0 exists along
+every sequence by tightness from the first moment.
+The bounded second moment makes the first moment uniformly
+integrable: for N>K, N <= N(N-1)/(K) when K>=1.
+For any weak limit rho_t, positivity of the binomial
+moments and convergence of their finite truncations show
+
+ E_(rho_t) binom(N,r) <= 2^(r+1)(r+1)t^r
+ for every fixed r>=1.                              (SL8)
+
+All r hold for the same limit because each fixed-r bound
+holds along the original sequence. No uniformity of the
+sieve in growing r is assumed or required.
+
+For every 0<=z<1/(2t), the binomial theorem and Tonelli give
+
+ E_(rho_t) (1+z)^N
+   =sum_(r>=0) z^r E_(rho_t) binom(N,r)
+   <= 2/(1-2tz)^2.                                  (SL9)
+
+The 2 in the r=0 majorant is conservative.
+This exponential moment bound is for limiting laws, not an
+assertion of a uniform prelimit exponential moment for
+all finite X. In particular with z=1/(4t),
+
+ E_(rho_t) (1+1/(4t))^N <=8.
+
+======================================================================
+5. UNCONDITIONAL EXPONENTIAL SUCCESSOR TRUNCATION
+======================================================================
+
+INDEX:=OZI_UPSF_SUCCESSOR_TAIL_EXPONENTIAL_CERTIFICATE
+
+For integer K>=0 and any rho_t from Section 4, let
+ a_t=1+1/(4t)>1. By (SL9) and Markov's inequality,
+
+ P_(rho_t)(N>=j) <=8 a_t^(-j).
+
+Sum over j>=K+1:
+
+ E_(rho_t)(N-K)_+
+   <= 8 a_t^(-K)/(a_t-1)
+   =32t (1+1/(4t))^(-K).                            (SL10)
+
+To transfer to a limsup of the finite sums in SL2, choose
+a subsequence approaching that limsup. Tightness permits a
+further subsequence with a probability limit rho_t.
+The function (N-K)_+ has at most linear growth in N;
+uniform integrability proved in Section 4 gives convergence
+of its expectation. By SL3 and SL10,
+
+ 0 <= limsup_X [Gamma_X([0,t])-sum_(k=1)^K F_(X,k)(t)]
+    <=32t (1+1/(4t))^(-K).                           (SL11)
+
+All limits are with t and K fixed. This is an asymptotic
+truncation estimate, not a certified finite-X numerical
+error bound. By monotonicity of the expression in SL2,
+for each fixed T>0 the same bound with t replaced by T
+holds for the limsup of the supremum over 0<=t<=T.
+
+For desired positive error eps one may choose the integer K
+at least max(0,ceil(log(32T/eps)/log(1+1/(4T)))).
+This is a prescribed truncation schedule in the order
+X->infinity first, then K->infinity.
+
+A simpler local estimate follows from
+ (n-1)_+<=binom(n,2), hence
+
+ 0<=limsup_X [Gamma_X([0,t])-F_(X,1)(t)]<=24 t^2.     (SL12)
+
+Thus, for either limsup or liminf in X, the difference
+between normalized first-successor count and total pair
+count is at most 24t^2. In particular their possible
+leading coefficient as t decreases to zero in an iterated
+limit is the same. No exact small-gap coefficient is proved.
+
+This closes the successor-order tail obligation
+unconditionally at the critical-log scale.
+
+======================================================================
+6. COFINAL SUCCESSOR EQUIVALENCE AND ITS LIMITATION
+======================================================================
+
+INDEX:=OZI_UPSF_COFINAL_SUCCESSOR_PAIR_LAW
+
+Define S_(X,K)(t)=sum_(k=1)^K F_(X,k)(t).
+From SL11, the following are equivalent:
+
+ (A) Gamma_X -> Lebesgue vaguely on [0,infinity).
+ (B) For every fixed t>0,
+       lim_(K->infinity) limsup_(X->infinity)
+                    |S_(X,K)(t)-t|=0.              (SL13)
+
+Proof A->B: convergence of cumulative mass follows since
+the limiting measure has no atom at t or 0; apply SL11.
+Proof B->A: triangle inequality using SL11 gives cumulative
+convergence for every fixed t>0. Positivity, cumulative
+convergence and approximation of compact continuous tests
+by interval step functions give vague convergence.
+Equivalently it suffices to check a dense countable family
+of t's using monotonicity and continuity of the target.
+
+A sufficient, strictly stronger statistical route is
+ convergence of F_(X,k)(t) for each k to the Erlang CDF
+
+ G_k(t)=1-exp(-t) sum_(j=0)^(k-1) t^j/j!.
+
+In a unit-rate Poisson process this is the probability
+that the kth positive successor lies within t, and
+ sum_(k>=1)G_k(t)=t by the expected Poisson count.
+With SL11, the individual limits imply (A).
+
+The reverse implication to the individual Erlang laws
+is not available from (A). The pair law controls the
+sum of the successor distributions (one Palm count
+moment), not every term or the entire point process.
+Section 9 gives an explicit abstract countermodel.
+
+======================================================================
+7. UNCONDITIONAL EXPONENTIAL GAP TAIL AND RATIONAL READOUT
+======================================================================
+
+INDEX:=OZI_UPSF_CRITICAL_LOG_PAIR_LAPLACE_RECURRENCE
+
+Fix a>0 and set r=H/(H+a) in (0,1). Define the geometric
+pair readout
+
+ L_X(a)=(H/X) sum_(1<=i<j<=M) r^(p_j-p_i)
+       =int_[0,infinity) exp(-b_X u) dGamma_X(u),
+ b_X=H log(1+a/H)->a.                               (SL14)
+
+For rational a, all finite powers and sums here are
+rational; the auxiliary equality with exp uses a real
+logarithm only in the proof. Let
+
+ z_1=0,
+ z_j=r^(p_j-p_(j-1))(1+z_(j-1))  (j>=2).
+
+Induction gives z_j=sum_(i<j) r^(p_j-p_i). Thus exactly
+
+ L_X(a)=(H/X) sum_(j=1)^M z_j.                       (SL15)
+
+One recurrence step per prime, using integer exponentiation
+of a rational base. This is not a claim of linear bit
+complexity: denominators can grow with the full prime span.
+For r=u/v reduced, write A_j=v^(p_j-p_1) z_j.
+The exact cleared recurrence is
+
+ A_1=0,
+ A_j=u^g [v^(p_(j-1)-p_1)+A_(j-1)],
+ g=p_j-p_(j-1)>0.
+
+Clear the remaining sum at denominator v^(p_M-p_1)
+and retain H/X as a separate rational metric.
+No dyadic restriction or floating-point approximation is
+imposed. Widths must be bounded and verified for any
+actual native implementation.
+
+To identify the limit of (SL14), establish an unconditional
+tail estimate. For fixed C>0 and 1<=T<=C log X the
+dimension-two upper-bound sieve from Section 2 applies
+to differences <=T H=O_C(log^2 X). The elementary
+mean singular-series bound from CL3 gives
+
+ Gamma_X([0,T]) << T
+
+uniformly on this range. Indeed each admissible pair
+count is O(X S(d)/ell^2), odd shifts give at most O(1)
+occurrences, and sum_(d<=TH) S(d)<<TH.
+Multiplication by H/X yields the bound since H~ell.
+The constants can depend on the fixed C. The sieve
+has no lower-bound asymptotic here.
+
+For all sufficiently large X, b_X>=a/2.
+Choose C>4/a, and let T_X=C log X. For u>T_X use
+ Gamma_X([0,infinity))=(H/X)binom(M,2)<<X/H
+and exp(-b_X T_X)<=X^(-aC/2), so this far contribution
+tends to zero. On R<u<=T_X with R>=1 fixed, sum over
+unit intervals (or integrate by parts) using the preceding
+cumulative bound. This gives
+
+ limsup_X int_(u>R) exp(-b_X u)dGamma_X(u)
+      <<_a (R+1) exp(-a R/2).                       (SL16)
+
+For the final unit interval truncated at T_X, use
+Gamma_X([0,T_X])<<T_X. Replacing R by its integer
+part changes only an a-dependent constant. A similar
+bound applies with exp(-a u) exactly. This closes the
+weighted gap-distance tail, not the earlier unknown
+prime-pair density on bounded intervals.
+
+If Gamma_X -> Gamma vaguely along a subsequence,
+SL16 and uniform convergence of the integrand on
+compact sets imply
+
+ L_X(a) -> int_0^infinity exp(-a u)dGamma(u).          (SL17)
+
+The bound holds for every fixed a>0. A single a gives
+one scalar of the limit; it does not determine it.
+
+Combining gap-distance and successor-order truncation:
+for K>=1 choose T=sqrt(K) (or its ceiling). The
+contribution of successor orders k>K on u<=T is bounded
+by the right side of SL11 at t=T. On u>T use SL16.
+Since log(1+1/(4T))>=1/(4T+1), the sum is
+
+ O_a((sqrt(K)+1) exp(-c_a sqrt(K)))
+
+for some c_a>0, in limsup as X->infinity for each K.
+This is a root-exponential successor truncation error
+for the geometric readout, with the same order of limits.
+
+======================================================================
+8. COUNTABLE RATIONAL TEST FAMILY FOR THE LOCAL ROOT
+======================================================================
+
+INDEX:=OZI_UPSF_CRITICAL_LOG_RATIONAL_PAIR_LAPLACE_LAW
+
+The following conditions are equivalent:
+
+ (A) Gamma_X -> du vaguely on [0,infinity).
+ (B) For every fixed rational test a_j=1+1/j, j>=1,
+
+        L_X(a_j) -> 1/a_j = j/(j+1).
+
+ (C) For every fixed real a>0, L_X(a)->1/a.
+
+Proof A->C follows from SL17 and the elementary Laplace
+integral of Lebesgue measure. C->B is immediate.
+
+Proof B->A. By CL7 or the cumulative sieve bound, the
+positive pair measures are locally bounded, hence any
+sequence has a vague subsequential limit Gamma. Such a
+limit satisfies Gamma([0,T])<<T for T>=1, using the
+uniform short-difference bound and interval approximation.
+In particular its Laplace transform
+
+ F(z)=int_0^infinity exp(-z u) dGamma(u)
+
+is analytic on Re z>0: the linear growth of mass makes
+each integral and each locally differentiated integral
+absolutely convergent there. By SL17, F(a_j)=1/a_j
+for all j. The accumulation point 1 lies in the open
+analytic half-plane, so the identity theorem gives
+F(z)=1/z for every Re z>0.
+
+To see uniqueness without an additional inversion
+assumption, push exp(-u)dGamma(u) forward by y=exp(-u)
+onto [0,1], with no preimage for 0. Its kth moment is
+F(k+1)=1/(k+1), k>=0. These are the moments of dy
+on [0,1]. Polynomial approximation of continuous functions
+identifies the finite positive measures. Pull back on
+every bounded u-interval (where exp(u) is bounded) to
+obtain Gamma=du. Uniqueness of all subsequential limits
+gives (A).
+
+This establishes a cofinal family of exact rational
+scalar tests for the critical-log pair endpoint.
+No independent exponential tail condition is left.
+The scalar LIMITS, however, remain open. No finite set
+of scalar equalities is claimed to determine the measure.
+The statements concern the integer prime list with its
+actual H~log X scaling, not the polynomial-H analytic
+Poisson-moment track.
+
+Combine with CL10-CL13 from the parent and unconditional
+critical-scale spectral tail closure CL6 to obtain
+
+ all rational pair-Laplace limits B
+ iff critical-log second-order pair law A
+ iff all critical-scale actual variance limits
+ iff local residual spectral density (1/2)du.
+
+The frozen grade-2 canonical receiver still requires its
+own identification and preservation theorem. This is
+a reduction of the already selected local model.
+
+======================================================================
+9. EXPLICIT POINT-PROCESS NON-IMPLICATION
+======================================================================
+
+INDEX:=OZI_UPSF_PAIR_LAW_NOT_FULL_POISSON
+
+The distinction between pair and full point-process laws
+can be made by an elementary stationary countermodel.
+
+Choose U uniformly on [0,1), partition R into cells
+[j+U,j+1+U), j in Z. Independently per cell, put either
+zero or two independent uniform points with probabilities
+1/2 and 1/2. Coincident points have probability zero.
+The random shift and identically distributed independent
+cells make the resulting simple process stationary under
+all real translations. It has intensity one.
+
+For a unit cell count C,
+ E C=1, E C(C-1)=1, E C(C-1)(C-2)=0.
+Conditional on U, the ordered two-point factorial density
+is one for distinct locations in the same cell (second
+factorial moment) and for locations in different cells
+(product of first moments). Thus its reduced second-order
+pair measure on positive distances is exactly du.
+
+However the three-point factorial density vanishes for
+three locations in the same cell. In an interval I of
+length t<1, with intersection lengths l_j with the cells,
+its conditional third factorial count moment is
+ t^3-sum_j l_j^3, strictly less than t^3.
+A Poisson count of mean t would have third factorial
+moment t^3. The process is not Poisson.
+
+One may see directly that even its first-successor CDF
+is not the exponential CDF. Under the Palm law at a
+typical point, its cell has two points; the point's
+offset is uniform on [0,1], the other point is uniform
+independently, and the next cells retain their original
+independent counts. For 0<t<1, either the right interval
+of length t stays in the same cell or it straddles the
+next boundary. Its probability of having no successor is
+
+ (1-t)^2 + int_0^t (1-s) [1-(t-s)+(t-s)^2/2] ds
+ =1-t+t^3/3-t^4/24.
+
+Here s is the remaining length in the point's cell in
+the straddling case. The expression differs from exp(-t),
+already at order t^2. Thus even a genuine stationary
+simple process of intensity one with exactly Poisson
+pair measure need not have Poisson successor statistics.
+
+This is a logical counterexample for abstract point
+processes, not a claim about a subsequential limit of
+actual primes. It shows why the proposed pair-law root
+must not silently be strengthened to all higher moments
+or individual Erlang laws.
+
+======================================================================
+10. EXACT FINITE VERIFIER AND REGRESSION
+======================================================================
+
+A minimal proposed native interface retains
+ X,H, complete sorted prime list, rational t or a,
+ K and integer/rational accumulator widths.
+
+For SL1-SL2 use a two-pointer sweep to obtain N_i(t)
+by comparison of integer gap times the denominator of t
+with its numerator times H. For rational a use SL15
+with exact rational powers and positive denominators.
+No complex roots, log weights or numerical quadrature
+are necessary for either finite readout. The true prime
+list and cutoff H must still be supplied and checked.
+Using H=floor(log X) requires certified rounding or one
+may use any supplied integer H~log X in the theorem.
+The recurrence is package-free mathematical arithmetic;
+no native implementation or performance claim is made.
+
+Independent exact bounded arithmetic checks:
+ - all nonempty subsets of {1,...,10}, all integer gap
+   thresholds 0,...,10 and admissible successor cutoffs,
+   verifying SL1-SL2 and the binomial tuple count SL6
+   for r<=3;
+ - the rational recurrence SL15 after denominator
+   clearing at four rational bases for each subset;
+ - the translation identity SL4 on arbitrary nonnegative
+   translation-invariant integer weights depending on
+   the span, for r=1,...,4 and h=1,...,10.
+
+These are finite arithmetic regression checks, not
+evidence of any prime asymptotic or native compiler pass.
+
+======================================================================
+11. INDEX AND OPEN SPINE
+======================================================================
+
+SL01 OZI_UPSF_CRITICAL_LOG_SUCCESSOR_DECOMPOSITION
+ DERIVED: exact finite pair and successor counts.
+
+SL02 OZI_UPSF_ANCHORED_SINGULAR_SERIES_AVERAGE
+ DERIVED: A_r(h)~h^r from classical Gallagher average.
+
+SL03 OZI_UPSF_CRITICAL_LOG_PALM_FACTORIAL_ENVELOPE
+ DERIVED UNCONDITIONALLY: fixed-r binomial moment bound
+ 2^(r+1)(r+1)t^r and exponential moments of limiting laws.
+
+SL04 OZI_UPSF_SUCCESSOR_TAIL_EXPONENTIAL_CERTIFICATE
+ DERIVED UNCONDITIONALLY: limsup discarded successor mass
+ <=32t(1+1/(4t))^(-K).
+
+SL05 OZI_UPSF_COFINAL_SUCCESSOR_PAIR_LAW
+ DERIVED: equivalence with cofinal finite successor sums;
+ the individual Erlang conditions are stronger, not necessary
+ for an abstract second-order Poisson law.
+
+SL06 OZI_UPSF_CRITICAL_LOG_PAIR_LAPLACE_RECURRENCE
+ DERIVED: exact rational recurrence and unconditional
+ exponential distance tail and root-exponential successor tail.
+
+SL07 OZI_UPSF_CRITICAL_LOG_RATIONAL_PAIR_LAPLACE_LAW
+ DERIVED EQUIVALENCE; rational scalar limits OPEN.
+
+SL08 OZI_UPSF_PAIR_LAW_NOT_FULL_POISSON
+ DERIVED: explicit stationary simple countermodel.
+
+NEXT OPEN:
+ OZI_UPSF_CRITICAL_LOG_RATIONAL_PAIR_LAPLACE_LAW:
+   for all integers j>=1,
+   L_X(1+1/j)->j/(j+1).
+ Equivalent to the prior critical-log prime-pair Poisson
+ law, not its proof. Truncation and weighted gap tails
+ are closed unconditionally; the bounded-distance
+ pair density remains the actual arithmetic obstacle.
+
+BEYOND THIS ROOT:
+ full logarithmic-power/polynomial variance, canonical
+ W/e_0 identification and critical receiver preservation,
+ universal odd-zeta irrationality and full master closure.
+ The selected countable tests and finite recurrence are
+ subordinate arithmetic constructions.
+
+Provider patch notes observed, consumer pin not located
+or adopted. Existing branch and master preserved. No
+Lean/Lake/kernel run, CI request, native C/HIP build,
+explicit hashing, renderer change, binary/database
+admission, final certification or novelty claim.
+B-Tier source publication only.
+
+FINITE_REGRESSION:=successor 67573; binomial 33044; rational recurrence 4092; translation 40.
+
+END_DOCUMENT
