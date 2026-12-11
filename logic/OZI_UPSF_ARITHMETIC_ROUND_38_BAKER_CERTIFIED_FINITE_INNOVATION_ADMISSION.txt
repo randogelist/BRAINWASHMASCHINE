@@ -1,0 +1,226 @@
+DOCUMENT:=OZI_UPSF_ARITHMETIC_ROUND_38_BAKER_CERTIFIED_FINITE_INNOVATION_ADMISSION
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_FINITE_PHYSICAL_FULL_RANK_THEOREM
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENTS:=logic/OZI_UPSF_ARITHMETIC_ROUND_36_GROWING_PRIME_ROW_FULL_MIXED_ADMISSION.txt;logic/OZI_UPSF_ARITHMETIC_ROUND_37_FORMAL_PRIME_LOG_INNOVATION_ALGEBRA.txt
+ENDPOINT:=OZI_UPSF_BAKER_CERTIFIED_FINITE_INNOVATION_ADMISSION
+
+======================================================================
+0. CLAIM BOUNDARY
+======================================================================
+
+This round adds the H=1 centered von Mangoldt innovation column to the three
+OZI harmonics and two singleton Ramanujan-shell columns. On six prime rows the
+resulting six by six physical analysis matrix is invertible.
+
+The proof uses exact rational/cyclotomic arithmetic, one sound modular
+nonvanishing certificate for the determinant coefficients, and Baker's theorem
+on linear forms in logarithms of algebraic numbers.
+
+This is a finite theorem. It does not identify the canonical normalized
+innovation e_0, prove a variance asymptotic, establish a critical receiver, or
+close the second-order master limit.
+
+======================================================================
+1. SIX PRIME ROWS AND OZI PHASES
+======================================================================
+
+Use
+
+  Omega_6=(2,3,5,7,11,13)
+
+with uniform weight 1/6. The reduced k=1 OZI phases are
+
+  2/7,
+  51/91,
+  2770/2821,
+  6113/15314,
+  121409/581932,
+  20227505/32767248.
+
+Their least common denominator is
+
+  D_6=2981819568
+     =2^4*3*7*13*19^2*31*61.
+
+The corresponding residues modulo D_6 are
+
+  e=(851948448,
+     1671129648,
+     2927912160,
+     1190274456,
+     622099716,
+     1840702955).
+
+Let u be the physical primitive D_6-th root and define
+
+  v_j(p)=u^(j e_p), j=0,1,2.
+
+Retain the H=1 shell columns
+
+  s_3=(1/2,-1,1/2,1/2,1/2,1/2),
+
+  s_5=(1/4,1/4,-1,1/4,1/4,1/4).
+
+======================================================================
+2. FORMAL INNOVATION COLUMN
+======================================================================
+
+Put X_2 and X_3 for the formal prime logarithms. The centered H=1 actual
+von Mangoldt column is
+
+  z=(X_3-1, X_2-1, -1, X_2-1, -1, -1).
+
+Define the formal six-column matrix
+
+  B_6(X_2,X_3)
+   =[v_0 | v_1 | v_2 | s_3 | s_5 | z].
+
+The determinant is affine linear in X_2 and X_3 because only the final column
+contains these symbols. At X_2=X_3=0 the final column is -v_0, so the constant
+coefficient vanishes exactly. Hence
+
+  det B_6(X_2,X_3)=alpha X_2+beta X_3
+
+for algebraic coefficients alpha,beta in the cyclotomic field Q(zeta_D6).
+
+======================================================================
+3. MODULAR COEFFICIENT CERTIFICATE
+======================================================================
+
+Use
+
+  q_6=11927278273=4 D_6+1,
+  omega_6=10000.
+
+Direct integer trial division proves q_6 prime. Exact modular exponentiation
+checks that omega_6 has order D_6 by testing D_6 and every distinct prime
+divisor of D_6.
+
+Evaluate the formal determinant over F_q6. Since it is linear, its coefficient
+images are obtained from the three evaluations at (0,0), (1,0), (0,1):
+
+  rho(alpha_0)=det B_6(0,0)=0,
+
+  rho(alpha)=det B_6(1,0)-det B_6(0,0)
+            =7959225385 mod q_6,
+
+  rho(beta)=det B_6(0,1)-det B_6(0,0)
+           =3077576999 mod q_6.
+
+Both coefficient images are nonzero. Therefore alpha and beta are nonzero
+characteristic-zero algebraic numbers. As a consistency evaluation,
+
+  det B_6(2,3)=1296625221 mod q_6,
+
+which equals
+
+  2 rho(alpha)+3 rho(beta) mod q_6.
+
+The finite-field certificate proves the formal determinant polynomial is not
+zero. It does not substitute finite-field values for real logarithms.
+
+======================================================================
+4. PHYSICAL NONVANISHING
+======================================================================
+
+Under physical evaluation
+
+  X_2 -> log 2,
+  X_3 -> log 3,
+  u   -> exp(2 pi i/D_6),
+
+we have
+
+  det B_6^phys=alpha log 2+beta log 3.
+
+The logarithms log 2 and log 3 are linearly independent over Q: a rational
+relation would, after clearing denominators and exponentiating, give
+2^m 3^n=1, forcing m=n=0.
+
+Baker's theorem implies that logarithms of algebraic numbers that are linearly
+independent over Q are linearly independent over the algebraic numbers.
+Since alpha and beta are algebraic and not both zero,
+
+  alpha log 2+beta log 3 !=0.
+
+Therefore
+
+  det B_6^phys !=0.
+
+Consequently B_6^phys has rank six and its physical Gram
+
+  G_6=(1/6)(B_6^phys)^* B_6^phys
+
+is strictly positive definite.
+
+======================================================================
+5. WHAT THIS RESOLVES
+======================================================================
+
+The sequence of finite obstructions and admissions is now explicit:
+
+  3 rows, 5 columns:
+    impossible by rank; Round 35.
+
+  5 rows, 5 OZI/shell columns:
+    full rank by exact modular certificate; Round 36.
+
+  6 rows, 6 OZI/shell/innovation columns:
+    full physical rank by formal prime-log arithmetic, modular coefficient
+    nonvanishing and Baker's theorem; this round.
+
+Thus the finite innovation is not forced into the OZI/shell span once the row
+budget is increased appropriately.
+
+======================================================================
+6. RAW-C AUTHORITY
+======================================================================
+
+The accompanying strict-C17 candidate verifies:
+
+- all six exact Euler phases;
+- D_5, D_6 and both residue lists;
+- primality and exact root order for q_5 and q_6;
+- the five-row mixed determinant and normalized Gram determinant;
+- the formal six-row determinant coefficients modulo q_6;
+- the consistency evaluation at X_2=2, X_3=3.
+
+The C verifier does not prove Baker's theorem. Its authority stops at the exact
+finite algebraic coefficient certificate. The physical nonvanishing step is
+the mathematical theorem applied above.
+
+======================================================================
+7. REMAINING OPEN INTERFACE
+======================================================================
+
+The admitted innovation is
+
+  z(p)=Lambda(p+1)-1
+
+on one fixed six-row sample. It is not yet:
+
+- the canonical normalized innovation vector e_0;
+- an H-growing prime-window innovation;
+- orthogonal to a growing shell filtration;
+- transported through the actual critical receiver;
+- uniform in the finite compression parameters.
+
+The next nonduplicate task is a bounded growing-row formal-log compiler with
+an interval-certified normalization and a Schur residual controlled uniformly
+in the chosen finite compression.
+
+======================================================================
+8. NEW ENDPOINTS
+======================================================================
+
+OZI_UPSF_SIX_ROW_FORMAL_INNOVATION_DETERMINANT;
+OZI_UPSF_BAKER_CERTIFIED_FINITE_INNOVATION_ADMISSION;
+OZI_UPSF_FORMAL_LOG_MODULAR_COEFFICIENT_CERTIFICATE;
+OZI_UPSF_PHYSICAL_LOG_EVALUATION_NONVANISHING;
+OZI_UPSF_GROWING_FORMAL_LOG_INNOVATION_SCHEDULE.
+
+No asymptotic master endpoint is promoted.
+
+END_DOCUMENT
