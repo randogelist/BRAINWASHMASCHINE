@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "candidate": "ozi-upsf-schur-growth-certificate",
+  "label": "OZI_UPSF_SCHUR_GROWTH_CERTIFICATE",
+  "operator_revision": "ozi-upsf-schur-growth-certificate-v1",
+  "tier": "B-Tier",
+  "status": "portable_cpu_compiled_and_tested",
+  "target_branch": "main",
+  "parents": [
+    "logic/OZI_UPSF_ARITHMETIC_ROUND_39_FRACTION_FREE_INNOVATION_RESIDUAL.txt",
+    "logic/OZI_UPSF_ARITHMETIC_ROUND_40_GROWING_ROW_SCHUR_RECURRENCE.txt"
+  ],
+  "rows": [2, 3, 5, 7, 11, 13],
+  "structured_columns": [
+    "OZI harmonic 0",
+    "OZI harmonic 1",
+    "OZI harmonic 2",
+    "singleton Ramanujan shell q=3",
+    "singleton Ramanujan shell q=5"
+  ],
+  "innovation_regression": {
+    "X2": 2,
+    "X3": 3
+  },
+  "phase_modulus": 2981819568,
+  "split_prime": 11927278273,
+  "root": 10000,
+  "verified_constants": {
+    "det_A5": 1702495825,
+    "schur_5": 0,
+    "leverage": 352132391,
+    "leverage_denominator": 352132392,
+    "prediction_error_right": 6373241329,
+    "prediction_error_left": 7677368939,
+    "det_A6": 2517278601,
+    "schur_6": 4316532376,
+    "fraction_free_error_right": 4293833317,
+    "fraction_free_error_left": 7681128544,
+    "det_augmented_G6": 2285562588,
+    "determinant_recurrence_value": 1587391247
+  },
+  "source": "test_schur_growth.c",
+  "portable_c17_compile_passed": true,
+  "portable_cpu_tests_passed": true,
+  "portable_elapsed_seconds_observed": "<0.01",
+  "portable_peak_memory_kb_observed": 512,
+  "windows_native_compile_passed": false,
+  "hip_equivalence_passed": false,
+  "actual_receiver_bound": false,
+  "proof_or_certification_claim": false,
+  "uses_math_h": false,
+  "uses_complex_h": false,
+  "uses_floating_point": false,
+  "uses_fft_package": false,
+  "uses_arbitrary_precision_package": false
+}
