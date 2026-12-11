@@ -1,0 +1,217 @@
+DOCUMENT:=OZI_UPSF_ARITHMETIC_ROUND_37_FORMAL_PRIME_LOG_INNOVATION_ALGEBRA
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_EXACT_SYMBOLIC_INNOVATION_ARITHMETIC
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_ARITHMETIC_ROUND_36_GROWING_PRIME_ROW_FULL_MIXED_ADMISSION.txt
+ENDPOINT:=OZI_UPSF_FORMAL_PRIME_LOG_INNOVATION_ALGEBRA
+
+======================================================================
+0. PURPOSE AND CLAIM BOUNDARY
+======================================================================
+
+The remaining finite innovation column contains von Mangoldt values and hence
+real logarithms of primes. Replacing these logarithms by binary64 values would
+break the exact arithmetic contract. This round gives a perfect finite symbolic
+representation: every prime logarithm is retained as a formal generator until
+a separately certified physical or interval evaluation is requested.
+
+This is an exact coefficient-domain construction. It does not prove an
+innovation variance asymptotic, a physical lower frame bound, Montgomery, or
+the canonical receiver identity.
+
+======================================================================
+1. FORMAL PRIME-LOG MODULE
+======================================================================
+
+Fix a finite set P of primes containing every prime that can occur as the base
+of a prime power in the selected rows and windows. Let
+
+  L_P=direct_sum_(p in P) Q X_p
+
+be the free rational module on self-adjoint symbols X_p. Define the formal von
+Mangoldt function
+
+  Lambda_form(n)=X_p if n=p^a for a prime p and integer a>=1,
+                 0 otherwise.
+
+Prime-power recognition is integer arithmetic: repeatedly divide by the first
+prime divisor and accept exactly when the remaining quotient is a power of the
+same prime. No logarithm is evaluated.
+
+For integer H>=1 define the formal centered window
+
+  Y_H^form(n)=sum_(h=1)^H Lambda_form(n+h)-H.
+
+Every value belongs to
+
+  A_1(P)=Q direct_sum L_P.
+
+======================================================================
+2. PHASE-WEIGHTED COEFFICIENT DOMAIN
+======================================================================
+
+Let R_M=Q[C_M] be the common rational phase ring from Round 33. A finite
+innovation or mixed column with rational phase coefficients has entries in
+
+  R_M tensor A_1(P).
+
+The involution is
+
+  (u^a)^*=u^(-a),
+  X_p^*=X_p.
+
+Since each innovation entry is at most linear in the X_p, every Gram entry is
+at most quadratic. The exact degree-two coefficient domain is
+
+  A_2(M,P)=R_M tensor
+    (Q direct_sum L_P direct_sum Sym^2(L_P)).
+
+A canonical raw representation of an element of A_2 consists of three sorted
+sparse tables:
+
+  constant terms:       (phase residue, rational coefficient),
+  linear terms:         (phase residue, prime id, rational coefficient),
+  quadratic terms:      (phase residue, ordered prime-id pair, rational coefficient).
+
+Equal keys are combined and all rational coefficients share one positive
+external denominator after gcd reduction.
+
+======================================================================
+3. EXACT GRAM MULTIPLICATION
+======================================================================
+
+Write a linear entry as
+
+  z=a_0+sum_p a_p X_p,
+
+where each a_p lies in R_M. For another entry
+
+  w=b_0+sum_p b_p X_p,
+
+the exact product is
+
+  z^* w
+   =a_0^*b_0
+    +sum_p (a_0^*b_p+a_p^*b_0) X_p
+    +sum_(p<=q) Q_(p,q) X_p X_q,
+
+where
+
+  Q_(p,p)=a_p^*b_p,
+  Q_(p,q)=a_p^*b_q+a_q^*b_p for p<q.
+
+Summing these products with rational row weights produces the exact mixed Gram
+in A_2(M,P). No package arithmetic and no approximate transcendental value is
+required.
+
+The B^*B factorization remains authoritative as a formal sum of squares. A
+strict real comparison still requires a physical or interval evaluation.
+
+======================================================================
+4. THREE EVALUATION MODES
+======================================================================
+
+FORMAL MODE.
+
+  Retain X_p as independent symbols. Equality is coefficientwise equality in
+  the sparse normal form.
+
+PHYSICAL MODE.
+
+  ev_log(X_p)=log p,
+  ev_log(u)=exp(2 pi i/M).
+
+  Formal equality implies physical equality. Formal nonzero alone does not
+  decide a real sign without an additional theorem or interval certificate.
+
+MODULAR TEST MODE.
+
+  X_p maps to an arbitrary residue x_p in F_q and u maps to a root of order M.
+  A nonzero modular image proves that the formal element is nonzero after
+  clearing denominators. It does not identify the physical numerical value.
+
+INTERVAL MODE.
+
+  Supply rational intervals L_p<=log p<=U_p. Directed rational interval
+  arithmetic then gives certified enclosures for each physical Gram entry.
+  Strict inequalities are accepted only when the enclosure excludes zero.
+
+These modes must not be conflated.
+
+======================================================================
+5. EXPLICIT H=1 INNOVATION COLUMN
+======================================================================
+
+Use the six prime rows
+
+  Omega_6=(2,3,5,7,11,13)
+
+and H=1. Put X_2 and X_3 for the formal logarithms of 2 and 3. Since
+
+  Lambda(3)=log 3,
+  Lambda(4)=Lambda(8)=log 2,
+
+and 6,12,14 are not prime powers, the formal innovation column is
+
+  z=(X_3-1, X_2-1, -1, X_2-1, -1, -1).
+
+Under the uniform six-row metric its exact couplings are
+
+  <1,z>=(2 X_2+X_3-6)/6,
+
+  <s_3,z>=(-X_2+X_3-3)/12,
+
+  <s_5,z>=(2 X_2+X_3-1)/24,
+
+and
+
+  <z,z>
+   =(2 X_2^2+X_3^2-4 X_2-2 X_3+6)/6.
+
+These identities are exact in Q[X_2,X_3]. They are suitable for direct raw-C
+storage as signed integer coefficient arrays with one positive denominator.
+
+======================================================================
+6. PERFECT FINITE REPRESENTATION
+======================================================================
+
+For fixed finite rows, windows and phase denominators, the innovation layer is
+therefore represented by
+
+  finite prime-id table;
+  sparse linear row entries;
+  sparse degree-two Gram entries;
+  exact rational coefficients;
+  exact phase residues;
+  optional modular or rational-interval certificates.
+
+The representation is finite, canonical, deterministic, package-free and
+independent of a floating-point logarithm implementation.
+
+The number of formal prime generators grows only with the primes whose powers
+actually occur in the selected finite windows. It is not necessary to allocate
+one generator for every prime below the largest row when those generators do
+not occur.
+
+======================================================================
+7. NEW ENDPOINTS
+======================================================================
+
+OZI_UPSF_FORMAL_VON_MANGOLDT_COMPILER:
+  exact prime-power recognition and formal X_p emission.
+
+OZI_UPSF_PRIME_LOG_DEGREE_TWO_GRAM:
+  exact mixed Gram arithmetic in A_2(M,P).
+
+OZI_UPSF_FORMAL_PHYSICAL_EVALUATION_SEPARATION:
+  formal equality, modular nonvanishing and physical sign are separate
+  certificate classes.
+
+OZI_UPSF_CERTIFIED_LOG_INTERVAL_EVALUATION:
+  strict physical decisions use rational enclosures that exclude the decision
+  boundary.
+
+No asymptotic endpoint is promoted.
+
+END_DOCUMENT
