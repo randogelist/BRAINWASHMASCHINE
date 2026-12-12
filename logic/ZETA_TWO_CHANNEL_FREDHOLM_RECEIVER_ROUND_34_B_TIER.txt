@@ -1,0 +1,260 @@
+ZETA TWO-CHANNEL FREDHOLM RECEIVER — ROUND 34 B-TIER
+====================================================
+Branch scope: work/ozi-upsf-common-clock-notebook
+Mode: B-Tier
+Status: B-TIER COMPLETE (on-paper derivation; not Lean-verified here)
+Date: 2026-12-12
+
+TARGET
+------
+Upgrade the compact receiver to a two-channel analytic package. The Fredholm
+determinant of the receiver carries all even zeta defects, while one cyclic
+resolvent carries all odd zeta defects. Derive the exact sine-product,
+digamma, rank-one perturbation, and Haar-modulus identities.
+
+No irrationality statement is proved in this file.
+
+
+0. RECEIVER DATA
+================
+
+On
+
+  H=ell^2({2,3,4,...})
+
+define
+
+  T e_n=n^{-2}e_n,
+  v=sum_{n>=2}n^{-3/2}e_n.
+
+Then T is positive trace class, ||T||=1/4, and
+
+  Tr(T^m)=zeta(2m)-1,                    m>=1,          (FD-1)
+
+  <v,T^m v>=zeta(2m+3)-1,               m>=0.          (FD-2)
+
+
+1. EXACT FREDHOLM DETERMINANT
+=============================
+
+Define
+
+  D_T(z):=det(I-zT).
+
+Since T is trace class,
+
+  D_T(z)=prod_{n>=2}(1-z/n^2)                           (FD-3)
+
+is entire. Euler's sine product gives
+
+  sin(pi sqrt(z))/(pi sqrt(z))
+    = prod_{n>=1}(1-z/n^2).
+
+Removing the n=1 factor yields
+
+  D_T(z)
+    = sin(pi sqrt(z))/[pi sqrt(z)(1-z)].                (FD-4)
+
+The right side is interpreted by analytic continuation at z=0 and z=1. In
+particular,
+
+  D_T(0)=1,
+  D_T(1)=1/2.                                           (FD-5)
+
+Its simple zeros are exactly
+
+  z=n^2,                     n>=2.                      (FD-6)
+
+
+2. EVEN-ZETA CHANNEL
+====================
+
+For |z|<4, expand the logarithm absolutely:
+
+  -log D_T(z)
+    = sum_{m>=1} z^m/m * Tr(T^m)
+    = sum_{m>=1} [zeta(2m)-1]z^m/m.                    (FD-7)
+
+Differentiating,
+
+  -D_T'(z)/D_T(z)
+    = Tr[T(I-zT)^{-1}]
+    = sum_{n>=2}1/(n^2-z)
+    = sum_{m>=0}[zeta(2m+2)-1]z^m.                     (FD-8)
+
+Thus the logarithmic derivative of one entire Fredholm determinant generates
+every even-zeta defect.
+
+
+3. ODD-ZETA CYCLIC RESOLVENT CHANNEL
+====================================
+
+Define
+
+  F_T(z):=<v,(I-zT)^{-1}v>.
+
+For |z|<4,
+
+  F_T(z)
+    = sum_{m>=0}<v,T^m v>z^m
+    = sum_{m>=0}[zeta(2m+3)-1]z^m.                     (FD-9)
+
+Using the diagonal model,
+
+  F_T(z)
+    = sum_{n>=2} n^{-3}/(1-z/n^2)
+    = sum_{n>=2} 1/[n(n^2-z)].                          (FD-10)
+
+Let w=sqrt(z). The digamma identity
+
+  psi(1+w)+psi(1-w)+2gamma
+    = -2w^2 sum_{n>=1}1/[n(n^2-w^2)]
+
+gives
+
+  F_T(z)
+    = -[psi(1+sqrt(z))+psi(1-sqrt(z))+2gamma]/(2z)
+      -1/(1-z),                                         (FD-11)
+
+with removable continuation at z=0. It is meromorphic with simple poles at
+z=n^2, n>=2, and residue
+
+  Res_{z=n^2}F_T(z)=-1/n.                               (FD-12)
+
+
+4. COMPLETE TWO-CHANNEL ZETA RECEIVER  [!!]
+================================================
+
+Equations (FD-8) and (FD-9) give the parity-separated package
+
+  E(z):=-d/dz log D_T(z)
+       =sum_{m>=0}[zeta(2m+2)-1]z^m,
+
+  O(z):=F_T(z)
+       =sum_{m>=0}[zeta(2m+3)-1]z^m.                    (FD-13)
+
+Therefore one compact operator and one cyclic vector recover every zeta
+defect zeta(r)-1 for r>=2:
+
+  even r  -> trace/Fredholm channel,
+  odd r   -> cyclic resolvent channel.                  (FD-14)
+
+Signal: !! exact two-channel spectral receiver for the full zeta sequence
+above 1.
+
+
+5. RANK-ONE PERTURBATION DETERMINANT
+====================================
+
+For eta in C define the trace-class rank-one perturbation
+
+  T_eta:=T+eta |v><v|.
+
+Whenever I-zT is invertible, the Fredholm matrix-determinant lemma gives
+
+  det(I-zT_eta)
+    =D_T(z)[1-eta z F_T(z)].                            (FD-15)
+
+Both sides extend to entire functions of z, so (FD-15) holds globally by
+analytic continuation.
+
+The perturbed cyclic resolvent follows from the Sherman–Morrison identity:
+
+  F_{T_eta}(z)
+    :=<v,(I-zT_eta)^{-1}v>
+     =F_T(z)/[1-eta zF_T(z)].                           (FD-16)
+
+Thus the rank-one receiver update acts on the odd channel by a Möbius
+transform, while its entire spectral determinant is obtained by multiplying
+the even channel determinant by the secular factor.
+
+For eta>=0, T_eta remains positive compact. The new nonzero eigenvalues are
+encoded by the zeros of
+
+  D_T(z)[1-eta zF_T(z)].                                (FD-17)
+
+
+6. RESOLVENT DERIVATIVES AND POSITIVITY
+=======================================
+
+For real z<4,
+
+  F_T^{(r)}(z)
+    = r! sum_{n>=2} 1/[n(n^2-z)^{r+1}]>0.              (FD-18)
+
+Hence F_T is absolutely monotone on (-infinity,4). In the spectral variable
+lambda outside [0,1/4], the Stieltjes transform
+
+  G_T(lambda):=<v,(T-lambda)^{-1}v>
+
+is Herglotz on the upper half-plane. This recovers the positivity geometry of
+Round 31 directly from the analytic receiver.
+
+
+7. HAAR-LOG MODULUS AS A FREDHOLM QUOTIENT
+===========================================
+
+Round 28 defines
+
+  phi(t)=Gamma(1+2it)/Gamma(1+it)^2
+
+and proves
+
+  |phi(t)|^2=tanh(pi t)/(pi t).                         (FD-19)
+
+From (FD-4), for real t,
+
+  D_T(-t^2)=sinh(pi t)/[pi t(1+t^2)].                  (FD-20)
+
+A direct substitution gives
+
+  |phi(t)|^2
+    = [(1+t^2)^2/(1+4t^2)]
+      * D_T(-t^2)^2/D_T(-4t^2).                        (FD-21)
+
+Hence the modulus of the canonical Haar characteristic function is an exact
+renormalized quotient of Fredholm determinants at the scales t and 2t.
+
+The even zeta sector in the Haar modulus and the even trace sector in D_T are
+therefore the same determinant data under a dyadic scale quotient.
+
+
+8. DETERMINANT RENORMALIZATION IDENTITY
+=======================================
+
+Taking logarithms of (FD-21) and using (FD-7),
+
+  log |phi(t)|^2
+    = 2log(1+t^2)-log(1+4t^2)
+      +2log D_T(-t^2)-log D_T(-4t^2).                  (FD-22)
+
+The elementary logarithms remove precisely the omitted n=1 eigenvalue from
+the full sine product. Expanding at t=0 reproduces
+
+  log |phi(t)|
+    = sum_{m>=1}(-1)^m
+       (2^{2m}-2)zeta(2m)t^{2m}/(2m).                  (FD-23)
+
+Thus the Round-28 modulus formula is recovered from the compact receiver
+without invoking cumulants separately.
+
+
+9. ENDPOINT REGISTER
+=====================
+
+AX-FD01  Compact operator/cyclic vector definitions.
+BX-FD02  Sine-product Fredholm determinant (FD-3--6).
+BX-FD03  Even-zeta trace/log-determinant channel (FD-7/8).
+BX-FD04  Odd-zeta cyclic resolvent and digamma form (FD-9--12).
+BX-FD05  Complete two-channel receiver (FD-13/14). [!!]
+BX-FD06  Rank-one determinant and Möbius update (FD-15--17).
+BX-FD07  Resolvent derivative positivity (FD-18).
+AX-FD08  Existing Haar characteristic modulus (FD-19).
+BX-FD09  Fredholm quotient identity (FD-20--23). [!!]
+CX: none.
+
+No active mathematical gap remains inside this target. Formal Lean
+reconstruction is separate and has not been performed in this notebook round.
+
+Remaining WX endpoints: 0
+A-Tierability ready
