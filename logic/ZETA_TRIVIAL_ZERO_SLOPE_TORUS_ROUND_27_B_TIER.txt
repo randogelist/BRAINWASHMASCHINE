@@ -1,0 +1,327 @@
+ZETA TRIVIAL-ZERO SLOPE TORUS — ROUND 27 B-TIER
+================================================
+Branch scope: work/ozi-upsf-common-clock-notebook
+Mode: B-Tier
+Status: B-TIER COMPLETE (on-paper derivation; not Lean-verified here)
+Date: 2026-12-12
+
+TARGET
+------
+Derive the exact algebraic change of coordinates between odd zeta values and
+the normalized derivatives of zeta at the trivial zeros, then transport that
+identity to torus, field, transcendence, counting, BKQR-residue, and graded-flow
+forms.
+
+The slope identity is classical. Its integration with the BKQR/OZI torus
+coordinates is the project-level structural result recorded here.
+
+
+0. NOTATION
+===========
+
+Fix k>=1 and put
+
+  Z_k := zeta(2k+1),
+  D_k := pi^(2k) zeta'(-2k).
+
+Let T=R/Z and write [x] for the class of x modulo Z.
+
+
+1. FUNCTIONAL-EQUATION SLOPE IDENTITY
+=====================================
+
+Use the functional equation
+
+  zeta(s)
+    = 2^s pi^(s-1) sin(pi s/2) Gamma(1-s) zeta(1-s).
+
+Set s=-2k+h. Then
+
+  sin(pi(-2k+h)/2)
+    = (-1)^k sin(pi h/2)
+    = (-1)^k (pi h/2)+O(h^3).
+
+The remaining factors are nonzero and analytic at h=0:
+
+  2^(-2k),
+  pi^(-2k-1),
+  Gamma(2k+1)=(2k)!,
+  zeta(2k+1)=Z_k.
+
+Therefore
+
+  zeta(-2k+h)
+    = (-1)^k (2k)!/[2^(2k+1) pi^(2k)] * Z_k * h
+      +O(h^2),
+
+and hence
+
+  zeta'(-2k)
+    = (-1)^k (2k)!/[2^(2k+1) pi^(2k)] * Z_k.           (DS-1)
+
+Equivalently,
+
+  Z_k
+    = (-1)^k 2^(2k+1) pi^(2k)/(2k)! * zeta'(-2k).     (DS-2)
+
+
+2. RATIONAL DIAGONAL GAUGE  [!!]
+=================================
+
+Define
+
+  q_k := (-1)^k 2^(2k+1)/(2k)! in Q^x.
+
+Multiplying (DS-1) by pi^(2k) gives
+
+  Z_k = q_k D_k.                                        (DS-3)
+
+For cutoff N let
+
+  Z_N_vec := (Z_1,...,Z_N)^T,
+  D_N_vec := (D_1,...,D_N)^T,
+  Q_N := diag(q_1,...,q_N) in GL_N(Q).
+
+Then
+
+  Z_N_vec = Q_N D_N_vec.                                (DS-4)
+
+Thus the two coordinate systems differ by an invertible rational diagonal
+matrix.
+
+Signal: !! substantial structural compression. Every arithmetic relation
+that is invariant under rational rescaling transfers exactly between the two
+families.
+
+
+3. POINTWISE RATIONALITY AND COUNTING
+=====================================
+
+Because q_k is nonzero rational,
+
+  Z_k in Q
+    iff D_k in Q
+    iff zeta'(-2k) in pi^(-2k) Q.                       (DS-5)
+
+Hence
+
+  Z_k notin Q
+    iff zeta'(-2k) notin pi^(-2k) Q.                    (DS-6)
+
+For every N,
+
+  #{1<=k<=N : zeta(2k+1) notin Q}
+    = #{1<=k<=N : pi^(2k)zeta'(-2k) notin Q}.           (DS-7)
+
+This is an exact equality at each cutoff, not an asymptotic comparison.
+
+
+4. LINEAR-SPAN, FIELD, AND TRANSCENDENCE TRANSPORT
+==================================================
+
+Since each q_k and q_k^(-1) belongs to Q,
+
+  span_Q{1,Z_1,...,Z_N}
+    = span_Q{1,D_1,...,D_N}.                            (DS-8)
+
+Likewise,
+
+  Q(Z_1,...,Z_N) = Q(D_1,...,D_N).                      (DS-9)
+
+Therefore
+
+  trdeg_Q Q(Z_1,...,Z_N)
+    = trdeg_Q Q(D_1,...,D_N).                           (DS-10)
+
+More explicitly, if P in Q[X_1,...,X_N], then
+
+  P(Z_1,...,Z_N)=0
+
+iff
+
+  P(q_1 D_1,...,q_N D_N)=0.                            (DS-11)
+
+The substitution X_k -> q_k X_k is an automorphism of the rational
+polynomial ring after adjoining the inverse diagonal substitution. Hence the
+full ideals of algebraic relations are isomorphic.
+
+
+5. TORUS ISOGENY FORM
+=====================
+
+Write q_k=A_k/B_k in lowest terms, with A_k in Z\{0}, B_k in N_{>0}. From
+B_k Z_k=A_k D_k we obtain in T
+
+  B_k[Z_k] = A_k[D_k].                                  (DS-12)
+
+Define the correspondence torus
+
+  C_N
+    := {(x,y) in T^N x T^N : B_k x_k=A_k y_k for all k<=N}.
+
+Because gcd(A_k,B_k)=1, each coordinate kernel
+
+  {(x,y) in T^2 : B_k x=A_k y}
+
+is a connected one-dimensional subtorus. Therefore
+
+  C_N is isomorphic to T^N.                             (DS-13)
+
+The paired point
+
+  (tau_{zeta,N},tau_{partial,N})
+    := (([Z_1],...,[Z_N]),([D_1],...,[D_N]))
+
+lies in C_N.
+
+Torsion is preserved:
+
+  [Z_k] torsion in T
+    iff Z_k in Q
+    iff D_k in Q
+    iff [D_k] torsion in T.                             (DS-14)
+
+
+6. COMPATIBILITY WITH THE GRADED FLOW
+=====================================
+
+For n>=1 define
+
+  Phi_n(x_1,...,x_N)=(n x_1,n^2 x_2,...,n^N x_N).
+
+Multiplying (DS-12) by n^k gives
+
+  B_k[n^k Z_k] = A_k[n^k D_k].                         (DS-15)
+
+Hence the paired graded orbit remains in C_N:
+
+  (Phi_n tau_{zeta,N}, Phi_n tau_{partial,N}) in C_N.   (DS-16)
+
+The coordinate projections of one common orbit on C_N recover the odd-zeta
+and trivial-zero-slope flows. In particular their orbit closures have equal
+dimension:
+
+  dim closure{Phi_n tau_{zeta,N}}
+    = dim closure{Phi_n tau_{partial,N}}
+    = #{k<=N:Z_k notin Q}.                              (DS-17)
+
+For every q>=2 their restricted entropy profiles also agree:
+
+  h_N^zeta(q)=h_N^partial(q)
+    = (log q) sum_{k<=N, Z_k notin Q} k.                (DS-18)
+
+
+7. DERIVATIVE-SIDE BKQR RESIDUE
+===============================
+
+Let
+
+  E_partial
+    := {k>=1 : D_k in Q}
+     = {k>=1 : zeta'(-2k) in pi^(-2k)Q}.
+
+By (DS-5), E_partial is exactly the rational odd-zeta exception set. The BKQR
+residue therefore has the derivative form
+
+  rho
+    = sum_{k in E_partial}
+        [(-1)^k 2^(2k+1)/(2k)! * D_k - 1]              (DS-19)
+
+    = sum_{k in E_partial}
+        [(-1)^k 2^(2k+1) pi^(2k)/(2k)!
+          * zeta'(-2k) - 1].
+
+Every occurring bracket equals Z_k-1>0. Thus
+
+  rho=0
+    iff E_partial is empty
+    iff for all k>=1,
+         zeta'(-2k) notin pi^(-2k)Q.                   (DS-20)
+
+The associated rank-one scalar becomes
+
+  alpha_B
+    = 1+4 sum_{k in E_partial}
+        [(-1)^k 2^(2k+1) pi^(2k)/(2k)!
+          * zeta'(-2k)-1].                             (DS-21)
+
+
+8. BKQR/OZI/RAMANUJAN TRANSPORT
+===============================
+
+The existing project atlas supplies, at its explicit conditional interface,
+
+  RAM_BKQR
+    iff for all k>=1, Z_k notin Q,
+
+  BKQRH
+    iff RH_zeta and for all k>=1, Z_k notin Q.
+
+Using (DS-6), the derivative-coordinate forms are
+
+  RAM_BKQR
+    iff for all k>=1,
+         zeta'(-2k) notin pi^(-2k)Q,                   (DS-22)
+
+  BKQRH
+    iff RH_zeta and
+        for all k>=1,
+         zeta'(-2k) notin pi^(-2k)Q.                   (DS-23)
+
+These are transports of the existing project equivalences through the
+unconditional identity (DS-1); they do not prove any member unconditionally.
+
+
+9. GENERATING FUNCTION FOR ALL TRIVIAL-ZERO SLOPES
+===================================================
+
+For |z|<1,
+
+  sum_{k>=1} Z_k z^(2k)
+    = sum_{n>=1} z^2/[n(n^2-z^2)].                     (DS-24)
+
+Derivation:
+
+  sum_{k>=1}(z^2/n^2)^k * 1/n
+    = z^2/[n(n^2-z^2)],
+
+and absolute convergence permits interchange of sums.
+
+Using (DS-2),
+
+  2 sum_{k>=1} (-1)^k (2 pi z)^(2k)/(2k)!
+      * zeta'(-2k)
+    = sum_{n>=1} z^2/[n(n^2-z^2)].                     (DS-25)
+
+Equivalently, with the digamma function psi,
+
+  2 sum_{k>=1} (-1)^k (2 pi z)^(2k)/(2k)!
+      * zeta'(-2k)
+    = -1/2[psi(1-z)+psi(1+z)+2 gamma].                 (DS-26)
+
+Thus a single analytic generating function contains the entire normalized
+slope sequence.
+
+
+10. ENDPOINT REGISTER
+=====================
+
+AX-DS01  Zeta functional equation.
+BX-DS02  Trivial-zero slope identity (DS-1/2).
+BX-DS03  Rational diagonal gauge (DS-3/4). [!!]
+BX-DS04  Pointwise rationality and counting transport (DS-5--7).
+BX-DS05  Span, field, relation-ideal, and trdeg transport (DS-8--11).
+BX-DS06  Torus isogeny correspondence (DS-12--14).
+BX-DS07  Graded-flow dimension/entropy compatibility (DS-15--18).
+BX-DS08  Derivative-side BKQR residue (DS-19--21).
+AX-DS09  Existing project BKQR/OZI/Ramanujan equivalence interface.
+BX-DS10  Derivative-coordinate atlas transport (DS-22/23).
+BX-DS11  Slope generating functions (DS-24--26).
+CX: none introduced by the slope derivation.
+
+No active mathematical gap remains inside this exact transport target.
+Formal Lean reconstruction is separate and has not been performed in this
+notebook round.
+
+Remaining WX endpoints: 0
+A-Tierability ready
