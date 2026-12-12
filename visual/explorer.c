@@ -2,6 +2,7 @@
 #include <windows.h>
 #include <bcrypt.h>
 #include <wchar.h>
+#include <stdlib.h>
 #include <string.h>
 #include "../sliders/inspector.h"
 #include "live_preview.h"
@@ -17,7 +18,8 @@ typedef struct {
 } ReviewItem;
 static ReviewItem items[QFT_REVIEW_MAX_ITEMS];
 static const QftReviewBatch *batch=&qft_review_seeded;
-static int ready,presented,in_batch;
+static int ready,presented,in_batch,runner_harness;
+static char batch_identity[sizeof items[0].review.id];
 static unsigned starting_view,slot;
 static const char *last_reason="closed";
 static uint64_t active_seed;
@@ -49,7 +51,8 @@ static int open_item(unsigned index,unsigned candidate) {
     ReviewSession *review=&items[index].review;
     if(!review_session_open(review,candidate)) return 0;
     if(in_batch) {
-        memmove(review->batch_id,items[0].review.id,sizeof review->batch_id);
+        if (!batch_identity[0]) memcpy(batch_identity,review->id,sizeof batch_identity);
+        memcpy(review->batch_id,batch_identity,sizeof review->batch_id);
         review->batch_index=index+1;
         review->batch_size=batch->size;
     }
@@ -99,12 +102,17 @@ static void preview_closing(HWND preview) {
     leave_item(preview,last_reason);
 }
 
-static int advance_batch(HWND preview,unsigned next) {
-    if(!in_batch || next!=slot+1 || next>batch->size) return 0;
-    if(next==batch->size) {
-        last_reason="finish";
-        return 1;
+static int finish_item(ReviewItem *item) {
+    if(item->closing) {
+        WaitForSingleObject(item->closing,INFINITE);
+        CloseHandle(item->closing);
+        item->closing=NULL;
     }
+    return !item->review.ready || item->review.saved || review_session_close(&item->review);
+}
+
+static int visit_item(HWND preview,unsigned next,const char *reason) {
+    if(next==slot) return 1;
     unsigned candidate=batch->ids[next];
     uint64_t seed;
     if (!new_seed(candidate,&active_seed,&seed)) {
@@ -112,20 +120,36 @@ static int advance_batch(HWND preview,unsigned next) {
                     L"QFT explorer",MB_OK|MB_ICONERROR);
         return 0;
     }
-    if(!open_item(next,candidate)) {
+    if(!finish_item(&items[next]) || !open_item(next,candidate)) {
         MessageBoxW(GetParent(preview),L"The next presentation record could not be opened. Check the review folder and try again.",
                     L"QFT explorer",MB_OK|MB_ICONERROR);
         return 0;
     }
-    leave_item(preview,"next");
+    leave_item(preview,reason);
     slot=next;
     qft_preview_base_ids[0]=candidate;
     active_seed=seed;
-    qft_preview_reset_item(preview,candidate,0,seed);
-    qft_inspector_reset_rails();
+    if(runner_harness) {
+        if(!qft_preview_select_base(preview,candidate)) return 0;
+    } else {
+        qft_preview_reset_item(preview,candidate,0,seed);
+        qft_inspector_reset_rails();
+    }
     review_session_start_now(&items[next].review);
     begin_presentation(preview);
     return 1;
+}
+
+static int advance_batch(HWND preview,unsigned next) {
+    if(!in_batch || next!=slot+1 || next>batch->size) return 0;
+    if(next<batch->size) return visit_item(preview,next,"next");
+    last_reason="finish";
+    return 1;
+}
+
+static int select_runner(HWND preview,unsigned id) {
+    for(unsigned i=0;i<batch->size;++i) if(batch->ids[i]==id) return visit_item(preview,i,"dial");
+    return 0;
 }
 
 static void apply_controls(HWND preview,const double values[KNOBS],const InspectorEdit *edit) {
@@ -138,7 +162,15 @@ static void apply_controls(HWND preview,const double values[KNOBS],const Inspect
         .dual_gain=values[DUAL_GAIN],
         .hue=values[HUE],
         .exposure=values[EXPOSURE],
-        .shear_reversal=values[SHEAR_REVERSAL]
+        .shear_reversal=values[SHEAR_REVERSAL],
+        .phase_twist=values[PHASE_TWIST],
+        .seed_bend=values[SEED_BEND],
+        .squeeze=values[SQUEEZE],
+        .pulse_strength=values[PULSE_STRENGTH],
+        .driver_lag=values[DRIVER_LAG],
+        .kick_separation=values[KICK_SEPARATION],
+        .kick_balance=values[KICK_BALANCE],
+        .body_count=(unsigned)values[BODY_COUNT]
     };
     qft_preview_controls(preview,&state,values[TIME_FREQUENCY],values[TIME_RADIUS],values[TIME_ANGLE],edit);
 }
@@ -160,13 +192,78 @@ static int enter_project_directory(void) {
 
 int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show) {
     (void)previous;
-    int start_fullscreen=1;
-    unsigned archive=0;
+    int start_fullscreen=1,perturbed=0,asymmetric=0,squeezed=0,gravity_view=QFT_N_BODY_ORBITS;
+    unsigned archive=0,body_count=QFT_N_BODY_DEFAULT_COUNT;
     while(command && *command) {
         command+=wcsspn(command,L" \t");
         size_t token=wcscspn(command,L" \t"),length=token;
         const wchar_t *arg=command;
         if(length>=2 && arg[0]==L'"' && arg[length-1]==L'"') {++arg;length-=2;}
+        if(length==wcslen(L"--quantum") && !wcsncmp(arg,L"--quantum",length)) batch=&qft_review_quantum;
+        if(length==wcslen(L"--archive-fractals") && !wcsncmp(arg,L"--archive-fractals",length)) batch=&qft_review_archive;
+        if(length==wcslen(L"--quantum-pulses") && !wcsncmp(arg,L"--quantum-pulses",length)) batch=&qft_review_quantum_pulses;
+        if(length==wcslen(L"--quantum-squeeze") && !wcsncmp(arg,L"--quantum-squeeze",length)) {
+            batch=&qft_review_quantum;
+            squeezed=1;
+        }
+        if(length==wcslen(L"--quantum-asymmetric") && !wcsncmp(arg,L"--quantum-asymmetric",length)) {
+            batch=&qft_review_quantum;
+            asymmetric=1;
+        }
+        if(length==wcslen(L"--quantum-perturbed") && !wcsncmp(arg,L"--quantum-perturbed",length)) {
+            batch=&qft_review_quantum;
+            perturbed=1;
+        }
+        if(length==wcslen(L"--map-runner-05") && !wcsncmp(arg,L"--map-runner-05",length)) {
+            batch=&qft_review_runner_maps_05;
+            runner_harness=1;
+        }
+        if(length==wcslen(L"--map-runner-04") && !wcsncmp(arg,L"--map-runner-04",length)) {
+            batch=&qft_review_runner_maps_04;
+            runner_harness=1;
+        }
+        if(length==wcslen(L"--map-runner-03") && !wcsncmp(arg,L"--map-runner-03",length)) {
+            batch=&qft_review_runner_maps_03;
+            runner_harness=1;
+        }
+        if(length==wcslen(L"--map-runner-02") && !wcsncmp(arg,L"--map-runner-02",length)) {
+            batch=&qft_review_runner_maps_02;
+            runner_harness=1;
+        }
+        if(length==wcslen(L"--map-runner") && !wcsncmp(arg,L"--map-runner",length)) {
+            batch=&qft_review_runner_maps;
+            runner_harness=1;
+        }
+        if(length==wcslen(L"--orbit-runner") && !wcsncmp(arg,L"--orbit-runner",length)) {
+            batch=&qft_review_orbit_fields;
+            runner_harness=1;
+        }
+        if(length==wcslen(L"--field-orbits") && !wcsncmp(arg,L"--field-orbits",length)) batch=&qft_review_orbit_fields;
+        if(length==wcslen(L"--layered-fields") && !wcsncmp(arg,L"--layered-fields",length)) batch=&qft_review_layered_fields;
+        if(length==wcslen(L"--moving-fields") && !wcsncmp(arg,L"--moving-fields",length)) batch=&qft_review_moving_fields;
+        if(length==wcslen(L"--density-cloud") && !wcsncmp(arg,L"--density-cloud",length)) batch=&qft_review_density_cloud;
+        if(length==wcslen(L"--density-cloud-loop") && !wcsncmp(arg,L"--density-cloud-loop",length))
+            batch=&qft_review_density_cloud_loop;
+        if(length==wcslen(L"--n-body") && !wcsncmp(arg,L"--n-body",length)) batch=&qft_review_n_body;
+        const wchar_t body_prefix[]=L"--n-body=";
+        const size_t body_prefix_length=(sizeof body_prefix/sizeof *body_prefix)-1;
+        if(length>=body_prefix_length && !wcsncmp(arg,body_prefix,body_prefix_length)) {
+            const wchar_t *value=arg+body_prefix_length;
+            wchar_t *end;
+            unsigned long count=wcstoul(value,&end,10);
+            if(value==arg+length || *value<L'0' || *value>L'9' || end!=arg+length || !count || count>QFT_N_BODY_MAX_COUNT) {
+                wchar_t message[96];
+                swprintf(message,sizeof message/sizeof *message,L"Body count must be an integer from 1 to %u.",QFT_N_BODY_MAX_COUNT);
+                MessageBoxW(NULL,message,L"N-Body Gravity",MB_OK|MB_ICONERROR);
+                return 1;
+            }
+            batch=&qft_review_n_body;
+            body_count=(unsigned)count;
+        }
+        if(length==wcslen(L"--potential") && !wcsncmp(arg,L"--potential",length)) gravity_view=QFT_N_BODY_POTENTIAL;
+        if(length==wcslen(L"--herglotz") && !wcsncmp(arg,L"--herglotz",length)) gravity_view=QFT_N_BODY_HERGLOTZ;
+        if(length==wcslen(L"--five-body") && !wcsncmp(arg,L"--five-body",length)) batch=&qft_review_five_body;
+        if(length==wcslen(L"--rho") && !wcsncmp(arg,L"--rho",length)) batch=&qft_review_rho;
         if(length==wcslen(L"--batch-04") && !wcsncmp(arg,L"--batch-04",length)) batch=&qft_review_dynamics;
         if(length==wcslen(L"--batch-03") && !wcsncmp(arg,L"--batch-03",length)) batch=&qft_review_admission;
         if(length==wcslen(L"--batch-02") && !wcsncmp(arg,L"--batch-02",length)) batch=&qft_review_structures;
@@ -194,16 +291,67 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show
         return 1;
     }
     in_batch=!archive;
+    runner_harness=runner_harness && in_batch && qft_base_has_runner_controls(batch->ids[0]);
     qft_preview_base_ids[0]=in_batch?batch->ids[0]:archive;
     if (!new_seed(qft_preview_base_ids[0],NULL,&active_seed)) {
         MessageBoxW(NULL,L"Windows could not generate the presentation seed.",L"QFT explorer",MB_OK|MB_ICONERROR);
         return 1;
     }
     knobs[DEPTH].value=in_batch?16.:8.;
+    if(batch==&qft_review_archive) {
+        knobs[PHASE].name="Rotation (rad)";
+        knobs[LINEAR_GAIN].name="Field of view";
+        knobs[QUADRATIC_GAIN].name="Map coupling";
+        knobs[DUAL_GAIN].name="Ink strength";
+    }
+    if(perturbed && batch==&qft_review_quantum) knobs[PHASE_TWIST].value=QFT_QG_PHASE_TWIST_DEFAULT;
+    if(asymmetric && batch==&qft_review_quantum) knobs[SEED_BEND].value=QFT_QG_SEED_BEND_DEFAULT;
+    if(squeezed && batch==&qft_review_quantum) knobs[SQUEEZE].value=QFT_QG_SQUEEZE_DEFAULT;
     if(in_batch || qft_preview_base_ids[0]==QFT_BASE_TALBOT || qft_preview_base_ids[0]==QFT_BASE_GGH_TORUS ||
        qft_preview_base_ids[0]==QFT_BASE_QQRH_WEDGE) {
         knobs[TIME_RADIUS].value=.5;
         knobs[TIME_FREQUENCY].value=.0625;
+    }
+    if(qft_base_is_five_body(qft_preview_base_ids[0])) {
+        knobs[DEPTH].name=qft_preview_base_ids[0]==QFT_BASE_FIVE_BODY?"Trail length":"Density stretch";
+        knobs[PHASE].name="Camera rotation (rad)";
+        knobs[DUAL_GAIN].name="Illumination";
+        knobs[LINEAR_GAIN].name="Camera extent";
+        knobs[QUADRATIC_GAIN].name="Contour contrast";
+    }
+    if(qft_preview_base_ids[0]==QFT_BASE_N_BODY) {
+        starting_view=(unsigned)gravity_view;
+        knobs[BODY_COUNT].value=body_count;
+        knobs[DEPTH].name="Trail length";
+        knobs[DEPTH].value=8.;
+        knobs[PHASE].name="Camera rotation (rad)";
+        knobs[DUAL_GAIN].name="Illumination";
+        knobs[LINEAR_GAIN].name="Camera extent";
+        knobs[QUADRATIC_GAIN].name="Trail light / 3D level";
+    }
+    if(qft_base_is_moving_field(qft_preview_base_ids[0]) || qft_base_is_layered_field(qft_preview_base_ids[0])) {
+        knobs[DEPTH].name="Field detail";
+        knobs[PHASE].name="Camera rotation (rad)";
+        knobs[LINEAR_GAIN].name="Camera extent";
+        knobs[QUADRATIC_GAIN].name=qft_base_is_layered_field(qft_preview_base_ids[0])?"Coupling":"Field shape";
+        knobs[DUAL_GAIN].name="Contrast";
+    }
+    if(qft_base_has_runner_controls(qft_preview_base_ids[0])) {
+        knobs[DEPTH].name="Iterations";
+        knobs[DEPTH].hi=QFT_ORBIT_FIELD_MAX_ITERATIONS;
+        knobs[DEPTH].value=QFT_ORBIT_FIELD_DEFAULT_ITERATIONS;
+        knobs[QUADRATIC_GAIN].name="Coupling";
+    }
+    if(qft_base_has_linear_time(qft_preview_base_ids[0])) {
+        knobs[TIME_FREQUENCY].name="Playback speed";
+        knobs[TIME_FREQUENCY].lo=0.;
+        knobs[TIME_FREQUENCY].value=1.;
+        knobs[TIME_RADIUS].value=0.;
+    }
+    if(qft_preview_base_ids[0]==QFT_BASE_RHO_DYADIC) {
+        starting_view=1;
+        knobs[DEPTH].lo=1.;
+        knobs[DEPTH].value=8.;
     }
     if(qft_preview_base_ids[0]==QFT_BASE_QQRH_WEDGE) starting_view=1;
     if(qft_preview_base_ids[0]==QFT_BASE_LINKED_TWIST) {
@@ -214,21 +362,16 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show
     const InspectorCanvas canvas={
         .create=create_preview,.update=apply_controls,
         .transport=qft_preview_transport,.visible=preview_visible,
-        .base_ids=qft_preview_base_ids,.base_count=qft_preview_base_count,.select_base=qft_preview_select_base,
+        .base_ids=qft_preview_base_ids,.base_count=qft_preview_base_count,
+        .select_base=runner_harness?select_runner:qft_preview_select_base,
+        .dial_ids=runner_harness?batch->ids:NULL,.dial_count=runner_harness?batch->size:0,
         .ready=preview_ready,.closing=preview_closing,
         .batch_size=in_batch?batch->size:0,.advance=in_batch?advance_batch:NULL,
         .reseed=qft_base_is_seeded(qft_preview_base_ids[0])?reseed:NULL
     };
     int status=qft_inspector_run_marking(instance,show,qft_model_info(qft_preview_base_ids[0])->views[starting_view].title,&canvas,
                                          start_fullscreen,qft_preview_fullscreen,qft_preview_mark);
-    for(unsigned i=0;i<=slot;++i) {
-        ReviewItem *item=&items[i];
-        if(item->closing) {
-            WaitForSingleObject(item->closing,INFINITE);
-            CloseHandle(item->closing);
-        }
-        if(item->review.ready && !item->review.saved && !review_session_close(&item->review)) status=1;
-    }
+    for(unsigned i=0;i<batch->size;++i) if(!finish_item(&items[i])) status=1;
     ReviewSession *last=&items[slot].review;
     if(last->saved && !status)
         qft_review_feedback(instance,in_batch?L"this batch":qft_candidate_name(qft_preview_base_ids[0]),last->path);

@@ -128,25 +128,42 @@ static int format_utc(char text[UTC_CAP],uint64_t utc) {
 
 static void write_state(FILE *f,const char *label,const ReviewState *v,int present,unsigned candidate) {
     static const char *const names[KNOBS]={"depth","phase","dual_gain","linear_gain","quadratic_gain",
-        "hue","exposure","frequency","radius","angle","shear_reversal"};
+        "hue","exposure","frequency","radius","angle","shear_reversal","phase_twist","seed_bend","squeeze","pulse_strength",
+        "driver_lag","kick_separation","kick_balance","body_count"};
     fprintf(f,"\n[%s]\n",label);
     if (!present) {fputs("available=false\n",f);return;}
     const QftVisualSettings *p=&v->visual;
-    const char *view=p->view<3?qft_model_info(candidate)->views[p->view].tag:"unknown";
+    const char *view=p->view<qft_base_view_count(candidate)?qft_model_info(candidate)->views[p->view].tag:"unknown";
     fprintf(f,"width=%u\nheight=%u\nfullscreen=%d\nview=%u\nview_name=%s\n"
             "depth=%u\nphase=%.17g\nlinear_gain=%.17g\nquadratic_gain=%.17g\ndual_gain=%.17g\n"
             "hue=%.17g\nexposure=%.17g\n",
             v->width,v->height,v->fullscreen,p->view,view,p->depth,p->phase,p->linear_gain,p->quadratic_gain,
             p->dual_gain,p->hue,p->exposure);
+    int bodies=candidate==QFT_BASE_N_BODY;
+    if (bodies) fprintf(f,"body_count=%u\n",p->body_count);
     if (candidate==QFT_BASE_LINKED_TWIST) fprintf(f,"shear_reversal=%.17g\n",p->shear_reversal);
+    int quantum=qft_base_is_quantum_geometry(candidate),pulse=qft_base_is_quantum_pulse(candidate);
+    if (quantum) {
+        fprintf(f,"phase_twist=%.17g\nseed_bend=%.17g\n",p->phase_twist,p->seed_bend);
+        if (pulse) fprintf(f,"pulse_strength=%.17g\n",p->pulse_strength);
+        else fprintf(f,"squeeze=%.17g\n",p->squeeze);
+    }
     if (qft_base_is_seeded(candidate)) fprintf(f,"seed=%016llx\n",(unsigned long long)p->seed);
+    if (qft_base_has_linear_time(p->base_fractal))
+        fprintf(f,"simulation_time=%.17g\n",p->simulation_time);
     fprintf(f,"frequency_hz=%.17g\nradius=%.17g\nangle_rad=%.17g\n"
             "turn=%.17g\ntime_re_offset=%.17g\ntime_im_offset=%.17g\nroot_sheet_swap=%u\npaused=%d\nrunning=%d\n",
             v->frequency_hz,v->radius,v->angle_rad,
             v->turn,p->time_re_offset,p->time_im_offset,p->root_sheet_swap,v->paused,v->running);
+    int orbit=qft_base_has_runner_controls(candidate);
+    if (orbit) fprintf(f,"driver_lag=%.17g\nkick_separation=%.17g\nkick_balance=%.17g\n",
+                       p->driver_lag,p->kick_separation,p->kick_balance);
     if (v->has_rails) {
-        int n=candidate==QFT_BASE_LINKED_TWIST?KNOBS:TIME_ANGLE+1;
-        for (int i=0;i<n;++i) {
+        int n=TIME_ANGLE+1+((quantum || orbit)?3:bodies || candidate==QFT_BASE_LINKED_TWIST);
+        for (int row=0;row<n;++row) {
+            int i=row;
+            if (row>TIME_ANGLE) i=bodies?BODY_COUNT:i+(orbit?DRIVER_LAG-(TIME_ANGLE+1):quantum);
+            if (pulse && i==SQUEEZE) i=PULSE_STRENGTH;
             const InspectorMarkRail *r=&v->rails[i];
             fprintf(f,"rail.%s.value=%.17g\nrail.%s.unit=%.17g\nrail.%s.physical=%.17g\nrail.%s.position=%.17g\n"
                     "rail.%s.mode=%s\nrail.%s.octave=%d\nrail.%s.band_left=%.17g\nrail.%s.band_right=%.17g\nrail.%s.zero_band=%d\n",
@@ -187,6 +204,14 @@ static int write_tier(ReviewSession *s,int final) {
     if (s->batch_size) fprintf(f,"batch_id=%s\nbatch_index=%u\nbatch_size=%u\nclose_reason=%s\n",
         s->batch_id,s->batch_index,s->batch_size,reason?reason:"null");
     if (candidate->source) fprintf(f,"operator_source=%s\noperator=%s\n",candidate->source,candidate->formula);
+    if (qft_base_is_quantum_geometry(s->candidate_id))
+        fputs("phase_twist_operator=Rotate the kick output w through 2*atan((phase_twist/2)*|w|^2/(1+|w|^2)).\n"
+              "seed_bend_operator=Add seed_bend times two compact cubic bumps in the seed plane. "
+              "Centers (0.46,-0.26) and (-1.93,0.97), radii 0.42 and 0.56, directions (1,0.28) and (-0.38,0.88).\n",f);
+    if (qft_base_is_quantum_pulse(s->candidate_id))
+        fputs("pulse_timing=Apply the pulse after the penultimate kick, or after the sole kick at depth one.\n",f);
+    else if (qft_base_is_quantum_geometry(s->candidate_id))
+        fputs("squeeze_operator=After the penultimate kick, stretch the axis at 0.37 radians by (1+squeeze) and contract the perpendicular axis by its reciprocal.\n",f);
     write_state(f,"initial",&initial,presented,s->candidate_id);
     write_state(f,final?"final":"latest",&current,presented,s->candidate_id);
     fprintf(f,"\n[marks]\ncount=%zu\n",s->mark_count);

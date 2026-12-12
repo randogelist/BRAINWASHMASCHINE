@@ -9,7 +9,7 @@ static double wrap(double x) {
 }
 
 int qft_time_loop_running(const QftTimeLoop *l) {
-    return l->visible && !l->paused && l->radius!=0. && l->frequency_hz!=0.;
+    return l->visible && !l->paused && (l->linear || l->radius!=0.) && l->frequency_hz!=0.;
 }
 
 /* Count whole turns modulo two using the same fractional rounding as wrap. */
@@ -26,6 +26,7 @@ static double turn_at(const QftTimeLoop *l,int64_t now,unsigned *parity) {
     int64_t elapsed=now-l->anchor_tick;
     double whole=(double)(elapsed/l->ticks_per_second)*l->frequency_hz;
     double fraction=(double)(elapsed%l->ticks_per_second)/(double)l->ticks_per_second;
+    if (l->linear) return l->anchor_turn+whole+fraction*l->frequency_hz;
     double remainder=wrap(whole);
     double partial=l->anchor_turn+remainder+fraction*l->frequency_hz;
     double turn=wrap(partial);
@@ -44,8 +45,14 @@ void qft_time_loop_init(QftTimeLoop *l,int64_t hz,int64_t now) {
     *l=(QftTimeLoop){.ticks_per_second=hz,.anchor_tick=now,.frequency_hz=.125,.visible=1};
 }
 
+void qft_time_loop_init_linear(QftTimeLoop *l,int64_t hz,int64_t now) {
+    qft_time_loop_init(l,hz,now);
+    l->linear=1;
+    l->frequency_hz=0.;
+}
+
 int qft_time_loop_set(QftTimeLoop *l,double hz,double radius,double angle,int64_t now) {
-    if (!(hz>=-2. && hz<=2. && radius>=0. && radius<=1. && angle>=-tau*.5 && angle<=tau*.5))
+    if (!(hz>=(l->linear?0.:-2.) && hz<=2. && radius>=0. && radius<=1. && angle>=-tau*.5 && angle<=tau*.5))
         return 0;
     if (hz!=l->frequency_hz || (radius==0.)!=(l->radius==0.)) anchor(l,now);
     l->frequency_hz=hz;l->radius=radius;l->angle_rad=angle;
@@ -67,7 +74,7 @@ void qft_time_loop_restart(QftTimeLoop *l,int64_t now) {
 QftTimePoint qft_time_loop_sample(const QftTimeLoop *l,int64_t now) {
     unsigned parity;
     QftTimePoint p={.turn=turn_at(l,now,&parity)};
-    if (l->radius==0.) return p;
+    if (l->linear || l->radius==0.) return p;
     double phase=p.turn+l->angle_rad/tau;
     double t=wrap(phase);
     /* The principal square root takes +i on the negative real ray. */

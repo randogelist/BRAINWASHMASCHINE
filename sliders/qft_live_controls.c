@@ -1,4 +1,5 @@
 #include "qft_live_controls.h"
+#include "../logic/qft_base.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -13,7 +14,15 @@ Knob knobs[KNOBS] = {
     {101, "Loop frequency (Hz)", -2, 2, .125},
     {102, "Loop radius", 0, 1, 0},
     {103, "Loop angle (rad)", -PI, PI, 0},
-    {104, "Shear reversal", 0, 1, 0}
+    {104, "Shear reversal", 0, 1, 0},
+    {105, "Phase twist", -QFT_QG_PHASE_TWIST_LIMIT, QFT_QG_PHASE_TWIST_LIMIT, 0},
+    {106, "Seed bend", -QFT_QG_SEED_BEND_LIMIT, QFT_QG_SEED_BEND_LIMIT, 0},
+    {107, "Squeeze", -QFT_QG_SQUEEZE_LIMIT, QFT_QG_SQUEEZE_LIMIT, 0},
+    {108, "Pulse strength", -QFT_QG_PULSE_LIMIT, QFT_QG_PULSE_LIMIT, QFT_QG_PULSE_DEFAULT},
+    {109, "Driver lag", -QFT_ORBIT_DRIVER_LAG_LIMIT, QFT_ORBIT_DRIVER_LAG_LIMIT, 0},
+    {110, "Kick separation", -QFT_ORBIT_KICK_SEPARATION_LIMIT, QFT_ORBIT_KICK_SEPARATION_LIMIT, 0},
+    {111, "Kick balance", -QFT_ORBIT_KICK_BALANCE_LIMIT, QFT_ORBIT_KICK_BALANCE_LIMIT, 0},
+    {112, "Body count", 1, QFT_N_BODY_MAX_COUNT, QFT_N_BODY_DEFAULT_COUNT}
 };
 Binding bindings[KNOBS];
 
@@ -22,7 +31,7 @@ static double interpolate(double from, double to, double t) {
     return t == 1 ? to : from + (to-from)*t;
 }
 static void set_native(int index, double value) {
-    knobs[index].value = index == DEPTH ? floor(value + .5) : value;
+    knobs[index].value = (index == DEPTH || index == BODY_COUNT) ? floor(value + .5) : value;
 }
 double qft_position(int i) {
     Binding *b = &bindings[i];

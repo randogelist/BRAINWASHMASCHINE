@@ -4,7 +4,7 @@
 #include "../logic/qft_base.h"
 
 typedef struct { const char *tag; const wchar_t *title; } QftViewInfo;
-typedef struct { const char *operator_tag; QftViewInfo views[3]; } QftModelInfo;
+typedef struct { const char *operator_tag; QftViewInfo views[QFT_N_BODY_VIEW_COUNT]; } QftModelInfo;
 
 typedef struct {
     const wchar_t *name;
@@ -13,6 +13,16 @@ typedef struct {
 
 static inline const QftCandidateInfo *qft_candidate_info(unsigned id) {
     static const QftCandidateInfo candidates[]={
+        [QFT_BASE_ARCH_ECHO]={L"Echo Memory","archive-echo-v1","logic/qft_archive.h",
+            "Quadratic orbit with a lagged displacement memory and a mixed feedback term."},
+        [QFT_BASE_ARCH_GOLPHI]={L"GolPhi Lace","archive-golphi-v1","logic/qft_archive.h",
+            "First four alternating odd poles of Phi(3z-4,1), iterated with complex gain and translation."},
+        [QFT_BASE_ARCH_GP]={L"GP Newton Garden","archive-gp-v1","logic/qft_archive.h",
+            "Relaxed Newton iteration for (1-z)(1+a*z+b*z^4), the first GP branching polynomial."},
+        [QFT_BASE_ARCH_POTTS]={L"Potts Diamond","archive-potts-v1","logic/qft_archive.h",
+            "Hierarchical Potts renormalization v -> s(s+2), s=v^2/(q+2v), with a moving complex q."},
+        [QFT_BASE_ARCH_CAYLEY]={L"Cayley Defect","archive-cayley-v1","logic/qft_archive.h",
+            "Quadratic iteration with the elliptic defect 4*a*z/(a+z)^2 at a moving double pole."},
         [QFT_BASE_MCMULLEN]={L"McMullen","mcmullen-pole-v1","logic/qft_escape.h",
             "McMullen pole map z -> z^3 + c/z^3."},
         [QFT_BASE_LINKED_TWIST]={L"Linked Twist","linked-twist-v2","logic/qft_twist.h",
@@ -60,6 +70,118 @@ static inline const QftCandidateInfo *qft_candidate_info(unsigned id) {
             "A driven nonlinear orbit of three orthonormal transverse Fourier coefficients meets the zero-witness open ball and two sufficient off-centre witness balls in normalized critical-radius units."},
         [QFT_BASE_SYLVESTER_GATE]={L"Sylvester Pulse","sylvester-pulse-v1","logic/qft_seeded_witness.h",
             "Seeded congruences and signed rank-one updates evolve a real symmetric form. At each step, strict positive definiteness admits the current form."},
+        [QFT_BASE_MAP_LYNESS]={L"Lyness Pentagon","lyness-pentagon-v1","logic/qft_geometric_maps.h",
+            "Alternate positive rational Lyness kicks (x,y)->(y,(a+y)/x). The unit autonomous map returns after five steps; the portrait reads return distance and drift of the fixed-stage invariant."},
+        [QFT_BASE_MAP_HARPER]={L"Harper Gaps","harper-gaps-v1","logic/qft_geometric_maps.h",
+            "Evaluate the characteristic Sturm recurrence for an open finite Harper chain with staggered onsite energies and alternating hoppings. Read spectral edges and the number of eigenvalues above the selected energy."},
+        [QFT_BASE_MAP_REFRACTION]={L"Core Refraction","core-refraction-v1","logic/qft_geometric_maps.h",
+            "Trace ray intersections and Snell steps through an eccentric dielectric core. At the outer shell, accumulate s-polarized transmission and keep the reflected part for further flights."},
+        [QFT_BASE_MAP_MOBIUS]={L"M\u00f6bius Cascade","mobius-cascade-v1","logic/qft_geometric_maps.h",
+            "Alternate two SU(1,1) disk transformations, composing the matrices before sampling. The views show Euclidean derivative magnitude, oriented sweep and terminal contours."},
+        [QFT_BASE_MAP_GRASSMANN]={L"Grassmann Crossings","grassmann-crossings-v1","logic/qft_geometric_maps.h",
+            "Transport a two-plane in four dimensions by a product of elementary shears. Its Plucker coordinates show loss of rank under projection, orientation and mixed-plane contours."},
+        [QFT_BASE_MAP_ELLIPTIC_CHORDS]={L"Elliptic Chords","elliptic-chords-v1","logic/qft_structure_maps.h",
+            "Alternate chord additions on a real elliptic curve. Read near-pole passages, branch sign and the displacement under repeated addition."},
+        [QFT_BASE_MAP_JACOBI]={L"Jacobi Sweep","jacobi-sweep-v1","logic/qft_structure_maps.h",
+            "Rotate a symmetric three by three matrix through cyclic pivot pairs. Read off-diagonal energy, the residual cross term and the contrast between diagonal entries."},
+        [QFT_BASE_MAP_UMBILIC]={L"Umbilic Cascade","umbilic-cascade-v1","logic/qft_structure_maps.h",
+            "Compose two elliptic umbilic maps with displaced centers. Propagate the full Jacobian to reveal critical folds, orientation and escape contours."},
+        [QFT_BASE_MAP_HYPERBOLIC]={L"Hyperbolic Mirrors","hyperbolic-mirrors-v1","logic/qft_structure_maps.h",
+            "Choose and reflect across moving geodesics in the Poincare disk. Read reflection activity, the most recent itinerary and edge proximity."},
+        [QFT_BASE_MAP_LEE_YANG]={L"Lee\u2013Yang Zeros","lee-yang-zeros-v1","logic/qft_structure_maps.h",
+            "Evaluate the partition polynomial of a finite ferromagnetic Ising ring at a complex fugacity. Read cancellation, angular log-magnitude slope and amplitude contours."},
+        [QFT_BASE_MAP_COMPLEX_HENON]={L"Complex H\u00e9non Slice","complex-henon-slice-v1","logic/qft_advanced_maps.h",
+            "Iterate z'=z^2+c-a*w and w'=z on a two-real-dimensional slice of complex phase space. Propagate the analytic horizontal tangent alongside the two complex states."},
+        [QFT_BASE_MAP_TRACE]={L"Fibonacci Spectrum","fibonacci-spectrum-v1","logic/qft_advanced_maps.h",
+            "Two unimodular transfer matrices initialize the half-traces of Fibonacci products. Iterate (x,y,z)->(2*x*y-z,x,y), reading trace bands, gaps, and the Fricke invariant."},
+        [QFT_BASE_MAP_LENS]={L"Two-Plane Lensing","two-plane-lensing-v1","logic/qft_advanced_maps.h",
+            "Alternate softened lens planes with tidal shear. Multiply the exact real Jacobians to resolve critical curves and orientation in the compound map."},
+        [QFT_BASE_MAP_HOLONOMY]={L"Non-Abelian Loop","non-abelian-loop-v1","logic/qft_advanced_maps.h",
+            "Alternate two pixel-dependent pairs of unit quaternions. Accumulate their ordered commutators U*V*U^-1*V^-1 and read the rotation deficit and oriented axis."},
+        [QFT_BASE_MAP_RESONANCE]={L"Shear Resonance","shear-resonance-v1","logic/qft_advanced_maps.h",
+            "Alternate compact periodic shears on the torus. Propagate the determinant-one variational map and observe its strain, trace threshold at absolute trace two, and return distance."},
+        [QFT_BASE_MAP_LOZI]={L"Lozi Weave","lozi-weave-v1","logic/qft_runner_maps.h",
+            "Alternate two translated Lozi maps. The absolute-value fold produces piecewise-affine itineraries; the image follows axis crossings, terminal side, and fold bands."},
+        [QFT_BASE_MAP_TINKERBELL]={L"Tinkerbell Lobes","tinkerbell-lobes-v1","logic/qft_runner_maps.h",
+            "Alternate two planar quadratic maps built from the complex square and independent real-linear terms. Observe the closest step, oriented sweep, and terminal contours."},
+        [QFT_BASE_MAP_SPIRAL]={L"Cayley Spiral","cayley-spiral-v1","logic/qft_runner_maps.h",
+            "Alternate two displaced radial Cayley rotations with contraction and translation. Read cumulative radial change, oriented sweep, and terminal radius."},
+        [QFT_BASE_MAP_CAT]={L"Cat Transport","cat-transport-v1","logic/qft_runner_maps.h",
+            "Alternate two determinant-one integer torus matrices and a periodic polynomial shear on a period-two torus. Observe wrapped displacement and terminal coordinates."},
+        [QFT_BASE_MAP_RELAY]={L"Max-Plus Relay","max-plus-relay-v1","logic/qft_runner_maps.h",
+            "Two alternating max-plus updates compare three channels with delayed incoming proposals, then subtract the largest channel as a common reference."},
+        [QFT_BASE_MAP_HENON]={L"H\u00e9non Return","henon-return-v1","logic/qft_runner_maps.h",
+            "Alternate two translated quadratic Henon maps. The portrait follows return distance, terminal side, and approach to the quadratic fold."},
+        [QFT_BASE_MAP_MCMILLAN]={L"McMillan Exchange","mcmillan-exchange-v1","logic/qft_runner_maps.h",
+            "Alternate two rational McMillan maps. A single fixed stage preserves x^2+y^2+x^2*y^2-mu*x*y about its center; alternating stages show the signed invariant change."},
+        [QFT_BASE_MAP_ELLIPSE]={L"Elliptic Escape","elliptic-escape-v1","logic/qft_runner_maps.h",
+            "Trace specular reflections inside an ellipse with two moving apertures. The quadratic boundary intersection uses its explicit nonzero root."},
+        [QFT_BASE_MAP_CYCLIC]={L"Cyclic Exchange","cyclic-exchange-v1","logic/qft_runner_maps.h",
+            "Exchange occupancy among three compartments through alternating antisymmetric pairwise rates. The update preserves total occupancy and keeps all shares nonnegative."},
+        [QFT_BASE_MAP_MIRROR]={L"Three Mirror Walk","three-mirror-walk-v1","logic/qft_runner_maps.h",
+            "Alternate two translations and reflect across the most violated triangle edge. Observe displacement, the ordered reflection word, and terminal coordinates."},
+        [QFT_BASE_ORBIT_SOURCES]={L"Coherent Source Orbits","orbit-sources-v1","logic/qft_moving_fields.h",
+            "After the reciprocal field shears, alternate two compact pairs of kicks whose strengths are sampled from coherent wave interference."},
+        [QFT_BASE_ORBIT_CUSP]={L"Cusp Orbits","orbit-cusp-v1","logic/qft_moving_fields.h",
+            "Apply the competing-front shears, then alternate two compact kicks driven by samples of the moving cubic cusp."},
+        [QFT_BASE_ORBIT_DIPOLES]={L"Dipole Orbits","orbit-dipoles-v1","logic/qft_moving_fields.h",
+            "After the coherent wave shears, alternate two compact kicks weighted by the local strength and polarity of the dipole field."},
+        [QFT_BASE_ORBIT_FRONTS]={L"Arrival Orbits","orbit-fronts-v1","logic/qft_moving_fields.h",
+            "After the dipole shears, alternate two compact kicks weighted by arrival gaps and the winning region."},
+        [QFT_BASE_ORBIT_GRID]={L"Reciprocal Orbits","orbit-grid-v1","logic/qft_moving_fields.h",
+            "After the cusp shears, alternate two compact kicks weighted by reciprocal grid proximity and orientation."},
+        [QFT_BASE_LAYERED_SOURCES]={L"Sheared Coherent Sources","layered-sources-v1","logic/qft_moving_fields.h",
+            "A moving reciprocal grid drives two successive shears of the sampling coordinates for coherent wave interference."},
+        [QFT_BASE_LAYERED_CUSP]={L"Sheared Cusp Projection","layered-cusp-v1","logic/qft_moving_fields.h",
+            "A moving first-arrival field shears the sampling coordinates of the cubic cusp and deforms its repeated-root curve."},
+        [QFT_BASE_LAYERED_DIPOLES]={L"Sheared Dipole Nulls","layered-dipoles-v1","logic/qft_moving_fields.h",
+            "A coherent three-source field drives successive shears of the softened dipole potential and gradient views."},
+        [QFT_BASE_LAYERED_FRONTS]={L"Sheared Competing Fronts","layered-fronts-v1","logic/qft_moving_fields.h",
+            "A rotating dipole field drives successive shears of the first-arrival coordinates. Meeting lines follow the resulting coordinate map."},
+        [QFT_BASE_LAYERED_GRID]={L"Sheared Reciprocal Grid","layered-grid-v1","logic/qft_moving_fields.h",
+            "A moving cubic cusp drives two successive shears before the reciprocal lattice is evaluated."},
+        [QFT_BASE_COHERENT_SOURCES]={L"Coherent Sources","coherent-sources-v1","logic/qft_moving_fields.h",
+            "Superpose three displaced circular wave phasors with independent wavenumbers and moving phases. The signal is the squared complex amplitude."},
+        [QFT_BASE_CUSP_PROJECTION]={L"Cusp Projection","cusp-projection-v1","logic/qft_moving_fields.h",
+            "Bend the control plane of s^3+u*s-v=0. The repeated-root curve has 4*u^3+27*v^2=0 and separates regions with one and three real roots."},
+        [QFT_BASE_DIPOLE_NULLS]={L"Dipole Nulls","dipole-nulls-v1","logic/qft_moving_fields.h",
+            "Add three moving softened dipole potentials (p dot r)/(r^2+a^2)^(3/2). Evaluate the analytic gradient and its magnitude."},
+        [QFT_BASE_COMPETING_FRONTS]={L"Competing Fronts","competing-fronts-v1","logic/qft_moving_fields.h",
+            "Four moving sources have different directional travel times. The gap between the two earliest arrivals measures proximity to a meeting line."},
+        [QFT_BASE_RECIPROCAL_GRID]={L"Reciprocal Grid","reciprocal-grid-v1","logic/qft_moving_fields.h",
+            "Add two displaced softened reciprocal maps to the identity, with one quarter-turned. Evaluate the deformed lattice and signed real Jacobian determinant."},
+        [QFT_BASE_DENSITY_CLOUD_LIVE]={L"Five-Hotspot Cloud","five-hotspot-cloud-v2","logic/qft_five_body.h",
+            "Five fixed-mass Plummer densities follow a continuously integrated five-body trajectory. Column density is the sum of M*a^2/(pi*(R^2+a^2)^2), with a=0.125. Restart resets model time to zero for the same seed."},
+        [QFT_BASE_DENSITY_CLOUD]={L"Five-Hotspot Cloud","five-hotspot-cloud-v1","logic/qft_five_body.h",
+            "Superpose five projected Plummer densities M*a^2/(pi*(R^2+a^2)^2) with a=0.125. The centers follow the seeded five-body Verlet trajectories. Each density profile keeps its mass and width."},
+        [QFT_BASE_N_BODY]={L"N-Body Gravity","n-body-gravity-v1","logic/qft_n_body.h",
+            "Integrate a seeded set of unequal point masses with softened Newtonian gravity. Body count sets the number of particles and restarts the seeded trajectory. The renderer shows dots, orbital trails, instantaneous speed, the softened potential and a 3D equipotential surface of its harmonic extension."},
+        [QFT_BASE_FIVE_BODY]={L"Five-Body Gravity","five-body-gravity-v1","logic/qft_five_body.h",
+            "Five seeded masses evolve in the plane with softened Newtonian gravity. Pair acceleration is m_j*(r_j-r_i)/(distance^2+0.125^2)^(3/2), integrated by fixed-step velocity Verlet. Replay 16 model time units."},
+        [QFT_BASE_QG_PULSE_LENS]={L"Thin Lens","qg-pulse-thin-lens-v1","logic/qft_quantum_pulses.h",
+            "After the penultimate kick, send (x,y) to (x,y-h*x). The following kick acts on that state; observe the local Jacobian channels."},
+        [QFT_BASE_QG_PULSE_OCTUPOLE]={L"Octupole Kick","qg-pulse-octupole-v1","logic/qft_quantum_pulses.h",
+            "After the penultimate kick, send (x,y) to (x,y-h*x^3/(1+x^2)). Read the Fubini-Study and phase transport diagnostics."},
+        [QFT_BASE_QG_PULSE_CROSSED]={L"Crossed Shears","qg-pulse-crossed-shears-v1","logic/qft_quantum_pulses.h",
+            "Apply x'=x+h*y/(1+y^2), then y'=y-h*x'/(1+x'^2) after the penultimate kick. Read consecutive Bargmann triangles."},
+        [QFT_BASE_QG_PULSE_ELLIPTIC]={L"Elliptic Rotation","qg-pulse-elliptic-v1","logic/qft_quantum_pulses.h",
+            "Conjugate a Cayley rotation with half-angle tangent h/2 by diag(1.6,1/1.6). Apply after the penultimate kick and compare the two phase clocks."},
+        [QFT_BASE_QG_PULSE_VORTEX]={L"Paired Vortices","qg-pulse-paired-vortices-v1","logic/qft_quantum_pulses.h",
+            "After the penultimate kick, rotate within two disjoint disks about opposite centers. The Cayley half-angle tangent is h/2 times a compact cubic taper. Read echo memory on the final kick."},
+        [QFT_BASE_QG_JACOBIAN]={L"Jacobian Coherence","qg-jacobian-coherence-v4","logic/qft_quantum_geometry.h",
+            "The normalized Wirtinger channels (p,s) give C=2*conj(p)*s and Z=|p|^2-|s|^2. Average C, Z-1, or the second finite difference of C divided by four."},
+        [QFT_BASE_QG_FUBINI_STUDY]={L"Fubini-Study Distance","qg-fubini-study-v4","logic/qft_quantum_geometry.h",
+            "Consecutive normalized channel states have squared projective distance |a0*b1-a1*b0|^2. Show that distance, the normalized Pancharatnam link minus one, or the square root of the distance."},
+        [QFT_BASE_QG_BARGMANN]={L"Bargmann Curvature","qg-bargmann-curvature-v4","logic/qft_quantum_geometry.h",
+            "Multiply three overlaps around the triangle of consecutive channel states. Average B-|B|, Im(B), or |B|."},
+        [QFT_BASE_QG_CLOCK]={L"Phase-Clock Synchronization","qg-phase-clock-v4","logic/qft_quantum_geometry.h",
+            "Compare the normalized spin-two coherence and the squared direction of the kick. Their relative phase h yields D=(1-Re(h))/2, visibility loss 1-sqrt(1-D), or holonomy h-1."},
+        [QFT_BASE_QG_ECHO]={L"Echo-Memory Fidelity","qg-echo-memory-v4","logic/qft_quantum_geometry.h",
+            "Use historical echo coefficient 0.86. Map radial and echo coordinates by beta(w)=w/(1+|w|) and compare the projective states (1,beta(w))."},
+        [QFT_BASE_RHO_DYADIC]={L"Dyadic Proper-Time Oscillator","rho-dyadic-proper-time-binomial-kernel-v1","logic/qft_rho_dyadic.h",
+            "The detector is Z_k=2^(-k*nu)*(Y+2^(-k)*X)^M. Columns span projective weight octaves. "
+            "Each half holds one sector (nu=0 above nu=1), with integer proper-time steps 0 through 32 from top to bottom. "
+            "The views show effective defect, relative depletion and normalized Hankel curvature."},
         [QFT_BASE_WEDGE_CLOVER]={L"Wedge Clover","wedge-clover-v1","logic/qft_wedge_batch.h",
             "Multiply both shifted squares: W'=(W^2+K0)(W^2+K1)+g. The active observation chart alternates. "
             "Kj=g^2*(1-cj^2)-g*c_(1-j), cj=(1-mj^2)/(1+mj^2)."},
@@ -90,6 +212,26 @@ static inline const wchar_t *qft_candidate_name(unsigned id) {return qft_candida
 #define QFT_VIEW(tag,caption) {tag,L"QFT explorer \u00b7 " L##caption}
 static inline const QftModelInfo *qft_model_info(unsigned id) {
     static const QftModelInfo models[]={
+        [QFT_BASE_ARCH_ECHO]={"archive_echo",{
+            QFT_VIEW("portrait","Echo Memory - Portrait"),
+            QFT_VIEW("phase","Echo Memory - Endpoint phase"),
+            QFT_VIEW("traps","Echo Memory - Line and circle traps") }},
+        [QFT_BASE_ARCH_GOLPHI]={"archive_golphi",{
+            QFT_VIEW("portrait","GolPhi Lace - Portrait"),
+            QFT_VIEW("phase","GolPhi Lace - Endpoint phase"),
+            QFT_VIEW("traps","GolPhi Lace - Line and circle traps") }},
+        [QFT_BASE_ARCH_GP]={"archive_gp",{
+            QFT_VIEW("portrait","GP Newton Garden - Portrait"),
+            QFT_VIEW("phase","GP Newton Garden - Endpoint phase"),
+            QFT_VIEW("traps","GP Newton Garden - Line and circle traps") }},
+        [QFT_BASE_ARCH_POTTS]={"archive_potts",{
+            QFT_VIEW("portrait","Potts Diamond - Portrait"),
+            QFT_VIEW("phase","Potts Diamond - Endpoint phase"),
+            QFT_VIEW("traps","Potts Diamond - Line and circle traps") }},
+        [QFT_BASE_ARCH_CAYLEY]={"archive_cayley",{
+            QFT_VIEW("portrait","Cayley Defect - Portrait"),
+            QFT_VIEW("phase","Cayley Defect - Endpoint phase"),
+            QFT_VIEW("traps","Cayley Defect - Line and circle traps") }},
         [QFT_BASE_CRITICAL_DUAL]={"critical_dual",{
             QFT_VIEW("drift","Drift"),
             QFT_VIEW("phase_response","Phase response"),
@@ -210,6 +352,173 @@ static inline const QftModelInfo *qft_model_info(unsigned id) {
             QFT_VIEW("sylvester_inertia","Sylvester Pulse - Inertia"),
             QFT_VIEW("sylvester_switches","Sylvester Pulse - Switches"),
             QFT_VIEW("sylvester_first_loss","Sylvester Pulse - First loss") }},
+        [QFT_BASE_MAP_LYNESS]={"lyness_pentagon",{
+            QFT_VIEW("return","Lyness Pentagon - Return Defect"),QFT_VIEW("drift","Lyness Pentagon - Invariant Drift"),
+            QFT_VIEW("terminal","Lyness Pentagon - Terminal Contours") }},
+        [QFT_BASE_MAP_HARPER]={"harper_gaps",{
+            QFT_VIEW("edges","Harper Gaps - Spectral Edges"),QFT_VIEW("count","Harper Gaps - Eigenvalue Count"),
+            QFT_VIEW("determinant","Harper Gaps - Determinant Contours") }},
+        [QFT_BASE_MAP_REFRACTION]={"core_refraction",{
+            QFT_VIEW("critical","Core Refraction - Critical Incidence"),QFT_VIEW("exit","Core Refraction - Exit Direction"),
+            QFT_VIEW("travel","Core Refraction - Travel Contours") }},
+        [QFT_BASE_MAP_MOBIUS]={"mobius_cascade",{
+            QFT_VIEW("stretch","M\u00f6bius Cascade - Euclidean Stretch"),QFT_VIEW("sweep","M\u00f6bius Cascade - Oriented Sweep"),
+            QFT_VIEW("terminal","M\u00f6bius Cascade - Terminal Contours") }},
+        [QFT_BASE_MAP_GRASSMANN]={"grassmann_crossings",{
+            QFT_VIEW("crossings","Grassmann Crossings - Projection Rank"),QFT_VIEW("orientation","Grassmann Crossings - Orientation"),
+            QFT_VIEW("planes","Grassmann Crossings - Plucker Contours") }},
+        [QFT_BASE_MAP_ELLIPTIC_CHORDS]={"elliptic_chords",{
+            QFT_VIEW("poles","Elliptic Chords - Pole Passages"),QFT_VIEW("branch","Elliptic Chords - Branch Sign"),
+            QFT_VIEW("displacement","Elliptic Chords - Return Displacement") }},
+        [QFT_BASE_MAP_JACOBI]={"jacobi_sweep",{
+            QFT_VIEW("residual","Jacobi Sweep - Off-diagonal Energy"),QFT_VIEW("cross_term","Jacobi Sweep - Residual Cross Term"),
+            QFT_VIEW("diagonal","Jacobi Sweep - Diagonal Contrast") }},
+        [QFT_BASE_MAP_UMBILIC]={"umbilic_cascade",{
+            QFT_VIEW("folds","Umbilic Cascade - Critical Folds"),QFT_VIEW("orientation","Umbilic Cascade - Orientation"),
+            QFT_VIEW("escape","Umbilic Cascade - Escape Contours") }},
+        [QFT_BASE_MAP_HYPERBOLIC]={"hyperbolic_mirrors",{
+            QFT_VIEW("reflections","Hyperbolic Mirrors - Reflection Activity"),QFT_VIEW("itinerary","Hyperbolic Mirrors - Itinerary"),
+            QFT_VIEW("edges","Hyperbolic Mirrors - Edge Contours") }},
+        [QFT_BASE_MAP_LEE_YANG]={"lee_yang_zeros",{
+            QFT_VIEW("zeros","Lee\u2013Yang Zeros - Partition Cancellation"),QFT_VIEW("angular","Lee\u2013Yang Zeros - Angular Slope"),
+            QFT_VIEW("amplitude","Lee\u2013Yang Zeros - Amplitude Contours") }},
+        [QFT_BASE_MAP_COMPLEX_HENON]={"complex_henon_slice",{
+            QFT_VIEW("stretch","Complex H\u00e9non Slice - Tangent Stretch"),QFT_VIEW("side","Complex H\u00e9non Slice - Terminal Side"),
+            QFT_VIEW("escape","Complex H\u00e9non Slice - Escape Contours") }},
+        [QFT_BASE_MAP_TRACE]={"fibonacci_spectrum",{
+            QFT_VIEW("bands","Fibonacci Spectrum - Band Edges"),QFT_VIEW("gaps","Fibonacci Spectrum - Bands and Gaps"),
+            QFT_VIEW("invariant","Fibonacci Spectrum - Trace Contours") }},
+        [QFT_BASE_MAP_LENS]={"two_plane_lensing",{
+            QFT_VIEW("critical","Two-Plane Lensing - Critical Curves"),QFT_VIEW("orientation","Two-Plane Lensing - Orientation"),
+            QFT_VIEW("source","Two-Plane Lensing - Source Contours") }},
+        [QFT_BASE_MAP_HOLONOMY]={"non_abelian_loop",{
+            QFT_VIEW("deficit","Non-Abelian Loop - Rotation Deficit"),QFT_VIEW("axis","Non-Abelian Loop - Oriented Axis"),
+            QFT_VIEW("holonomy","Non-Abelian Loop - Holonomy Contours") }},
+        [QFT_BASE_MAP_RESONANCE]={"shear_resonance",{
+            QFT_VIEW("strain","Shear Resonance - Tangent Strain"),QFT_VIEW("threshold","Shear Resonance - Trace Threshold"),
+            QFT_VIEW("return","Shear Resonance - Return Contours") }},
+        [QFT_BASE_MAP_LOZI]={"lozi_weave",{
+            QFT_VIEW("crossings","Lozi Weave - Axis Crossings"),QFT_VIEW("side","Lozi Weave - Terminal Side"),
+            QFT_VIEW("bands","Lozi Weave - Fold Bands") }},
+        [QFT_BASE_MAP_TINKERBELL]={"tinkerbell_lobes",{
+            QFT_VIEW("step","Tinkerbell Lobes - Step Proximity"),QFT_VIEW("sweep","Tinkerbell Lobes - Oriented Sweep"),
+            QFT_VIEW("terminal","Tinkerbell Lobes - Terminal Contours") }},
+        [QFT_BASE_MAP_SPIRAL]={"cayley_spiral",{
+            QFT_VIEW("radial","Cayley Spiral - Radial Variation"),QFT_VIEW("sweep","Cayley Spiral - Oriented Sweep"),
+            QFT_VIEW("terminal","Cayley Spiral - Terminal Contours") }},
+        [QFT_BASE_MAP_CAT]={"cat_transport",{
+            QFT_VIEW("displacement","Cat Transport - Wrapped Displacement"),QFT_VIEW("difference","Cat Transport - Coordinate Difference"),
+            QFT_VIEW("terminal","Cat Transport - Terminal Contours") }},
+        [QFT_BASE_MAP_RELAY]={"max_plus_relay",{
+            QFT_VIEW("spread","Max-Plus Relay - Signal Spread"),QFT_VIEW("bias","Max-Plus Relay - Channel Bias"),
+            QFT_VIEW("trace","Max-Plus Relay - Relay Contours") }},
+        [QFT_BASE_MAP_HENON]={"henon_return",{
+            QFT_VIEW("return","H\u00e9non Return - Return Distance"),QFT_VIEW("side","H\u00e9non Return - Terminal Side"),
+            QFT_VIEW("fold","H\u00e9non Return - Fold Contours") }},
+        [QFT_BASE_MAP_MCMILLAN]={"mcmillan_exchange",{
+            QFT_VIEW("drift","McMillan Exchange - Invariant Drift"),QFT_VIEW("polarity","McMillan Exchange - Drift Polarity"),
+            QFT_VIEW("terminal","McMillan Exchange - Terminal Contours") }},
+        [QFT_BASE_MAP_ELLIPSE]={"elliptic_escape",{
+            QFT_VIEW("escape","Elliptic Escape - Reflections to Escape"),QFT_VIEW("aperture","Elliptic Escape - Exit Aperture"),
+            QFT_VIEW("travel","Elliptic Escape - Flight Contours") }},
+        [QFT_BASE_MAP_CYCLIC]={"cyclic_exchange",{
+            QFT_VIEW("occupancy","Cyclic Exchange - Largest Share"),QFT_VIEW("imbalance","Cyclic Exchange - Occupancy Imbalance"),
+            QFT_VIEW("transfer","Cyclic Exchange - Transfer Contours") }},
+        [QFT_BASE_MAP_MIRROR]={"three_mirror_walk",{
+            QFT_VIEW("travel","Three Mirror Walk - Displacement"),QFT_VIEW("word","Three Mirror Walk - Reflection Word"),
+            QFT_VIEW("terminal","Three Mirror Walk - Terminal Contours") }},
+        [QFT_BASE_ORBIT_SOURCES]={"orbit_sources",{
+            QFT_VIEW("intensity","Coherent Source Orbits - Intensity"),QFT_VIEW("amplitude","Coherent Source Orbits - Amplitude"),
+            QFT_VIEW("intensity_contours","Coherent Source Orbits - Intensity Contours") }},
+        [QFT_BASE_ORBIT_CUSP]={"orbit_cusp",{
+            QFT_VIEW("envelope","Cusp Orbits - Envelope"),QFT_VIEW("root_regions","Cusp Orbits - Root Regions"),
+            QFT_VIEW("discriminant","Cusp Orbits - Discriminant") }},
+        [QFT_BASE_ORBIT_DIPOLES]={"orbit_dipoles",{
+            QFT_VIEW("gradient","Dipole Orbits - Field Strength"),QFT_VIEW("potential","Dipole Orbits - Potential Polarity"),
+            QFT_VIEW("equipotentials","Dipole Orbits - Equipotentials") }},
+        [QFT_BASE_ORBIT_FRONTS]={"orbit_fronts",{
+            QFT_VIEW("meeting_lines","Arrival Orbits - Meeting Lines"),QFT_VIEW("arrival_regions","Arrival Orbits - Arrival Regions"),
+            QFT_VIEW("travel_time","Arrival Orbits - Travel Time") }},
+        [QFT_BASE_ORBIT_GRID]={"orbit_grid",{
+            QFT_VIEW("warped_grid","Reciprocal Orbits - Warped Grid"),QFT_VIEW("orientation","Reciprocal Orbits - Jacobian"),
+            QFT_VIEW("diagonals","Reciprocal Orbits - Mapped Diagonals") }},
+        [QFT_BASE_LAYERED_SOURCES]={"layered_sources",{
+            QFT_VIEW("intensity","Sheared Coherent Sources - Intensity"),QFT_VIEW("amplitude","Sheared Coherent Sources - Amplitude"),
+            QFT_VIEW("intensity_contours","Sheared Coherent Sources - Intensity Contours") }},
+        [QFT_BASE_LAYERED_CUSP]={"layered_cusp",{
+            QFT_VIEW("envelope","Sheared Cusp Projection - Envelope"),QFT_VIEW("root_regions","Sheared Cusp Projection - Root Regions"),
+            QFT_VIEW("discriminant","Sheared Cusp Projection - Discriminant") }},
+        [QFT_BASE_LAYERED_DIPOLES]={"layered_dipoles",{
+            QFT_VIEW("gradient","Sheared Dipole Nulls - Field Strength"),QFT_VIEW("potential","Sheared Dipole Nulls - Potential Polarity"),
+            QFT_VIEW("equipotentials","Sheared Dipole Nulls - Equipotentials") }},
+        [QFT_BASE_LAYERED_FRONTS]={"layered_fronts",{
+            QFT_VIEW("meeting_lines","Sheared Competing Fronts - Meeting Lines"),QFT_VIEW("arrival_regions","Sheared Competing Fronts - Arrival Regions"),
+            QFT_VIEW("travel_time","Sheared Competing Fronts - Travel Time") }},
+        [QFT_BASE_LAYERED_GRID]={"layered_grid",{
+            QFT_VIEW("warped_grid","Sheared Reciprocal Grid - Warped Grid"),QFT_VIEW("orientation","Sheared Reciprocal Grid - Jacobian"),
+            QFT_VIEW("diagonals","Sheared Reciprocal Grid - Mapped Diagonals") }},
+        [QFT_BASE_COHERENT_SOURCES]={"coherent_sources",{
+            QFT_VIEW("intensity","Coherent Sources - Intensity"),QFT_VIEW("amplitude","Coherent Sources - Real Amplitude"),
+            QFT_VIEW("intensity_contours","Coherent Sources - Intensity Contours") }},
+        [QFT_BASE_CUSP_PROJECTION]={"cusp_projection",{
+            QFT_VIEW("envelope","Cusp Projection - Envelope"),QFT_VIEW("root_regions","Cusp Projection - Root Regions"),
+            QFT_VIEW("discriminant","Cusp Projection - Discriminant") }},
+        [QFT_BASE_DIPOLE_NULLS]={"dipole_nulls",{
+            QFT_VIEW("gradient","Dipole Nulls - Field Strength"),QFT_VIEW("potential","Dipole Nulls - Potential Polarity"),
+            QFT_VIEW("equipotentials","Dipole Nulls - Equipotentials") }},
+        [QFT_BASE_COMPETING_FRONTS]={"competing_fronts",{
+            QFT_VIEW("meeting_lines","Competing Fronts - Meeting Lines"),QFT_VIEW("arrival_regions","Competing Fronts - Arrival Regions"),
+            QFT_VIEW("travel_time","Competing Fronts - Travel Time") }},
+        [QFT_BASE_RECIPROCAL_GRID]={"reciprocal_grid",{
+            QFT_VIEW("warped_grid","Reciprocal Grid - Warped Grid"),QFT_VIEW("orientation","Reciprocal Grid - Jacobian"),
+            QFT_VIEW("diagonals","Reciprocal Grid - Mapped Diagonals") }},
+        [QFT_BASE_DENSITY_CLOUD_LIVE]={"five_hotspot_cloud_live",{
+            QFT_VIEW("density","Five-Hotspot Cloud - Column Density"),QFT_VIEW("composition","Five-Hotspot Cloud - Composition"),
+            QFT_VIEW("density_contours","Five-Hotspot Cloud - Density Contours") }},
+        [QFT_BASE_DENSITY_CLOUD]={"five_hotspot_cloud",{
+            QFT_VIEW("density","Five-Hotspot Cloud - Column Density"),QFT_VIEW("composition","Five-Hotspot Cloud - Composition"),
+            QFT_VIEW("density_contours","Five-Hotspot Cloud - Density Contours") }},
+        [QFT_BASE_N_BODY]={"n_body_gravity",{
+            QFT_VIEW("orbits","N-Body Gravity - Orbits"),QFT_VIEW("dots","N-Body Gravity - Dots"),
+            QFT_VIEW("speed","N-Body Gravity - Speed"),QFT_VIEW("potential","N-Body Gravity - Potential"),
+            QFT_VIEW("herglotz","N-Body Gravity - Herglotz 3D") }},
+        [QFT_BASE_FIVE_BODY]={"five_body_gravity",{
+            QFT_VIEW("orbits","Five-Body Gravity - Orbits"),QFT_VIEW("potential","Five-Body Gravity - Potential"),
+            QFT_VIEW("acceleration","Five-Body Gravity - Acceleration") }},
+        [QFT_BASE_QG_PULSE_LENS]={"qg_pulse_thin_lens",{
+            QFT_VIEW("coherence","Thin Lens - Coherence"),QFT_VIEW("polar_defect","Thin Lens - Polar Defect"),
+            QFT_VIEW("acceleration","Thin Lens - Bloch Acceleration") }},
+        [QFT_BASE_QG_PULSE_OCTUPOLE]={"qg_pulse_octupole",{
+            QFT_VIEW("infidelity","Octupole Kick - Fubini-Study"),QFT_VIEW("transport","Octupole Kick - Pancharatnam Transport"),
+            QFT_VIEW("distance","Octupole Kick - Chordal Distance") }},
+        [QFT_BASE_QG_PULSE_CROSSED]={"qg_pulse_crossed_shears",{
+            QFT_VIEW("curvature","Crossed Shears - Bargmann Curvature"),QFT_VIEW("orientation","Crossed Shears - Bargmann Orientation"),
+            QFT_VIEW("triangle_visibility","Crossed Shears - Triangle Visibility") }},
+        [QFT_BASE_QG_PULSE_ELLIPTIC]={"qg_pulse_elliptic",{
+            QFT_VIEW("sync_defect","Elliptic Rotation - Clock Synchronization"),QFT_VIEW("visibility_loss","Elliptic Rotation - Visibility Loss"),
+            QFT_VIEW("holonomy","Elliptic Rotation - Clock Holonomy") }},
+        [QFT_BASE_QG_PULSE_VORTEX]={"qg_pulse_paired_vortices",{
+            QFT_VIEW("memory_infidelity","Paired Vortices - Echo Fidelity"),QFT_VIEW("memory_distance","Paired Vortices - Echo Distance"),
+            QFT_VIEW("memory_displacement","Paired Vortices - Echo Displacement") }},
+        [QFT_BASE_QG_JACOBIAN]={"qg_jacobian_coherence",{
+            QFT_VIEW("coherence","Jacobian Coherence"),QFT_VIEW("polar_defect","Bloch Polar Defect"),
+            QFT_VIEW("acceleration","Bloch Acceleration") }},
+        [QFT_BASE_QG_FUBINI_STUDY]={"qg_fubini_study",{
+            QFT_VIEW("infidelity","Fubini-Study Squared Distance"),QFT_VIEW("transport","Pancharatnam Transport"),
+            QFT_VIEW("distance","Fubini-Study Chordal Distance") }},
+        [QFT_BASE_QG_BARGMANN]={"qg_bargmann_curvature",{
+            QFT_VIEW("curvature","Bargmann Curvature"),QFT_VIEW("orientation","Bargmann Orientation"),
+            QFT_VIEW("triangle_visibility","Bargmann Triangle Visibility") }},
+        [QFT_BASE_QG_CLOCK]={"qg_phase_clock",{
+            QFT_VIEW("sync_defect","Phase-Clock Synchronization"),QFT_VIEW("visibility_loss","Phase-Clock Visibility Loss"),
+            QFT_VIEW("holonomy","Phase-Clock Holonomy") }},
+        [QFT_BASE_QG_ECHO]={"qg_echo_memory",{
+            QFT_VIEW("memory_infidelity","Echo-Memory Fidelity Defect"),QFT_VIEW("memory_distance","Echo-Memory Chordal Distance"),
+            QFT_VIEW("memory_displacement","Echo-Memory Displacement") }},
+        [QFT_BASE_RHO_DYADIC]={"rho_dyadic_proper_time",{
+            QFT_VIEW("effective_defect","Oscillator effective defect"),
+            QFT_VIEW("relative_depletion","Oscillator relative depletion"),
+            QFT_VIEW("hankel_curvature","Oscillator Hankel curvature") }},
         [QFT_BASE_WEDGE_CLOVER]={"wedge_clover",{
             QFT_VIEW("clover_root_approach","Clover - Factor roots"),
             QFT_VIEW("clover_escape","Clover - Escape"),

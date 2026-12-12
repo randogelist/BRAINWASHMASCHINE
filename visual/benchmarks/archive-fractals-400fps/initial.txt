@@ -1,0 +1,21 @@
+GPU AMD Radeon RX 9070 XT (gfx1201)
+k=0 mismatches=0/1170732
+k=0 view=0 mean=1.3404 peak=1.5952 misses=0/144
+k=0 view=1 mean=1.2121 peak=1.3666 misses=0/144
+k=0 view=2 mean=1.2880 peak=1.4553 misses=0/144
+k=1 mismatches=0/1170732
+k=1 view=0 mean=1.6383 peak=1.9143 misses=0/144
+k=1 view=1 mean=1.5290 peak=2.0161 misses=0/144
+k=1 view=2 mean=1.5949 peak=1.8614 misses=0/144
+k=2 mismatches=0/1170732
+k=2 view=0 mean=2.1747 peak=2.3689 misses=0/144
+k=2 view=1 mean=2.1614 peak=2.3136 misses=0/144
+k=2 view=2 mean=2.3157 peak=2.5079 misses=1/144
+k=3 mismatches=0/1170732
+k=3 view=0 mean=1.9781 peak=2.1802 misses=0/144
+k=3 view=1 mean=1.8414 peak=2.0083 misses=0/144
+k=3 view=2 mean=1.9755 peak=2.2220 misses=0/144
+k=4 mismatches=0/1170732
+k=4 view=0 mean=1.2555 peak=1.3913 misses=0/144
+k=4 view=1 mean=1.1948 peak=1.3209 misses=0/144
+k=4 view=2 mean=1.2640 peak=1.4582 misses=0/144

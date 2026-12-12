@@ -17,6 +17,10 @@ typedef struct {
     /* Linked twist horizontal shear reversal strength, within [0,1]. */
     double shear_reversal;
     uint64_t seed;
+    double phase_twist,seed_bend,squeeze,pulse_strength;
+    double simulation_time; /* Nonnegative model time for continuous playback. */
+    double driver_lag,kick_separation,kick_balance;
+    unsigned body_count;
 } QftVisualSettings;
 /* Exclusive host QPC intervals for queue submission, stream wait and staging
    memcpy. HIP dispatch and copy-event spans overlap these host intervals.
@@ -49,5 +53,7 @@ int render_gpu_mcmullen_reference(RenderGpu *gpu,unsigned width,unsigned height,
 /* Independent GPU evaluation for tested candidates, including serial carry arithmetic. */
 int render_gpu_candidate_reference(RenderGpu *gpu,unsigned width,unsigned height,
                                    const QftVisualSettings *settings,uint32_t *rgb,QftGpuTiming *timing);
+/* Check the oscillator's raw detector outputs on HIP against the CPU. */
+int render_gpu_check_rho(RenderGpu *gpu);
 void render_gpu_close(RenderGpu *gpu);
 #endif

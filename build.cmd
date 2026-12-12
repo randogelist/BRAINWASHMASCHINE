@@ -31,8 +31,58 @@ if /i "%~1"=="control-bench" goto control_benchmark
 if /i "%~1"=="replay" goto replay
 if /i "%~1"=="trace-report" goto trace_report
 if /i "%~1"=="bench" goto benchmark
+rem RHO_DYADIC_DISPATCH_BEGIN
+if /i "%~1"=="rho" goto rho
+if /i "%~1"=="rho-test" goto rho_test
+if /i "%~1"=="quantum-test" goto quantum_test
+if /i "%~1"=="five-body" goto five_body
+if /i "%~1"=="five-body-test" goto five_body_test
+if /i "%~1"=="moving-fields-test" goto moving_fields_test
+if /i "%~1"=="runner-maps-test" goto runner_maps_test
+rem RHO_DYADIC_DISPATCH_END
 if /i "%~1"=="test" goto test
 "%qft_cc%" %qft_flags% logic\main.c logic\qft_critical_dual.c logic\qft_batch.c -o build\qft_logic.exe
+exit /b %errorlevel%
+rem RHO_DYADIC_LABELS_BEGIN
+:rho
+"%qft_cc%" %qft_flags% logic\rho_main.c logic\qft_rho_batch.c -o build\qft_rho.exe
+if errorlevel 1 exit /b 1
+if "%~2"=="" (
+    build\qft_rho.exe
+) else (
+    build\qft_rho.exe %2 %3 %4 %5 %6
+)
+exit /b %errorlevel%
+:rho_test
+"%qft_cc%" %qft_flags% logic\test_rho_dyadic.c logic\qft_rho_batch.c -o build\qft_rho_test.exe
+if errorlevel 1 exit /b 1
+build\qft_rho_test.exe
+exit /b %errorlevel%
+rem RHO_DYADIC_LABELS_END
+:five_body
+"%qft_cc%" %qft_flags% logic\five_body_main.c -o build\qft_five_body.exe
+if errorlevel 1 exit /b 1
+build\qft_five_body.exe %2 %3
+exit /b %errorlevel%
+:five_body_test
+"%qft_cc%" %qft_flags% logic\test_five_body.c -o build\qft_five_body_test.exe
+if errorlevel 1 exit /b 1
+build\qft_five_body_test.exe
+exit /b %errorlevel%
+:runner_maps_test
+"%qft_cc%" %qft_flags% logic\test_runner_maps.c -o build\qft_runner_maps_test.exe
+if errorlevel 1 exit /b 1
+build\qft_runner_maps_test.exe
+exit /b %errorlevel%
+:moving_fields_test
+"%qft_cc%" %qft_flags% logic\test_moving_fields.c -o build\qft_moving_fields_test.exe
+if errorlevel 1 exit /b 1
+build\qft_moving_fields_test.exe
+exit /b %errorlevel%
+:quantum_test
+"%qft_cc%" %qft_flags% logic\test_quantum_geometry.c -o build\qft_quantum_test.exe
+if errorlevel 1 exit /b 1
+build\qft_quantum_test.exe
 exit /b %errorlevel%
 :test
 call :frontdoor_test
@@ -148,6 +198,18 @@ if errorlevel 1 exit /b 1
 "%qft_cc%" %qft_flags% logic\test_seeded_witness.c -o build\qft_seeded_witness_test.exe
 if errorlevel 1 exit /b 1
 build\qft_seeded_witness_test.exe
+if errorlevel 1 exit /b 1
+rem RHO_DYADIC_GLOBAL_TEST_BEGIN
+call :rho_test
+if errorlevel 1 exit /b 1
+rem RHO_DYADIC_GLOBAL_TEST_END
+call :quantum_test
+if errorlevel 1 exit /b 1
+call :five_body_test
+if errorlevel 1 exit /b 1
+call :moving_fields_test
+if errorlevel 1 exit /b 1
+call :runner_maps_test
 exit /b %errorlevel%
 :benchmark
 if "%~2"=="" goto bench_build

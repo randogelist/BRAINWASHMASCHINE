@@ -8,8 +8,9 @@
 #include <wchar.h>
 #include "model_catalogue.h"
 #include "review_batch.h"
+#include "../sliders/qft_live_controls.h"
 
-enum { PATH_CAP=2048, RECORD_CAP=32768, MARK_ID=2700, NEXT_ID=2702, RESEED_ID=2703 };
+enum { PATH_CAP=2048, RECORD_CAP=32768, MARK_ID=2700, NEXT_ID=2702, RESEED_ID=2703, RESTART_ID=2704 };
 static wchar_t explorer[PATH_CAP],desktop_name[64],run_dir[PATH_CAP];
 static HDESK desktop;
 static unsigned failures;
@@ -60,7 +61,7 @@ static BOOL CALLBACK find_window(HWND window,LPARAM data) {
     SearchWindow *search=(SearchWindow *)data;
     DWORD pid;
     GetWindowThreadProcessId(window,&pid);
-    if (pid==search->pid && GetDlgItem(window,MARK_ID) && GetDlgItem(window,2000)) {
+    if (pid==search->pid && GetDlgItem(window,2000)) {
         search->window=window;
         return FALSE;
     }
@@ -101,8 +102,8 @@ static int await_item(const wchar_t *reviews,unsigned model,wchar_t path[PATH_CA
     return 0;
 }
 
-static int edit_twice(HWND parent) {
-    HWND rail=GetDlgItem(parent,1040);
+static int edit_twice(HWND parent,int knob) {
+    HWND rail=GetDlgItem(parent,1000+10*knob);
     RECT r;
     if (!GetClientRect(rail,&r) || r.right<20) return 0;
     for (unsigned i=0;i<2;++i) {
@@ -113,12 +114,26 @@ static int edit_twice(HWND parent) {
     return 1;
 }
 
-static void verify_marks(const wchar_t *marks,const char *tag,const char *record,const char *session,unsigned expected,int seeded) {
+static int edit_runner_rails(HWND w) {
+    const int knobs[]={DRIVER_LAG,KICK_SEPARATION,KICK_BALANCE};
+    for (unsigned i=0;i<sizeof knobs/sizeof knobs[0];++i) {
+        HWND rail=GetDlgItem(w,1000+10*knobs[i]);
+        RECT r;
+        if (!GetClientRect(rail,&r) || r.right<20) return 0;
+        LPARAM at=MAKELPARAM(3*r.right/4,r.bottom/2);
+        if (!send_control(rail,WM_LBUTTONDOWN,MK_LBUTTON,at) ||
+            !send_control(rail,WM_LBUTTONUP,0,at)) return 0;
+        Sleep(50);
+    }
+    return 1;
+}
+
+static void verify_marks(const wchar_t *marks,const char *tag,const char *record,const char *session,unsigned expected,int seeded,int linear_time,int compare_twist) {
     wchar_t pattern[PATH_CAP],path[PATH_CAP];
     swprintf(pattern,PATH_CAP,L"%ls\\%hs\\mark-*",marks,tag);
     WIN32_FIND_DATAW entry;
     HANDLE search=FindFirstFileW(pattern,&entry);
-    unsigned found=0,before_count=0,after_count=0;
+    unsigned found=0,before_count=0,after_count=0,zero_twists=0,default_twists=0,zero_bends=0,default_bends=0,zero_squeezes=0,default_squeezes=0;
     char first[17]="",last[17]="",history[17]="",before[40],after[40],settings[RECORD_CAP]="";
     if (seeded) {
         const char *initial=strstr(record,"[initial]"),*final=strstr(record,"[final]"),*events=strstr(record,"[reseeds]");
@@ -140,6 +155,44 @@ static void verify_marks(const wchar_t *marks,const char *tag,const char *record
             swprintf(path,PATH_CAP,L"%ls\\%hs\\%ls\\snapshot.json",marks,tag,entry.cFileName);
             int matched=strstr(record,mark) && read_record(path,json) && strstr(json,id);
             check(matched,"mark and manifest refer to the same presentation");
+            if (matched && compare_twist) {
+                const char prefix[]="\"phase_twist\": {\"value\": ";
+                const char *phase_twist=strstr(json,prefix);
+                check(phase_twist!=NULL,"quantum snapshot includes its phase twist");
+                if (phase_twist) {
+                    double value=strtod(phase_twist+sizeof prefix-1,NULL);
+                    zero_twists+=value==0.;
+                    default_twists+=value==QFT_QG_PHASE_TWIST_DEFAULT;
+                }
+            }
+            if (matched && compare_twist) {
+                const char prefix[]="\"seed_bend\": {\"value\": ";
+                const char *bend=strstr(json,prefix);
+                check(bend!=NULL,"quantum snapshot includes its seed bend");
+                if (bend) {
+                    double value=strtod(bend+sizeof prefix-1,NULL);
+                    zero_bends+=value==0.;
+                    default_bends+=value==QFT_QG_SEED_BEND_DEFAULT;
+                }
+                int pulse=!strncmp(tag,"qg_pulse_",9);
+                const char *operator_prefix=pulse?"\"pulse_strength\": {\"value\": ":"\"squeeze\": {\"value\": ";
+                const char *squeeze=strstr(json,operator_prefix);
+                check(squeeze!=NULL,"quantum snapshot includes its pulse or squeeze");
+                if (squeeze) {
+                    double value=strtod(squeeze+strlen(operator_prefix),NULL);
+                    zero_squeezes+=value==0.;
+                    default_squeezes+=value==(pulse?QFT_QG_PULSE_DEFAULT:QFT_QG_SQUEEZE_DEFAULT);
+                }
+            }
+            if (matched && linear_time) {
+                const char prefix[]="\"simulation_time\": ";
+                const char *time=strstr(json,prefix),*sliders=strstr(json,"\"sliders\":");
+                int bodies=!strcmp(tag,"n_body_gravity");
+                double model_time=time?strtod(time+sizeof prefix-1,NULL):-1.;
+                check(time && sliders && time<sliders && (bodies?model_time==0.:model_time>0.),
+                      "continuous snapshot stores model time beside the loop");
+                if (bodies) check(strstr(sliders,"\"body_count\": {")!=NULL,"N-body snapshot includes the count rail");
+            }
             if (matched && seeded) {
                 before_count+=strstr(json,before)!=NULL;
                 after_count+=strstr(json,after)!=NULL;
@@ -157,11 +210,16 @@ static void verify_marks(const wchar_t *marks,const char *tag,const char *record
         FindClose(search);
     }
     check(found==expected,"number of marks in candidate registry");
+    if (compare_twist) {
+        check(zero_twists==1 && default_twists==1,"T saves one twisted and one exact-zero mark");
+        check(zero_bends==1 && default_bends==1,"A saves one bent and one exact-zero mark");
+        check(zero_squeezes==1 && default_squeezes==1,"operator comparison saves one perturbed and one exact-zero mark");
+    }
     if (seeded) check(before_count==1 && after_count==1,"immediate pre- and post-reseed marks use independent seeds");
 }
 
 static void verify_session(const wchar_t *reviews,const wchar_t *marks,const QftReviewBatch *batch,unsigned index,unsigned expected_marks,
-                           int edited,const char *reason,char batch_id[96]) {
+                           int edited,int runner,const char *reason,char batch_id[96]) {
     char record[RECORD_CAP],id[96],number[48],span[64];
     wchar_t path[PATH_CAP];
     unsigned model=batch->ids[index];
@@ -183,11 +241,51 @@ static void verify_session(const wchar_t *reviews,const wchar_t *marks,const Qft
           (edited ? atoi(number)>=2 && atof(span)>=90. : !strcmp(number,"0") && !strcmp(span,"null")),
           "per-presentation slider timing");
     const char *initial=strstr(record,"[initial]");
-    check(initial && equals_field(initial,"view","0") && equals_field(initial,"depth","16") &&
-          equals_field(initial,"quadratic_gain","1") && equals_field(initial,"paused","0"),"fresh initial view, depth, transport and slider");
-    verify_marks(marks,tag,record,id,expected_marks,qft_base_is_seeded(model));
+    int rho=model==QFT_BASE_RHO_DYADIC;
+    const char *depth=rho || model==QFT_BASE_N_BODY?"8":qft_base_has_runner_controls(model)?"4":"16";
+    check(initial && equals_field(initial,"depth",depth) &&
+          (runner ? equals_field(initial,"paused",index?"1":"0") :
+           equals_field(initial,"view",rho?"1":"0") && equals_field(initial,"quadratic_gain","1") &&
+           equals_field(initial,"paused","0")),"initial depth, transport and sliders");
+    if (qft_base_has_runner_controls(model))
+        check(initial && equals_field(initial,"exposure","1") && equals_field(initial,"linear_gain","1") &&
+              equals_field(initial,"dual_gain","1"),"hidden image controls use the recorded defaults");
+    if (model==QFT_BASE_DENSITY_CLOUD_LIVE) {
+        const char *final=strstr(record,"[final]");
+        char time[64],before[64];
+        check(initial && read_field(initial,"simulation_time",before,sizeof before) &&
+              final && read_field(final,"simulation_time",time,sizeof time) && atof(time)==0. &&
+              equals_field(final,"paused","1"),"restart publishes time zero and keeps pause state");
+    }
+    if (model==QFT_BASE_N_BODY) {
+        const char *final=strstr(record,"[final]");
+        char start_count[16],end_count[16],time[32];
+        check(initial && final && read_field(initial,"body_count",start_count,sizeof start_count) &&
+              atoi(start_count)==QFT_N_BODY_DEFAULT_COUNT && read_field(final,"body_count",end_count,sizeof end_count) &&
+              strcmp(start_count,end_count) && atoi(end_count)>0 && atoi(end_count)<=QFT_N_BODY_MAX_COUNT &&
+              read_field(final,"simulation_time",time,sizeof time) && atof(time)==0. &&
+              equals_field(final,"paused","1") && strstr(final,"rail.body_count.physical="),
+              "body count updates the labeled rail, restarts time and persists in the review");
+    }
+    verify_marks(marks,tag,record,id,expected_marks,qft_base_is_seeded(model),qft_base_has_linear_time(model),
+                 edited && qft_base_is_quantum_geometry(model));
     swprintf(path,PATH_CAP,L"%ls\\%hs\\%hs.json",reviews,tag,id);
     check(read_record(path,record) && strstr(record,id) && strstr(record,reason),"closed JSON accompanies text record");
+}
+
+static void verify_runner_transfer(const wchar_t *reviews,const QftReviewBatch *batch) {
+    wchar_t path[PATH_CAP];
+    char first[RECORD_CAP],second[RECORD_CAP];
+    if (!check(locate_tier(reviews,batch->ids[0],path) && read_record(path,first) &&
+               locate_tier(reviews,batch->ids[1],path) && read_record(path,second),"records for dial transfer")) return;
+    const char *from=strstr(first,"[final]"),*to=strstr(second,"[initial]");
+    if (!check(from && to,"dial outgoing and incoming states")) return;
+    const char *fields[]={"driver_lag","kick_separation","kick_balance","simulation_time"};
+    for (unsigned i=0;i<sizeof fields/sizeof fields[0];++i) {
+        char value[64];
+        check(read_field(from,fields[i],value,sizeof value) && atof(value)!=0. && equals_field(to,fields[i],value),
+              "dial preserves operator rails and model time exactly");
+    }
 }
 
 static void run_review(const wchar_t *trial,const QftReviewBatch *batch,const wchar_t *option,int early) {
@@ -210,11 +308,15 @@ static void run_review(const wchar_t *trial,const QftReviewBatch *batch,const wc
         if (!search.window) Sleep(25);
     }
     HWND w=search.window;
+    int runner=!wcscmp(option,L"--orbit-runner") || !wcscmp(option,L"--map-runner") ||
+               !wcscmp(option,L"--map-runner-02") || !wcscmp(option,L"--map-runner-03") ||
+               !wcscmp(option,L"--map-runner-04") || !wcscmp(option,L"--map-runner-05");
+    unsigned selected_view=0;
     const unsigned items=early?1:batch->size;
     const unsigned edit_index=batch->size>1?1:0;
     unsigned expected[QFT_REVIEW_MAX_ITEMS]={0,2,1,1,1};
     char item_seeds[QFT_REVIEW_MAX_ITEMS][17]={{0}};
-    if (early) expected[0]=1;
+    if (early || runner) expected[0]=1;
     else expected[edit_index]=2;
     for (unsigned index=0;w && index<items;++index) {
         wchar_t tier[PATH_CAP],position[24];
@@ -232,29 +334,72 @@ static void run_review(const wchar_t *trial,const QftReviewBatch *batch,const wc
                   "fresh seed published at presentation");
             for (unsigned j=0;j<index;++j) check(strcmp(item_seeds[j],item_seeds[index])!=0,"each presentation draws a fresh seed");
         }
-        check(IsWindowVisible(next) && IsWindowEnabled(next) && caption_has(next,position) &&
-              caption_has(next,index+1==batch->size?L"Finish":L"Next") && caption_has(mark,L"0"),"visible Next/Finish and fresh score");
-        check(caption_has(w,qft_model_info(model)->views[0].title),"title identifies current candidate and starting view");
+        if (runner) check(!next && !mark && !GetDlgItem(w,RESTART_ID),"frozen panel omits the review toolbar");
+        else check(IsWindowVisible(next) && IsWindowEnabled(next) && caption_has(next,position) &&
+                   caption_has(next,index+1==batch->size?L"Finish":L"Next") && caption_has(mark,L"0"),"visible Next/Finish and fresh score");
+        unsigned start_view=runner?selected_view:model==QFT_BASE_RHO_DYADIC?1u:0u;
+        check(caption_has(w,qft_model_info(model)->views[start_view].title),"title identifies current candidate and starting view");
+        if (qft_base_has_runner_controls(model)) {
+            for (int i=0;i<KNOBS;++i) {
+                int visible=i==DEPTH || i==QUADRATIC_GAIN || i==TIME_FREQUENCY || (runner && i>=DRIVER_LAG && i<=KICK_BALANCE);
+                check(!!IsWindowVisible(GetDlgItem(w,1000+10*i))==visible,"operator and transport rail set");
+            }
+            if (runner) {
+                for (int i=0;i<KNOBS;++i) check(!GetDlgItem(w,2800+i),"frozen rails have no visible labels");
+            } else check(caption_has(GetDlgItem(w,2800+DEPTH),L"Iterations") &&
+                         caption_has(GetDlgItem(w,2800+QUADRATIC_GAIN),L"Coupling") &&
+                         caption_has(GetDlgItem(w,2800+TIME_FREQUENCY),L"Playback speed"),"visible orbit rail labels");
+        }
+        if (runner && index==0) {
+            for (unsigned i=0;i<batch->size;++i) check(IsWindowVisible(GetDlgItem(w,3000+(int)i)),"frozen runner dial is visible");
+            check(caption_has(GetDlgItem(w,1000+10*DRIVER_LAG),L"Driver lag") &&
+                  caption_has(GetDlgItem(w,1000+10*KICK_SEPARATION),L"Kick separation") &&
+                  caption_has(GetDlgItem(w,1000+10*KICK_BALANCE),L"Kick balance"),"logical rail names remain accessible");
+            check(send_control(GetDlgItem(w,2000),WM_KEYDOWN,VK_SPACE,0) && edit_runner_rails(w),"pause and edit operator rails");
+        }
         if (!early) {
             HWND canvas=GetDlgItem(w,2000);
-            unsigned clicks=index==edit_index?4:3;
+            unsigned view_count=qft_base_view_count(model);
+            unsigned clicks=model==QFT_BASE_N_BODY?2*view_count-1:view_count+(index==edit_index?1:0);
             for (unsigned view=1;view<=clicks;++view) {
                 check(send_control(canvas,WM_LBUTTONDOWN,MK_LBUTTON,MAKELPARAM(100,100)) &&
                       send_control(canvas,WM_LBUTTONUP,0,MAKELPARAM(100,100)) &&
-                      caption_has(w,qft_model_info(model)->views[view%3].title),"click image cycles current candidate views");
+                      caption_has(w,qft_model_info(model)->views[(start_view+view)%view_count].title),"click image cycles current candidate views");
             }
-            if (index==edit_index) check(edit_twice(w),"apply two real slider inputs");
+            selected_view=(start_view+clicks)%view_count;
+            if (model==QFT_BASE_N_BODY) {
+                check(caption_has(GetDlgItem(w,2800+BODY_COUNT),L"Body count") &&
+                      send_control(canvas,WM_KEYDOWN,VK_SPACE,0),"visible body count and pause before editing");
+            }
+            if (index==edit_index) check(edit_twice(w,model==QFT_BASE_N_BODY?BODY_COUNT:QUADRATIC_GAIN),"apply two real slider inputs");
         }
         if (seeded) {
             expected[index]=2;
-            check(send_control(GetDlgItem(w,2000),WM_KEYDOWN,VK_SPACE,0),"pause before reseed");
+            if (model!=QFT_BASE_N_BODY)
+                check(send_control(GetDlgItem(w,2000),WM_KEYDOWN,VK_SPACE,0),"pause before reseed");
             check(send_control(mark,BM_CLICK,0,0),"mark previous seed");
             check(index==1?send_control(w,WM_KEYDOWN,'R',0):send_control(reseed,BM_CLICK,0,0),"apply new seed");
             check(send_control(mark,BM_CLICK,0,0),"mark new seed before advancing");
-        } else for (unsigned i=0;i<expected[index];++i) check(send_control(mark,BM_CLICK,0,0),"press Mark");
+            if (model==QFT_BASE_DENSITY_CLOUD_LIVE || model==QFT_BASE_N_BODY) {
+                HWND restart=GetDlgItem(w,RESTART_ID);
+                check(IsWindowVisible(restart) && caption_has(restart,L"Restart") &&
+                      send_control(restart,BM_CLICK,0,0),"explicit restart is available and responds");
+            }
+        } else for (unsigned i=0;i<expected[index];++i) {
+            if (!early && index==edit_index && qft_base_is_quantum_geometry(model)) {
+                check(send_control(w,WM_KEYDOWN,'T',0),"switch the phase twist for a comparison mark");
+                check(send_control(w,WM_KEYDOWN,'A',0),"switch the seed bend for a comparison mark");
+                check(send_control(w,WM_KEYDOWN,qft_base_is_quantum_pulse(model)?'P':'S',0),
+                      "switch the pulse or squeeze for a comparison mark");
+            }
+            check(runner?send_control(w,WM_KEYDOWN,'M',0):send_control(mark,BM_CLICK,0,0),"mark the field");
+        }
         /* Advance immediately, before the asynchronously encoded marks finish. */
         if (early && index+1==items) PostMessageW(w,WM_CLOSE,0,0);
-        else if (!check(send_control(next,BM_CLICK,0,0),"press Next or Finish")) break;
+        else if (runner && index==0) {
+            if (!check(send_control(GetDlgItem(w,3001),BM_CLICK,0,0),"select second field directly")) break;
+        } else if (!check(runner?send_control(w,WM_KEYDOWN,'N',0):send_control(next,BM_CLICK,0,0),
+                          "advance or finish the review")) break;
     }
     if (!check(w!=NULL,"isolated inspector window") ||
         !check(WaitForSingleObject(process.hProcess,12000)==WAIT_OBJECT_0,"native renderer finished")) {
@@ -268,9 +413,11 @@ static void run_review(const wchar_t *trial,const QftReviewBatch *batch,const wc
     CloseHandle(process.hThread);CloseHandle(process.hProcess);
     char batch_id[96]={0};
     for (unsigned i=0;i<items;++i) {
-        const char *reason=i+1<items?"next":early?"closed":"finish";
-        verify_session(reviews,marks,batch,i,expected[i],!early && i==edit_index,reason,batch_id);
+        const char *reason=runner && !i?"dial":i+1<items?"next":early?"closed":"finish";
+        verify_session(reviews,marks,batch,i,expected[i],(!early && i==edit_index) || (runner && !i),
+                       runner,reason,batch_id);
     }
+    if(runner) verify_runner_transfer(reviews,batch);
     for (unsigned i=items;i<batch->size;++i) {
         wchar_t path[PATH_CAP];
         check(!locate_tier(reviews,batch->ids[i],path),"early close leaves unseen candidates unpresented");
@@ -296,6 +443,21 @@ int wmain(void) {
     run_review(L"archive-04",&qft_review_dynamics,L"--batch-04",0);
     run_review(L"archive-03",&qft_review_admission,L"--batch-03",0);
     run_review(L"archive-02",&qft_review_structures,L"--batch-02",0);
+    run_review(L"rho",&qft_review_rho,L"--rho",0);
+    run_review(L"quantum",&qft_review_quantum,L"--quantum",0);
+    run_review(L"quantum-pulses",&qft_review_quantum_pulses,L"--quantum-pulses",0);
+    run_review(L"five-body",&qft_review_five_body,L"--five-body",0);
+    run_review(L"n-body",&qft_review_n_body,L"--n-body",0);
+    run_review(L"density-cloud",&qft_review_density_cloud,L"--density-cloud",0);
+    run_review(L"moving-fields",&qft_review_moving_fields,L"--moving-fields",0);
+    run_review(L"layered-fields",&qft_review_layered_fields,L"--layered-fields",0);
+    run_review(L"field-orbits",&qft_review_orbit_fields,L"--field-orbits",0);
+    run_review(L"orbit-runner",&qft_review_orbit_fields,L"--orbit-runner",0);
+    run_review(L"map-runner",&qft_review_runner_maps,L"--map-runner",0);
+    run_review(L"map-runner-02",&qft_review_runner_maps_02,L"--map-runner-02",0);
+    run_review(L"map-runner-03",&qft_review_runner_maps_03,L"--map-runner-03",0);
+    run_review(L"map-runner-04",&qft_review_runner_maps_04,L"--map-runner-04",0);
+    run_review(L"map-runner-05",&qft_review_runner_maps_05,L"--map-runner-05",0);
     SetThreadDesktop(original);CloseDesktop(desktop);
     printf("%s batch GUI, isolated records in %ls\n",failures?"FAIL":"PASS",run_dir);
     return failures?1:0;

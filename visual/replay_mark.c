@@ -133,7 +133,7 @@ static int parse_frame(const char *text,Frame *frame) {
     QftVisualSettings *s=&frame->settings;
     unsigned version;
     if (!integer(field(root,"schema_version"),&version) || version!=1 ||
-        !integer(field(root,"candidate_id"),&s->base_fractal) || !integer(field(root,"view"),&s->view) || s->view>2 ||
+        !integer(field(root,"candidate_id"),&s->base_fractal) || !integer(field(root,"view"),&s->view) || s->view>=qft_base_view_count(s->base_fractal) ||
         !integer(field(root,"width"),&frame->width) || !integer(field(root,"height"),&frame->height) ||
         !frame->width || !frame->height || (uint64_t)frame->width*frame->height>UINT_MAX/4 ||
         !literal(field(root,"image"),"preview.png")) return 0;
@@ -141,14 +141,57 @@ static int parse_frame(const char *text,Frame *frame) {
     const QftModelInfo *model=qft_model_info(s->base_fractal);
     if (!revision || !literal(field(root,"candidate"),model->operator_tag)) return 0;
     Value recorded=field(root,"operator_revision");
-    if (!literal(recorded,revision)) {
+    int quantum=qft_base_is_quantum_geometry(s->base_fractal),legacy_quantum=0;
+    if (quantum && !literal(recorded,revision)) {
+        char previous[64];
+        size_t length=strlen(revision);
+        if (length>=3 && length<sizeof previous && !strcmp(revision+length-3,"-v4")) {
+            memcpy(previous,revision,length+1);
+            for (int v=1;v<=3;++v) {
+                previous[length-1]=(char)('0'+v);
+                if (literal(recorded,previous)) legacy_quantum=v;
+            }
+        }
+    }
+    if (!literal(recorded,revision) && !legacy_quantum) {
         fprintf(stderr,"Revision mismatch for %s: mark %.*s, renderer %s. Select the reviewed renderer checkout.\n",
                 model->operator_tag,recorded.begin?(int)(recorded.end-recorded.begin):7,recorded.begin?recorded.begin:"missing",revision);
         return -1;
     }
     if (!literal(field(root,"view_name"),model->views[s->view].tag)) return 0;
+    if (qft_base_has_linear_time(s->base_fractal)) {
+        Value time=field(root,"simulation_time");
+        // The first continuous review wrote model time inside the sliders record.
+        if (!time.begin && s->base_fractal==QFT_BASE_DENSITY_CLOUD_LIVE) time=field(sliders,"simulation_time");
+        if (!number(time,&s->simulation_time) || s->simulation_time<0.) return 0;
+    }
     if (qft_base_is_seeded(s->base_fractal) && !parse_seed(field(root,"seed"),&s->seed)) return 0;
+    if (qft_base_has_runner_controls(s->base_fractal)) {
+        const char *names[]={"driver_lag","kick_separation","kick_balance"};
+        double *controls[]={&s->driver_lag,&s->kick_separation,&s->kick_balance};
+        for (unsigned i=0;i<sizeof names/sizeof names[0];++i) {
+            Value value=physical(sliders,names[i]);
+            if (value.begin && !number(value,controls[i])) return 0;
+        }
+    }
+    if (s->base_fractal==QFT_BASE_N_BODY &&
+        (!integer(physical(sliders,"body_count"),&s->body_count) ||
+         !s->body_count || s->body_count>QFT_N_BODY_MAX_COUNT)) return 0;
     if (s->base_fractal==QFT_BASE_LINKED_TWIST && !number(physical(sliders,"shear_reversal"),&s->shear_reversal)) return 0;
+    if (quantum) {
+        Value twist=physical(sliders,"phase_twist");
+        Value bend=physical(sliders,"seed_bend"),squeeze=physical(sliders,"squeeze");
+        if ((legacy_quantum!=1 || twist.begin) && !number(twist,&s->phase_twist)) return 0;
+        if (legacy_quantum==1 && s->phase_twist!=0.) return 0;
+        if ((!legacy_quantum || legacy_quantum==3 || bend.begin) && !number(bend,&s->seed_bend)) return 0;
+        if (legacy_quantum && legacy_quantum<3 && s->seed_bend!=0.) return 0;
+        if (qft_base_is_quantum_pulse(s->base_fractal)) {
+            if (!number(physical(sliders,"pulse_strength"),&s->pulse_strength)) return 0;
+        } else {
+            if ((!legacy_quantum || squeeze.begin) && !number(squeeze,&s->squeeze)) return 0;
+            if (legacy_quantum && s->squeeze!=0.) return 0;
+        }
+    }
     return integer(physical(sliders,"depth"),&s->depth) && number(physical(sliders,"phase"),&s->phase) &&
            number(physical(sliders,"linear_gain"),&s->linear_gain) && number(physical(sliders,"quadratic_gain"),&s->quadratic_gain) &&
            number(physical(sliders,"dual_gain"),&s->dual_gain) && number(physical(sliders,"hue"),&s->hue) &&

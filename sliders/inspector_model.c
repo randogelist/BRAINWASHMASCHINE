@@ -13,7 +13,7 @@ static double bounded_value(int knob, double value) {
 
 double inspector_physical_value(const InspectorRail *rail) {
     double value = rail->regime.value;
-    if (rail->knob != DEPTH) return value;
+    if (rail->knob != DEPTH && rail->knob != BODY_COUNT) return value;
     int whole = (int)value;
     return whole + (value - whole >= 0.5);
 }

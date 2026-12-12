@@ -15,23 +15,36 @@
 #include "../logic/qft_base.h"
 
 enum { TRACK, TOGGLE, PARTS };
-enum { ID_BASE=1000, ID_DIAL=3000, DIAL_COLUMNS=3, DIAL_KEY=40, DIAL_PITCH=44 };
-enum { ID_PANEL=2600, ID_MARK=2700, ID_MARK_NOTICE=2701, ID_NEXT=2702, ID_RESEED=2703, MARK_NOTICE_TIMER=74, FULLSCREEN_COMMAND=0x1f10 };
+enum { ID_BASE=1000, ID_RAIL_LABEL=2800, ID_DIAL=3000, DIAL_COLUMNS=3, DIAL_KEY=40, DIAL_PITCH=44 };
+enum { ID_PANEL=2600, ID_MARK=2700, ID_MARK_NOTICE=2701, ID_NEXT=2702, ID_RESEED=2703, ID_RESTART=2704, MARK_NOTICE_TIMER=74, FULLSCREEN_COMMAND=0x1f10 };
 static int order[KNOBS];
 static const wchar_t *names[KNOBS]={
     L"Kick depth",L"Output phase",L"Dual colour gain",L"Linear kick gain",
-    L"Quadratic kick gain",L"Hue rotation",L"Exposure",L"Loop frequency",L"Loop radius",L"Loop angle",L"Shear reversal"
+    L"Quadratic kick gain",L"Hue rotation",L"Exposure",L"Loop frequency",L"Loop radius",L"Loop angle",L"Shear reversal",L"Phase twist",L"Seed bend",L"Squeeze",L"Pulse strength",
+    L"Driver lag",L"Kick separation",L"Kick balance",L"Body count"
 };
 static const char *const source_names[KNOBS]={
     "depth","phase","dual_gain","linear_gain","quadratic_gain","hue","exposure",
-    "frequency","radius","angle","shear_reversal"
+    "frequency","radius","angle","shear_reversal","phase_twist","seed_bend","squeeze","pulse_strength",
+    "driver_lag","kick_separation","kick_balance","body_count"
 };
 static const char *scroll_gesture="key";
 static const wchar_t *class_name=L"QftSliderInspector";
 static HWND main_window, controls[KNOBS][PARTS];
-static HWND canvas_window;
+static HWND canvas_window,rail_labels[KNOBS];
 static const InspectorCanvas *canvas;
 static int rows;
+static int frozen_panel(void) {
+    return canvas && canvas->dial_ids;
+}
+static int runner_controls(void) {
+    return canvas && canvas->base_count==1 && qft_base_has_runner_controls(canvas->base_ids[0]);
+}
+static double last_nonzero[KNOBS];
+static const double compare_default[KNOBS]={
+    [PHASE_TWIST]=QFT_QG_PHASE_TWIST_DEFAULT,[SEED_BEND]=QFT_QG_SEED_BEND_DEFAULT,[SQUEEZE]=QFT_QG_SQUEEZE_DEFAULT,
+    [PULSE_STRENGTH]=QFT_QG_PULSE_DEFAULT
+};
 static int dial_count,selected_dial;
 static HFONT dial_font;
 static InspectorRail rails[KNOBS];
@@ -39,7 +52,7 @@ static UINT dpi=96;
 static void (*fullscreen_changed)(HWND,int);
 static struct {
     InspectorMarkCallback submit;
-    HWND button,notice,next,reseed;
+    HWND button,notice,next,reseed,restart;
     unsigned batch_index;
     int64_t count;
 } marking;
@@ -64,8 +77,8 @@ static HWND child(const wchar_t *type,const wchar_t *caption,DWORD style,int id)
         (HMENU)(INT_PTR)id,GetModuleHandleW(NULL),NULL);
 }
 static int dial_height(void) {
-    if(marking.submit) return 52;
-    return dial_count ? ((dial_count+DIAL_COLUMNS-1)/DIAL_COLUMNS)*DIAL_PITCH+8 : 0;
+    int dial_rows=dial_count?((dial_count+DIAL_COLUMNS-1)/DIAL_COLUMNS)*DIAL_PITCH+8:0;
+    return dial_rows+(marking.submit && !frozen_panel()?52:0);
 }
 static void set_dial_font(void) {
     HFONT font=CreateFontW(-dip(16),0,0,0,FW_SEMIBOLD,FALSE,FALSE,FALSE,DEFAULT_CHARSET,
@@ -74,22 +87,35 @@ static void set_dial_font(void) {
     if(dial_font) DeleteObject(dial_font);
     dial_font=font;
 }
+static void update_marking_position(unsigned index);
+
+static unsigned dial_candidate(int index) {
+    return canvas->dial_ids?canvas->dial_ids[index]:canvas->base_ids[index];
+}
+
 static void caption_dial(int index) {
     wchar_t caption[48];
     swprintf(caption,sizeof caption/sizeof *caption,
-             selected_dial==index?L"Base %u, selected":L"Select base %u",canvas->base_ids[index]);
+             selected_dial==index?L"Base %u, selected":L"Select base %u",
+             canvas->dial_ids?(unsigned)index+1:dial_candidate(index));
     HWND key=GetDlgItem(main_window,ID_DIAL+index);
     SetWindowTextW(key,caption);
     InvalidateRect(key,NULL,FALSE);
 }
-static void select_dial(int index) {
-    if(!canvas->select_base(canvas_window,canvas->base_ids[index]) || index==selected_dial) return;
+static void set_dial_selection(int index) {
     int old=selected_dial;
     selected_dial=index;
     if(old>=0) caption_dial(old);
     caption_dial(index);
 }
+
+static void select_dial(int index) {
+    if(index==selected_dial || !canvas->select_base(canvas_window,dial_candidate(index))) return;
+    set_dial_selection(index);
+    if(marking.submit && canvas->advance) update_marking_position((unsigned)index);
+}
 static void show_mark_count(int failed,int notify) {
+    if(!marking.button) return;
     wchar_t caption[96];
     if(marking.count>=0)
         swprintf(caption,96,L"Mark \u00b7 %lld%ls",(long long)marking.count,failed?L" \u2014 Save failed":L"");
@@ -108,8 +134,9 @@ static void show_mark_count(int failed,int notify) {
     }
 }
 void qft_inspector_read_rails(InspectorMarkRail output[KNOBS]) {
-    for(int row=0;row<rows;++row) {
-        int i=order[row];
+    int compact=runner_controls();
+    for(int row=0;row<(compact?KNOBS:rows);++row) {
+        int i=compact?row:order[row];
         const InspectorRail *r=&rails[i];
         InspectorMarkRail *m=&output[i];
         m->value=r->regime.value;
@@ -136,22 +163,46 @@ static void hide_mark_notice(void) {
 }
 static int is_slider_control(int id,int part) {
     int offset=id-ID_BASE;
-    return offset>=0 && offset/10<rows && offset%10==part;
+    return offset>=0 && offset/10<KNOBS && offset%10==part && controls[offset/10][part]!=NULL;
 }
 static void update_canvas(const InspectorEdit *edit) {
     if(!canvas_window) return;
     double values[KNOBS]={0};
-    for(int row=0;row<rows;++row) values[order[row]]=inspector_physical_value(&rails[order[row]]);
+    if(runner_controls()) for(int i=0;i<KNOBS;++i) values[i]=inspector_physical_value(&rails[i]);
+    else for(int row=0;row<rows;++row) values[order[row]]=inspector_physical_value(&rails[order[row]]);
     canvas->update(canvas_window,values,edit);
 }
+static const wchar_t *rail_name(int i) {
+    if (!runner_controls()) {
+        if (i==QUADRATIC_GAIN && canvas && canvas->base_count==1 && canvas->base_ids[0]==QFT_BASE_N_BODY)
+            return L"Trail light / 3D level";
+        return names[i];
+    }
+    if (i==DEPTH) return L"Iterations";
+    if (i==QUADRATIC_GAIN) return L"Coupling";
+    if (i==TIME_FREQUENCY) return L"Playback speed";
+    return names[i];
+}
+
 static void sync_row(int i) {
     InspectorRail *r=&rails[i];
     HWND *c=controls[i];
     int position=(int)(INSPECTOR_TICKS*inspector_position(r)+0.5);
     SendMessageW(c[TRACK],TBM_SETPOS,FALSE,position);
     InvalidateRect(c[TRACK],NULL,FALSE);
+    if(rail_labels[i]) {
+        wchar_t text[64];
+        double value=inspector_physical_value(r);
+        if(i==DEPTH || i==BODY_COUNT) swprintf(text,64,L"%ls  %u",rail_name(i),(unsigned)value);
+        else swprintf(text,64,L"%ls  %.2f%ls",rail_name(i),value,i==TIME_FREQUENCY?L"\u00d7":L"");
+        SetWindowTextW(rail_labels[i],text);
+    }
 }
 void qft_inspector_reset_rails(void) {
+    for(int i=0;i<KNOBS;++i) {
+        last_nonzero[i]=knobs[i].value;
+        if(runner_controls()) inspector_init(&rails[i],i);
+    }
     for(int row=0;row<rows;++row) {
         int i=order[row];
         inspector_init(&rails[i],i);
@@ -173,6 +224,7 @@ static InspectorEdit begin_edit(int knob,const char *gesture) {
     return edit;
 }
 static void finish_edit(int knob,InspectorEdit *edit) {
+    if(compare_default[knob]!=0. && rails[knob].regime.value!=0.) last_nonzero[knob]=rails[knob].regime.value;
     sync_row(knob);
     if(canvas_window) {
         edit->after_linear=rails[knob].regime.mode==QFT_LINEAR;
@@ -285,9 +337,31 @@ static void caption_next(void) {
     SetWindowTextW(marking.next,text);
     InvalidateRect(marking.next,NULL,FALSE);
 }
+static void update_marking_position(unsigned index) {
+    marking.batch_index=index;
+    if(marking.next) caption_next();
+    hide_mark_notice();
+    marking.count=marking.submit(canvas_window,NULL);
+    show_mark_count(0,0);
+}
+
+static void advance_review(HWND window) {
+    unsigned next=marking.batch_index+1;
+    if(!canvas->advance(canvas_window,next)) return;
+    if(next==canvas->batch_size) DestroyWindow(window);
+    else {
+        if(frozen_panel()) set_dial_selection((int)next);
+        update_marking_position(next);
+    }
+}
+
+static int continuous_time(void) {
+    return canvas && canvas->transport && canvas->base_count==1 && qft_base_has_linear_time(canvas->base_ids[0]);
+}
+
 static int create_controls(void) {
     if(dial_count || marking.submit) set_dial_font();
-    if(marking.submit) {
+    if(marking.submit && !frozen_panel()) {
         marking.button=child(L"BUTTON",L"Mark",WS_TABSTOP|BS_OWNERDRAW,ID_MARK);
         marking.notice=CreateWindowExW(WS_EX_TRANSPARENT,L"STATIC",L"",WS_CHILD|SS_OWNERDRAW,0,0,1,1,
                       main_window,(HMENU)(INT_PTR)ID_MARK_NOTICE,GetModuleHandleW(NULL),NULL);
@@ -295,6 +369,10 @@ static int create_controls(void) {
         if(canvas->reseed) {
             marking.reseed=child(L"BUTTON",L"Reseed",WS_TABSTOP|BS_OWNERDRAW,ID_RESEED);
             if(!marking.reseed) return 0;
+        }
+        if(continuous_time()) {
+            marking.restart=child(L"BUTTON",L"Restart",WS_TABSTOP|BS_OWNERDRAW,ID_RESTART);
+            if(!marking.restart) return 0;
         }
         if(canvas->advance && canvas->batch_size) {
             marking.next=child(L"BUTTON",L"Next",WS_TABSTOP|BS_OWNERDRAW,ID_NEXT);
@@ -310,7 +388,13 @@ static int create_controls(void) {
         int i=order[n],base=ID_BASE+10*i;
         inspector_init(&rails[i],i);
         HWND *c=controls[i];
-        c[TRACK]=child(TRACKBAR_CLASSW,names[i],WS_TABSTOP|TBS_HORZ|TBS_NOTICKS,base+TRACK);
+        c[TRACK]=child(TRACKBAR_CLASSW,rail_name(i),WS_TABSTOP|TBS_HORZ|TBS_NOTICKS,base+TRACK);
+        int gravity_level=i==QUADRATIC_GAIN && canvas && canvas->base_count==1 && canvas->base_ids[0]==QFT_BASE_N_BODY;
+        if((runner_controls() && !frozen_panel()) || i==BODY_COUNT || gravity_level) {
+            rail_labels[i]=child(L"STATIC",L"",SS_LEFT|SS_NOPREFIX,ID_RAIL_LABEL+i);
+            if(!rail_labels[i]) return 0;
+            SendMessageW(rail_labels[i],WM_SETFONT,(WPARAM)dial_font,FALSE);
+        }
         c[TOGGLE]=child(L"BUTTON",L"",WS_TABSTOP|BS_OWNERDRAW,base+TOGGLE);
         for(int j=0;j<PARTS;++j) if(!c[j]) return 0;
         if(!SetWindowSubclass(c[TRACK],track_input,1,(DWORD_PTR)i)) return 0;
@@ -326,7 +410,7 @@ static void layout(void) {
     int w=MulDiv(r.right,96,(int)dpi),h=MulDiv(r.bottom,96,(int)dpi);
     int group_gap=canvas?12:0;
     int pad=dial_height();
-    int pitch=max(1,min(52,(h-pad-24-group_gap)/rows));
+    int pitch=max(1,min(runner_controls() && !frozen_panel()?66:52,(h-pad-24-group_gap)/rows));
     int first_center=pad+(h-pad-group_gap-pitch*(rows-1))/2;
     int controls_left=0,controls_right=w;
     if(screen.active) {
@@ -348,31 +432,37 @@ static void layout(void) {
     }
     int control_width=controls_right-controls_left;
     if(marking.button) {
-        int width=min(marking.reseed?456:marking.next?336:224,max(1,control_width-16));
+        int width=min(marking.restart?512:marking.reseed?456:marking.next?336:224,max(1,control_width-16));
         int x=controls_left+(control_width-width)/2,y=max(0,first_center-pitch/2-pad);
-        int count=1+(marking.next!=NULL)+(marking.reseed!=NULL);
+        int count=1+(marking.next!=NULL)+(marking.reseed!=NULL)+(marking.restart!=NULL);
         int key=max(1,(width-8*(count-1))/count);
         place(marking.button,x,y,key,36);
         if(marking.reseed) {x+=key+8;place(marking.reseed,x,y,key,36);}
+        if(marking.restart) {x+=key+8;place(marking.restart,x,y,key,36);}
         if(marking.next) place(marking.next,x+key+8,y,key,36);
-    } else if(dial_count) {
+    }
+    if(dial_count) {
         int cols=min(DIAL_COLUMNS,dial_count);
         int gap=DIAL_PITCH-DIAL_KEY;
         int key=max(1,min(DIAL_KEY,(control_width-(cols-1)*gap)/cols));
         int width=cols*key+(cols-1)*gap;
         int x=controls_left+(control_width-width)/2;
         int y=max(0,first_center-pitch/2-pad);
+        if(marking.button) y+=52;
         for(int n=0;n<dial_count;++n)
             place(GetDlgItem(main_window,ID_DIAL+n),x+(n%DIAL_COLUMNS)*(key+gap),
                   y+(n/DIAL_COLUMNS)*DIAL_PITCH,key,key);
     }
     int margin=min(24,control_width/8),gap=min(16,control_width/12);
     int toggle_width=min(48,max(1,control_width/3)),toggle_x=controls_right-margin-toggle_width;
-    int rail_x=controls_left+margin,row_height=min(32,pitch);
+    int rail_x=controls_left+margin,row_height=frozen_panel() && !screen.active?32:min(32,pitch);
     for(int n=0;n<rows;++n) {
-        int i=order[n],y=first_center+n*pitch+(i>=TIME_FREQUENCY && i<=TIME_ANGLE?group_gap:0);
+        int i=order[n];
+        int time_group=frozen_panel()?n>=FIELD_KNOBS:i>=TIME_FREQUENCY && i<=TIME_ANGLE;
+        int y=first_center+n*pitch+(time_group?group_gap:0);
         place(controls[i][TRACK],rail_x,y-row_height/2,max(1,toggle_x-gap-rail_x),row_height);
         place(controls[i][TOGGLE],toggle_x,y-row_height/2,toggle_width,row_height);
+        if(rail_labels[i]) place(rail_labels[i],rail_x,y-row_height/2-22,max(1,toggle_x-rail_x),22);
     }
 }
 static void controls_visible(int visible) {
@@ -380,8 +470,13 @@ static void controls_visible(int visible) {
     if(marking.button) ShowWindow(marking.button,show);
     if(marking.next) ShowWindow(marking.next,show);
     if(marking.reseed) ShowWindow(marking.reseed,show);
+    if(marking.restart) ShowWindow(marking.restart,show);
     for(int i=0;i<dial_count;++i) ShowWindow(GetDlgItem(main_window,ID_DIAL+i),show);
-    for(int i=0;i<rows;++i) for(int j=0;j<PARTS;++j) ShowWindow(controls[order[i]][j],show);
+    for(int i=0;i<rows;++i) {
+        int knob=order[i];
+        for(int j=0;j<PARTS;++j) ShowWindow(controls[knob][j],show);
+        if(rail_labels[knob]) ShowWindow(rail_labels[knob],show);
+    }
 }
 static void toggle_fullscreen_dock(void) {
     if(GetCapture()) return;
@@ -447,14 +542,44 @@ static void set_fullscreen(int enabled) {
 static int inspector_key(WPARAM key,LPARAM flags) {
     int repeated=(flags & ((LPARAM)1<<30))!=0;
     if(marking.button && repeated && (GetFocus()==marking.button || (marking.next && GetFocus()==marking.next) ||
-       (marking.reseed && GetFocus()==marking.reseed)) &&
+       (marking.reseed && GetFocus()==marking.reseed) || (marking.restart && GetFocus()==marking.restart)) &&
        (key==VK_SPACE || key==VK_RETURN)) return 1;
     if(marking.submit && key=='M' && GetKeyState(VK_CONTROL)>=0 && GetKeyState(VK_MENU)>=0) {
         if(!repeated) submit_mark("key");
         return 1;
     }
+    if(frozen_panel() && marking.submit && canvas->advance && key=='N' &&
+       GetKeyState(VK_CONTROL)>=0 && GetKeyState(VK_MENU)>=0) {
+        if(!repeated) advance_review(main_window);
+        return 1;
+    }
+    if((marking.restart || (frozen_panel() && continuous_time())) && key==VK_HOME &&
+       GetKeyState(VK_CONTROL)>=0 && GetKeyState(VK_MENU)>=0) {
+        if(!repeated) canvas->transport(canvas_window,1);
+        return 1;
+    }
     if(marking.reseed && key=='R' && GetKeyState(VK_CONTROL)>=0 && GetKeyState(VK_MENU)>=0) {
         if(!repeated) canvas->reseed(canvas_window);
+        return 1;
+    }
+    int compare_knob=key=='T'?PHASE_TWIST:key=='A'?SEED_BEND:key=='S'?SQUEEZE:key=='P'?PULSE_STRENGTH:-1;
+    if(compare_knob>=0 && controls[compare_knob][TRACK] && GetKeyState(VK_CONTROL)>=0 && GetKeyState(VK_MENU)>=0) {
+        if(!repeated) {
+            InspectorRail *rail=&rails[compare_knob];
+            InspectorEdit edit=begin_edit(compare_knob,"compare");
+            double *last=&last_nonzero[compare_knob];
+            double initial=compare_default[compare_knob];
+            double value=0.;
+            if(rail->regime.value!=0.) *last=rail->regime.value;
+            else value=*last!=0.?*last:initial;
+            QftRegime next;
+            qft_regime_init(&next,value);
+            next.mode=rail->regime.mode;
+            if(inspector_restore(rail,compare_knob,&next,value==0. && next.mode==QFT_LINEAR)) {
+                InvalidateRect(controls[compare_knob][TOGGLE],NULL,FALSE);
+                finish_edit(compare_knob,&edit);
+            }
+        }
         return 1;
     }
     if(!fullscreen_changed) return 0;
@@ -584,10 +709,19 @@ static LRESULT CALLBACK procedure(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
     case WM_SHOWWINDOW:
         if(canvas_window) canvas->visible(canvas_window,wp && !IsIconic(w));
         break;
+    case WM_CTLCOLORSTATIC:
+        if(GetDlgCtrlID((HWND)lp)>=ID_RAIL_LABEL && GetDlgCtrlID((HWND)lp)<ID_RAIL_LABEL+KNOBS) {
+            HDC dc=(HDC)wp;
+            SetTextColor(dc,RGB(230,235,240));
+            SetBkMode(dc,TRANSPARENT);
+            SetDCBrushColor(dc,QFT_PANEL_COLOR);
+            return (LRESULT)GetStockObject(DC_BRUSH);
+        }
+        break;
     case WM_DRAWITEM:{
         const DRAWITEMSTRUCT *d=(const DRAWITEMSTRUCT*)lp;
         if(!d || d->CtlID!=(UINT)wp) break;
-        if(marking.submit && ((d->CtlType==ODT_BUTTON && (d->hwndItem==marking.button || d->hwndItem==marking.next || d->hwndItem==marking.reseed)) ||
+        if(marking.submit && ((d->CtlType==ODT_BUTTON && (d->hwndItem==marking.button || d->hwndItem==marking.next || d->hwndItem==marking.reseed || d->hwndItem==marking.restart)) ||
                               (d->CtlType==ODT_STATIC && d->hwndItem==marking.notice))) {
             paint_mark(d);return TRUE;
         }
@@ -596,7 +730,7 @@ static LRESULT CALLBACK procedure(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
         if(id>=ID_DIAL && id<ID_DIAL+dial_count) {
             int n=id-ID_DIAL;
             int focus=(d->itemState&ODS_FOCUS) && !(d->itemState&ODS_NOFOCUSRECT);
-            inspector_paint_base(d->hDC,d->rcItem,dpi,canvas->base_ids[n],dial_font,
+            inspector_paint_base(d->hDC,d->rcItem,dpi,canvas->dial_ids?(unsigned)n+1:dial_candidate(n),dial_font,
                                  selected_dial==n,focus,(d->itemState&ODS_SELECTED)!=0);
             return TRUE;
         }
@@ -606,21 +740,9 @@ static LRESULT CALLBACK procedure(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
     case WM_COMMAND:{
         int id=LOWORD(wp);
         if(HIWORD(wp)!=BN_CLICKED || !lp || (HWND)lp!=GetDlgItem(w,id)) break;
-        if(id==ID_NEXT && marking.next) {
-            unsigned next=marking.batch_index+1;
-            if(canvas->advance(canvas_window,next)) {
-                if(next==canvas->batch_size) DestroyWindow(w);
-                else {
-                    marking.batch_index=next;
-                    caption_next();
-                    hide_mark_notice();
-                    marking.count=marking.submit(canvas_window,NULL);
-                    show_mark_count(0,0);
-                }
-            }
-            return 0;
-        }
+        if(id==ID_NEXT && marking.next) {advance_review(w);return 0;}
         if(id==ID_MARK && marking.submit) {submit_mark("button");return 0;}
+        if(id==ID_RESTART && marking.restart) {canvas->transport(canvas_window,1);return 0;}
         if(id==ID_RESEED && marking.reseed) {canvas->reseed(canvas_window);return 0;}
         if(id>=ID_DIAL && id<ID_DIAL+dial_count) {select_dial(id-ID_DIAL);return 0;}
         if(!is_slider_control(id,TOGGLE)) break;
@@ -648,7 +770,7 @@ static LRESULT CALLBACK procedure(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
 int qft_inspector_run_marking(HINSTANCE inst,int show,const wchar_t *title,const InspectorCanvas *content,
                               int start_fullscreen,void (*on_fullscreen)(HWND,int),InspectorMarkCallback mark) {
     canvas=content;
-    marking.button=marking.notice=marking.next=marking.reseed=NULL;
+    marking.button=marking.notice=marking.next=marking.reseed=marking.restart=NULL;
     marking.batch_index=0;
     marking.submit=content?mark:NULL;
     marking.count=-1;
@@ -657,17 +779,34 @@ int qft_inspector_run_marking(HINSTANCE inst,int show,const wchar_t *title,const
     screen.panel=NULL;
     if(canvas && canvas->base_count &&
        (!canvas->base_ids || !canvas->select_base || canvas->base_count>65536u-ID_DIAL)) return 1;
-    dial_count=canvas && !marking.submit?(int)canvas->base_count:0;
-    selected_dial=-1;
+    if(canvas && canvas->dial_count &&
+       (!canvas->dial_ids || !canvas->select_base || canvas->dial_count>65536u-ID_DIAL)) return 1;
+    dial_count=canvas?(canvas->dial_ids?(int)canvas->dial_count:!marking.submit?(int)canvas->base_count:0):0;
+    selected_dial=canvas && canvas->dial_ids && dial_count?0:-1;
     canvas_window=NULL;
-    static const int display_order[KNOBS]={DEPTH,PHASE,LINEAR_GAIN,QUADRATIC_GAIN,DUAL_GAIN,HUE,EXPOSURE,
-                                           SHEAR_REVERSAL,TIME_FREQUENCY,TIME_RADIUS,TIME_ANGLE};
+    static const int display_order[KNOBS]={BODY_COUNT,DEPTH,PHASE,LINEAR_GAIN,QUADRATIC_GAIN,DUAL_GAIN,HUE,EXPOSURE,
+                                           SHEAR_REVERSAL,PHASE_TWIST,SEED_BEND,SQUEEZE,PULSE_STRENGTH,
+                                           DRIVER_LAG,KICK_SEPARATION,KICK_BALANCE,TIME_FREQUENCY,TIME_RADIUS,TIME_ANGLE};
+    int has_body_count=marking.submit && canvas->base_count==1 && canvas->base_ids[0]==QFT_BASE_N_BODY;
     int has_reversal=marking.submit && canvas->base_count==1 && canvas->base_ids[0]==QFT_BASE_LINKED_TWIST;
+    int has_twist=marking.submit && canvas->base_count==1 && qft_base_is_quantum_geometry(canvas->base_ids[0]);
+    int has_pulse=has_twist && qft_base_is_quantum_pulse(canvas->base_ids[0]);
+    for(int i=0;i<KNOBS;++i) {
+        last_nonzero[i]=knobs[i].value;
+        if(runner_controls()) inspector_init(&rails[i],i);
+    }
     rows=0;
     for(int i=0;i<KNOBS;++i) {
         int knob=display_order[i];
         if(!canvas && knob>=FIELD_KNOBS) continue;
+        if(knob==BODY_COUNT && !has_body_count) continue;
+        if(knob>=DRIVER_LAG && knob<=KICK_BALANCE && !(runner_controls() && canvas->dial_ids)) continue;
+        if(runner_controls() && knob<DRIVER_LAG &&
+           knob!=DEPTH && knob!=QUADRATIC_GAIN && knob!=TIME_FREQUENCY) continue;
+        if((knob==TIME_RADIUS || knob==TIME_ANGLE) && continuous_time()) continue;
         if(knob==SHEAR_REVERSAL && !has_reversal) continue;
+        if(compare_default[knob]!=0. && !has_twist) continue;
+        if((knob==SQUEEZE && has_pulse) || (knob==PULSE_STRENGTH && !has_pulse)) continue;
         order[rows++]=knob;
     }
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);

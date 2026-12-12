@@ -87,7 +87,8 @@ static void check_zero_band(int knob) {
     assert(inspector_set_mode(&rail, QFT_LINEAR));
     double left, right;
     inspector_bounds(&rail, &left, &right);
-    assert(left == (knobs[knob].lo < 0.0 ? -1.0 : 0.0) && right == 1.0);
+    double min=knobs[knob].lo,max=knobs[knob].hi;
+    assert(left == (min > -1.0 ? min : -1.0) && right == (max < 1.0 ? max : 1.0));
     for (int i = 0; i <= 4; ++i) {
         inspector_drag(&rail, i / 4.0);
         double expected = left + (right - left) * (i / 4.0);

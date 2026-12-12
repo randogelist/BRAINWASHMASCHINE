@@ -25,7 +25,8 @@ typedef struct {
     double loop_radius,loop_turn;
     size_t neutral_reversal_changed;
     uint64_t rgb_signature;
-    size_t moving_changed,reseed_changed;
+    size_t moving_changed,reseed_changed,twist_changed,bend_changed,squeeze_changed,pulse_changed,layer_changed;
+    size_t rail_changed[3];
     QftTimeLoop clock;
     QftVisualSettings settings,baseline;
     Frame test[ROUNDS],base[ROUNDS];
@@ -139,7 +140,7 @@ static PrimaryDisplay fullscreen_grid(int wide) {
 static int make_fullscreen_cases(QftVisualSettings defaults) {
     const unsigned depths[]={defaults.depth,QFT_CRITICAL_MAX_DEPTH};
     int n=0;
-    for (unsigned id=QFT_BASE_CRITICAL_DUAL;id<=QFT_BASE_SYLVESTER_GATE;++id) {
+    for (unsigned id=QFT_BASE_CRITICAL_DUAL;id<=QFT_BASE_RHO_DYADIC;++id) {
         for (size_t d=0;d<sizeof depths/sizeof depths[0];++d) {
             Case *c=&cases[n++];
             c->baseline=defaults;
@@ -159,22 +160,70 @@ static int qqrh_candidate(unsigned model) {
 
 static int moving_candidate(unsigned model) {
     return model==QFT_BASE_TALBOT || model==QFT_BASE_GGH_TORUS || qqrh_candidate(model) ||
-           (model>=QFT_BASE_CIRCLE_PACKING && model<=QFT_BASE_SYLVESTER_GATE);
+           (model>=QFT_BASE_CIRCLE_PACKING && model<=QFT_BASE_MAP_LEE_YANG) || model==QFT_BASE_N_BODY;
 }
 
-static int make_candidate_cases(Case *out,QftVisualSettings defaults,unsigned model,int batch_slot) {
-    const unsigned depths[]={model>=QFT_BASE_PASCAL_CARRY?8:3,16};
+static int make_candidate_cases(Case *out,QftVisualSettings defaults,unsigned model,int batch_slot,int perturbed,int asymmetric,int squeezed,int runner,int gravity_view) {
+    const int orbit=qft_base_has_runner_controls(model);
+    const unsigned depths[]={orbit?QFT_ORBIT_FIELD_DEFAULT_ITERATIONS:model>=QFT_BASE_PASCAL_CARRY?8:3,
+                             orbit?QFT_ORBIT_FIELD_MAX_ITERATIONS:16};
     const double reversal[]={0.,.5,0x1.fffffffffffffp-1};
     int n=0;
-    for (unsigned view=0;view<VIEWS;view++) for (unsigned d=0;d<2;d++) for (int preset=0;preset<3;preset++) {
+    unsigned first=gravity_view>=0?(unsigned)gravity_view:0,end=gravity_view>=0?first+1:VIEWS;
+    for (unsigned view=first;view<end;++view)
+        for (unsigned d=0;d<2u+(model==QFT_BASE_N_BODY);++d)
+        for (int preset=0;preset<(d==2?1:3);++preset) {
+        if (gravity_view>=0 && !(d==2 || (d==0 && preset>0))) continue;
         Case *c=&out[n++];
         c->batch_slot=batch_slot;
         c->settings=defaults;
         c->settings.base_fractal=model;
-        c->settings.depth=depths[d];c->settings.view=view;
+        c->settings.depth=depths[d%2];c->settings.view=view;
+        if (perturbed) {
+            const double twists[]={QFT_QG_PHASE_TWIST_DEFAULT,-QFT_QG_PHASE_TWIST_LIMIT,QFT_QG_PHASE_TWIST_LIMIT};
+            c->settings.phase_twist=twists[preset];
+        }
+        if (asymmetric) {
+            const double bends[]={QFT_QG_SEED_BEND_DEFAULT,-QFT_QG_SEED_BEND_LIMIT,QFT_QG_SEED_BEND_LIMIT};
+            c->settings.seed_bend=bends[preset];
+        }
+        if (squeezed) {
+            const double strengths[]={QFT_QG_SQUEEZE_DEFAULT,-QFT_QG_SQUEEZE_LIMIT,QFT_QG_SQUEEZE_LIMIT};
+            c->settings.squeeze=strengths[preset];
+        }
+        if (qft_base_is_quantum_pulse(model)) {
+            const double strengths[]={QFT_QG_PULSE_DEFAULT,-QFT_QG_PULSE_LIMIT,QFT_QG_PULSE_LIMIT};
+            c->settings.pulse_strength=strengths[preset];
+        }
         if (qft_base_is_seeded(model)) {
             const uint64_t seeds[]={0,UINT64_MAX,UINT64_C(0x87ce35a91dd46f20)};
             c->settings.seed=seeds[preset];
+        }
+        if (qft_base_has_linear_time(model)) {
+            int map=qft_base_is_runner_map(model) || qft_base_is_advanced_map(model) || qft_base_is_geometric_map(model) ||
+                    qft_base_is_structure_map(model);
+            const double times[]={map?0.:2.,17.,model==QFT_BASE_N_BODY?24.:64.};
+            if (model==QFT_BASE_N_BODY) {
+                const unsigned counts[2][3]={{5,QFT_N_BODY_DEFAULT_COUNT,64},{32,128,QFT_N_BODY_MAX_COUNT}};
+                c->settings.body_count=d==2?QFT_N_BODY_MAX_COUNT:counts[d][preset];
+            }
+            if (qft_base_is_layered_field(model) || orbit) {
+                const double coupling[]={1.,.55,2.};
+                c->settings.quadratic_gain=coupling[preset];
+            }
+            c->loop_turn=times[preset];
+            c->settings.simulation_time=c->loop_turn;
+            if (runner && preset) {
+                double sign=preset==1?-1.:1.;
+                c->settings.driver_lag=sign*QFT_ORBIT_DRIVER_LAG_LIMIT;
+                c->settings.kick_separation=sign*QFT_ORBIT_KICK_SEPARATION_LIMIT;
+                c->settings.kick_balance=sign*QFT_ORBIT_KICK_BALANCE_LIMIT;
+            }
+            qft_time_loop_init_linear(&c->clock,400,0);
+            qft_time_loop_set(&c->clock,1.,0.,0.,0);
+            c->clock.anchor_turn=c->loop_turn;
+            c->baseline=c->settings;
+            continue;
         }
         if (moving_candidate(model)) {
             c->loop_radius=.5;
@@ -185,7 +234,7 @@ static int make_candidate_cases(Case *out,QftVisualSettings defaults,unsigned mo
                 c->settings.time_re_offset=sqrt(.25-times[preset]*times[preset]);
             } else {
                 const double turns[]={0.,.125,.375};
-                c->loop_turn=turns[preset];
+                c->loop_turn=model==QFT_BASE_FIVE_BODY && !preset ? .03125 : turns[preset];
                 if (preset==2) {
                     c->settings.phase=.3125;
                     c->settings.linear_gain=.25;
@@ -238,6 +287,7 @@ static void check_reversal_effect(RenderGpu *gpu,int n,uint32_t *reference) {
 static QftVisualSettings moving_settings(QftVisualSettings s,const QftTimeLoop *clock,int tick) {
     QftTimePoint point=qft_time_loop_sample(clock,tick);
     s.time_re_offset=point.re_offset;s.time_im_offset=point.im_offset;
+    s.simulation_time=clock->linear?point.turn:0.;
     return s;
 }
 
@@ -252,7 +302,7 @@ static void fail_frame(const QftVisualSettings *s,int i,const char *reason) {
     exit(EXIT_FAILURE);
 }
 
-static void check_candidate_frames(RenderGpu *gpu,int n,size_t capacity,PrimaryDisplay display) {
+static void check_candidate_frames(RenderGpu *gpu,int n,size_t capacity,PrimaryDisplay display,int runner) {
     const unsigned grids[][2]={{width,height},{129,129},{127,64},{64,127},{1,15},{15,1},
         {(unsigned)display.width,(unsigned)display.height}};
     size_t display_grid=sizeof grids/sizeof *grids-1;
@@ -277,9 +327,14 @@ static void check_candidate_frames(RenderGpu *gpu,int n,size_t capacity,PrimaryD
             QftVisualSettings s=cases[i].settings;
             if (grid>0 && grid<display_grid && i%3==1) {
                 /* Include exact pole/axis samples, depth zero, and slider endpoints. */
-                s.depth=grid%2?0:1;s.phase=0.;s.time_re_offset=-1.;
+                s.depth=s.base_fractal==QFT_BASE_RHO_DYADIC || grid%2==0?1:0;
+                s.phase=0.;s.time_re_offset=-1.;
                 if (qqrh_candidate(s.base_fractal) || s.base_fractal>=QFT_BASE_CIRCLE_PACKING) s.time_im_offset=0.;
                 s.linear_gain=0.;s.quadratic_gain=1.;
+            }
+            if (grid>0 && grid<display_grid && i==0 && s.base_fractal==QFT_BASE_N_BODY) {
+                s.body_count=1;
+                s.simulation_time=0.;
             }
             if (grid==1 && i==0 && s.base_fractal==QFT_BASE_LINKED_TWIST) {
                 /* An accepted API time outside the slider range. At the exact
@@ -323,6 +378,85 @@ static void check_candidate_frames(RenderGpu *gpu,int n,size_t capacity,PrimaryD
                     if (!render_gpu_live(gpu,w,h,&s,pixels) || memcmp(reference,pixels,count*sizeof *reference))
                         fail_frame(&s,i,"restoring the seed failed to restore the image");
                 }
+                if (s.phase_twist!=0.) {
+                    QftVisualSettings neutral=s;
+                    neutral.phase_twist=0.;
+                    if (!render_gpu_live(gpu,w,h,&neutral,pixels)) fail_frame(&s,i,"zero-twist render failed");
+                    for (size_t k=0;k<count;++k) cases[i].twist_changed+=pixels[k]!=reference[k];
+                    if (!cases[i].twist_changed) fail_frame(&s,i,"phase twist left the native image unchanged");
+                }
+                if (s.seed_bend!=0.) {
+                    QftVisualSettings neutral=s;
+                    neutral.seed_bend=0.;
+                    if (!render_gpu_live(gpu,w,h,&neutral,pixels)) fail_frame(&s,i,"zero seed-bend render failed");
+                    for (size_t k=0;k<count;++k) cases[i].bend_changed+=pixels[k]!=reference[k];
+                    if (cases[i].bend_changed==count) fail_frame(&s,i,"seed bend changed the whole frame");
+                    if (s.base_fractal==QFT_BASE_QG_FUBINI_STUDY && s.view==0) {
+                        size_t broken=0;
+                        for (unsigned y=0;y<h;++y) for (unsigned x=0;x<w/2;++x)
+                            broken+=reference[y*w+x]!=reference[y*w+w-1-x];
+                        if (!broken) fail_frame(&s,i,"the squared-distance image stayed mirror symmetric");
+                    }
+                }
+                if (s.squeeze!=0.) {
+                    QftVisualSettings neutral=s;
+                    neutral.squeeze=0.;
+                    if (!render_gpu_live(gpu,w,h,&neutral,pixels)) fail_frame(&s,i,"zero squeeze render failed");
+                    for (size_t k=0;k<count;++k) cases[i].squeeze_changed+=pixels[k]!=reference[k];
+                    if (s.base_fractal==QFT_BASE_QG_FUBINI_STUDY && s.view==0 && w==h) {
+                        size_t different=0;
+                        for (unsigned y=0;y<h;++y) for (unsigned x=0;x<w;++x)
+                            different+=reference[y*w+x]!=reference[x*w+w-1-y];
+                        if (!different) fail_frame(&s,i,"the squeezed field stayed quarter-turn symmetric");
+                    }
+                }
+                if (s.pulse_strength!=0.) {
+                    QftVisualSettings neutral=s;
+                    neutral.pulse_strength=0.;
+                    if (!render_gpu_live(gpu,w,h,&neutral,pixels)) fail_frame(&s,i,"zero pulse render failed");
+                    for (size_t k=0;k<count;++k) cases[i].pulse_changed+=pixels[k]!=reference[k];
+                    if (s.base_fractal==QFT_BASE_QG_PULSE_OCTUPOLE && s.view==0 && w==h) {
+                        size_t different=0;
+                        for (unsigned y=0;y<h;++y) for (unsigned x=0;x<w;++x)
+                            different+=reference[y*w+x]!=reference[x*w+w-1-y];
+                        if (!different) fail_frame(&s,i,"the pulsed field stayed quarter-turn symmetric");
+                    }
+                }
+                if (runner && i%3==0) {
+                    const double limits[]={QFT_ORBIT_DRIVER_LAG_LIMIT,QFT_ORBIT_KICK_SEPARATION_LIMIT,QFT_ORBIT_KICK_BALANCE_LIMIT};
+                    for (unsigned knob=0;knob<3;++knob) {
+                        for (int sign=-1;sign<=1;sign+=2) {
+                            QftVisualSettings changed=s;
+                            double *rail[]={&changed.driver_lag,&changed.kick_separation,&changed.kick_balance};
+                            *rail[knob]=sign*limits[knob];
+                            if (!render_gpu_live(gpu,w,h,&changed,pixels))
+                                fail_frame(&s,i,"orbit runner rail failed to render");
+                            size_t changed_pixels=0;
+                            for (size_t k=0;k<count;++k) changed_pixels+=pixels[k]!=reference[k];
+                            if (!changed_pixels) fail_frame(&s,i,"an orbit runner rail endpoint left the image unchanged");
+                            cases[i].rail_changed[knob]+=changed_pixels;
+                        }
+                    }
+                }
+                if (qft_base_is_layered_field(s.base_fractal) || qft_base_is_orbit_field(s.base_fractal)) {
+                    int orbit=qft_base_is_orbit_field(s.base_fractal);
+                    QftVisualSettings parent=s;
+                    parent.base_fractal=orbit?QFT_BASE_LAYERED_SOURCES+(s.base_fractal-QFT_BASE_ORBIT_SOURCES):
+                                              QFT_BASE_COHERENT_SOURCES+(s.base_fractal-QFT_BASE_LAYERED_SOURCES);
+                    if (orbit) parent.depth=16;
+                    if (!render_gpu_live(gpu,w,h,&parent,pixels)) fail_frame(&s,i,"parent field dispatch failed");
+                    for (size_t k=0;k<count;++k) cases[i].layer_changed+=pixels[k]!=reference[k];
+                    if (!cases[i].layer_changed) fail_frame(&s,i,"additional map left the native image unchanged");
+                    QftVisualSettings neutral=s;
+                    if (orbit) neutral.depth=0;
+                    else neutral.quadratic_gain=parent.quadratic_gain=0.;
+                    if (!render_gpu_live(gpu,w,h,&neutral,pixels) ||
+                        !render_gpu_live(gpu,w,h,&parent,reference) ||
+                        memcmp(pixels,reference,count*sizeof *reference))
+                        fail_frame(&s,i,"neutral map did not recover the parent field");
+                    if (!render_gpu_candidate_reference(gpu,w,h,&s,reference,NULL))
+                        fail_frame(&s,i,"cannot restore coupled reference frame");
+                }
                 if (moving_candidate(s.base_fractal)) {
                     s=moving_settings(s,&cases[i].clock,1);
                     if (!render_gpu_live(gpu,w,h,&s,pixels)) fail("moving candidate frame failed");
@@ -335,6 +469,24 @@ static void check_candidate_frames(RenderGpu *gpu,int n,size_t capacity,PrimaryD
                 }
             }
         }
+    }
+    if (cases[0].settings.seed_bend!=0.) {
+        size_t changed[QFT_REVIEW_MAX_ITEMS]={0};
+        for (int i=0;i<n;++i) changed[cases[i].batch_slot-1]+=cases[i].bend_changed;
+        for (int i=0;i<QFT_REVIEW_MAX_ITEMS;++i)
+            if (!changed[i]) fail("seed bend left every tested frame of a candidate unchanged");
+    }
+    if (cases[0].settings.squeeze!=0.) {
+        size_t changed[QFT_REVIEW_MAX_ITEMS]={0};
+        for (int i=0;i<n;++i) changed[cases[i].batch_slot-1]+=cases[i].squeeze_changed;
+        for (int i=0;i<QFT_REVIEW_MAX_ITEMS;++i)
+            if (!changed[i]) fail("squeeze left every tested frame of a candidate unchanged");
+    }
+    if (cases[0].settings.pulse_strength!=0.) {
+        size_t changed[QFT_REVIEW_MAX_ITEMS]={0};
+        for (int i=0;i<n;++i) changed[cases[i].batch_slot-1]+=cases[i].pulse_changed;
+        for (int i=0;i<QFT_REVIEW_MAX_ITEMS;++i)
+            if (!changed[i]) fail("a pulse left every tested frame of its candidate unchanged");
     }
     if (cases[0].settings.base_fractal==QFT_BASE_LINKED_TWIST) check_reversal_effect(gpu,n,reference);
     free(reference);
@@ -356,7 +508,8 @@ static Frame measure(RenderGpu *gpu,const QftVisualSettings *s,int profile,int r
     QftVisualSettings moving;
     if (clock && (tick || s->base_fractal!=QFT_BASE_TALBOT)) {
         moving=moving_settings(*s,clock,tick);
-        if (qft_base_is_seeded(s->base_fractal) && tick>=9) {
+        if (qft_base_is_seeded(s->base_fractal) && !qft_base_is_five_body(s->base_fractal) &&
+            s->base_fractal!=QFT_BASE_N_BODY && tick>=9) {
             uint64_t stream=s->seed+(uint64_t)(tick/9-1)*UINT64_C(0x9e3779b97f4a7c15);
             moving.seed=qft_seed_next(&stream);
         }
@@ -425,7 +578,7 @@ static void stage_time(double ms) {
     if (isfinite(ms)) printf("%.6f",ms);
 }
 
-static void report(const Case *c,int loop,int candidate) {
+static void report(const Case *c,int loop,int candidate,int runner) {
     Stats test=describe(c,TOTAL,TEST,0,RAW),base=describe(c,TOTAL,BASE,0,RAW);
     Stats diff=describe(c,TOTAL,PAIRED,0,RAW);
     const char *view=qft_model_info(c->settings.base_fractal)->views[c->settings.view].tag;
@@ -440,8 +593,17 @@ static void report(const Case *c,int loop,int candidate) {
                           c->settings.hue,c->settings.exposure);
     if (candidate==QFT_BASE_LINKED_TWIST)
         printf("\t%.17g\t%zu",c->settings.shear_reversal,c->neutral_reversal_changed);
+    if (qft_base_is_quantum_geometry(candidate))
+        printf("\t%.17g\t%zu\t%.17g\t%zu\t%.17g\t%zu\t%.17g\t%zu",c->settings.phase_twist,c->twist_changed,
+               c->settings.seed_bend,c->bend_changed,c->settings.squeeze,c->squeeze_changed,
+               c->settings.pulse_strength,c->pulse_changed);
     if (candidate>=QFT_BASE_PASCAL_CARRY) printf("\t%016llx",(unsigned long long)c->rgb_signature);
     if (moving_candidate(candidate)) printf("\t%zu",c->moving_changed);
+    if (qft_base_is_layered_field(candidate) || qft_base_is_orbit_field(candidate)) printf("\t%zu",c->layer_changed);
+    if (runner) printf("\t%.17g\t%.17g\t%.17g\t%zu\t%zu\t%zu",c->settings.driver_lag,
+                       c->settings.kick_separation,c->settings.kick_balance,
+                       c->rail_changed[0],c->rail_changed[1],c->rail_changed[2]);
+    if (candidate==QFT_BASE_N_BODY) printf("\t%u",c->settings.body_count);
     if (qft_base_is_seeded(candidate)) printf("\t%016llx\t%zu",(unsigned long long)c->settings.seed,c->reseed_changed);
     printf("\t%u\t%d\t%.6f\t%.6f\t%d\t%.6f\t%.6f\t%d\t%.6f\t%.6f\t%.6f\t%d",
            c->settings.depth,RAW,test.median,test.p95,test.misses,base.median,base.p95,base.misses,
@@ -466,12 +628,41 @@ int main(int argc,char **argv) {
     int loop=argc==2 && !strcmp(argv[1],"--loop");
     int candidates=argc==2 && !strcmp(argv[1],"--candidates");
     const QftReviewBatch *batch=NULL;
+    int perturbed=argc==2 && !strcmp(argv[1],"--quantum-perturbed");
+    int asymmetric=argc==2 && !strcmp(argv[1],"--quantum-asymmetric");
+    int squeezed=argc==2 && !strcmp(argv[1],"--quantum-squeeze");
+    int pulsed=argc==2 && !strcmp(argv[1],"--quantum-pulses");
+    if (pulsed) batch=&qft_review_quantum_pulses;
+    if (argc==2 && !strcmp(argv[1],"--five-body")) batch=&qft_review_five_body;
+    int gravity_view=-1;
+    if (argc==2 && !strcmp(argv[1],"--n-body-potential")) gravity_view=QFT_N_BODY_POTENTIAL;
+    if (argc==2 && !strcmp(argv[1],"--n-body-herglotz")) gravity_view=QFT_N_BODY_HERGLOTZ;
+    if (gravity_view>=0 || (argc==2 && !strcmp(argv[1],"--n-body"))) batch=&qft_review_n_body;
+    int map_runner=argc==2 && !strcmp(argv[1],"--map-runner");
+    int map_runner_02=argc==2 && !strcmp(argv[1],"--map-runner-02");
+    int map_runner_03=argc==2 && !strcmp(argv[1],"--map-runner-03");
+    int map_runner_04=argc==2 && !strcmp(argv[1],"--map-runner-04");
+    int map_runner_05=argc==2 && !strcmp(argv[1],"--map-runner-05");
+    int runner=map_runner || map_runner_02 || map_runner_03 || map_runner_04 || map_runner_05 ||
+               (argc==2 && !strcmp(argv[1],"--orbit-runner"));
+    if (map_runner_05) batch=&qft_review_runner_maps_05;
+    else if (map_runner_04) batch=&qft_review_runner_maps_04;
+    else if (map_runner_03) batch=&qft_review_runner_maps_03;
+    else if (map_runner_02) batch=&qft_review_runner_maps_02;
+    else if (map_runner) batch=&qft_review_runner_maps;
+    else if (runner || (argc==2 && !strcmp(argv[1],"--field-orbits"))) batch=&qft_review_orbit_fields;
+    if (argc==2 && !strcmp(argv[1],"--layered-fields")) batch=&qft_review_layered_fields;
+    if (argc==2 && !strcmp(argv[1],"--moving-fields")) batch=&qft_review_moving_fields;
+    if (argc==2 && !strcmp(argv[1],"--density-cloud")) batch=&qft_review_density_cloud;
+    if (argc==2 && !strcmp(argv[1],"--density-cloud-loop")) batch=&qft_review_density_cloud_loop;
+    if (perturbed || asymmetric || squeezed || (argc==2 && !strcmp(argv[1],"--quantum"))) batch=&qft_review_quantum;
     if (argc==2 && !strcmp(argv[1],"--batch")) batch=&qft_review_seeded;
     if (argc==2 && !strcmp(argv[1],"--batch-04")) batch=&qft_review_dynamics;
     if (argc==2 && !strcmp(argv[1],"--batch-03")) batch=&qft_review_admission;
     if (argc==2 && !strcmp(argv[1],"--batch-02")) batch=&qft_review_structures;
     if (argc==2 && !strcmp(argv[1],"--batch-01")) batch=&qft_review_wedges;
     unsigned candidate=batch?batch->ids[0]:0;
+    if (argc==2 && !strcmp(argv[1],"--rho")) candidate=QFT_BASE_RHO_DYADIC;
     if (argc==2 && !strcmp(argv[1],"--candidate")) candidate=QFT_BASE_QQRH_WEDGE;
     if (argc==2 && !strcmp(argv[1],"--ggh")) candidate=QFT_BASE_GGH_TORUS;
     if (argc==2 && !strcmp(argv[1],"--talbot")) candidate=QFT_BASE_TALBOT;
@@ -487,7 +678,7 @@ int main(int argc,char **argv) {
     if (argc==2 && !strcmp(argv[1],"--halley")) comparison_model=QFT_BASE_HALLEY;
     if (argc==2 && !strcmp(argv[1],"--sextic")) comparison_model=QFT_BASE_SEXTIC;
     if(argc!=1 && !loop && !comparison_model && !candidates && !candidate && !cayley && !fullscreen) {
-        fputs("Usage: qft_control_bench [--loop | --halley | --sextic | --forced | --candidates | --candidate | --batch | --batch-04 | --batch-03 | --batch-02 | --batch-01 | --ggh | --talbot | --logistic | --pascal | --linked-twist | --mcmullen | --cayley | --fullscreen | --fullscreen-wide]\n",stderr);return 2;
+        fputs("Usage: qft_control_bench [--loop | --halley | --sextic | --forced | --candidates | --candidate | --quantum | --quantum-perturbed | --quantum-asymmetric | --quantum-squeeze | --quantum-pulses | --five-body | --n-body | --n-body-potential | --n-body-herglotz | --moving-fields | --layered-fields | --field-orbits | --orbit-runner | --map-runner | --map-runner-02 | --map-runner-03 | --map-runner-04 | --map-runner-05 | --density-cloud | --density-cloud-loop | --rho | --batch | --batch-04 | --batch-03 | --batch-02 | --batch-01 | --ggh | --talbot | --logistic | --pascal | --linked-twist | --mcmullen | --cayley | --fullscreen | --fullscreen-wide]\n",stderr);return 2;
     }
     QftVisualSettings base={.base_fractal=QFT_BASE_CRITICAL_DUAL};
     for (int k=0;k<FIELD_KNOBS;++k) set_control(&base,k,knobs[k].value);
@@ -498,8 +689,8 @@ int main(int argc,char **argv) {
         display=fullscreen_grid(wide);
         if (batch) {
             for (int i=0;i<(int)batch->size;++i)
-                n+=make_candidate_cases(cases+n,base,batch->ids[i],i+1);
-        } else n=candidate?make_candidate_cases(cases,base,candidate,0):make_fullscreen_cases(base);
+                n+=make_candidate_cases(cases+n,base,batch->ids[i],i+1,perturbed,asymmetric,squeezed,runner,gravity_view);
+        } else n=candidate?make_candidate_cases(cases,base,candidate,0,0,0,0,0,-1):make_fullscreen_cases(base);
     } else if (candidates || cayley) {
         unsigned depths[]={base.depth,QFT_CRITICAL_MAX_DEPTH};
         unsigned first=cayley?QFT_BASE_CAYLEY:QFT_BASE_JULIA;
@@ -518,6 +709,10 @@ int main(int argc,char **argv) {
             n+=make_loop_cases(cases+n,base,comparison_model);
         }
     }
+    if (asymmetric) for (int i=0;i<n;++i) cases[i].baseline.seed_bend=0.;
+    if (squeezed) for (int i=0;i<n;++i) cases[i].baseline.squeeze=0.;
+    if (pulsed) for (int i=0;i<n;++i) cases[i].baseline.pulse_strength=0.;
+    int reference_baseline=candidate && !asymmetric && !squeezed && !pulsed;
     unsigned order[MAX_CASES];
     for (int i=0;i<n;++i) order[i]=(unsigned)i;
     LARGE_INTEGER hz;
@@ -533,10 +728,11 @@ int main(int argc,char **argv) {
     }
     pixels=malloc(pixel_count*sizeof *pixels);
     if (!pixels) fail("cannot allocate host frame");
-    if (candidate) check_candidate_frames(gpu,n,pixel_count,display);
+    if (candidate==QFT_BASE_RHO_DYADIC && !render_gpu_check_rho(gpu)) fail("oscillator CPU/HIP detector mismatch");
+    if (candidate) check_candidate_frames(gpu,n,pixel_count,display,runner);
     /* Exercise every setting before collecting samples, including event creation. */
     for (int i=0;i<n;++i) {
-        if (comparison_model || fullscreen || candidate) (void)measure(gpu,&cases[i].baseline,i%2,candidate,NULL,0);
+        if (comparison_model || fullscreen || candidate) (void)measure(gpu,&cases[i].baseline,i%2,reference_baseline,NULL,0);
         (void)measure(gpu,&cases[i].settings,i%2,0,NULL,0);
     }
     for (int r=0;r<ROUNDS;++r) {
@@ -549,9 +745,9 @@ int main(int argc,char **argv) {
             const QftTimeLoop *clock=candidate && moving_candidate(c->settings.base_fractal)?&c->clock:NULL;
             if ((slot+(int)id)%2) {
                 c->test[slot]=measure(gpu,&c->settings,profile,0,clock,r);
-                c->base[slot]=measure(gpu,&c->baseline,profile,candidate,clock,r);
+                c->base[slot]=measure(gpu,&c->baseline,profile,reference_baseline,clock,r);
             } else {
-                c->base[slot]=measure(gpu,&c->baseline,profile,candidate,clock,r);
+                c->base[slot]=measure(gpu,&c->baseline,profile,reference_baseline,clock,r);
                 c->test[slot]=measure(gpu,&c->settings,profile,0,clock,r);
             }
         }
@@ -587,7 +783,10 @@ int main(int argc,char **argv) {
                            qft_model_info(id)->operator_tag,qft_candidate_revision(id),
                            frames[i],misses[i],peak[i],misses[i]?"FAIL":"PASS");
                 }
-                puts("#baseline\tfull-grid GPU evaluation at the identical slot, view, controls and clock tick");
+                if (pulsed) puts("#baseline\tzero pulse strength at the identical slot, view, controls and clock tick");
+                else if (squeezed) puts("#baseline\tzero squeeze at the identical slot, view, controls and clock tick");
+                else if (asymmetric) puts("#baseline\tzero seed bend at the identical slot, view, controls and clock tick");
+                else puts("#baseline\tfull-grid GPU evaluation at the identical slot, view, controls and clock tick");
             } else printf("#baseline\tindependent full-grid %s GPU evaluation at identical graphics and controls\n",
                           qft_model_info(candidate)->operator_tag);
             puts("#pixel_equivalence\tall candidate cases matched packed RGB at native size, plus odd, rectangular and one-dimensional axis grids");
@@ -616,16 +815,40 @@ int main(int argc,char **argv) {
                                 comparison_model==QFT_BASE_HALLEY?"cubic Halley":"archived forced admission");
     else if(loop) puts("#baseline\tfrozen time 1+0i, seven field defaults, paired within the same view");
     else puts("#baseline\tseven field defaults at time 1+0i, paired within the same view");
+    if(candidate==QFT_BASE_RHO_DYADIC)
+        puts("#rho_cpu_hip\traw detector outputs and validity agreed across all degrees, steps and sectors for 12 projective weight pairs");
     if(candidate==QFT_BASE_TALBOT)
         puts("#time_samples\tthree starting imaginary offsets: 0, 0.125 and 0.173; each case advances one 400 Hz tick per paired round on the GUI's radius 0.5, 0.0625 Hz loop. Remaining controls stay neutral. Clock sampling and temporal coefficient preparation are inside the frame interval.");
+    else if(qft_base_is_runner_map(candidate) || qft_base_is_advanced_map(candidate) || qft_base_is_geometric_map(candidate) ||
+            qft_base_is_structure_map(candidate))
+        puts("#time_samples\tModel times 0, 17 and 64 use coupling 1, 0.55 and 2. Playback is at 1x speed. The default 4 and maximum 6 steps were tested.");
+    else if(qft_base_is_orbit_field(candidate))
+        puts("#time_samples\tModel times 2, 17 and 64 use coupling 1, 0.55 and 2. Playback is at 1x speed. The default 4 and maximum 6 iterations were tested. Zero iterations matched the layered parent RGB.");
+    else if(qft_base_is_layered_field(candidate))
+        puts("#time_samples\tModel times 2, 17 and 64 use coupling 1, 0.55 and 2. Each pair advances one 400 Hz tick at 1x speed. Zero coupling matched the parent RGB in every native case.");
+    else if(qft_base_is_moving_field(candidate))
+        puts("#time_samples\tModel time starts at 2, 17 or 64. Each pair advances one 400 Hz tick at 1x speed.");
+    else if(candidate==QFT_BASE_DENSITY_CLOUD_LIVE)
+        puts("#time_samples\tModel time starts at 2, 17 or 64. Each pair advances one 400 Hz tick at 1x speed. Incremental integration is inside the frame interval.");
+    else if(candidate==QFT_BASE_FIVE_BODY)
+        puts("#time_samples\t1/32, 1/8 and 3/8 starting turns on the opening radius-0.5, 0.0625 Hz loop. Each pair advances one 400 Hz tick. The first turn gives both trail lengths a visible history.");
     else if(candidate>=QFT_BASE_GGH_TORUS)
         puts("#time_samples\t0, 1/8 and 3/8 starting turns on a radius-0.5 loop at 0.0625 Hz; the third preset also varies three field controls. Each paired round advances one 400 Hz tick. Clock sampling and operator preparation are inside the frame interval.");
     else if(candidate) puts("#time_samples\tneutral time and controls, rightmost radius-0.5 sample, upper radius-0.5 sample with mixed controls");
     else if(fullscreen) puts("#time_samples\tstatic unit duration and the rightmost sample of a radius-0.5 circle");
     else if(sweep_time) puts("#time_samples\tstatic unit duration and radius 0.5 at quarter turns; timings measure one frozen sample. Frequency controls traversal, in cycles per second.");
     puts("#samples\t48 plain and 24 instrumented paired rounds per case, interleaved 2:1, balanced AB/BA");
-    if (qft_base_is_seeded(candidate))
+    if (gravity_view==QFT_N_BODY_HERGLOTZ)
+        puts("#n_body_herglotz\tThe fixed 97 by 97 equipotential mesh uses all masses at counts 12, 64 and 256, at model times 17, 24 and 2, respectively.");
+    else if (gravity_view==QFT_N_BODY_POTENTIAL)
+        puts("#n_body_potential\tPotential at counts 12, 64 and 256 and model times 17, 24 and 2, respectively. All bodies contribute at every pixel.");
+    else if (candidate==QFT_BASE_N_BODY)
+        puts("#n_body\tCounts 5, 12 and 64 at trail depth 8, and counts 32, 128 and 256 at depth 16. The times are 2, 17 and 24. Count 256 also ran at time 2 and depth 8. One-body parity was checked on ragged grids.");
+    if (qft_base_is_five_body(candidate) || candidate==QFT_BASE_N_BODY)
+        puts("#seeds\tThree fixed seeded trajectories. Flipping only the high seed bit changes the image; restoring it must reproduce every pixel. Seed integration is warmed up before steady-state timings.");
+    else if (qft_base_is_seeded(candidate))
         puts("#seeds\tThree starting seeds, eight deterministic seed groups per preset. Every ninth round selects the next SplitMix64 seed. Each reference pair shares seed and clock. Flipping only the high seed bit changes the image; restoring it must reproduce every pixel.");
+    if (runner) puts("#runner_rails\tOpening preset holds all three runner rails at zero. Other presets apply matched negative and positive limits. Endpoint pixel counts on the opening preset sum independent negative and positive comparisons.");
     puts("#times\tms; end-to-end includes synchronous GPU readback and host copy, excludes paint and UI input");
     puts("#profile\tseparate rounds; host submit, wait and memcpy are disjoint, HIP dispatch and stream readback spans overlap host time");
     if (candidate==QFT_BASE_GGH_TORUS)
@@ -633,11 +856,17 @@ int main(int argc,char **argv) {
     puts("#device_validity\tnegative, nonfinite or unavailable event spans are omitted per metric; paired stage differences require both spans; empty numeric cells mean no valid samples");
     puts("#paired\ttest minus adjacent baseline; plain CI is the pointwise binomial 95% interval for the median paired difference; no multiple-comparison adjustment");
     if (batch) fputs("slot\tcandidate\t",stdout);
-    fputs(sweep_time?"view\tradius\tturn\ttau_re\ttau_im":"view\tcontrol\ttarget\tencoder_tick\tparameter_u\tphysical",stdout);
+    if (qft_base_has_linear_time(candidate)) fputs("view\tradius\tmodel_time\ttau_re\ttau_im",stdout);
+    else fputs(sweep_time?"view\tradius\tturn\ttau_re\ttau_im":"view\tcontrol\ttarget\tencoder_tick\tparameter_u\tphysical",stdout);
     if (candidate) fputs("\tphase\tlinear_gain\tquadratic_gain\tdual_gain\thue\texposure",stdout);
     if (candidate==QFT_BASE_LINKED_TWIST) fputs("\tshear_reversal\tneutral_reversal_changed_pixels",stdout);
+    if (qft_base_is_quantum_geometry(candidate)) fputs("\tphase_twist\ttwist_changed_pixels\tseed_bend\tbend_changed_pixels\tsqueeze\tsqueeze_changed_pixels\tpulse_strength\tpulse_changed_pixels",stdout);
     if (candidate>=QFT_BASE_PASCAL_CARRY) fputs("\tnative_rgb_signature",stdout);
     if (moving_candidate(candidate)) fputs("\tfirst_tick_changed_pixels",stdout);
+    if (qft_base_is_orbit_field(candidate)) fputs("\torbit_changed_pixels",stdout);
+    else if (qft_base_is_layered_field(candidate)) fputs("\tlayer_changed_pixels",stdout);
+    if (runner) fputs("\tdriver_lag\tkick_separation\tkick_balance\tlag_endpoint_changed_pixels\tseparation_endpoint_changed_pixels\tbalance_endpoint_changed_pixels",stdout);
+    if (candidate==QFT_BASE_N_BODY) fputs("\tbody_count",stdout);
     if (qft_base_is_seeded(candidate)) fputs("\tstarting_seed_hex\treseed_changed_pixels",stdout);
     printf("\tdepth\tplain_pairs\tmedian_ms\tp95_ms\tmisses\tbase_median_ms\tbase_p95_ms\tbase_misses\tpaired_median_ms\tpaired_ci95_lo_ms\tpaired_ci95_hi_ms\tprofile_pairs");
     const char *stage[METRICS]={"profile_frame","host_submit","host_wait","host_memcpy","hip_dispatch","hip_readback_span","host_prepare"};
@@ -651,7 +880,7 @@ int main(int argc,char **argv) {
     putchar('\n');
     for (int i=0;i<n;++i) {
         if (batch) printf("%d\t%s\t",cases[i].batch_slot,qft_model_info(cases[i].settings.base_fractal)->operator_tag);
-        report(&cases[i],sweep_time,candidate?cases[i].settings.base_fractal:0);
+        report(&cases[i],sweep_time,candidate?cases[i].settings.base_fractal:0,runner);
     }
     render_gpu_close(gpu);
     free(pixels);

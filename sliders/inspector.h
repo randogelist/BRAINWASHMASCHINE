@@ -37,6 +37,8 @@ typedef struct {
     const unsigned *base_ids;
     unsigned base_count;
     int (*select_base)(HWND child,unsigned id);
+    const unsigned *dial_ids;
+    unsigned dial_count;
     void (*ready)(HWND child);
     void (*closing)(HWND child);
     unsigned batch_size;

@@ -130,7 +130,8 @@ static const char *json_bool(int value) {return value?"true":"false";}
 
 static int write_record(const wchar_t *path,const char *id,const CandidateMark *m) {
     static const char *const names[KNOBS]={"depth","phase","dual_gain","linear_gain","quadratic_gain",
-                                            "hue","exposure","frequency","radius","angle","shear_reversal"};
+                                            "hue","exposure","frequency","radius","angle","shear_reversal","phase_twist","seed_bend","squeeze","pulse_strength",
+                                            "driver_lag","kick_separation","kick_balance","body_count"};
     FILE *f=_wfopen(path,L"wb");
     if (!f) return 0;
     const QftVisualSettings *s=&m->settings;
@@ -151,14 +152,23 @@ static int write_record(const wchar_t *path,const char *id,const CandidateMark *
     fprintf(f,"  \"loop\": {\"frequency_hz\": %.17g, \"radius\": %.17g, \"angle_rad\": %.17g, \"turn\": %.17g,\n"
               "           \"time_re_offset\": %.17g, \"time_im_offset\": %.17g, \"paused\": %s, \"running\": %s},\n",
             m->frequency,m->radius,m->angle,m->turn,s->time_re_offset,s->time_im_offset,json_bool(m->paused),json_bool(m->running));
+    if (qft_base_has_linear_time(s->base_fractal))
+        fprintf(f,"  \"simulation_time\": %.17g,\n",s->simulation_time);
     fputs("  \"sliders\": {\n",f);
-    int count=s->base_fractal==QFT_BASE_LINKED_TWIST?KNOBS:TIME_ANGLE+1;
-    for (int i=0;i<count;++i) {
+    int quantum=qft_base_is_quantum_geometry(s->base_fractal),pulse=qft_base_is_quantum_pulse(s->base_fractal);
+    int orbit=qft_base_has_runner_controls(s->base_fractal);
+    int bodies=s->base_fractal==QFT_BASE_N_BODY;
+    int count=TIME_ANGLE+1+((quantum || orbit)?3:bodies || s->base_fractal==QFT_BASE_LINKED_TWIST);
+    for (int row=0;row<count;++row) {
+        int i=row;
+        if (row>TIME_ANGLE) i=bodies?BODY_COUNT:i+(orbit?DRIVER_LAG-(TIME_ANGLE+1):quantum);
+
+        if (pulse && i==SQUEEZE) i=PULSE_STRENGTH;
         const InspectorMarkRail *r=&m->controls.rails[i];
         fprintf(f,"    \"%s\": {\"value\": %.17g, \"unit\": %.17g, \"physical\": %.17g, \"position\": %.17g,"
                   " \"mode\": \"%s\", \"octave\": %d, \"zero_band\": %s, \"band_left\": %.17g, \"band_right\": %.17g}%s\n",
                 names[i],r->value,r->unit,r->physical,r->position,r->mode?"linear":"dyadic",r->octave,
-                json_bool(r->zero_band),r->band_left,r->band_right,i+1==count?"":",");
+                json_bool(r->zero_band),r->band_left,r->band_right,row+1==count?"":",");
     }
     fputs("  }\n}\n",f);
     int ok=!ferror(f) && fflush(f)==0 && _commit(_fileno(f))==0;
@@ -232,7 +242,7 @@ static DWORD WINAPI write_jobs(void *context) {
 }
 
 int candidate_marks_enqueue(CandidateMarks *s,const CandidateMark *mark) {
-    if (!s || !mark || mark->settings.base_fractal!=s->candidate_id || mark->settings.view>2) return 0;
+    if (!s || !mark || mark->settings.base_fractal!=s->candidate_id || mark->settings.view>=qft_base_view_count(s->candidate_id)) return 0;
     const char *id=mark->presentation_id;
     if (!id[0] || !memchr(id,'\0',sizeof mark->presentation_id) ||
         id[strspn(id,"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_.")]) return 0;

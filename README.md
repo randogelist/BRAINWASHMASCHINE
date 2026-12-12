@@ -1,5 +1,11 @@
 # BRAINWASHMASCHINE
 
+## Frozen review 03
+
+Run `run_archive.cmd` to build and open **Echo Memory**, **GolPhi Lace**, **GP Newton Garden**, **Potts Diamond** and **Cayley Defect** in the fullscreen explorer. Run `check_archive.cmd` for the CPU and HIP checks. [Review notes and equations](ARCHIVE.md) · [Recorded timings](visual/benchmarks/archive-fractals-400fps/initial.txt)
+
+## Default explorer
+
 A Windows-native explorer for mathematical operators built from scalar arithmetic. The current review presents five seeded critical-admission tests on a 1080 × 1080 canvas. **Reseed** draws a new instance and **Mark** saves the frame with its exact seed and controls. [Open the six-frame gallery](publications/seeded-admission-05/README.md) · [Operator equations and benchmark results](publications/seeded-admission-05/operators-and-benchmarks.md)
 
 To open the explorer from a checkout, run the following in PowerShell. The build uses native MinGW-w64 GCC and the AMD Windows HIP 7 runtime and COMGR 3 DLLs. The separate `run.cmd` command evaluates the frozen QFT kick on the CPU.

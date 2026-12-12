@@ -208,6 +208,7 @@ static void accept_action(Preview *p,PreviewAction *action,int redraw,LARGE_INTE
     action->settings.time_re_offset=point.re_offset;
     action->settings.time_im_offset=point.im_offset;
     action->settings.root_sheet_swap=point.root_sheet_swap;
+    action->settings.simulation_time=p->loop.linear?point.turn:0.;
     if (!action->entered.QuadPart || action->entered.QuadPart>action->queued.QuadPart)
         action->entered=action->queued;
     if (redraw) action->request=++p->next_request;
@@ -225,9 +226,12 @@ static void accept_action(Preview *p,PreviewAction *action,int redraw,LARGE_INTE
 }
 
 static int same_controls(const QftVisualSettings *a, const QftVisualSettings *b) {
-    return a->depth==b->depth && a->phase==b->phase && a->linear_gain==b->linear_gain &&
+    return a->depth==b->depth && a->body_count==b->body_count && a->phase==b->phase && a->linear_gain==b->linear_gain &&
            a->quadratic_gain==b->quadratic_gain && a->dual_gain==b->dual_gain &&
-           a->hue==b->hue && a->exposure==b->exposure && a->shear_reversal==b->shear_reversal;
+           a->hue==b->hue && a->exposure==b->exposure && a->shear_reversal==b->shear_reversal &&
+           a->phase_twist==b->phase_twist && a->seed_bend==b->seed_bend && a->squeeze==b->squeeze &&
+           a->pulse_strength==b->pulse_strength && a->driver_lag==b->driver_lag &&
+           a->kick_separation==b->kick_separation && a->kick_balance==b->kick_balance;
 }
 
 static ReviewState review_state(Preview *p) {
@@ -242,6 +246,7 @@ static ReviewState review_state(Preview *p) {
     state.visual.time_re_offset=point.re_offset;
     state.visual.time_im_offset=point.im_offset;
     state.visual.root_sheet_swap=point.root_sheet_swap;
+    state.visual.simulation_time=p->loop.linear?point.turn:0.;
     ReleaseSRWLockShared(&p->lock);
     qft_inspector_read_rails(state.rails);
     state.has_rails=1;
@@ -280,7 +285,8 @@ void qft_preview_reset_item(HWND preview,unsigned id,unsigned view,uint64_t seed
     AcquireSRWLockExclusive(&p->lock);
     ++p->viewport_generation;
     int visible=p->loop.visible;
-    qft_time_loop_init(&p->loop,p->frequency.QuadPart,now.QuadPart);
+    if (qft_base_has_linear_time(id)) qft_time_loop_init_linear(&p->loop,p->frequency.QuadPart,now.QuadPart);
+    else qft_time_loop_init(&p->loop,p->frequency.QuadPart,now.QuadPart);
     p->loop.visible=visible;
     p->has_settings=0;
     p->pending.request=p->started_request;
@@ -360,6 +366,7 @@ int64_t qft_preview_mark(HWND preview,const InspectorMark *controls) {
     } else {
         m.settings.time_re_offset=pressed.re_offset;m.settings.time_im_offset=pressed.im_offset;
         m.settings.root_sheet_swap=pressed.root_sheet_swap;m.turn=pressed.turn;
+        m.settings.simulation_time=p->loop.linear?pressed.turn:0.;
     }
     ReleaseSRWLockShared(&p->lock);
     return candidate_marks_enqueue(p->marks,&m)?count:-1;
@@ -383,9 +390,15 @@ void qft_preview_controls(HWND preview,const QftVisualSettings *settings,double 
         QueryPerformanceCounter(&now);
         int was_running=qft_time_loop_running(&p->loop);
         int changed=!p->has_settings || !same_controls(&p->pending.settings,settings) ||
-                    radius!=p->loop.radius || (radius>0. && (angle!=p->loop.angle_rad || hz!=p->loop.frequency_hz));
+                    radius!=p->loop.radius || ((radius>0. || p->loop.linear) &&
+                    (angle!=p->loop.angle_rad || hz!=p->loop.frequency_hz));
         if (!qft_time_loop_set(&p->loop,hz,radius,angle,now.QuadPart)) {
             ReleaseSRWLockExclusive(&p->lock);return;
+        }
+        if (p->has_settings && p->pending.settings.base_fractal==QFT_BASE_N_BODY &&
+            p->pending.settings.body_count!=settings->body_count) {
+            qft_time_loop_restart(&p->loop,now.QuadPart);
+            ++p->viewport_generation;
         }
         reset_cadence(p,was_running,now.QuadPart);
         PreviewAction action={0};
@@ -449,6 +462,7 @@ int qft_preview_select_base(HWND preview,unsigned id) {
                               .before_mode=-1,.after_mode=-1,.has_physical=1,
                               .before_physical=previous,.after_physical=id,.settings=p->pending.settings};
         action.settings.base_fractal=id;
+        if (previous!=id) ++p->viewport_generation;
         accept_action(p,&action,previous!=id || p->error,entered);
     } else if (accepted) {
         p->pending.settings.base_fractal=id;
@@ -464,17 +478,19 @@ static void choose_view(Preview *p,int choice,const char *gesture,LARGE_INTEGER 
     unsigned base=p->pending.settings.base_fractal;
     /* A click on a GPU error retries the same view. */
     if (choice>=0) view=(unsigned)choice;
-    else if (!p->error) view=(view+1)%3;
-    if (!p->stopping) {
-        PreviewAction action={.source="view",.entered=entered,.before_mode=-1,.after_mode=-1,
-                              .before_physical=previous,.after_physical=view,.has_physical=1};
-        snprintf(action.gesture,sizeof action.gesture,"%s",gesture);
-        action.settings=p->pending.settings;
-        action.settings.view=view;
-        accept_action(p,&action,p->has_settings && (view!=previous || p->error),entered);
-        /* Permit view selection before the host submits its first slider state. */
-        if (!p->has_settings) p->pending.settings.view=view;
+    else if (!p->error) view=(view+1)%qft_base_view_count(base);
+    if (p->stopping || view>=qft_base_view_count(base)) {
+        ReleaseSRWLockExclusive(&p->lock);
+        return;
     }
+    PreviewAction action={.source="view",.entered=entered,.before_mode=-1,.after_mode=-1,
+                          .before_physical=previous,.after_physical=view,.has_physical=1};
+    snprintf(action.gesture,sizeof action.gesture,"%s",gesture);
+    action.settings=p->pending.settings;
+    action.settings.view=view;
+    accept_action(p,&action,p->has_settings && (view!=previous || p->error),entered);
+    /* Permit view selection before the host submits its first slider state. */
+    if (!p->has_settings) p->pending.settings.view=view;
     ReleaseSRWLockExclusive(&p->lock);
     SetWindowTextW(GetParent(p->window),qft_model_info(base)->views[view].title);
 }
@@ -483,7 +499,7 @@ void qft_preview_select_view(HWND preview,unsigned view) {
     LARGE_INTEGER now;
     QueryPerformanceCounter(&now);
     Preview *p=(Preview *)GetWindowLongPtrW(preview,GWLP_USERDATA);
-    if (p && view<3) choose_view(p,(int)view,"programmatic",now);
+    if (p && view<QFT_N_BODY_VIEW_COUNT) choose_view(p,(int)view,"programmatic",now);
 }
 
 static void set_viewport(Preview *p,int fullscreen) {
@@ -545,12 +561,14 @@ void qft_preview_transport(HWND preview,int restart) {
                               .has_units=1,.settings=p->pending.settings};
         action.before_unit=qft_time_loop_sample(&p->loop,now.QuadPart).turn;
         int was_running=qft_time_loop_running(&p->loop);
-        if (restart) qft_time_loop_restart(&p->loop,now.QuadPart);
-        else qft_time_loop_pause(&p->loop,!p->loop.paused,now.QuadPart);
+        if (restart) {
+            qft_time_loop_restart(&p->loop,now.QuadPart);
+            if (p->loop.linear) ++p->viewport_generation;
+        } else qft_time_loop_pause(&p->loop,!p->loop.paused,now.QuadPart);
         snprintf(action.gesture,sizeof action.gesture,"%s",restart?"restart":p->loop.paused?"pause":"resume");
         action.after_unit=qft_time_loop_sample(&p->loop,now.QuadPart).turn;
         reset_cadence(p,was_running,now.QuadPart);
-        accept_action(p,&action,p->has_settings && p->loop.radius!=0.,now);
+        accept_action(p,&action,p->has_settings && (p->loop.linear || p->loop.radius!=0.),now);
     }
     ReleaseSRWLockExclusive(&p->lock);
 }

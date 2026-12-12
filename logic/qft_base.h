@@ -14,13 +14,114 @@ enum {
     QFT_BASE_KICKED_ROTOR=27, QFT_BASE_BLINKING_VORTEX=28, QFT_BASE_SCATTERING_WALK=29,
     QFT_BASE_KICKED_SPIN=30, QFT_BASE_ECHO_LATTICE=31,
     QFT_BASE_WITNESS_RELAY=32, QFT_BASE_SCHUR_DISK=33, QFT_BASE_CONE_COCYCLE=34,
-    QFT_BASE_FOURIER_ATLAS=35, QFT_BASE_SYLVESTER_GATE=36,
+    QFT_BASE_FOURIER_ATLAS=35, QFT_BASE_SYLVESTER_GATE=36, QFT_BASE_RHO_DYADIC=37,
+    QFT_BASE_QG_JACOBIAN=38, QFT_BASE_QG_FUBINI_STUDY=39, QFT_BASE_QG_BARGMANN=40,
+    QFT_BASE_QG_CLOCK=41, QFT_BASE_QG_ECHO=42,
+    QFT_BASE_QG_PULSE_LENS=43, QFT_BASE_QG_PULSE_OCTUPOLE=44, QFT_BASE_QG_PULSE_CROSSED=45,
+    QFT_BASE_QG_PULSE_ELLIPTIC=46, QFT_BASE_QG_PULSE_VORTEX=47,
+    QFT_BASE_FIVE_BODY=48, QFT_BASE_DENSITY_CLOUD=49, QFT_BASE_DENSITY_CLOUD_LIVE=50,
+    QFT_BASE_COHERENT_SOURCES=51, QFT_BASE_CUSP_PROJECTION=52, QFT_BASE_DIPOLE_NULLS=53,
+    QFT_BASE_COMPETING_FRONTS=54, QFT_BASE_RECIPROCAL_GRID=55,
+    QFT_BASE_LAYERED_SOURCES=56, QFT_BASE_LAYERED_CUSP=57, QFT_BASE_LAYERED_DIPOLES=58,
+    QFT_BASE_LAYERED_FRONTS=59, QFT_BASE_LAYERED_GRID=60,
+    QFT_BASE_ORBIT_SOURCES=61, QFT_BASE_ORBIT_CUSP=62, QFT_BASE_ORBIT_DIPOLES=63,
+    QFT_BASE_ORBIT_FRONTS=64, QFT_BASE_ORBIT_GRID=65,
+    QFT_BASE_MAP_HENON=66, QFT_BASE_MAP_MCMILLAN=67, QFT_BASE_MAP_ELLIPSE=68,
+    QFT_BASE_MAP_CYCLIC=69, QFT_BASE_MAP_MIRROR=70,
+    QFT_BASE_MAP_LOZI=71, QFT_BASE_MAP_TINKERBELL=72, QFT_BASE_MAP_SPIRAL=73,
+    QFT_BASE_MAP_CAT=74, QFT_BASE_MAP_RELAY=75,
+    QFT_BASE_MAP_COMPLEX_HENON=76, QFT_BASE_MAP_TRACE=77, QFT_BASE_MAP_LENS=78,
+    QFT_BASE_MAP_HOLONOMY=79, QFT_BASE_MAP_RESONANCE=80,
+    QFT_BASE_MAP_LYNESS=81, QFT_BASE_MAP_HARPER=82, QFT_BASE_MAP_REFRACTION=83,
+    QFT_BASE_MAP_MOBIUS=84, QFT_BASE_MAP_GRASSMANN=85,
+    QFT_BASE_MAP_ELLIPTIC_CHORDS=86, QFT_BASE_MAP_JACOBI=87, QFT_BASE_MAP_UMBILIC=88,
+    QFT_BASE_MAP_HYPERBOLIC=89, QFT_BASE_MAP_LEE_YANG=90, QFT_BASE_N_BODY=91,
+    QFT_BASE_ARCH_ECHO=92,
+    QFT_BASE_ARCH_GOLPHI=93,
+    QFT_BASE_ARCH_GP=94,
+    QFT_BASE_ARCH_POTTS=95,
+    QFT_BASE_ARCH_CAYLEY=96,
     /* Historical slot 2 remains available to the --forced benchmark. */
     QFT_BASE_FORCED_ADMISSION=0x10002
 };
 
+enum { QFT_N_BODY_DEFAULT_COUNT=12, QFT_N_BODY_MAX_COUNT=256 };
+enum { QFT_N_BODY_ORBITS,QFT_N_BODY_DOTS,QFT_N_BODY_SPEED,QFT_N_BODY_POTENTIAL,QFT_N_BODY_HERGLOTZ,QFT_N_BODY_VIEW_COUNT };
+
+static inline unsigned qft_base_view_count(unsigned id) {
+    return id==QFT_BASE_N_BODY?QFT_N_BODY_VIEW_COUNT:3;
+}
+
+enum { QFT_ORBIT_FIELD_MAX_ITERATIONS=6, QFT_ORBIT_FIELD_DEFAULT_ITERATIONS=4 };
+#define QFT_ORBIT_DRIVER_LAG_LIMIT 4.
+#define QFT_ORBIT_KICK_SEPARATION_LIMIT .75
+#define QFT_ORBIT_KICK_BALANCE_LIMIT 1.
+
+#define QFT_QG_PHASE_TWIST_LIMIT 0.02
+#define QFT_QG_PHASE_TWIST_DEFAULT 0.006
+#define QFT_QG_SEED_BEND_LIMIT 0.06
+#define QFT_QG_SEED_BEND_DEFAULT 0.03
+#define QFT_QG_SQUEEZE_LIMIT 0.025
+#define QFT_QG_SQUEEZE_DEFAULT 0.015
+#define QFT_QG_PULSE_LIMIT 0.03
+#define QFT_QG_PULSE_DEFAULT 0.018
+
+static inline int qft_base_is_quantum_geometry(unsigned id) {
+    return id>=QFT_BASE_QG_JACOBIAN && id<=QFT_BASE_QG_PULSE_VORTEX;
+}
+
+static inline int qft_base_is_quantum_pulse(unsigned id) {
+    return id>=QFT_BASE_QG_PULSE_LENS && id<=QFT_BASE_QG_PULSE_VORTEX;
+}
+
+static inline unsigned qft_base_quantum_diagnostic(unsigned id) {
+    return qft_base_is_quantum_pulse(id)?id-QFT_BASE_QG_PULSE_LENS:id-QFT_BASE_QG_JACOBIAN;
+}
+
+static inline int qft_base_is_moving_field(unsigned id) {
+    return id>=QFT_BASE_COHERENT_SOURCES && id<=QFT_BASE_RECIPROCAL_GRID;
+}
+
+static inline int qft_base_is_layered_field(unsigned id) {
+    return id>=QFT_BASE_LAYERED_SOURCES && id<=QFT_BASE_LAYERED_GRID;
+}
+
+static inline int qft_base_is_orbit_field(unsigned id) {
+    return id>=QFT_BASE_ORBIT_SOURCES && id<=QFT_BASE_ORBIT_GRID;
+}
+
+static inline int qft_base_is_runner_map(unsigned id) {
+    return id>=QFT_BASE_MAP_HENON && id<=QFT_BASE_MAP_RELAY;
+}
+
+static inline int qft_base_is_advanced_map(unsigned id) {
+    return id>=QFT_BASE_MAP_COMPLEX_HENON && id<=QFT_BASE_MAP_RESONANCE;
+}
+
+static inline int qft_base_is_geometric_map(unsigned id) {
+    return id>=QFT_BASE_MAP_LYNESS && id<=QFT_BASE_MAP_GRASSMANN;
+}
+
+static inline int qft_base_is_structure_map(unsigned id) {
+    return id>=QFT_BASE_MAP_ELLIPTIC_CHORDS && id<=QFT_BASE_MAP_LEE_YANG;
+}
+
+static inline int qft_base_has_runner_controls(unsigned id) {
+    return qft_base_is_orbit_field(id) || qft_base_is_runner_map(id) ||
+           qft_base_is_advanced_map(id) || qft_base_is_geometric_map(id) || qft_base_is_structure_map(id);
+}
+
+static inline int qft_base_has_linear_time(unsigned id) {
+    return id==QFT_BASE_DENSITY_CLOUD_LIVE || id==QFT_BASE_N_BODY || qft_base_is_moving_field(id) ||
+           qft_base_is_layered_field(id) || qft_base_has_runner_controls(id);
+}
+
+static inline int qft_base_is_five_body(unsigned id) {
+    return id>=QFT_BASE_FIVE_BODY && id<=QFT_BASE_DENSITY_CLOUD_LIVE;
+}
+
 static inline int qft_base_is_seeded(unsigned id) {
-    return id>=QFT_BASE_WITNESS_RELAY && id<=QFT_BASE_SYLVESTER_GATE;
+    return (id>=QFT_BASE_WITNESS_RELAY && id<=QFT_BASE_SYLVESTER_GATE) || qft_base_is_five_body(id) || id==QFT_BASE_N_BODY;
 }
 
 #endif

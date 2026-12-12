@@ -97,6 +97,18 @@ int main(void) {
               "binary64 reference across all quadrants");
     }
     check_double_cover();
+    qft_time_loop_init_linear(&loop,1024,0);
+    check(qft_time_loop_set(&loop,1.,0.,0.,0) && qft_time_loop_running(&loop),"linear clock runs without a circle");
+    point(&loop,1024*17,17.,0.,0.);
+    qft_time_loop_set(&loop,2.,0.,0.,1024*17);
+    point(&loop,1024*18,19.,0.,0.);
+    qft_time_loop_pause(&loop,1,1024*18);
+    point(&loop,1024*64,19.,0.,0.);
+    qft_time_loop_restart(&loop,1024*64);
+    point(&loop,1024*65,0.,0.,0.);
+    qft_time_loop_pause(&loop,0,1024*65);
+    point(&loop,1024*66,2.,0.,0.);
+    check(!qft_time_loop_set(&loop,-1.,0.,0.,1024*66),"linear time cannot run backward");
     puts("Time-loop closure, phase continuity, frame skipping and two-turn square-root colors passed.");
     return 0;
 }

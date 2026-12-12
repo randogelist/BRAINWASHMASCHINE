@@ -104,7 +104,7 @@ static int parse_row(Session *s,const char **f) {
     uint64_t action,request,view,base=QFT_BASE_CRITICAL_DUAL;
     if((*f[BASE] && !uint_field(f[BASE],&base)) ||
        !uint_field(f[ACTION],&action) || !action || !uint_field(f[REQUEST],&request) ||
-       !uint_field(f[VIEW],&view) || view>2 || !*f[SOURCE] || !*f[GESTURE] ||
+       !uint_field(f[VIEW],&view) || view>=qft_base_view_count((unsigned)base) || !*f[SOURCE] || !*f[GESTURE] ||
        strlen(f[SOURCE])>=LABEL_SIZE || strlen(f[GESTURE])>=LABEL_SIZE) return 0;
     /* Before operator names were recorded, slot 2 held the radial feedback experiment. */
     if(base==QFT_BASE_HALLEY && !*f[OPERATOR]) base=QFT_BASE_FORCED_ADMISSION;

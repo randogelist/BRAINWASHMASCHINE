@@ -307,6 +307,7 @@ static __attribute__((device)) inline Ink field_ink(QftFieldSample s,unsigned id
 
 
 #include "qft_structure_map.h"
+#include "archive_device.h"
 #include "packing_device.h"
 #include "golay_device.h"
 #include "baker_device.h"
@@ -318,6 +319,17 @@ static __attribute__((device)) inline Ink field_ink(QftFieldSample s,unsigned id
 #include "dynamic_substitution_device.h"
 #include "seeded_orbits_device.h"
 #include "seeded_witness_device.h"
+#include "rho_portrait.h"
+#include "quantum_geometry_device.h"
+#include "five_body_device.h"
+#include "n_body_device.h"
+#include "herglotz_device.h"
+#include "moving_fields_device.h"
+#include "runner_maps_device.h"
+#include "advanced_maps_device.h"
+#include "geometric_maps_device.h"
+#include "structure_maps_device.h"
+#include "rho_equivalence.h"
 
 /* Each family passes only its own operator arguments. The second tile shape
    checks a full independent grid traversal, including both ragged edges. */
@@ -344,7 +356,315 @@ QFT_DYNAMIC_RENDER(qft_render_seeded_orbits,QftSeededOrbitsMap,qft_seeded_orbits
 QFT_DYNAMIC_RENDER(qft_render_seeded_orbits_reference,QftSeededOrbitsMap,qft_seeded_orbits_pixel,8)
 QFT_DYNAMIC_RENDER(qft_render_seeded_witness,QftSeededWitnessMap,qft_seeded_witness_pixel,16)
 QFT_DYNAMIC_RENDER(qft_render_seeded_witness_reference,QftSeededWitnessMap,qft_seeded_witness_pixel,8)
+QFT_DYNAMIC_RENDER(qft_render_five_body,QftFiveBodyFrame,five_body_pixel,16)
+QFT_DYNAMIC_RENDER(qft_render_five_body_reference,QftFiveBodyFrame,five_body_pixel,8)
+QFT_DYNAMIC_RENDER(qft_render_density_cloud,QftFiveBodyFrame,density_cloud_pixel,16)
+QFT_DYNAMIC_RENDER(qft_render_density_cloud_reference,QftFiveBodyFrame,density_cloud_pixel,8)
+QFT_DYNAMIC_RENDER(qft_render_moving_field,QftMovingField,moving_field_pixel,16)
+QFT_DYNAMIC_RENDER(qft_render_moving_field_reference,QftMovingField,moving_field_pixel,8)
+QFT_DYNAMIC_RENDER(qft_render_layered_field_reference,QftLayeredField,layered_field_pixel,8)
+QFT_DYNAMIC_RENDER(qft_render_orbit_field_reference,QftOrbitField,orbit_field_pixel,8)
+QFT_DYNAMIC_RENDER(qft_render_runner_map,QftRunnerMap,runner_map_pixel,16)
+QFT_DYNAMIC_RENDER(qft_render_runner_map_reference,QftRunnerMap,runner_map_pixel,8)
+QFT_DYNAMIC_RENDER(qft_render_extended_map,QftRunnerMap,extended_map_pixel,16)
+QFT_DYNAMIC_RENDER(qft_render_extended_map_reference,QftRunnerMap,extended_map_pixel,8)
+#define QFT_ADVANCED_RENDER(NAME,KIND) QFT_DYNAMIC_RENDER(qft_render_advanced_##NAME,QftAdvancedMap,advanced_pixel_##NAME,16)
+QFT_ADVANCED_RENDER(complex_henon,QFT_ADV_HENON)
+QFT_ADVANCED_RENDER(spectral_trace,QFT_ADV_TRACE)
+QFT_ADVANCED_RENDER(two_plane_lens,QFT_ADV_LENS)
+QFT_ADVANCED_RENDER(shear_resonance,QFT_ADV_RESONANCE)
+#undef QFT_ADVANCED_RENDER
+QFT_DYNAMIC_RENDER(qft_render_advanced_reference,QftAdvancedMap,advanced_reference_pixel,8)
+#define QFT_GEOMETRIC_RENDER(NAME,KIND) QFT_DYNAMIC_RENDER(qft_render_geometric_##NAME,QftGeometricMap,geometric_pixel_##NAME,16)
+QFT_GEOMETRIC_RENDER(lyness,QFT_GEOM_LYNESS)
+QFT_GEOMETRIC_RENDER(harper,QFT_GEOM_HARPER)
+QFT_GEOMETRIC_RENDER(mobius,QFT_GEOM_MOBIUS)
+QFT_GEOMETRIC_RENDER(grassmann,QFT_GEOM_GRASSMANN)
+#undef QFT_GEOMETRIC_RENDER
+QFT_DYNAMIC_RENDER(qft_render_geometric_reference,QftGeometricMap,geometric_reference_pixel,8)
+#define QFT_STRUCTURE_RENDER(NAME,KIND) QFT_DYNAMIC_RENDER(qft_render_structure_field_##NAME,QftStructureField,structure_pixel_##NAME,16)
+QFT_STRUCTURE_RENDER(elliptic_chords,QFT_STRUCT_ELLIPTIC)
+QFT_STRUCTURE_RENDER(umbilic_cascade,QFT_STRUCT_UMBILIC)
+QFT_STRUCTURE_RENDER(hyperbolic_mirrors,QFT_STRUCT_HYPERBOLIC)
+QFT_STRUCTURE_RENDER(lee_yang,QFT_STRUCT_YANG)
+#undef QFT_STRUCTURE_RENDER
+QFT_DYNAMIC_RENDER(qft_render_structure_map_reference,QftStructureField,structure_map_reference,8)
 #undef QFT_DYNAMIC_RENDER
+
+extern "C" __attribute__((global))
+void qft_prepare_herglotz(const QftNBodyFrame *frame,QftHerglotzNode *nodes) {
+    unsigned i=64*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
+    if (i>=QFT_HERGLOTZ_SIDE*QFT_HERGLOTZ_SIDE) return;
+    double step=herglotz_spacing();
+    double x=(i%QFT_HERGLOTZ_SIDE)*step-QFT_HERGLOTZ_EXTENT;
+    double y=(i/QFT_HERGLOTZ_SIDE)*step-QFT_HERGLOTZ_EXTENT;
+    double base=n_body_potential_depth(frame,x,y,frame->potential_softening2),height=0.;
+    if (base>frame->herglotz_level) {
+        double lower=0.,upper=frame->total_mass*frame->potential_scale/frame->herglotz_level-frame->potential_softening;
+        for (unsigned s=0;s<11;++s) {
+            double mid=.5*(lower+upper),offset=mid+frame->potential_softening;
+            double depth=n_body_potential_depth(frame,x,y,offset*offset);
+            if (depth>frame->herglotz_level) lower=mid;
+            else upper=mid;
+        }
+        height=.5*(lower+upper);
+    }
+    nodes[i]=(QftHerglotzNode){height,base};
+}
+
+extern "C" __attribute__((global))
+void qft_prepare_herglotz_spans(unsigned w,unsigned h,const QftHerglotzNode *nodes,QftHerglotzSpan *spans) {
+    unsigned i=64*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
+    if (i>=w*QFT_HERGLOTZ_STRIPS) return;
+    unsigned x=i%w,strip=i/w;
+    double u;
+    unsigned col=herglotz_cell(live_seed(x,0,w,h).re,&u);
+    unsigned row=QFT_HERGLOTZ_SIDE-1-strip*QFT_HERGLOTZ_STRIP,end=row-QFT_HERGLOTZ_STRIP;
+    double lo=__builtin_inf(),hi=-__builtin_inf();
+    for (;;) {
+        double y=herglotz_project(herglotz_row_y(row),herglotz_row(nodes,row,col,u).height);
+        lo=__builtin_fmin(lo,y);
+        hi=__builtin_fmax(hi,y);
+        if (row==end) break;
+        --row;
+    }
+    spans[i]=(QftHerglotzSpan){lo,hi};
+}
+
+extern "C" __attribute__((global))
+void qft_project_herglotz_markers(QftNBodyFrame *frame,const QftHerglotzNode *nodes) {
+    unsigned i=64*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
+    if (i>=frame->count) return;
+    QftFiveBodyPoint *p=&frame->marker[i].position[QFT_FIVE_BODY_TRAIL_SEGMENTS];
+    double height=herglotz_marker_height(nodes,p->x,p->y);
+    p->y=herglotz_project(p->y,height+.028);
+}
+
+extern "C" __attribute__((global))
+void qft_prepare_n_body_tiles(unsigned w,unsigned h,const QftNBodyFrame *frame,QftNBodyTile *tiles) {
+    unsigned i=64*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
+    unsigned columns=(w+QFT_N_BODY_TILE-1)/QFT_N_BODY_TILE,rows=(h+QFT_N_BODY_TILE-1)/QFT_N_BODY_TILE;
+    if (i>=columns*rows) return;
+    unsigned x=(i%columns)*QFT_N_BODY_TILE,y=(i/columns)*QFT_N_BODY_TILE;
+    unsigned last_x=x+QFT_N_BODY_TILE-1,last_y=y+QFT_N_BODY_TILE-1;
+    Pair a=live_seed(x,y,w,h),b=live_seed(last_x<w?last_x:w-1,last_y<h?last_y:h-1,w,h);
+    QftFiveBodyPoint lo={a.re,a.im},hi={b.re,b.im};
+    QftNBodyTile *tile=&tiles[i];
+    double pitch=frame->pixel_pitch,trail=1.6*pitch;
+    for (unsigned word=0;word*64<frame->count;++word) {
+        unsigned end=(word+1)*64;
+        if (end>frame->count) end=frame->count;
+        unsigned long long dots=0,trails=0;
+        for (unsigned j=word*64;j<end;++j) {
+            const QftFiveBodyMarker *marker=&frame->marker[j];
+            unsigned long long bit=1ull<<(j%64);
+            QftFiveBodyPoint p=marker->position[QFT_FIVE_BODY_TRAIL_SEGMENTS];
+            if (n_body_overlaps(p,p,lo,hi,2.75*(marker->radius_pixels*pitch))) dots|=bit;
+            if (!frame->draw_trails || !n_body_overlaps(marker->lo,marker->hi,lo,hi,trail)) continue;
+            unsigned segments=0;
+            for (unsigned k=0;k<QFT_FIVE_BODY_TRAIL_SEGMENTS;++k) {
+                QftFiveBodyPoint s=marker->position[k],t=marker->position[k+1];
+                if ((s.x!=t.x || s.y!=t.y) && n_body_overlaps(s,t,lo,hi,trail)) segments|=1u<<k;
+            }
+            if (segments) {
+                trails|=bit;
+                tile->segments[j]=(unsigned short)segments;
+            }
+        }
+        tile->dots[word]=dots;
+        tile->trails[word]=trails;
+    }
+}
+
+#define QFT_N_BODY_RENDER(NAME,BX,USE_TILES) \
+extern "C" __attribute__((global)) \
+void NAME(unsigned w,unsigned h,const QftNBodyFrame *frame,const QftNBodyTile *tiles, \
+          float gain,float hue_cos,float hue_sin,float exposure,unsigned view,unsigned *packed_rgb,const QftHerglotzNode *nodes,const QftHerglotzSpan *spans) { \
+    unsigned x=(BX)*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x(); \
+    unsigned y=(64/(BX))*__builtin_amdgcn_workgroup_id_y()+__builtin_amdgcn_workitem_id_y(); \
+    if (x>=w || y>=h) return; \
+    unsigned columns=(w+QFT_N_BODY_TILE-1)/QFT_N_BODY_TILE; \
+    const QftNBodyTile *tile=USE_TILES?&tiles[(y/QFT_N_BODY_TILE)*columns+x/QFT_N_BODY_TILE]:0; \
+    Pair z=live_seed(x,y,w,h); \
+    Ink color=view==QFT_N_BODY_HERGLOTZ?herglotz_scene(nodes,USE_TILES?spans+x:0,w,z.re,z.im,gain/(1.f+gain)):five_body_background(z.re,z.im); \
+    packed_rgb[y*w+x]=display_rgb(n_body_pixel(frame,z.re,z.im,view,gain,tile,color),hue_cos,hue_sin,exposure); \
+}
+QFT_N_BODY_RENDER(qft_render_n_body,16,1)
+QFT_N_BODY_RENDER(qft_render_n_body_reference,8,0)
+#undef QFT_N_BODY_RENDER
+
+extern "C" __attribute__((global))
+void qft_prepare_jacobi_axes(unsigned w,unsigned h,double *axes) {
+    unsigned i=64*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
+    if (i<w) axes[i]=live_seed(i,0,w,h).re;
+    else if (i-w<h) axes[i]=live_seed(0,i-w,w,h).im;
+}
+
+extern "C" __attribute__((global))
+void qft_render_structure_field_jacobi_sweep(unsigned w,unsigned h,unsigned depth,double cos_phase,double sin_phase,
+                                              QftStructureField map,float gain,float hue_cos,float hue_sin,float exposure,
+                                              unsigned view,unsigned *packed_rgb,const double *axes) {
+    (void)cos_phase;(void)sin_phase;
+    unsigned x=16*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
+    unsigned y=4*__builtin_amdgcn_workgroup_id_y()+__builtin_amdgcn_workitem_id_y();
+    if (x>=w || y>=h) return;
+    Ink ink=structure_pixel_jacobi_sweep(&map,axes[x],axes[w+y],depth,view,gain);
+    packed_rgb[y*w+x]=display_rgb(ink,hue_cos,hue_sin,exposure);
+}
+
+extern "C" __attribute__((global))
+void qft_prepare_refraction_axes(unsigned w,unsigned h,QftRefractionMap map,QftMapPoint *axes) {
+    unsigned i=64*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
+    if (i<w) axes[i]=qft_refraction_entry(&map,live_seed(i,0,w,h).re);
+    else if (i-w<h) axes[i]=qft_refraction_boundary(live_seed(0,i-w,w,h).im);
+}
+
+extern "C" __attribute__((global))
+void qft_render_geometric_refraction(unsigned w,unsigned h,unsigned depth,double cos_phase,double sin_phase,
+                                     QftGeometricMap map,float gain,float hue_cos,float hue_sin,float exposure,
+                                     unsigned view,unsigned *packed_rgb,const QftMapPoint *axes) {
+    (void)cos_phase;(void)sin_phase;
+    unsigned x=16*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
+    unsigned y=4*__builtin_amdgcn_workgroup_id_y()+__builtin_amdgcn_workitem_id_y();
+    if (x>=w || y>=h) return;
+    QftMapReading r=qft_refraction_trace(&map.rule.refraction,axes[w+y],axes[x],depth);
+    Ink color=geometric_map_ink(QFT_GEOM_REFRACTION,r,view,gain);
+    packed_rgb[y*w+x]=display_rgb(color,hue_cos,hue_sin,exposure);
+}
+
+extern "C" __attribute__((global))
+void qft_prepare_holonomy_axes(unsigned w,unsigned h,QftLoopDrive drive,QftLoopAxis *axes) {
+    unsigned i=64*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
+    if (i<w) axes[i]=qft_loop_column(&drive,live_seed(i,0,w,h).re);
+    else if (i-w<h) axes[i]=qft_loop_row(&drive,live_seed(0,i-w,w,h).im);
+}
+
+extern "C" __attribute__((global))
+void qft_render_advanced_holonomy(unsigned w,unsigned h,unsigned depth,double cos_phase,double sin_phase,
+                                  QftAdvancedMap map,float gain,float hue_cos,float hue_sin,float exposure,
+                                  unsigned view,unsigned *packed_rgb,const QftLoopAxis *axes) {
+    (void)cos_phase;(void)sin_phase;(void)map;
+    unsigned x=16*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
+    unsigned y=4*__builtin_amdgcn_workgroup_id_y()+__builtin_amdgcn_workitem_id_y();
+    if (x>=w || y>=h) return;
+    QftMapReading r=qft_loop_read(axes[x],axes[w+y],depth);
+    Ink color=advanced_map_ink(QFT_ADV_HOLONOMY,r,view,gain);
+    packed_rgb[y*w+x]=display_rgb(color,hue_cos,hue_sin,exposure);
+}
+
+extern "C" __attribute__((global))
+void qft_prepare_layered_rows(unsigned w,unsigned h,QftLayeredField map,double *horizontal) {
+    unsigned y=64*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
+    if (y<h) horizontal[y]=map.strength==0.?0.:qft_field_horizontal(&map,live_seed(0,y,w,h).im);
+}
+
+extern "C" __attribute__((global))
+void qft_render_layered_field(unsigned w,unsigned h,unsigned depth,double cos_phase,double sin_phase,
+                              QftLayeredField map,float gain,float hue_cos,float hue_sin,float exposure,
+                              unsigned view,unsigned *packed_rgb,const double *horizontal) {
+    (void)cos_phase;(void)sin_phase;
+    unsigned x=16*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
+    unsigned y=4*__builtin_amdgcn_workgroup_id_y()+__builtin_amdgcn_workitem_id_y();
+    if (x>=w || y>=h) return;
+    Pair z=live_seed(x,y,w,h);
+    if (map.strength!=0.) {
+        z.re+=horizontal[y];
+        z.im+=qft_field_vertical(&map,z.re);
+    }
+    Ink ink=moving_field_pixel(&map.field,z.re,z.im,depth,view,gain);
+    packed_rgb[y*w+x]=display_rgb(ink,hue_cos,hue_sin,exposure);
+}
+
+#define QFT_ORBIT_RENDER(NAME,FIELD,DRIVER) \
+extern "C" __attribute__((global)) \
+void qft_render_orbit_##NAME(unsigned w,unsigned h,unsigned iterations,double cos_phase,double sin_phase, \
+                             QftOrbitField map,float gain,float hue_cos,float hue_sin,float exposure, \
+                             unsigned view,unsigned *packed_rgb,const double *horizontal) { \
+    (void)cos_phase;(void)sin_phase; \
+    unsigned x=16*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x(); \
+    unsigned y=4*__builtin_amdgcn_workgroup_id_y()+__builtin_amdgcn_workitem_id_y(); \
+    if (x>=w || y>=h) return; \
+    map.layer.field.kind=(FIELD); \
+    map.layer.driver.kind=(DRIVER); \
+    Pair z=live_seed(x,y,w,h); \
+    if (map.layer.strength!=0.) { \
+        z.re+=horizontal[y]; \
+        z.im+=qft_orbit_vertical(&map.layer,z.re,iterations); \
+        qft_field_orbit(&map,iterations,&z.re,&z.im); \
+    } \
+    Ink ink=moving_field_pixel(&map.layer.field,z.re,z.im,16,view,gain); \
+    packed_rgb[y*w+x]=display_rgb(ink,hue_cos,hue_sin,exposure); \
+}
+QFT_FIELD_PAIRS(QFT_ORBIT_RENDER)
+#undef QFT_ORBIT_RENDER
+
+static __attribute__((device)) inline Ink rho_ink(QftRhoPortrait map,double x,unsigned degree,
+                                                unsigned band,unsigned view,float gain) {
+    QftRhoDyadicResult sample=qft_rho_portrait_sample(map,x,degree,band);
+    float strength;
+    if (view==1) {
+        strength=(float)sample.relative_depletion;
+    } else {
+        /* Curvature divided by Z_k*Z_(k+2), without multiplying two
+           potentially tiny detector representatives. */
+        double defect=sample.effective_defect;
+        double value=view==0?defect:sample.relative_depletion*(defect/(1.+defect));
+        strength=value>0.?.72f+.065f*__builtin_amdgcn_logf((float)value):0.f;
+    }
+    strength*=.75f+.25f*gain;
+    strength=strength<0.f?0.f:strength>1.f?1.f:strength;
+    const Ink night={.033f,.047f,.084f},light={.99f,.94f,.78f};
+    const Ink cool={.14f,.74f,.79f},warm={.94f,.40f,.25f};
+    Ink tone=band<QFT_RHO_STEPS?cool:warm;
+    return mix_ink(mix_ink(night,tone,strength),light,.30f*strength*strength);
+}
+
+/* The sample is constant within each vertical step band. Render it once
+   per column and band, then write every row belonging to that sample. */
+static __attribute__((device)) inline unsigned rho_band_start(unsigned band,unsigned side,unsigned h) {
+    if (band==0) return 0;
+    if (band==QFT_RHO_BANDS) return h;
+    long long n=2ll*side*band+QFT_RHO_BANDS*((long long)h-side-1);
+    return (unsigned)((n+2*QFT_RHO_BANDS-1)/(2*QFT_RHO_BANDS));
+}
+
+extern "C" __attribute__((global))
+void qft_render_rho(unsigned w,unsigned h,unsigned degree,double cos_phase,double sin_phase,
+                    QftRhoPortrait map,float gain,float hue_cos,float hue_sin,float exposure,
+                    unsigned view,unsigned *pixels) {
+    (void)cos_phase;(void)sin_phase;
+    unsigned x=16*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
+    unsigned band=4*__builtin_amdgcn_workgroup_id_y()+__builtin_amdgcn_workitem_id_y();
+    if (x>=w || band>=QFT_RHO_BANDS) return;
+    unsigned side=w<h?w:h;
+    unsigned first=rho_band_start(band,side,h),end=rho_band_start(band+1,side,h);
+    if (first==end) return;
+    Ink ink=rho_ink(map,live_seed(x,0,w,h).re,degree,band,view,gain);
+    unsigned rgb=display_rgb(ink,hue_cos,hue_sin,exposure);
+    for (unsigned y=first;y<end;++y) pixels[y*w+x]=rgb;
+}
+
+extern "C" __attribute__((global))
+void qft_render_rho_reference(unsigned w,unsigned h,unsigned degree,double cos_phase,double sin_phase,
+                              QftRhoPortrait map,float gain,float hue_cos,float hue_sin,float exposure,
+                              unsigned view,unsigned *pixels) {
+    (void)cos_phase;(void)sin_phase;
+    unsigned x=8*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
+    unsigned y=8*__builtin_amdgcn_workgroup_id_y()+__builtin_amdgcn_workitem_id_y();
+    if (x>=w || y>=h) return;
+    unsigned side=w<h?w:h;
+    long long row=2ll*y+1+side-h;
+    unsigned band=row<=0?0:row>=2ll*side?QFT_RHO_BANDS-1:(unsigned)(QFT_RHO_BANDS*row/(2ll*side));
+    Ink ink=rho_ink(map,live_seed(x,y,w,h).re,degree,band,view,gain);
+    pixels[y*w+x]=display_rgb(ink,hue_cos,hue_sin,exposure);
+}
+
+extern "C" __attribute__((global))
+void qft_check_rho(QftRhoDyadicResult *results) {
+    unsigned i=8*__builtin_amdgcn_workgroup_id_x()+__builtin_amdgcn_workitem_id_x();
+    if (i<QFT_RHO_CHECK_COUNT && __builtin_amdgcn_workitem_id_y()==0)
+        results[i]=qft_rho_check_sample(i);
+}
 
 /* Every seeded Schur stage squares the input first. Opposite seeds thus
    have the same first proposal, all later proposals and all three views. */
