@@ -1,0 +1,211 @@
+ZETA–TORUS ANALYTICAL FRACTAL DERIVATIONS — INDEX
+==================================================
+Branch: work/ozi-upsf-common-clock-notebook
+Mode: B-Tier
+Status: INDEX COMPLETE
+Date: 2026-12-12
+
+PURPOSE
+-------
+Index the analytical derivations underlying the zeta–torus fractal candidates
+and connect them to the existing Brainwashmaschine OZI/UPSF notebook.
+
+The files below contain mathematical derivations, not merely image-design
+prompts. The visualization formula is explicitly separated from theorem-level
+claims. No Lean execution or formal verification is claimed by this index.
+
+
+1. ROUND 26 — GRADED TORUS FLOW
+===============================
+
+File:
+  logic/ZETA_TORUS_GRADED_FLOW_ROUND_26_B_TIER.txt
+
+Publication commit:
+  4092323598fbc26ac08b66b3e329947b3938f45b
+
+Core endpoints:
+
+  tau_{zeta,N}=([zeta(3)],...,[zeta(2N+1)]) in T^N,
+
+  Phi_n(x_1,...,x_N)=(n x_1,n^2 x_2,...,n^N x_N),
+
+  Phi_a Phi_b=Phi_{ab},
+
+  dim_top closure{Phi_n(tau_{zeta,N}):n>=1}
+    = #{m<=N:zeta(2m+1) notin Q},
+
+  h_top(Phi_q|Omega_N)
+    = (log q) sum_{m<=N,zeta(2m+1) notin Q} m.
+
+It also identifies the existing finite-Euler OZI phase as an asymptotic
+prime-sampled realization of the graded monomial orbit and states the joint
+prime-Haar upgrade under the explicit PrimePolynomialWeyl input.
+
+Signal: !! exact irrationality-count/orbit-dimension and entropy profile.
+
+
+2. ROUND 27 — TRIVIAL-ZERO SLOPE TORUS
+======================================
+
+File:
+  logic/ZETA_TRIVIAL_ZERO_SLOPE_TORUS_ROUND_27_B_TIER.txt
+
+Publication commit:
+  f723150ddaaf14919d52e418c0d839b4707c34e4
+
+Core endpoints:
+
+  zeta'(-2k)
+    = (-1)^k (2k)!/[2^(2k+1)pi^(2k)] zeta(2k+1),
+
+  Z_k=q_k D_k,
+  D_k=pi^(2k)zeta'(-2k),
+  q_k in Q^x,
+
+  Q(Z_1,...,Z_N)=Q(D_1,...,D_N),
+
+  zeta(2k+1) in Q
+    iff zeta'(-2k) in pi^(-2k)Q,
+
+  B_k[Z_k]=A_k[D_k] in T.
+
+It transports rationality counts, Q-linear spans, algebraic relation ideals,
+transcendence degrees, torus orbit dimensions, entropy profiles, and the BKQR
+residue to normalized trivial-zero slopes.
+
+Signal: !! exact rational diagonal gauge between odd values and trivial-zero
+slopes.
+
+
+3. ROUND 28 — HAAR PHASE AND CUMULANTS
+======================================
+
+File:
+  logic/ZETA_HAAR_PHASE_CUMULANT_ROUND_28_B_TIER.txt
+
+Publication commit:
+  bc8064b39bfd57ac4516c27a79e6c6fbabe0e97a
+
+Core endpoints:
+
+  U ~ Haar(T),
+  Y=|1-exp(2pi iU)|^2,
+  L=log Y,
+
+  M_T(t)=E[Y^t]=Gamma(1+2t)/Gamma(1+t)^2,
+
+  kappa_r(L)=(-1)^r(r-1)!(2^r-2)zeta(r),
+
+  Theta_T^(2m+1)(0)
+    = (-1)^(m+1)(2m)!(2^(2m+1)-2)zeta(2m+1),
+
+  Theta_T'(t)
+    = 6t^2 sum_{n>=1} n/[(n^2+t^2)(n^2+4t^2)],
+
+  integral_0^infty r^j w(r)dr
+    = j!(4^(j+1)-1)zeta(2j+3),
+
+  (R_nF)(t)=n^(-1/2)F(sqrt(n)t),
+  J_m(R_n Theta_T)=n^m zeta(2m+1).
+
+It gives a central-binomial Mellin model, a pure odd-zeta unitary phase, a
+positive Stieltjes/Hankel model, a Herglotz resolvent, and the intrinsic
+renormalization origin of the graded torus action.
+
+Signal: !! one canonical Haar observable carries the zeta cumulants, while
+its odd phase jets generate the graded zeta dynamics.
+
+
+4. VISUALIZATION RULE
+=====================
+
+The analytic SVG candidates use the convergent branch rule
+
+  vartheta_j
+    = pi/7+(pi/5){zeta(2j+1)}
+    = pi/7+(pi/5)(zeta(2j+1)-1),
+
+  z^{(r)}_{sigma_1...sigma_d}
+    = R exp(i phi_r)
+      + sum_{j=1}^d ell_0 lambda^(j-1)
+          exp(i[phi_r+sum_{a=1}^j sigma_a vartheta_a]),
+
+with 0<lambda<1 and sigma_a in {-1,+1}.
+
+This rule is deterministic, analytic, and absolutely convergent at infinite
+depth. It is a visualization of the coordinates. It is not evidence for OZI,
+BKQRH, RH, Ramanujan, or odd-zeta irrationality.
+
+
+5. DEPENDENCY MAP
+=================
+
+  zeta functional equation
+          |
+          v
+  normalized trivial-zero slopes  <---------------------+
+          |                                              |
+          v                                              |
+  rational diagonal torus gauge                          |
+          |                                              |
+          +----> graded torus flow Phi_n                 |
+          |               |                              |
+          |               +--> OZI Fourier modes         |
+          |               +--> orbit dimension/entropy   |
+          |                                              |
+  Haar chord observable                                  |
+          |                                              |
+          +--> gamma Mellin transform                    |
+          +--> zeta cumulants                            |
+          +--> odd phase jets ---------------------------+
+          +--> positive moments/Herglotz
+          +--> renormalization R_n --> graded Phi_n
+
+The existing OZI/UPSF master-isometry notebook receives the Fourier-mode and
+prime-phase side. These three rounds add the arithmetic-coordinate, dynamical,
+and canonical phase-germ derivations behind that interface.
+
+
+6. ASSUMPTION AND EVIDENCE BOUNDARY
+===================================
+
+Unconditional within these rounds:
+  - functional-equation slope identity;
+  - rational diagonal transport;
+  - integer-time polynomial-Weyl orbit closure;
+  - dimension and entropy identities;
+  - gamma/Mellin/cumulant/phase formulas;
+  - positive Stieltjes and Herglotz realizations;
+  - renormalization-to-graded-action identity.
+
+Explicit conditional input:
+  - PrimePolynomialWeyl is used only for the joint prime-Haar strengthening
+    in Round 26. It is not used for the integer-time dimension/entropy results.
+
+Imported project interface:
+  - statements translating RAM_BKQR or BKQRH into universal odd-zeta
+    irrationality use the project’s existing explicit conditional BKQR data.
+
+Not claimed:
+  - an unconditional proof of universal odd-zeta irrationality;
+  - an unconditional proof of BKQRH, OZI, RH, or generalized Ramanujan;
+  - Lean/kernel verification of these three new rounds;
+  - final certification, database admission, or binary publication.
+
+
+7. STATUS REGISTER
+==================
+
+Round 26: B-Tier complete; WX=0 inside stated identity/CX scope.
+Round 27: B-Tier complete; WX=0 inside exact transport scope.
+Round 28: B-Tier complete; WX=0 inside analytic identity scope.
+
+Recommended future A-Tier modules:
+  ZetaTorus.GradedFlow
+  ZetaTorus.TrivialZeroSlope
+  ZetaTorus.HaarPhase
+  ZetaTorus.Atlas
+
+Remaining WX endpoints: 0
+A-Tierability ready
