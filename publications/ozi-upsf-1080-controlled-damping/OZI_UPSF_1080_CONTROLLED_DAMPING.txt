@@ -1,0 +1,547 @@
+OZI / UPSF   |   CONTROLLED DAMPING ON THE 1080 × 1080 SCREEN
+BRAINWASHMASCHINE                                      12 December 2026
+Discussion draft   •   finite derivations and arithmetic examples
+Reference branch    work/ozi-upsf-common-clock-notebook
+Reference revision  5ec6ac0a2863ce2688959cf49d068dede4b348ec
+Companion module    ozi1080_damped.mjs
+
+Result
+======
+
+Two timed phase masks can protect one nonconstant pattern against
+arbitrary subsequent amounts of spatial damping. During the hold the
+pattern lives in two constant components of opposite sign. Its image
+on the scalar screen vanishes exactly. Two further forward ticks
+recover it. For this gate family, one independent nonconstant pattern
+is the sharp limit for lossless storage in a fixed linear program.
+
+Independent controls set the clock speed, the damping rate and local
+contacts. Their order matters. In the complex model a defect channel
+accounts for all lost energy. Two prime fields implement exact
+reductions of the amplitudes. One supports the original unit of depth.
+The other stores a scalar in one RGB565 word and uses depths in
+multiples of 800. Neither residue is a numerical brightness estimate.
+
+1   A tick with three controls
+===============================
+
+Set N=1080, K=540, M=N²=1166400. Write x,y for cyclic coordinates
+starting at zero, with address x+Ny. Define
+
+  ω=exp(2πi/N),    η=2^(−1/M),    j(k)=min(k,N−k),
+  m(k,l)=j(k)+j(l),    0≤k,l<N.
+
+Use the forward Fourier sign minus and the inverse normalization 1/M.
+On a plane let L have symbol m. The initial complex space has dimension
+M with counting inner product. E splits X by Fourier projection on
+four frequency rectangles. Plus means 0..539 and minus means 540..1079.
+
+  plane             a           b           c           d
+  signs (σ,τ)      (+,+)       (−,+)       (−,−)       (+,−)
+
+E maps isometrically into the four-plane direct sum. S adds the
+planes. SE=I and ||S||=2. After an interaction the planes need not
+belong to their original rectangles. The evolution retains all four.
+
+At tick t the speed is s_t modulo N, the nonnegative integer depth
+increment is δ_t and the contact exponent at a site is h_t(x,y) mod N.
+The phase is r_t=Σ_{j≤t}s_j mod N and the absolute depth is H_t=Σδ_j.
+The independent external tick t orders all edits. With V₀=EX, define
+
+  V_t = G_t D_{δ_t} U^{s_t} V_{t−1}.                            (1)
+
+U translates each plane by its signs. D_δ=η^(δL) acts separately on
+each whole plane. At each site, G_t fixes a,d and b+c and multiplies
+b−c by z=ω^h. Thus b←b+Δ and c←c−Δ, where Δ=(z−1)(b−c)/2 is computed
+from the incoming pair. Each G_t is unitary and SG_t=S.
+
+Before G_t the multiplier on a given plane at (k,l) is
+
+  η^(δ_t m) ω^(−s_t(σk+τl)).                                    (2)
+
+The phase uses signed transport. Damping always uses m, including on
+frequencies created by a contact. Without contacts the sum at time t
+has multiplier η^(H_t m) ω^(−r_t m) on the original seed. With unit
+speed and depth this is the earlier gradual clock. The highest level
+m=1080 loses half its amplitude over 1080 ticks.
+
+This extension chooses the same L for every plane. It omits the
+optional opposite-sign display marker. The phase remains accessible
+as metadata. The module defaults to speed 1 and depth rate 0.
+
+2   Which factors can move in time?
+====================================
+
+D_δ commutes with U and D_α D_β=D_{α+β}. Thus between any two
+contacts a whole sequence of speed and depth changes reduces to a
+phase difference and one accumulated depth. The a,d planes admit this
+reduction throughout the program.
+
+For real positive depth put q=η^δ. The inverse Fourier kernel in one
+dimension is
+
+  h_q(v) = (1−q²)(1−(−1)^v q^K) /
+           [N(1−2q cos(2πv/N)+q²)].
+
+Indeed its defining sum, multiplied by N, is 1+2Σ_{j=1}^{K−1}
+q^j cos(2πjv/N)+(−1)^v q^K. Summing the geometric series gives the
+formula. All entries are positive for 0<q<1. The planar kernel is the
+product on the two axes. On the difference b−c the commutator of the
+filter and the gate has entries kernel(u−v)·(z(v)−z(u)). Hence
+
+  D_δ G = G D_δ    iff    z is spatially constant    (δ>0).     (3)
+
+This criterion concerns complex operators on all four planes. A
+specific input can give equality by accident. A reduced field filter
+can also repeat after a finite period.
+
+A witness with just one site
+-----------------------------
+
+Take X(x,y)=f(x,y)=(−1)^x. Only b is populated. Stop translation for
+ticks 1 and 2, swap b and c at the origin on tick 1, and apply one
+depth δ either on tick 1 or on tick 2. Denote by e the origin impulse,
+k=D_δ e and A=η^(540δ). After the two ticks the only nonzero planes are
+
+  filter then swap        b=A(f−e)       c=Ae
+  swap then filter        b=Af−k         c=k
+
+The scalar screens coincide, both Af. The second total energy minus
+the first is 2(||k||²−A²), strictly positive for δ>0. Parseval gives
+||k||² as the average of η^(2δm). The mean of m is 540, so strict
+convexity proves the sign. One free translation on tick 3 makes the
+values at (1079,1) equal to 0 and A−k(0,0)+k(0,2), respectively.
+
+  field       δ        A        k(0,0)     k(0,2)    two readings
+  704161      1       179424     637183     642857     0 and 185098
+   47521    800         4138      11155      46538     0 and 39521
+
+The nonzero reduced values also certify a nonzero complex difference
+for each stated depth by the reduction in §6.
+
+3   The master isometry with the losses retained
+=================================================
+
+Fix an external program independent of the seed. Let B_t=G_t D_{δ_t}
+U^{s_t}, W_t=B_t···B₁, W₀=I, A_t=W_t E. Put
+
+  F_t=(I−D_{δ_t}²)^(1/2) U^{s_t} A_{t−1}.
+
+Since G_t is unitary, A_{t−1}* A_{t−1}−A_t* A_t=F_t* F_t. Thus
+
+  A_T* A_T + Σ_{t=1}^T F_t* F_t = I.                           (4)
+
+This gives a causal isometry X ↦ (A_T X,F₁X,…,F_T X). It holds
+regardless of commutation. With any initial sampler J the right side
+becomes J*J after composing each term with J. This is the finite
+transport step of a master construction. An upstream arithmetic
+limit for J would still require its own proof.
+
+For a fixed endpoint a single residual R_T=(I−A_T* A_T)^(1/2) suffices.
+The smallest possible dimension for an appended linear loss space is
+rank(I−A_T* A_T). Necessity follows from C*C=I−A_T* A_T for any such
+appendage. Restricting the codomain of R_T to its range attains it.
+
+A screen consequence holds even for changing gates. Let P₀ project
+onto the four spatially constant planes and Q=I−P₀. The mean μ of X
+is conserved on the scalar screen because every gate preserves the
+sum. At ticks with δ_t≥1, the loss is at least
+(1−η²)||Q V_{t−1}||². Also
+
+  ||S V_t−μ1|| ≤ 2η ||Q V_{t−1}||,
+
+by SG_t=S and commutation of Q with D and U. The constant a component
+of norm squared M|μ|² is preserved separately. Adding over positive
+depth ticks yields
+
+  Σ_{δ_t≥1} ||S V_t−μ1||² ≤ [4η²/(1−η²)] ||X−μ1||².             (5)
+
+In particular, under sustained positive depth the screen tends to
+its mean even with arbitrary local edits. Internal differences can
+survive. A control program selected from observations can be analyzed
+pathwise with (4). Different programs chosen for different seeds need
+not define a single linear isometry on those seeds.
+
+4   A sharp limit and a pattern that attains it
+================================================
+
+Suppose at least one tick has positive depth. Zero loss requires the
+state entering that first filter to belong to ran P₀. Before that
+filter the evolution is an isometry. Initially the d mean and the
+sum of the b,c means are zero, because their Fourier rectangles
+exclude (0,0). Transport and all allowed gates preserve both facts.
+Hence the only possible constant states there have the form
+
+  (u1, v1, −v1, 0).                                               (6)
+
+The constant seed always survives in a. The space of inputs with
+zero loss therefore has dimension either one or two. Equivalently
+
+  rank(I−A_T* A_T) ∈ {M−2, M−1} = {1166398,1166399}.              (7)
+
+Positive depth on tick 1 forces M−1 since only a constant initial
+seed has constant E components. Later gates and filters cannot
+restore lost norm in the complex model.
+
+To attain M−2, write f_y=1,1,−1,−1 periodically and take
+
+  X★(x,y)=(−1)^x f_y.
+
+The following table specifies the phase exponents of two full masks.
+All entries are integers modulo 1080.
+
+  y mod 4             0       1       2       3
+  h₁                540       0       0     540
+  h₂ minus 540x     135     405     405     135
+
+Write on ticks 1 and 2 with zero depth and speeds 0,1. Thus the
+two-step unitary on the four planes is T=G₂ U G₁. Initially a=d=0
+and
+
+  b=(−1)^x (1−i)i^y/2,       c=(−1)^x (1+i)i^(−y)/2.
+
+These are precisely the two occupied frequencies (540,270) and
+(540,810). After G₁, b+c=X★ and b−c=i(−1)^x. After U,
+
+  b=−(−1)^x(f_{y−1}+i)/2,    c=−b.
+
+The phase ω^h₂ removes the remaining phase. Therefore
+
+  T E X★ = (0, 1/√2, −1/√2, 0)    at every site.                (8)
+
+Hold with no new contacts. Any speeds and nonnegative depths now
+fix (8). It has a black scalar screen and full initial energy M.
+To read, use zero depth and apply G₂^(−1) at speed 0, then G₁^(−1)
+at speed −1. These two forward ticks implement T* and recover EX★.
+No inverse damping, replay or saved seed enters the readout.
+
+Constants and X★ are independent, so the bound in (7) is sharp.
+The claim is about the number of independent complex input directions
+preserving norm in one fixed program. The pattern is prescribed.
+It does not store an arbitrary unknown image in one hidden amplitude.
+
+5   What this program does to a general seed
+============================================
+
+Define μ=ΣX/M, α=Σ(X★ X)/M, and ΠX=μ1+αX★. In (6) the normalized
+constant a and the normalized b,c difference are exactly the images
+under TE of the two normalized protected patterns. Consequently
+
+  P₀ T E X = T E ΠX = (μ, α/√2, −α/√2, 0) per site.             (9)
+
+After writing, holding for total depth H with net speed r, and
+reading, the four-plane map is C=T* D_H U^r T E. From (9),
+
+  ||C X − EΠX|| ≤ η^H ||X−ΠX||,
+  ||S C X − ΠX|| ≤ 2η^H ||X−ΠX||.                               (10)
+
+The first bound is sharp. A single frequency (1,0) in a attains it.
+Thus this program realizes a two-dimensional limiting projection in
+the complex model. The exact coefficient α is accessible at any
+hold time as the spatial sum of (b−c)/√2 divided by M. No limit is
+required for that measurement. The visible sum alone loses it.
+
+For the project seed X(x,y)=c_{y+1}(x+1), use
+c_q(n)=Σ_{d|gcd(q,n)}d μ_Mob(q/d). Interchanging finite sums gives
+
+  ΣX       = Σ_{d≤N} d floor(N/d) Σ_{j≤N/d} μ_Mob(j),
+  Σ(X★ X)  = Σ_{d≤N} d [Σ_{u≤N/d}(−1)^(du−1)]
+                            [Σ_{j≤N/d} μ_Mob(j) f_{dj−1}].
+
+The integer results are −108644 and 7172. Hence
+
+  μ=−27161/291600,    α=1793/291600,
+  ΠX=(−27161+1793 X★)/291600.                                  (11)
+
+This selects a particular contrast. It retains only a small fraction
+of the energy of the Ramanujan seed. Its utility is exact isolation
+of a specified coefficient.
+
+6   Two exact arithmetic reductions
+=====================================
+
+Let u be the depth quantum, dividing M, and B=M/u. Map ω to w and
+the real positive number η^u=2^(−1/B) to g in a prime field. Require
+each δ to be a multiple of u. The implemented symbols are
+
+  g^((δ/u)m) w^(−s(σk+τl))      and      w^h.                    (12)
+
+The following table lists both choices.
+
+  property                           fine           compact
+  u                                     1               800
+  B                               1166400              1458
+  p                                704161             47521
+  g                                 80606              1343
+  w                                145336               258
+  N^(−1) mod p                     703509             47477
+  g^(B/2)                          240346              4139
+  w^135+w^(−135)                   480692              8278
+  w^540, w^360, w^216     704160,569497,493834   47520,25731,39511
+
+For each prime, w^1080=g^(p−1)=1 and g^B=1/2. For the distinct prime
+divisors q of p−1, the powers g^((p−1)/q) in increasing q order are
+
+  704161    q=2,3,5,163    704160,134663,90036,690229
+   47521    q=2,3,5,11      47520,25731,6750,23582.
+
+Thus g generates the multiplicative group and w has exact order N.
+In the fine field w=g^(−652), so (12) is the single power
+
+  g^[δ m + 652s(σk+τl)].
+
+On the initial rectangles for unit speed and depth this becomes
+(g^653)^m=452771^m, which distinguishes all 1081 levels because
+gcd(653,704160)=1. After contacts the signed phase must still use
+the actual lane signs.
+
+Why the real and phase roots are compatible
+--------------------------------------------
+
+The relation between them matters. In both fields
+g^(B/2)·(w^135+w^(−135))=1. The factor in parentheses represents
+√2. Here is why the check suffices.
+
+Take β=2^(1/B), K₀=Q(ω). Eisenstein at 2 gives degree B over Q.
+An element of Q(β)∩K₀ is real and all its conjugates are real
+because the cyclotomic Galois group is abelian. Write it as
+Σ_{j=0}^{B−1} c_j β^j with rational coefficients. Evaluating at
+all conjugates β exp(2πit/B) gives a real Fourier vector. By Fourier
+uniqueness c_j β^j=c_{B−j} β^(B−j) for 0<j<B. For j≠B/2 both
+coefficients must vanish by the degree of β. Conversely
+√2=β^(B/2)=ω^135+ω^(−135) lies in both fields. The intersection
+is exactly Q(√2). Since K₀/Q is Galois, the degree of 1/β over K₀
+is B/2. Its monic minimal polynomial is Z^(B/2)−1/√2.
+
+The coefficient 1/√2 lies in Z[ω,1/N]. A primitive w defines the
+cyclotomic reduction since p does not divide N. Monic division and
+the displayed compatibility check now give a ring homomorphism
+
+  Z[ω,1/N,η^u] → F_p.
+
+This proves exact reduction of the evolution. It does not imply
+injectivity on arbitrary amplitudes, preservation of a positive norm,
+or a reduction of the square roots in F_t of §3. Known programs can
+be reversed modulo p because every multiplier and every gate is
+invertible there. Field depth repeats modulo u(p−1) on its lattice.
+The physical depth counter in the module is never reduced.
+
+A finite certificate of minimality
+------------------------------------
+
+The earlier p=2161 works for phase. For unit depth, every nonzero
+field element satisfies x^M=1 since 2160 divides M. None gives 1/2.
+
+For any prime with full phase, p=1080k+1. In a cyclic field group,
+an M-th root of 1/2 exists exactly when
+
+  2^((p−1)/gcd(M,p−1)) = 1 mod p.
+
+Trial division through floor(√p) among k=1..652 gives 215 primes.
+Only 704161 passes this power test. The compatible pair above
+therefore gives the smallest possible prime field for unit depth.
+
+For an arbitrary positive depth d put v=gcd(M,d). The required
+element has (M/v)-th power 2^(−d/v). Since d/v and M/v are coprime,
+the cyclic group test is equivalent to existence of an (M/v)-th
+root of 1/2. It suffices to search divisors v of M. With a 16-bit
+prime, k=1..60 gives 26 primes. The smallest passing v is 800,
+attained at 47521. The compatible pair proves sufficiency.
+
+Reproducible search, with powmod by repeated squaring
+
+  for k from 1 to 652
+      p = 1080 k + 1
+      skip p if divisible by some integer t with 2 ≤ t and t² ≤ p
+      for v in the positive divisors of M in increasing order
+          a = (p−1) / gcd(M/v,p−1)
+          if powmod(2,a,p) = 1
+              record (p,v) and leave the inner loop
+
+These minima concern one prime-field scalar with the whole phase
+group and the stated root. They impose no general lower bound on
+other encodings. In particular a seed and an ordered program have
+a different storage cost. Coarse and fine residues are distinct
+reductions of the common complex dynamics when the depths agree.
+
+7   Display, restart and exact measurement
+===========================================
+
+The compact field gives one RGB565 word per scalar. Choose the signed
+representative s with |s|≤23760. Zero is black. For s≠0 put
+u=|s|−1, h=floor(u/48), j=u mod 48. Find the unique r≥1 with
+
+  r(r−1)/2 ≤ h < r(r+1)/2,       b=h−r(r−1)/2.
+
+Use (R,G,B)=(r,j+floor(r/2),b), exchanging red and blue when s<0.
+Here b<r≤31 and G≤62. The larger of R,B recovers r, their order
+recovers the sign and G recovers j. The module checks all 47521
+colors. Four internal planes use separate 16-bit values per site.
+
+The fine field needs 20 bits per scalar. A single RGB565 word
+cannot distinguish 704161 values. Two exposures at the same tick
+encode the exact scalar. With |s|≤352080 and u=|s|−1, put
+q=floor(u/256), h=floor(q/12), j=q mod 12. Use the same triangular
+enumeration, now with r≤15. Put G₀=j+floor(r/4). Exchange r,b for
+negative s after calculating G₀. For the low and high nibbles t of
+u mod 256 respectively, display
+
+  (2r+floor(t/8), 4G₀+(floor(t/2) mod 4), 2b+(t mod 2)),
+
+Both exposures have matching high channel bits. Zero is two black
+words. These are same-tick observations. Advancing time between them
+invalidates decoding. The fine module uses four Uint32Array planes.
+
+Both versions support one separate 16-bit restart raster. The upper
+12 bits store X+1080 per site for an integer seed in [−1080,1080].
+The other four bits hold a stream of 32-bit words, low nibble first.
+The first four are a profile identifier, version, current tick and
+record count. Each command consumes three words for the time, the
+site/depth/mask payload and 1080·opcode+exponent. The maximum is
+
+  floor((M/8−4)/3)=48598 records.
+
+Future commands are included. Restore recomputes the planes by
+replaying the program. The code checks structure and ranges. Only
+trusted programs should be restored, since replay may be expensive.
+The restart raster has 2332800 bytes. Display colors alone cannot
+give general restart data, as (8) already shows.
+
+Readout of integer sums
+------------------------
+
+During the hold, sum a and sum (b−c)/√2 give the two numerators
+in (9). The module computes them independently in both fields.
+For the same seed after the same write, let v and w denote the
+respective residues of either numerator. The unique centered lift is
+
+  center_{pq}(v + p·[(w−v)·28450 mod q]),
+  p=704161,    q=47521,    p·28450 ≡ 1 mod q.
+
+Indeed pq=33462434881 exceeds twice the bound N³=1259712000
+on either absolute numerator. This gives exact rational coefficients
+even for the largest allowed seeds. Equality of seed and the specified
+write and hold conditions are prerequisites on the caller. A range
+check alone cannot verify them.
+
+8   Reference program
+=======================
+
+The ECMAScript module has no imports. Both constructors default to the
+Ramanujan seed. Alternatively supply a flat integer array in row-major
+order. A command at t affects the transition from t−1 to t. Commands
+are ordered by tick and then insertion order. Set replaces the held
+contact exponent. Add changes it modulo N. Pulses accumulate for
+one tick independently of the held value. Rate and speed are held
+until replaced, and one-time depth increments add to the held rate.
+
+  set(t,x,y,h)          set the held phase at one site
+  add(t,x,y,h)          change its held phase
+  off(t,x,y)            set its held phase to zero
+  pulse(t,x,y,h)        one-tick extra phase
+  tilePulse(t,u,v,i,j,h)  pulse at x≡i mod u, y≡j mod v
+  speed(t,s)            signed spatial speed, modulo 1080
+  rate(t,d)             nonnegative depth per tick
+  damp(t,d)             extra depth on this tick only
+  seek(t), tick()       move to a specified tick or advance one
+  cancelFrom(t)         remove all commands from a future tick onward
+  pixel(x,y)            four residues, their sum and the color codes
+  frame(part=0)         one RGB565 raster
+  checkpoint()          separate seed and program raster
+
+The periods u,v must divide N. A periodic mask uses one command.
+The pairs (period,offset) have Σ_{d|1080}d=3600 possibilities per
+axis, so a pair of axes fits a 32-bit payload. Overlapping pulses
+compose by addition. A speed of zero permits damping and contacts.
+A rate of zero permits motion. Both allow instantaneous interventions.
+
+Commands must be strictly in the future. Seek to an earlier tick to
+edit a branch. Previously scheduled future commands are retained
+until canceled. Tick indices and individual depth commands use
+0..4294967295, with commands starting at tick 1. The depth property
+is an unreduced BigInt. The compact profile checks divisibility by
+800 on each supplied depth. Contact-free intervals can always be
+batched. For example, 800 unit depth ticks without
+contacts can be represented at their endpoint by one depth 800 with
+the same net phase, without representing the intermediate screens.
+
+Example A   Adjust the future while running
+
+  import {Ozi1080Damped, Ozi1080Damped16, readRGB565,
+          writeProtected, readProtected, protectedNumerators}
+    from "./ozi1080_damped.mjs";
+
+  const world = new Ozi1080Damped16();
+  world.rate(1,800).seek(500);
+  world.speed(501,0).pulse(501,0,0,540).tick();
+  world.rate(502,0).speed(502,1).seek(540);
+  const image = world.frame();
+  const origin = readRGB565(image[0]);
+  const twin = Ozi1080Damped16.restore(world.checkpoint());
+  twin.seek(500).cancelFrom(501).damp(501,1600).seek(540);
+
+Example B   Measure the project seed during a hold
+
+  const a = writeProtected(new Ozi1080Damped());
+  const b = writeProtected(new Ozi1080Damped16());
+  a.rate(3,800).seek(3);
+  b.rate(3,800).seek(3);
+  const values = protectedNumerators(a,b);
+  // sum = -108644, contrast = 7172, denominator = 1166400
+  readProtected(a).seek(5);
+  readProtected(b).seek(5);
+
+The two helpers schedule the two write or read ticks. They do not
+advance time on their own. They leave the last speed in force.
+For the guarantee in §4 start with a fresh engine and keep other
+contacts out of the write, hold and read. On a general seed the
+last two lines give the partially filtered observation of (10).
+
+9   Computation and checks
+===========================
+
+The program stores U^(−r_t)V_t. The filter commutes with the change
+of frame. A site contact uses b at (x+r_t,y−r_t) and c at
+(x+r_t,y+r_t). In this frame filters on a,d can be applied once per
+seek. Those on b,c are accumulated up to the next active contact.
+Reversal undoes the contact before applying the inverse field filter.
+This supports editing past choices without replay during ordinary
+seeking. A checkpoint restart separately uses replay.
+
+The separable filter uses radix stages 5,3,3,3,2,2,2 per axis.
+A butterfly sum is bounded by 5·704160². Depth spans use a reduced
+multiplier times at most 2³²−1 ticks. These bounds and all color,
+gate and lift products are below 2^53. Distinct from the working
+planes, the seed copy, transforms and schedule require extra memory.
+A long interval with simultaneous nonzero depth and active contacts
+can require repeated full transforms. No real-time rate is claimed.
+
+Checks performed with the arithmetic in an isolated JavaScript
+calculation included the following.
+
+  • verifyProfiles() reproduced the prime counts and minima in §6.
+  • selfTest() checked all colors, both order witnesses, rewind,
+    checkpoint round trips and continuation with a future event.
+  • protectedModeDemo() and protectedModeDemo16() checked every
+    hidden value and every recovered site after 1000000 hold ticks
+    at one quantum per tick. The hidden b,c pairs were respectively
+    (240346,463815) and (4139,43382).
+  • A separate 18-tick schedule used 663 contacts, including a
+    periodic mask, and filters equal to exact half translations.
+    All 4665600 lane entries per field agreed with direct updates
+    and returned under reversal through intermediate times.
+  • The default-seed measurement in Example B returned the integers
+    in (11), also after a compact checkpoint replay. The divisor
+    sums in §5 independently reproduced both integers.
+
+The complex loss identity is proved on paper. The binary calculations
+implement the reduced amplitude dynamics and the stated observations.
+There is no RH premise, Lean certificate or claim of publication here.
+
+Earlier notes
+--------------
+
+OZI_UPSF_1080_EXACT_BINARY_REDUCTION.txt
+OZI_UPSF_1080_45_BIT_ISOMETRY.txt
+OZI_UPSF_1080_PERTURBATION_ISOMETRY.txt
+OZI_UPSF_1080_CONTROLLED_EVOLUTION.txt
