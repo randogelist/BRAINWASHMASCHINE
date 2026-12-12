@@ -1,0 +1,224 @@
+ZETA–TORUS ANALYTICAL FRACTAL DERIVATIONS — ROUNDS 29–32 INDEX
+================================================================
+Branch: work/ozi-upsf-common-clock-notebook
+Mode: B-Tier
+Status: INDEX COMPLETE
+Date: 2026-12-12
+
+PURPOSE
+-------
+Index the second derivation block extending the Haar-phase model, the
+zeta-driven renderer, and the compact spectral receiver. These files continue
+Rounds 26–28 without changing their assumptions or evidence status.
+
+No Lean execution or kernel verification is claimed by this index.
+
+
+1. ROUND 29 — HAAR-LOG LEVY SEMIGROUP
+======================================
+
+File:
+  logic/ZETA_HAAR_LOG_LEVY_SEMIGROUP_ROUND_29_B_TIER.txt
+
+Publication commit:
+  3331df37df8025f19c089d86e6eabdc346bf6663
+
+Core endpoints:
+
+  X=-log(sin^2(pi U)),
+
+  E[e^{-tX}]
+    = Gamma(t+1/2)/[sqrt(pi)Gamma(t+1)],
+
+  Psi(t)
+    = integral_0^infty
+        (1-e^{-tx})/[x(e^{x/2}+1)] dx,
+
+  nu(dx)=dx/[x(e^{x/2}+1)],
+
+  kappa_r(X)
+    =(2^r-2)(r-1)!zeta(r),             r>=2.
+
+The file proves infinite divisibility, self-decomposability, a continuous
+convolution semigroup, and a pure-jump generator whose moments recover the
+zeta sequence.
+
+Signal: !! one explicit Levy density generates every zeta cumulant.
+
+
+2. ROUND 30 — NONSTATIONARY ZETA FRACTAL
+========================================
+
+File:
+  logic/ZETA_PHASE_NONSTATIONARY_FRACTAL_ROUND_30_B_TIER.txt
+
+Publication commit:
+  13033f60124a57c727924767c8fcde6fad6b43f9
+
+Core endpoints:
+
+  theta_j
+    = pi/7+(pi/5)(zeta(2j+1)-1),
+
+  z_infinity(sigma)
+    = c_phi+sum_{j>=1}ell_0 lambda^{j-1}
+        exp(i[phi+sum_{a<=j}sigma_a theta_a]),
+
+  lambda_*
+    = sin(pi/7)/(1+sin(pi/7)),
+
+  0<lambda<lambda_*
+    => dim_H K_phi=log2/log(1/lambda).
+
+It also gives a certified finite-depth tail, an exact state-space transfer
+operator, weighted Lipschitz stability in the zeta coordinates, bi-Lipschitz
+binary coding, Ahlfors regularity, and multiroot rotational symmetry.
+
+Signal: !! exact Hausdorff dimension for the separated zeta-driven renderer.
+
+
+3. ROUND 31 — COMPACT ODD-ZETA RECEIVER
+=======================================
+
+File:
+  logic/ODD_ZETA_COMPACT_SPECTRAL_RECEIVER_ROUND_31_B_TIER.txt
+
+Publication commit:
+  2e53e9bcb25b7caca2efda58df7f6f9c2a315d78
+
+Core endpoints:
+
+  T e_n=n^{-2}e_n,
+  v=sum_{n>=2}n^{-3/2}e_n,
+
+  <v,T^{k-1}v>=zeta(2k+1)-1,
+
+  dim_spec(T)=1/2,
+
+  N_T(epsilon)=floor(epsilon^{-1/2})-1,
+
+  rho=<v,f_{E_Q}(T)v>.
+
+It derives the strict Hausdorff moment structure, quantitative complete
+monotonicity, strict Hankel positivity, meromorphic resolvent, quarter-scale
+asymptotics, and the BKQR residue as positive functional calculus.
+
+Signal: !! all odd-zeta defects are cyclic moments of one trace-class compact
+operator.
+
+
+4. ROUND 32 — QUARTER-SCALE MATCH
+=================================
+
+File:
+  logic/ZETA_QUARTER_SCALE_SPECTRAL_FRACTAL_MATCH_ROUND_32_B_TIER.txt
+
+Publication commit:
+  cadf3ceba47f35ba259536427c9a920acdf19202
+
+Core endpoints at lambda=1/4:
+
+  ell_j=ell_0||T^{j-1}||,
+
+  theta_j-pi/7=(pi/5)<v,T^{j-1}v>,
+
+  dim_H K_phi=dim_spec(T)=1/2,
+
+  lim_{j->infinity}
+    [theta_j-pi/7]/ell_j
+      =pi/(40ell_0),
+
+  sum_{j>=1}4^{-(j-1)}[zeta(2j+1)-1]
+    =8log2-16/3.
+
+The file proves that lambda=1/4 lies strictly inside the separation regime,
+that the spectral and geometric scales coincide level by level, and that the
+arithmetic deformation from the constant-angle skeleton has an explicit
+global Hausdorff-distance bound.
+
+Signal: !! exact spectral realization and dimension match of the analytical
+fractal.
+
+
+5. DEPENDENCY MAP
+=================
+
+  Haar circle U
+      |
+      +--> arcsine B=sin^2(pi U)
+      |       |
+      |       +--> X=-log B
+      |               |
+      |               +--> Levy density nu
+      |               +--> convolution semigroup
+      |               +--> zeta cumulants
+      |
+      +--> Haar phase jets (Round 28)
+                      |
+                      +--> graded torus flow (Round 26)
+
+  compact receiver T,v
+      |
+      +--> <v,T^{j-1}v>=zeta(2j+1)-1
+      |       |
+      |       +--> zeta angle theta_j
+      |       +--> BKQR residue functional calculus
+      |
+      +--> ||T^{j-1}||=4^{-(j-1)}
+              |
+              +--> lambda=1/4 branch length
+              +--> spectral dimension 1/2
+
+  zeta renderer
+      |
+      +--> nonstationary transfer cocycle
+      +--> strong separation
+      +--> Hausdorff dimension
+      +--> at lambda=1/4: spectral/fractal match
+
+
+6. ASSUMPTION AND EVIDENCE BOUNDARY
+===================================
+
+Unconditional within Rounds 29–32:
+  - gamma-ratio Laplace transform;
+  - explicit Levy-Khintchine density;
+  - infinite divisibility and self-decomposability;
+  - zeta jump-moment identities;
+  - convergence and stability of the renderer;
+  - strong-separation threshold;
+  - exact separated-regime Hausdorff dimension;
+  - compact receiver moment and resolvent formulas;
+  - spectral dimension and eigenvalue counting;
+  - quarter-scale operator/fractal matching;
+  - exact weighted deformation sum.
+
+Imported definitions only:
+  - the BKQR residue uses the existing project definition of the rational
+    odd-zeta exception set. Its functional-calculus formula is unconditional
+    once that set is defined.
+
+Not claimed:
+  - an unconditional proof that the exception set is empty;
+  - an unconditional proof of universal odd-zeta irrationality;
+  - a proof of BKQRH, OZI, RH, or generalized Ramanujan;
+  - Lean/kernel verification of these rounds;
+  - final certification, database admission, or published binary status.
+
+
+7. STATUS REGISTER
+==================
+
+Round 29: B-Tier complete; WX=0 inside exact Levy target.
+Round 30: B-Tier complete; WX=0 inside separated-regime target.
+Round 31: B-Tier complete; WX=0 inside spectral-receiver target.
+Round 32: B-Tier complete; WX=0 inside quarter-scale match target.
+
+Recommended future A-Tier modules:
+  ZetaTorus.HaarLogLevy
+  ZetaTorus.NonstationaryFractal
+  ZetaTorus.CompactReceiver
+  ZetaTorus.QuarterScaleMatch
+
+Remaining WX endpoints: 0
+A-Tierability ready
