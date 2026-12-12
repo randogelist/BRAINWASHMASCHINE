@@ -1,0 +1,304 @@
+ZETA FRACTAL ADDRESS RESOLVENT CALCULUS — ROUND 36 B-TIER
+==========================================================
+Branch scope: work/ozi-upsf-common-clock-notebook
+Mode: B-Tier
+Status: B-TIER COMPLETE (on-paper derivation; not Lean-verified here)
+Date: 2026-12-12
+
+TARGET
+------
+Compile every binary or periodic branch address of the quarter-scale zeta
+fractal into the functional calculus of the single compact receiver T. Derive
+the signed resolvent identity, root-of-unity Fourier decomposition, exact
+cumulative phase formula, and address-stability bounds.
+
+No irrationality statement is proved in this file.
+
+
+0. RECEIVER AND ANGLES
+======================
+
+On H=ell^2({2,3,...}) let
+
+  T e_n=n^{-2}e_n,
+  v=sum_{n>=2}n^{-3/2}e_n.
+
+Set
+
+  a_j:=zeta(2j+1)-1
+      =<v,T^{j-1}v>,                    j>=1.          (AR-1)
+
+The zeta-fractal angle is
+
+  theta_j:=pi/7+(pi/5)a_j.                              (AR-2)
+
+The receiver norm is
+
+  ||T||=1/4.                                             (AR-3)
+
+
+1. BOUNDED ADDRESS FUNCTIONAL CALCULUS
+======================================
+
+Let c=(c_j)_{j>=1} be any bounded complex sequence. Define
+
+  C_c(T):=sum_{j>=1}c_j T^{j-1}.                        (AR-4)
+
+The series converges absolutely in operator norm because
+
+  sum_{j>=1}||c_jT^{j-1}||
+    <=||c||_infinity/(1-||T||)
+    =4||c||_infinity/3.                                 (AR-5)
+
+Taking the cyclic expectation gives
+
+  <v,C_c(T)v>
+    =sum_{j>=1}c_j a_j.                                 (AR-6)
+
+Thus every bounded digital address produces an exact receiver functional.
+
+Since
+
+  sum_{j>=1}a_j
+    =<v,(I-T)^{-1}v>
+    =sum_{n>=2}1/[n(n^2-1)]
+    =1/4,                                                (AR-7)
+
+we also have the sharp uniform bound
+
+  |<v,C_c(T)v>|
+    <=||c||_infinity/4.                                 (AR-8)
+
+The last equality in (AR-7) follows from
+
+  1/[n(n^2-1)]
+    =1/2[1/(n(n-1))-1/(n(n+1))]
+
+and telescoping.
+
+
+2. BINARY ADDRESS PHASE  [!!]
+================================
+
+For a branch address sigma=(sigma_j) with sigma_j in {-1,+1}, define the
+finite address polynomial
+
+  P_{sigma,d}(x):=sum_{j=1}^d sigma_j x^{j-1}.          (AR-9)
+
+The cumulative turning phase through depth d is
+
+  A_d(sigma)
+    :=sum_{j=1}^d sigma_j theta_j
+
+     =(pi/7)sum_{j=1}^d sigma_j
+       +(pi/5)<v,P_{sigma,d}(T)v>.                      (AR-10)
+
+At the canonical quarter scale lambda=||T||=1/4, the depth-d endpoint is
+therefore
+
+  z_d(sigma)
+    =c_phi+sum_{j=1}^d ell_0||T||^{j-1}
+       exp(i[phi+A_j(sigma)]).                           (AR-11)
+
+Equations (AR-10/11) show that the full renderer is compiled from one compact
+operator, one cyclic vector, and the sign polynomials of the address.
+
+Signal: !! exact single-operator address calculus for the zeta-driven
+fractal.
+
+
+3. INFINITE ARITHMETIC PHASE CORRECTION
+=======================================
+
+Although the base phase (pi/7)sum sigma_j need not converge, the arithmetic
+correction always does:
+
+  A_corr(sigma)
+    :=(pi/5)sum_{j>=1}sigma_j a_j
+     =(pi/5)<v,C_sigma(T)v>.                            (AR-12)
+
+By (AR-8),
+
+  |A_corr(sigma)|<=pi/20.                               (AR-13)
+
+Thus every infinite binary address has a well-defined bounded arithmetic
+phase correction, even when its uncorrected turn count oscillates.
+
+For the all-plus address,
+
+  A_corr(+,+,...)=pi/20.                                (AR-14)
+
+
+4. PERIODIC ADDRESS RESOLVENT
+=============================
+
+Suppose c is q-periodic:
+
+  c_{j+q}=c_j.
+
+Define
+
+  P_c(x):=sum_{r=1}^q c_r x^{r-1}.
+
+Grouping (AR-4) by periods gives
+
+  C_c(T)
+    =P_c(T)(I-T^q)^{-1}.                                (AR-15)
+
+Hence
+
+  sum_{j>=1}c_j[zeta(2j+1)-1]
+    =<v,P_c(T)(I-T^q)^{-1}v>                            (AR-16)
+
+    =sum_{n>=2}
+       n^{-3}P_c(n^{-2})/(1-n^{-2q}).
+
+This is an exact resolvent formula for every periodic branch pattern.
+
+For an eventually periodic address, one obtains a finite polynomial prefix
+plus T^J times a periodic resolvent tail; hence every eventually periodic
+address is a rational function of T evaluated at v.
+
+
+5. ROOT-OF-UNITY FOURIER DECOMPOSITION
+======================================
+
+Let
+
+  omega_l:=exp(2pi i l/q),            0<=l<q,
+
+and define the discrete Fourier coefficients
+
+  c_hat_l:=sum_{r=1}^q c_r omega_l^{-(r-1)}.
+
+Then
+
+  c_j=(1/q)sum_{l=0}^{q-1}c_hat_l omega_l^{j-1}.
+
+Therefore
+
+  C_c(T)
+    =(1/q)sum_{l=0}^{q-1}
+       c_hat_l(I-omega_l T)^{-1}.                        (AR-17)
+
+Let
+
+  F_T(z):=<v,(I-zT)^{-1}v>
+         =sum_{m>=0}[zeta(2m+3)-1]z^m.
+
+Taking cyclic expectations in (AR-17),
+
+  sum_{j>=1}c_j a_j
+    =(1/q)sum_{l=0}^{q-1}c_hat_l F_T(omega_l).           (AR-18)
+
+Thus every q-periodic digital address is a finite QFT/DFT combination of the
+odd-zeta resolvent at q-th roots of unity.
+
+
+6. BASIC PERIODIC CHANNELS
+==========================
+
+All-plus address, q=1:
+
+  C_+(T)=(I-T)^{-1},
+
+  sum_{j>=1}a_j=1/4.                                    (AR-19)
+
+Alternating address c_j=(-1)^{j-1}, q=2:
+
+  C_alt(T)=(I+T)^{-1},                                  (AR-20)
+
+  sum_{j>=1}(-1)^{j-1}a_j
+    =sum_{n>=2}1/[n(n^2+1)]
+    =Re psi(1+i)+gamma-1/2.                             (AR-21)
+
+The last equality follows from
+
+  Re psi(1+i)+gamma
+    =sum_{n>=1}1/[n(n^2+1)].
+
+More generally, the geometric character address c_j=omega^{j-1}, |omega|=1,
+has
+
+  C_omega(T)=(I-omega T)^{-1},
+
+  sum_{j>=1}omega^{j-1}a_j=F_T(omega).                  (AR-22)
+
+
+7. ADDRESS STABILITY
+====================
+
+Let sigma,tau be two binary addresses that first differ at index J. Then
+
+  |A_corr(sigma)-A_corr(tau)|
+    <=(pi/5)2 sum_{j>=J}a_j.                            (AR-23)
+
+Using
+
+  a_j=<v,T^{j-1}v>
+      <=||v||^2||T||^{j-1},
+
+  ||v||^2=zeta(3)-1<1/4,
+
+we obtain
+
+  sum_{j>=J}a_j
+    <(1/4)4^{-(J-1)}/(1-1/4)
+    =(1/3)4^{-(J-1)}.                                   (AR-24)
+
+Therefore
+
+  |A_corr(sigma)-A_corr(tau)|
+    <(2pi/15)4^{-(J-1)}.                                (AR-25)
+
+The arithmetic phase map from binary code space to R is Lipschitz for the
+quarter-scale ultrametric. Deep address changes have exponentially small
+arithmetic influence.
+
+
+8. OPERATOR-VALUED ADDRESS DICTIONARY
+=====================================
+
+  arbitrary bounded address
+    <-> norm-convergent series C_c(T),
+
+  binary branch address
+    <-> sign-series C_sigma(T),
+
+  finite branch prefix
+    <-> polynomial P_{sigma,d}(T),
+
+  periodic address
+    <-> P_c(T)(I-T^q)^{-1},
+
+  eventually periodic address
+    <-> rational function of T,
+
+  q-periodic address
+    <-> q-point root-of-unity Fourier packet,
+
+  cumulative zeta turn
+    <-> cyclic expectation <v,C_c(T)v>.
+
+Every correspondence is an equality from (AR-4)--(AR-22), not an analogy.
+
+
+9. ENDPOINT REGISTER
+=====================
+
+AX-AR01  Compact receiver moments and angle definition.
+BX-AR02  Bounded address functional calculus (AR-4--8).
+BX-AR03  Exact binary phase/endpoint compiler (AR-9--11). [!!]
+BX-AR04  Infinite arithmetic correction and bound (AR-12--14).
+BX-AR05  Periodic/eventually-periodic resolvent form (AR-15/16).
+BX-AR06  Root-of-unity Fourier decomposition (AR-17/18). [!!]
+BX-AR07  Plus, alternating, and character channels (AR-19--22).
+BX-AR08  Quarter-scale address stability (AR-23--25).
+CX: none.
+
+No active mathematical gap remains inside this target. Formal Lean
+reconstruction and executable integration are separate and have not been
+performed in this notebook round.
+
+Remaining WX endpoints: 0
+A-Tierability ready
