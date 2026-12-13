@@ -1,4 +1,4 @@
-/* zeta-fractal-generators-v1 / standalone reference renderer.
+/* zeta-fractal-generators-v1 / full standalone reference batch.
  * C17, standard library only. Not an active logic/HIP evaluator.
  * The 192-bit phase preparation is integer arithmetic; coordinates are
  * binary64 and SVG output is decimal-rounded. See REFERENCE.md.
@@ -19,6 +19,7 @@
 #define MAX_SEG (32u*6u*(1u<<(MAX_D-1)))
 static const double PI=3.14159265358979323846264338327950288;
 static const double LAMBDA=0.695, ROOT=0.55;
+static const unsigned primes[MAX_D+1]={0,2,3,5,7,11,13,17,19,23};
 
 typedef struct { uint32_t v[LIMBS]; } U;
 typedef struct { double x,y; } Z;
@@ -27,7 +28,7 @@ typedef struct { Z a,b; unsigned level; } Segment;
 static Segment segments[MAX_SEG];
 static size_t used;
 static U delta_fixed[MAX_J+1];
-static double delta[MAX_J+1], theta[MAX_J+1], spectral[MAX_D+1];
+static double delta[MAX_J+1], theta[MAX_J+1], spectral[MAX_D+1], resonance[MAX_D+1];
 
 static U one(void) { U a={{0}}; a.v[6]=1; return a; }
 static int cmp(U a,U b) {
@@ -71,6 +72,14 @@ static U div_small(U a,uint32_t n) {
     }
     return a;
 }
+static U mul_full(U a,uint32_t n) {
+    uint64_t carry=0;
+    for(int i=0;i<LIMBS;++i) {
+        uint64_t x=(uint64_t)a.v[i]*n+carry;
+        a.v[i]=(uint32_t)x; carry=x>>32;
+    }
+    return a; /* caller bounds full result below 2^32 in physical units */
+}
 static U mul_mod(U a,uint32_t n) { /* modulo 2^192 */
     uint64_t carry=0;
     for(int i=0;i<6;++i) {
@@ -112,6 +121,18 @@ static int make_delta(unsigned j,U *out) {
     *out=sub(zeta,scale);
     return 1;
 }
+/* 08: m=3; subtract the exact n=2 contribution in fixed point.
+ * The normalized positive remainder is < 1+3/(s-1) <= 2.5.
+ */
+static int make_resonance(unsigned j,double *out) {
+    unsigned s=2*j+1;
+    U a=delta_fixed[j], term=shr(one(),s);
+    if(cmp(a,term)<=0) return 0;
+    a=sub(a,term);
+    for(unsigned k=0;k<s;++k) a=mul_full(a,3);
+    *out=as_double(a);
+    return isfinite(*out) && *out>=1 && *out<=1+3.0/(s-1)+1e-14;
+}
 static double graded_phase(unsigned j,unsigned n) {
     U q=delta_fixed[j];
     for(unsigned k=0;k<j;++k) q=mul_mod(q,n);
@@ -139,17 +160,22 @@ static int emit(Z a,Z b,unsigned level) {
     segments[used++]=(Segment){a,b,level}; return 1;
 }
 
-/* 01 / 10 / 12: same prefix tree, three different angular laws. */
+/* 01 / 02 / 03 / 04 / 05 / 06 / 08 / 10 / 12: prefix geometry. */
 static int tree(unsigned id,unsigned d,unsigned j,unsigned n,Z z,double a,double L) {
     if(j>d) return 1;
     for(unsigned b=0;b<2;++b) {
         unsigned h=2*n+b;
-        double angle=theta[j];
+        double angle=theta[j], drift=0;
+        if(id==2) drift=PI/11*ldexp(delta[j],(int)(2*j+1));
+        if(id==5) angle=PI/7+(PI/5)*sin(2*PI*graded_phase(j,primes[j]));
+        if(id==8) angle=PI/7+(PI/5)*sin(2*PI*resonance[j]);
         if(id==10) angle=PI/7+(PI/5)*sin(2*PI*graded_phase(j,h));
         if(id==12) angle=spectral[j];
-        double next=a+(b?angle:-angle);
+        double next=a+(b?angle:-angle)+drift;
         Z child=plus(z,scale_z(unit(next),L));
-        if(!emit(z,child,j) || !tree(id,d,j+1,h,child,next,L*LAMBDA)) return 0;
+        double length=L*LAMBDA;
+        if(id==6 && j<d) length/=1+delta[j+1];
+        if(!emit(z,child,j) || !tree(id,d,j+1,h,child,next,length)) return 0;
     }
     return 1;
 }
@@ -190,6 +216,26 @@ static int mobius(unsigned d,unsigned j,Mat p,Z z,Z rotation) {
         if(!emit(z,child,j) || !mobius(d,j+1,q,child,rotation)) return 0;
     }
     return 1;
+}
+
+/* 13: P(z)=A*z+B; append a local affine map on the right. */
+static int affine(unsigned d,unsigned j,Z A,Z B) {
+    if(j>d) return 1;
+    for(int s=-1;s<=1;s+=2) {
+        Z a=scale_z(unit(s*theta[j]),LAMBDA);
+        Z b={s*delta[j],0};
+        Z next=plus(B,times(A,b));
+        if(!emit(B,next,j) || !affine(d,j+1,times(A,a),next)) return 0;
+    }
+    return 1;
+}
+
+/* 14: a point measure; emit only leaves, counting multiplicity. */
+static int bernoulli(unsigned d,unsigned j,Z z,double L) {
+    if(j>d) return emit(z,z,d);
+    Z v=scale_z(unit(2*PI*delta[j]),L);
+    return bernoulli(d,j+1,plus(z,v),L*LAMBDA) &&
+        bernoulli(d,j+1,plus(z,scale_z(v,-1)),L*LAMBDA);
 }
 
 /* 12: finite symmetric Jacobi diagonalization. Absolute reconstruction,
@@ -258,15 +304,91 @@ static int make_spectral(unsigned n) {
 static int generate(unsigned id,unsigned d) {
     used=0;
     if(id==9) return make_wreath(d);
+    if(id==13) return affine(d,1,(Z){1,0},(Z){0,0}) && used==(1u<<(d+1))-2u;
+    if(id==14) return bernoulli(d,1,(Z){0,0},1) && used==(1u<<d);
     if(id==12 && !make_spectral(d)) return 0;
     for(unsigned r=0;r<6;++r) {
         double a=2*PI*r/6; Z u=unit(a);
         if(id==11) {
             Mat I={{1,0},{0,0},{0,0},{1,0}};
             if(!mobius(d,1,I,(Z){0,0},u)) return 0;
-        } else if(!tree(id,d,1,0,scale_z(u,ROOT),a,1.0)) return 0;
+        } else {
+            double length=id==6?1/(1+delta[1]):1;
+            if(!tree(id,d,1,0,scale_z(u,ROOT),a,length)) return 0;
+        }
     }
-    return used==6u*((1u<<(d+1))-2u);
+    size_t base=6u*((1u<<(d+1))-2u);
+    if(used!=base) return 0;
+    if(id==3) {
+        /* m=0..4, including the original unscaled tree. */
+        Z factor=scale_z(unit(2*PI*delta[2]),1/(1+delta[1]));
+        Z w=factor;
+        for(unsigned m=1;m<=4;++m) {
+            for(size_t i=0;i<base;++i) {
+                Segment s=segments[i];
+                if(!emit(times(w,s.a),times(w,s.b),s.level)) return 0;
+            }
+            w=times(w,factor);
+        }
+        return used==5*base;
+    }
+    if(id==4) {
+        /* k=1; T(x,y)=(x/zeta(3),zeta(3)y). */
+        double u=1+delta[1];
+        for(size_t i=0;i<used;++i) {
+            segments[i].a.x/=u; segments[i].a.y*=u;
+            segments[i].b.x/=u; segments[i].b.y*=u;
+        }
+    }
+    return used==base;
+}
+
+/* Independent, finite smoke checks. They do not certify every pixel. */
+static int near_z(Z a,Z b,double tol) {
+    return hypot(a.x-b.x,a.y-b.y)<=tol;
+}
+static Z eval_mobius(unsigned j,int s,Z z) {
+    Z a={s*delta[j]/2,0};
+    Z num=plus(z,a), den=plus((Z){1,0},times(a,z));
+    return times(scale_z(unit(s*theta[j]),LAMBDA),divide_z(num,den));
+}
+static int regress(unsigned d) {
+    const double tol=2e-12;
+    /* Independent rational intervals: sum floor(2^240/n^19) for
+     * n=2..1024, plus integral tail. See REFERENCE.md. */
+    if(fabs(graded_phase(9,511)-0.47763421895603120)>2e-15 ||
+        fabs(graded_phase(9,23)-0.41305866833374300)>2e-15 ||
+        fabs(graded_phase(9,257)-0.42831678025290115)>2e-15) return 0;
+    /* Sixfold curve symmetry for non-grid angle. */
+    Z a=wreath(0.137,d), b=wreath(0.137+PI/3,d);
+    if(!near_z(times(unit(PI/3),a),b,tol)) return 0;
+    /* Ordered compositions F1,-(F2,-(0)) versus generated prefix. */
+    if(!generate(11,2) || used!=36 ||
+        !near_z(segments[1].b,eval_mobius(1,-1,eval_mobius(2,-1,(Z){0,0})),tol)) return 0;
+    /* A+ b- + b+ - (A- b+ + b-) equals the local displacement. */
+    if(!generate(13,2) || used!=6) return 0;
+    for(unsigned j=1;j<=d;++j) {
+        Z p={delta[j],0}, m={-delta[j],0};
+        Z pm=plus(times(scale_z(unit(theta[j]),LAMBDA),m),p);
+        Z mp=plus(times(scale_z(unit(-theta[j]),LAMBDA),p),m);
+        Z diff=plus(pm,scale_z(mp,-1));
+        if(!near_z(diff,(Z){2*delta[j]*(1-LAMBDA*cos(theta[j])),0},tol)) return 0;
+    }
+    /* Bernoulli finite Fourier product from the emitted endpoints. */
+    if(!generate(14,d)) return 0;
+    double re=0, im=0, prod=1, L=1;
+    const Z xi={0.37,-0.23};
+    for(size_t i=0;i<used;++i) {
+        Z z=segments[i].a;
+        double phase=-2*PI*(xi.x*z.x+xi.y*z.y);
+        re+=cos(phase); im+=sin(phase);
+    }
+    for(unsigned j=1;j<=d;++j) {
+        Z v=scale_z(unit(2*PI*delta[j]),L);
+        prod*=cos(2*PI*(xi.x*v.x+xi.y*v.y));
+        L*=LAMBDA;
+    }
+    return fabs(re/(double)used-prod)<=tol && fabs(im/(double)used)<=tol;
 }
 
 /* Coordinate evaluation is independent of palette and viewport.
@@ -292,8 +414,13 @@ static int write_svg(const char *path,unsigned id,unsigned depth) {
     for(size_t i=0;i<used;++i) {
         Segment s=segments[i]; unsigned k=s.level-1;
         double width=id==9?1.15:fmax(0.65,3.8*pow(0.77,(double)k));
-        fprintf(f,"<path d=\"M %.6f %.6f L %.6f %.6f\" stroke=\"%s\" stroke-width=\"%.3f\"/>\n",
-            540+zoom*s.a.x,540-zoom*s.a.y,540+zoom*s.b.x,540-zoom*s.b.y,colors[k%9],width);
+        if(id==14) {
+            fprintf(f,"<circle cx=\"%.6f\" cy=\"%.6f\" r=\"1.7\" fill=\"%s\" fill-opacity=\"0.7\"/>\n",
+                540+zoom*s.a.x,540-zoom*s.a.y,colors[k%9]);
+        } else {
+            fprintf(f,"<path d=\"M %.6f %.6f L %.6f %.6f\" stroke=\"%s\" stroke-width=\"%.3f\"/>\n",
+                540+zoom*s.a.x,540-zoom*s.a.y,540+zoom*s.b.x,540-zoom*s.b.y,colors[k%9],width);
+        }
     }
     fputs("</g></svg>\n",f);
     int ok=!ferror(f);
@@ -315,7 +442,7 @@ int main(int argc,char **argv) {
     if(FLT_RADIX!=2 || DBL_MANT_DIG!=53 || DBL_MAX_EXP!=1024) {
         fprintf(stderr,"Binary64 double is required.\n");return 2;
     }
-    for(unsigned j=1;j<=2*d-1;++j) {
+    for(unsigned j=1;j<=MAX_J;++j) {
         if(!make_delta(j,&delta_fixed[j])) { fprintf(stderr,"Zeta tail preparation failed at %u\n",j);return 1; }
         delta[j]=as_double(delta_fixed[j]);
         theta[j]=PI/7+PI/5*delta[j];
@@ -327,14 +454,24 @@ int main(int argc,char **argv) {
         fabs(graded_phase(1,1)-delta[1])>2e-15) {
         fprintf(stderr,"Zeta/phase smoke check failed.\n");return 1;
     }
-    const unsigned ids[]={1,9,10,11,12};
-    const char *paths[]={"zeta-01-torus.svg","zeta-09-fourier.svg","zeta-10-graded.svg",
-        "zeta-11-mobius.svg","zeta-12-hankel.svg"};
+    for(unsigned j=1;j<=MAX_D;++j) {
+        if(!make_resonance(j,&resonance[j])) {
+            fprintf(stderr,"Normalized remainder failed at %u\n",j);return 1;
+        }
+    }
+    if(!regress(d)) { fprintf(stderr,"Independent finite regression failed.\n");return 1; }
+    puts("FINITE_REGRESSIONS_PASS (smoke checks only)");
+    const unsigned ids[]={1,2,3,4,5,6,8,9,10,11,12,13,14};
+    const char *paths[]={"zeta-01-torus.svg","zeta-02-spiral.svg",
+        "zeta-03-concentric.svg","zeta-04-crystalline.svg","zeta-05-prime.svg",
+        "zeta-06-euler-product.svg","zeta-08-resonance.svg","zeta-09-fourier.svg",
+        "zeta-10-graded.svg","zeta-11-mobius.svg","zeta-12-hankel.svg",
+        "zeta-13-commutator.svg","zeta-14-bernoulli.svg"};
     for(unsigned i=0;i<sizeof(ids)/sizeof(ids[0]);++i) {
         if(!generate(ids[i],d) || !write_svg(paths[i],ids[i],d)) {
             fprintf(stderr,"Stopped at candidate %02u\n",ids[i]); return 1;
         }
-        printf("%s segments=%zu depth=%u\n",paths[i],used,d);
+        printf("%s %s=%zu depth=%u\n",paths[i],ids[i]==14?"points":"segments",used,d);
     }
     puts("REFERENCE_RENDER_COMPLETE (not a HIP or frame-budget pass)");
     return 0;
