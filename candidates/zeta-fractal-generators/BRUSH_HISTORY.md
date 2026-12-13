@@ -42,3 +42,7 @@ The history identity was independently checked with a reduced capacity-three sym
 ## 5. Evidence boundary
 
 The XOR history relation, ring-boundary semantics and reduced finite symbolic checks are established in their stated scopes. The C17 history, native regression and Windows brush integration have been prepared and published only. Native build, device execution, actual mouse/keyboard behavior, the existing full thirteen-geometry parity and frame-time checks, and production admission remain pending. The 32-record limit and redo key are implementation choices. No provider pin, service, cache, active catalogue or frozen runner was changed.
+
+## 6. Prepared canonical checkpoint format
+
+[CHECKPOINT.md](CHECKPOINT.md) derives the exact retained-history reconstruction and specifies a bounded little-endian codec for the canonical field, undo/redo history and controls. The native CPU roundtrip test is prepared; durable save/load, fresh device-session restoration and execution evidence remain pending.
