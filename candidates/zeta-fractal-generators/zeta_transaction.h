@@ -15,6 +15,7 @@ typedef struct { size_t first,count; } ZtxRun;
 typedef struct {
     ZctlState active, staged;
     uint64_t revision, issued, pending;
+    int view_only;
 } ZtxState;
 
 /* Initialize a fresh session. The initial committed revision is zero;
@@ -26,7 +27,7 @@ static inline int ztx_init(ZtxState *s,uint16_t *active,uint16_t *scratch,
     if(!s || !active || !scratch || active==scratch ||
        !zctl_init(&a,active,protect,tick,bend) ||
        !zctl_init(&b,scratch,protect,tick,bend)) return 0;
-    *s=(ZtxState){a,b,0,0,0};
+    *s=(ZtxState){a,b,0,0,0,0};
     return 1;
 }
 
@@ -57,8 +58,29 @@ static inline uint64_t ztx_stage(ZtxState *s,uint64_t expected_revision,
         s->staged.canonical[k]^=edits[j].mask;
     }
     s->staged.tick=tick;s->staged.bend=bend;s->staged.map=next;
+    s->view_only=0;
     s->pending=++s->issued;
     return s->pending;
+}
+/* Explicit view-only transaction: both canonical banks remain untouched.
+ * The staged canonical pointer still names scratch, not the source!
+ * Use ztx_pending_source()/ztx_pending_frame() for a pending view.
+ * The existing edit/GPU diagnostic stage retains its copy semantics.
+ */
+static inline uint64_t ztx_stage_view(ZtxState *s,uint64_t expected_revision,
+        unsigned tick,int bend) {
+    ZptMap next;
+    if(!s || !s->active.canonical || !s->staged.canonical || s->pending ||
+       expected_revision!=s->revision || s->issued==UINT64_MAX ||
+       !zpt_prepare(&next,tick,bend)) return 0;
+    s->staged.tick=tick;s->staged.bend=bend;s->staged.map=next;
+    s->view_only=1;
+    s->pending=++s->issued;
+    return s->pending;
+}
+static inline const uint16_t *ztx_pending_source(const ZtxState *s,uint64_t token) {
+    if(!s || !token || token!=s->pending) return NULL;
+    return s->view_only?s->active.canonical:s->staged.canonical;
 }
 static inline int ztx_committed_frame(const ZtxState *s,uint16_t *dst) {
     if(!s || !dst || dst==s->active.canonical || dst==s->staged.canonical) return 0;
@@ -67,6 +89,10 @@ static inline int ztx_committed_frame(const ZtxState *s,uint16_t *dst) {
 static inline int ztx_pending_frame(const ZtxState *s,uint64_t token,uint16_t *dst) {
     if(!s || !token || token!=s->pending || !dst ||
        dst==s->active.canonical || dst==s->staged.canonical) return 0;
+    if(s->view_only) {
+        zpt_gather(&s->staged.map,s->active.canonical,dst);
+        return 1;
+    }
     return zctl_render(&s->staged,dst);
 }
 /* Enumerate maximal contiguous changed-word runs in canonical row-major
@@ -78,6 +104,7 @@ static inline int ztx_dirty_next(const ZtxState *s,uint64_t token,
         size_t *cursor,ZtxRun *run) {
     if(!s || !token || token!=s->pending || !cursor || !run || *cursor>ZPT_COUNT)
         return -1;
+    if(s->view_only) { *cursor=ZPT_COUNT;return 0; }
     size_t i=*cursor;
     while(i<ZPT_COUNT && s->active.canonical[i]==s->staged.canonical[i]) ++i;
     if(i==ZPT_COUNT) { *cursor=i;return 0; }
@@ -93,9 +120,14 @@ static inline int ztx_dirty_next(const ZtxState *s,uint64_t token,
  */
 static inline int ztx_commit(ZtxState *s,uint64_t token) {
     if(!s || !token || token!=s->pending) return 0;
-    ZctlState old=s->active;
-    s->active=s->staged;s->staged=old;
-    s->revision=token;s->pending=0;
+    if(s->view_only) {
+        s->active.tick=s->staged.tick;s->active.bend=s->staged.bend;
+        s->active.map=s->staged.map;
+    } else {
+        ZctlState old=s->active;
+        s->active=s->staged;s->staged=old;
+    }
+    s->revision=token;s->pending=0;s->view_only=0;
     return 1;
 }
 /* Abort consumes the token. Staged bytes are scratch, not committed.
@@ -103,7 +135,7 @@ static inline int ztx_commit(ZtxState *s,uint64_t token) {
  */
 static inline int ztx_abort(ZtxState *s,uint64_t token) {
     if(!s || !token || token!=s->pending) return 0;
-    s->pending=0;
+    s->pending=0;s->view_only=0;
     return 1;
 }
 #endif
