@@ -11,7 +11,7 @@ typedef struct {
     void *device;
     uint16_t *shadow;
     uint64_t token;
-    int valid;
+    int valid, frame_ready;
 } ZgtSlot;
 
 typedef struct {
@@ -32,7 +32,7 @@ static int zgt_upload(ZgtCheck *c,unsigned slot,const uint16_t *target,
         ZgtUpload *stats) {
     ZgtSlot *b=&c->slots[slot];
     const int known=b->valid;
-    b->valid=0;
+    b->valid=0;b->frame_ready=0;
     *stats=(ZgtUpload){0,0};
     if(!known) {
         if(!checked(hipMemcpy(b->device,target,frame_bytes,HOST_TO_DEVICE),
@@ -63,7 +63,7 @@ static int zgt_read_source(ZgtCheck *c,unsigned slot) {
 static int zgt_verify_source(ZgtCheck *c,unsigned slot,
         const uint16_t *target,uint64_t token) {
     ZgtSlot *b=&c->slots[slot];
-    b->valid=0;
+    b->valid=0;b->frame_ready=0;
     if(!zgt_read_source(c,slot)) return -1;
     if(memcmp(c->gpu->staging,target,frame_bytes)!=0) return 0;
     memcpy(b->shadow,target,frame_bytes);
@@ -75,6 +75,9 @@ static int zgt_verify_source(ZgtCheck *c,unsigned slot,
  * and selects the specified device source. No ownership is transferred.
  */
 static int zgt_frame(ZgtCheck *c,unsigned slot,const ZctlState *state) {
+    ZgtSlot *b=&c->slots[slot];
+    b->frame_ready=0;
+    if(!b->valid || memcmp(b->shadow,state->canonical,frame_bytes)!=0) return 0;
     Gpu view=*c->gpu;
     view.dsource=c->slots[slot].device;
     Setting setting={state->tick,state->bend};
@@ -86,8 +89,10 @@ static int zgt_frame(ZgtCheck *c,unsigned slot,const ZctlState *state) {
             fprintf(stderr,"TRANSACTION_INDEX_MISMATCH index=%zu\n",i);return 0;
         }
     }
-    return zctl_render(state,c->expected) && submit(&view,setting,0) &&
-        compare_frame((const uint16_t *)view.staging,c->expected,setting);
+    if(!zctl_render(state,c->expected) || !submit(&view,setting,0) ||
+        !compare_frame((const uint16_t *)view.staging,c->expected,setting)) return 0;
+    b->frame_ready=1;
+    return 1;
 }
 static int zgt_active_ok(ZgtCheck *c) {
     ZgtSlot *b=&c->slots[c->active];
@@ -103,7 +108,8 @@ static int zgt_stage_check(ZgtCheck *c,uint64_t token,unsigned *slot,
 }
 static int zgt_commit_checked(ZgtCheck *c,unsigned slot,uint64_t token) {
     if(slot!=1u-c->active || !token || token!=c->tx.pending ||
-        !c->slots[slot].valid || c->slots[slot].token!=token) return 0;
+        !c->slots[slot].valid || !c->slots[slot].frame_ready ||
+        c->slots[slot].token!=token) return 0;
     /* All launches and readbacks have retired on the sole stream.
      * This is a headless publication boundary, not a UI presentation.
      */
@@ -131,8 +137,8 @@ static int run_gpu_transactions(void) {
     ZGT_CHECK(open_gpu(&gpu));
     ZGT_CHECK(checked(hipMalloc(&second,frame_bytes),"second transaction source slot"));
     c.gpu=&gpu;c.expected=expected;
-    c.slots[0]=(ZgtSlot){gpu.dsource,shadow0,0,0};
-    c.slots[1]=(ZgtSlot){second,shadow1,0,0};
+    c.slots[0]=(ZgtSlot){gpu.dsource,shadow0,0,0,0};
+    c.slots[1]=(ZgtSlot){second,shadow1,0,0,0};
 
     /* Known active revision zero, unknown spare slot. */
     ZGT_CHECK(zgt_upload(&c,0,c.tx.active.canonical,&st));
@@ -149,6 +155,7 @@ static int run_gpu_transactions(void) {
     ZGT_CHECK(c.tx.staged.canonical[k]==(uint16_t)(bank0[k]^edit.mask));
     ZGT_CHECK(!zgt_commit_checked(&c,slot,t)); /* unverified source */
     ZGT_CHECK(zgt_verify_source(&c,slot,c.tx.staged.canonical,t)==1);
+    ZGT_CHECK(!zgt_commit_checked(&c,slot,t)); /* source alone is not a frame receipt */
     ZGT_CHECK(zgt_frame(&c,slot,&c.tx.staged));
     ZGT_CHECK(zgt_commit_checked(&c,slot,t) && c.active==1 && c.tx.revision==1);
     ZGT_CHECK(!zgt_commit_checked(&c,slot,t));
