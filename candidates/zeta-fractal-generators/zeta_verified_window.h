@@ -5,6 +5,7 @@
  */
 #ifndef ZETA_VERIFIED_WINDOW_H
 #define ZETA_VERIFIED_WINDOW_H
+#include "zeta_stroke.h"
 
 enum { ZWIN_INIT, ZWIN_READY, ZWIN_BUSY, ZWIN_FAILED, ZWIN_STOPPED };
 enum { ZWIN_VIEW, ZWIN_EDIT, ZWIN_UNDO };
@@ -12,7 +13,8 @@ typedef struct {
     uint64_t base;
     unsigned tick;
     int bend,kind;
-    size_t index;
+    size_t index,count;
+    ZtxEdit edits[ZBR_MAX];
 } ZwinCommand;
 typedef struct {
     int state,initialized,can_undo;
@@ -24,12 +26,17 @@ typedef struct {
     HANDLE stop,request;
     const char *path;
     Zpub pub;
+    int brush_mode;
+    Zbh *brush;
     uint16_t *display[ZPUB_SLOTS];
     ZwinStatus status;
     ZwinCommand command;
     /* UI-thread-only state below. */
     ZpubMeta painted;
-    RECT image;
+    RECT image,stroke_box;
+    ZpubMeta stroke_meta;
+    Zstroke *stroke;
+    int radius;
     int painted_valid,playing,ui_error;
     int last_status;
     uint64_t last_status_revision;
@@ -56,6 +63,11 @@ static void zwin_ready(Zwin *w,const ZtxState *tx,int can_undo,double elapsed) {
 }
 static int zwin_stopped(const Zwin *w) {
     return WaitForSingleObject(w->stop,0)==WAIT_OBJECT_0;
+}
+#include "zeta_brush_window.h"
+
+static Zpub *zwin_mailbox(Zwin *w) {
+    return w->brush_mode?&w->brush->pub:&w->pub;
 }
 static DWORD WINAPI zwin_producer(LPVOID arg) {
     Zwin *w=(Zwin *)arg;
@@ -167,7 +179,8 @@ static int zwin_send(Zwin *w,unsigned tick,int bend,int kind,size_t index) {
        bend>=-256 && bend<=256 &&
        (kind==ZWIN_VIEW || (kind==ZWIN_EDIT && index<ZPT_COUNT) ||
         (kind==ZWIN_UNDO && w->status.can_undo))) {
-        w->command=(ZwinCommand){w->painted.revision,tick,bend,kind,index};
+        w->command=(ZwinCommand){.base=w->painted.revision,.tick=tick,.bend=bend,
+            .kind=kind,.index=index};
         w->status.state=ZWIN_BUSY;
         if(SetEvent(w->request)) accepted=1;
         else {w->status.state=ZWIN_FAILED;w->ui_error=1;}
@@ -175,6 +188,47 @@ static int zwin_send(Zwin *w,unsigned tick,int bend,int kind,size_t index) {
     ReleaseSRWLockExclusive(&w->gate);
     if(accepted) w->notice="";
     else w->notice="Request not accepted; wait for the verified frame or use a valid control.";
+    if(w->ui_error) (void)SetEvent(w->stop);
+    return accepted;
+}
+
+/* Screen-coordinate stroke capture. Only the UI owner accesses stroke.
+ * Resize, capture loss, leaving the image, or overflow discards it.
+ * No partial transaction or live mutation during the drag.
+ */
+static int zwin_grid(RECT r,int x,int y,int *col,int *row) {
+    if(r.right<=r.left || r.bottom<=r.top ||
+       x<r.left || x>=r.right || y<r.top || y>=r.bottom) return 0;
+    *col=(int)((size_t)(x-r.left)*ZPT_SIDE/(size_t)(r.right-r.left));
+    *row=(int)((size_t)(y-r.top)*ZPT_SIDE/(size_t)(r.bottom-r.top));
+    return zst_inside(*col,*row);
+}
+static void zwin_cancel_stroke(HWND hwnd,Zwin *w,const char *notice) {
+    if(!w->stroke || !w->stroke->started) return;
+    zst_cancel(w->stroke);
+    if(GetCapture()==hwnd) (void)ReleaseCapture();
+    w->notice=notice;
+    (void)InvalidateRect(hwnd,NULL,FALSE);
+}
+static int zwin_send_stroke(Zwin *w) {
+    Zstroke *s=w->stroke;
+    int accepted=0;
+    if(!s || !s->started || s->failed || !s->covered.n) return 0;
+    AcquireSRWLockExclusive(&w->gate);
+    if(!w->ui_error && w->painted_valid && w->status.state==ZWIN_READY &&
+       zpub_meta_equal(w->stroke_meta,w->painted) &&
+       zpub_meta_equal(w->stroke_meta,w->status.meta) &&
+       EqualRect(&w->stroke_box,&w->image)) {
+        w->command.base=w->stroke_meta.revision;
+        w->command.tick=w->stroke_meta.tick;
+        w->command.bend=w->stroke_meta.bend;
+        w->command.kind=ZWIN_EDIT;w->command.count=s->covered.n;
+        memcpy(w->command.edits,s->covered.item,s->covered.n*sizeof(ZtxEdit));
+        w->status.state=ZWIN_BUSY;
+        if(SetEvent(w->request)) accepted=1;
+        else {w->status.state=ZWIN_FAILED;w->ui_error=1;}
+    }
+    ReleaseSRWLockExclusive(&w->gate);
     if(w->ui_error) (void)SetEvent(w->stop);
     return accepted;
 }
@@ -210,7 +264,7 @@ static void zwin_paint(HWND hwnd,Zwin *w) {
         LONG side=width<height?width:height;
         if(side>512) side=512;
         if(side>0 && status.initialized) {
-            if(!zpub_acquire(&w->pub,&read)) ok=0;
+            if(!zpub_acquire(zwin_mailbox(w),&read)) ok=0;
             else {
                 RECT box={(width-side)/2,78,(width+side)/2,78+side};
                 ZwinDib dib={0};
@@ -226,7 +280,7 @@ static void zwin_paint(HWND hwnd,Zwin *w) {
                          0,0,ZPT_SIDE,ZPT_SIDE,read.pixels,
                          (const BITMAPINFO *)&dib,DIB_RGB_COLORS,SRCCOPY);
                 int flushed=GdiFlush()!=0;
-                int released=zpub_release(&w->pub,&read);
+                int released=zpub_release(zwin_mailbox(w),&read);
                 if(scan!=0 && scan!=(int)GDI_ERROR && flushed && released) {
                     w->painted=read.meta;w->image=box;w->painted_valid=1;
                 } else ok=0;
@@ -236,7 +290,13 @@ static void zwin_paint(HWND hwnd,Zwin *w) {
         const char *name=status.state==ZWIN_READY?"ready":
             status.state==ZWIN_BUSY?"verifying":status.state==ZWIN_FAILED?"failed":
             status.state==ZWIN_STOPPED?"stopped":"initializing";
-        if(w->painted_valid)
+        if(w->painted_valid && w->brush_mode)
+            (void)snprintf(line,sizeof(line),
+                "Packed brush | %s | rev %llu | tick %u | bend %d | radius %d | last verify %.2f ms\n"
+                "Arrows: time/bend  Space: play  Home: neutral  Drag: blue brush  1/2/3: radius 2/4/8  U: undo\n%s",
+                name,(unsigned long long)w->painted.revision,w->painted.tick,
+                w->painted.bend,w->radius,status.verified_ms,w->notice?w->notice:"");
+        else if(w->painted_valid)
             (void)snprintf(line,sizeof(line),
                 "Verified-step preview | %s | rev %llu | tick %u | bend %d | %s | last verify %.2f ms\n"
                 "Left/Right: time  Up/Down: bend  Space: play/pause  Home: neutral  Click: toggle blue  U: undo\n%s",
@@ -274,6 +334,7 @@ static LRESULT CALLBACK zwin_proc(HWND hwnd,UINT message,WPARAM wp,LPARAM lp) {
     case WM_ERASEBKGND:
         return 1;
     case WM_SIZE:
+        zwin_cancel_stroke(hwnd,w,"Stroke canceled: viewport resized.");
         w->painted_valid=0;
         (void)InvalidateRect(hwnd,NULL,FALSE);return 0;
     case WM_PAINT:
@@ -284,7 +345,8 @@ static LRESULT CALLBACK zwin_proc(HWND hwnd,UINT message,WPARAM wp,LPARAM lp) {
             if(status.state==ZWIN_FAILED || status.state==ZWIN_STOPPED) w->playing=0;
             if(w->last_status!=status.state || w->last_status_revision!=status.meta.revision)
                 (void)InvalidateRect(hwnd,NULL,FALSE);
-            if(w->playing && status.state==ZWIN_READY && w->painted_valid &&
+            if(w->playing && (!w->stroke || !w->stroke->started) &&
+               status.state==ZWIN_READY && w->painted_valid &&
                zpub_meta_equal(w->painted,status.meta)) {
                 if(zwin_send(w,(w->painted.tick+8)%1024,w->painted.bend,ZWIN_VIEW,0))
                     (void)InvalidateRect(hwnd,NULL,FALSE);
@@ -292,7 +354,20 @@ static LRESULT CALLBACK zwin_proc(HWND hwnd,UINT message,WPARAM wp,LPARAM lp) {
         }
         return 0;
     case WM_KEYDOWN: {
-        if(wp==VK_ESCAPE) {(void)DestroyWindow(hwnd);return 0;}
+        if(wp==VK_ESCAPE) {
+            if(w->stroke && w->stroke->started) {
+                zwin_cancel_stroke(hwnd,w,"Stroke canceled.");return 0;
+            }
+            (void)DestroyWindow(hwnd);return 0;
+        }
+        if(w->stroke && w->stroke->started) {
+            w->notice="Release or cancel the stroke before changing controls.";
+            (void)InvalidateRect(hwnd,NULL,FALSE);return 0;
+        }
+        if(w->brush_mode && (wp=='1' || wp=='2' || wp=='3')) {
+            w->radius=wp=='1'?2:wp=='2'?4:8;
+            (void)InvalidateRect(hwnd,NULL,FALSE);return 0;
+        }
         if(wp==VK_SPACE) {
             w->playing=!w->playing;w->notice="";
             (void)InvalidateRect(hwnd,NULL,FALSE);return 0;
@@ -312,6 +387,23 @@ static LRESULT CALLBACK zwin_proc(HWND hwnd,UINT message,WPARAM wp,LPARAM lp) {
     case WM_LBUTTONDOWN: {
         int x=(int)(short)LOWORD(lp),y=(int)(short)HIWORD(lp);
         RECT r=w->image;
+        if(w->brush_mode) {
+            int col,row;
+            ZwinStatus status=zwin_status(w);
+            w->playing=0;
+            if(w->stroke->started) return 0;
+            if(w->painted_valid && status.state==ZWIN_READY &&
+               zpub_meta_equal(w->painted,status.meta) &&
+               zwin_grid(r,x,y,&col,&row) &&
+               zst_begin(w->stroke,col,row,w->radius,UINT16_C(0x001f))) {
+                w->stroke_meta=w->painted;w->stroke_box=r;
+                (void)SetCapture(hwnd);
+                if(GetCapture()!=hwnd)
+                    zwin_cancel_stroke(hwnd,w,"Stroke canceled: capture unavailable.");
+                else w->notice="Stroke recording; release to commit.";
+            } else w->notice="Brush requires the latest verified painted frame.";
+            (void)InvalidateRect(hwnd,NULL,FALSE);return 0;
+        }
         if(w->painted_valid && x>=r.left && x<r.right && y>=r.top && y<r.bottom) {
             size_t col=(size_t)(x-r.left)*ZPT_SIDE/(size_t)(r.right-r.left);
             size_t row=(size_t)(y-r.top)*ZPT_SIDE/(size_t)(r.bottom-r.top);
@@ -321,7 +413,33 @@ static LRESULT CALLBACK zwin_proc(HWND hwnd,UINT message,WPARAM wp,LPARAM lp) {
         }
         return 0;
     }
+    case WM_MOUSEMOVE:
+        if(w->stroke && w->stroke->started) {
+            int col,row,x=(int)(short)LOWORD(lp),y=(int)(short)HIWORD(lp);
+            if(!zwin_grid(w->stroke_box,x,y,&col,&row))
+                zwin_cancel_stroke(hwnd,w,"Stroke canceled: left the image.");
+            else if(!zst_extend(w->stroke,col,row))
+                zwin_cancel_stroke(hwnd,w,"Stroke canceled: 4096-word capacity exceeded.");
+        }
+        return 0;
+    case WM_LBUTTONUP:
+        if(w->stroke && w->stroke->started) {
+            int col,row,x=(int)(short)LOWORD(lp),y=(int)(short)HIWORD(lp);
+            if(!zwin_grid(w->stroke_box,x,y,&col,&row) ||
+               !zst_extend(w->stroke,col,row)) {
+                zwin_cancel_stroke(hwnd,w,"Stroke canceled: invalid endpoint or capacity.");
+            } else {
+                int ok=zwin_send_stroke(w);
+                zwin_cancel_stroke(hwnd,w,ok?"Verifying complete stroke.":"Stroke rejected: stale frame.");
+            }
+        }
+        return 0;
+    case WM_CAPTURECHANGED:
+        zwin_cancel_stroke(hwnd,w,"Stroke canceled: mouse capture lost.");return 0;
+    case WM_CANCELMODE:
+        zwin_cancel_stroke(hwnd,w,"Stroke canceled.");return 0;
     case WM_CLOSE:
+        zwin_cancel_stroke(hwnd,w,"Stroke canceled.");
         (void)DestroyWindow(hwnd);return 0;
     case WM_DESTROY:
         (void)KillTimer(hwnd,1);
@@ -331,17 +449,22 @@ static LRESULT CALLBACK zwin_proc(HWND hwnd,UINT message,WPARAM wp,LPARAM lp) {
     }
     return DefWindowProcW(hwnd,message,wp,lp);
 }
-static int run_zeta_preview(const char *path) {
+static int run_zeta_preview(const char *path,int brush_mode) {
     Zwin w={0};
     HANDLE worker=NULL;
     HWND hwnd=NULL;
     int rc=1;
     DWORD worker_rc=1;
     w.path=path;w.status.state=ZWIN_INIT;w.last_status=-1;
+    w.brush_mode=brush_mode;w.radius=4;
     InitializeSRWLock(&w.gate);
     w.stop=CreateEventW(NULL,TRUE,FALSE,NULL);
     w.request=CreateEventW(NULL,FALSE,FALSE,NULL);
     if(!w.stop || !w.request) goto done;
+    if(brush_mode) {
+        w.brush=calloc(1,sizeof(*w.brush));w.stroke=calloc(1,sizeof(*w.stroke));
+        if(!w.brush || !w.stroke) goto done;
+    }
     for(unsigned i=0;i<ZPUB_SLOTS;++i) {
         w.display[i]=malloc(frame_bytes);
         if(!w.display[i]) goto done;
@@ -354,11 +477,12 @@ static int run_zeta_preview(const char *path) {
     if(!instance || !RegisterClassW(&wc)) goto done;
     RECT rect={0,0,768,600};
     if(!AdjustWindowRect(&rect,WS_OVERLAPPEDWINDOW,FALSE)) goto done;
-    hwnd=CreateWindowExW(0,wc.lpszClassName,L"Zeta - verified-step preview",
+    hwnd=CreateWindowExW(0,wc.lpszClassName,
+        brush_mode?L"Zeta - verified packed brush":L"Zeta - verified-step preview",
         WS_OVERLAPPEDWINDOW,CW_USEDEFAULT,CW_USEDEFAULT,rect.right-rect.left,
         rect.bottom-rect.top,NULL,NULL,instance,&w);
     if(!hwnd) goto done;
-    worker=CreateThread(NULL,0,zwin_producer,&w,0,NULL);
+    worker=CreateThread(NULL,0,brush_mode?zwin_brush_producer:zwin_producer,&w,0,NULL);
     if(!worker) goto done;
     ShowWindow(hwnd,SW_SHOW);
     (void)UpdateWindow(hwnd);
@@ -382,6 +506,7 @@ done:
     if(w.request) (void)CloseHandle(w.request);
     if(w.stop) (void)CloseHandle(w.stop);
     for(unsigned i=0;i<ZPUB_SLOTS;++i) free(w.display[i]);
+    free(w.stroke);free(w.brush);
     if(rc) fputs("VERIFIED_PREVIEW_FAILED\n",stderr);
     else puts("VERIFIED_PREVIEW_CLOSED (not a frame-budget or catalogue-admission pass)");
     return rc;
