@@ -116,7 +116,7 @@ WX05 — Establish numerical robustness and long-run binary64 error bounds for t
 
 No endpoint is marked BX merely because its abstract derivation is complete. No Lean verification is claimed.
 
-Remaining WX endpoints: 5
+
 
 
 9. MODULAR COLOR-PLANE REACHABILITY
@@ -178,5 +178,11 @@ DG-174 — Exact annihilator characterization: derived.
 DG-175 — Minimum-valuation connectivity criterion: derived.
 
 The five active WX endpoints listed in Section 8 remain open. No project-specific parameter configuration has been supplied or inferred.
+
+Remaining WX endpoints: 5
+
+11. B-TIER CLOSURE CLASSIFICATION
+
+BX01 — DG-170 dense SU(N) controllability theorem, conditional on the explicit active-direction and nonzero-parameter hypotheses in Section 5: B-Tier closed on paper. This is a conditional theorem about the ideal exact-arithmetic gate group. It is not Lean-verified and does not close WX02 (random packet mixing), WX03 (efficient synthesis), or WX05 (binary64 robustness).
 
 Remaining WX endpoints: 5
