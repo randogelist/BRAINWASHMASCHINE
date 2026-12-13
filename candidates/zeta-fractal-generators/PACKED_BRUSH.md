@@ -73,3 +73,7 @@ Accepts candidate IDs 01-06 or 08-14 (default 01). The guarded launcher builds t
 ## 5. Evidence boundary
 
 The packed record identity, disjoint ownership argument, abstract finite checks and scheduled counts are established in their stated scopes. Native source preparation and publication do not demonstrate HIP compilation, device correctness, real transfer latency, an optimal policy, interactive behavior, or 400 FPS. No active catalogue, provider pin, service, cache or frozen runner was changed. The previous native tests and full thirteen-candidate admission requirements remain pending.
+
+## 6. Optional interactive brush preview
+
+[BRUSH_PREVIEW.md](BRUSH_PREVIEW.md) connects deterministic clipped stroke coverage, exact canonical undo and the packed pair repair path to the separate verified-step Windows preview. The source and native test launchers are prepared; actual execution and production admission remain pending.
