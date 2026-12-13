@@ -65,3 +65,7 @@ The stroke union, canonical XOR undo, previously derived sparse replica-debt ide
 ## 6. Bounded canonical history
 
 [BRUSH_HISTORY.md](BRUSH_HISTORY.md) specifies revision-bound 32-entry undo/redo, branch truncation, non-mutating aborts and ring eviction. The independent CPU regression and native brush preview integration are prepared; actual execution is pending.
+
+## 7. Checkpoint save and restore
+
+[CHECKPOINT_FILES.md](CHECKPOINT_FILES.md) extends the optional preview with S to save a verified idle state and an explicit .zck path argument to the existing launcher for fresh-session restoration. It preserves prior files and starts a newly verified device session; native execution remains pending.
