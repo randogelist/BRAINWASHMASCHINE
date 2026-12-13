@@ -408,4 +408,34 @@ DG-193 — Forward/inverse roundtrip error bound: derived.
 
 BX09 — DG-189–DG-193 conditional binary64 error-propagation bounds: B-Tier closed on paper under the stated IEEE-754 model and no-overflow/no-exception assumptions. WX05 remains open for implementation-specific coefficient errors, subnormal handling, compiler contraction/FMA behavior, measured long-run drift, and validation on the target CPU.
 
+28. SPLITMIX64 FULL-CYCLE OUTPUT AND MARGINAL BALANCE
+
+The SplitMix64 state recurrence is
+    s_(n+1)=s_n+gamma mod 2^64,
+with gamma odd. It therefore visits every 64-bit state exactly once in a period of 2^64.
+
+The output finalizer is a composition of invertible maps:
+- x -> x xor (x >> k), invertible by successive XOR shifts;
+- x -> c*x mod 2^64 for odd c, invertible because c is a unit modulo 2^64.
+Hence the output finalizer is a permutation of all 64-bit words. Over one complete state period, every 64-bit output occurs exactly once.
+
+For coordinate range R=1080, set
+    T=R*floor(2^64/R).
+A rejection sampler accepts exactly raw words x<T and returns x mod R. Over a complete traversal of the SplitMix64 output permutation, each coordinate occurs exactly floor(2^64/1080) times among accepted words.
+
+For a separate strength stream using the low 16 bits, every strength value occurs exactly 2^48 times over a complete output cycle.
+
+These are exact full-cycle marginal-balance statements. They do not establish independence between successive outputs, between coordinate and strength streams, or uniformity over the full 152-bit packet alphabet.
+
+Recommended implementation architecture: separate recorded SplitMix64 initial states for coordinate and strength streams, so variable rejection counts in coordinate generation do not change the strength-stream position. Separate seeds do not create mathematical independence; both streams remain deterministic finite-state sequences.
+
+DG-194 — Full SplitMix64 state period: derived.
+DG-195 — Full-cycle output permutation: derived.
+DG-196 — Exact full-cycle rejection-sampled coordinate marginal balance: derived.
+DG-197 — Exact full-cycle 16-bit strength marginal balance: derived.
+
+29. UPDATED B-TIER CLOSURE CLASSIFICATION
+
+BX10 — DG-194–DG-197 full-cycle SplitMix64 permutation and marginal-balance results: B-Tier closed on paper for the specified SplitMix64 recurrence/finalizer and the stated stream extraction. This does not certify IID behavior, joint packet uniformity, cryptographic security, or finite-horizon statistical quality. WX01 and WX02 remain open for the exact packet-field mapping, cross-field correlations, and finite-horizon statistical assessment.
+
 Remaining WX endpoints: 5
