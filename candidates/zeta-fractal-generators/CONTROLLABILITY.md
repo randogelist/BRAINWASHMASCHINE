@@ -88,3 +88,7 @@ It uses the existing native GCC selection, creates a fresh work directory, retai
 ## 6. Next integration boundary
 
 The above isometry is an exact word-level model. XOR translations preserve bitwise Hamming distances when applied jointly, but do not in general preserve the ordinary complex-valued pixel inner product or full color histogram; only the transport permutation has that linear-unitary guarantee. The protected component remains unchanged in canonical coordinates and is permuted on display. For an interactive renderer, canonical edits must be applied at a controlled frame boundary, with changed canonical words uploaded to the resident device buffer before the next gather. This upload path, atomic publication relative to concurrent frames, actual input handlers and end-to-end timing are not implemented here. Existing GPU admission evidence remains pending independently of this reference.
+
+## 7. Prepared frame transactions
+
+[TRANSACTIONS.md](TRANSACTIONS.md) specifies revision-bound staging, old-setting coordinate pullback, session-local commit/abort fencing and an exact changed-word upload plan. The standalone C17 reference and regressions are prepared; actual GPU synchronization, UI publication and native execution remain pending.
