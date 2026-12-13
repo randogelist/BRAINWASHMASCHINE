@@ -1,10 +1,10 @@
 DEVILS-UNIVERSE_B-TIER.txt
-Version 0.13 | 2026-12-13 | Mode B-Tier
+Version 0.14 | 2026-12-13 | Mode B-Tier
 Target: DEVILS-UNIVERSE — four-operator controllability algebra
 Repository: randogelist/BRAINWASHMASCHINE
 Branch: main
 Status: On-paper derivations for isolated legal instructions in exact arithmetic. The stochastic results have separate assumptions. No Lean or implementation verification.
-Current index: Section 8 lists open endpoints. Sections 32–39 give the orbit classification. Sections 40–47 give quantitative packet bounds. Sections 48–55 give color mixing and a candidate parser period. Sections 56–64 give the complex second moment and the four-mode test. Sections 65–73 give the path limit, fixed state moments and local intensity laws. Sections 74–87 give time dependence, fluctuations of pixel averages and smooth modes, and spatial contrasts. Sections 88–96 give the exact covariance operator, the Brownian sheet and the Gaussian free field. Sections 97–106 give the full time-window kernel, the single-time classification and the continuum crossover. Sections 107–120 cover all fixed active masks, one-direction scaling, ratio recovery and binary64 error bounds. Sections 121–131 give forward synthesis and packet budgets. Sections 132–141 give fixed angle tables, streaming concentration and replay bounds. Sections 142–151 give direct packet access, sharp sign information thresholds, refined data and current status.
+Current index: Section 8 lists open endpoints. Sections 32–39 give the orbit classification. Sections 40–47 give quantitative packet bounds. Sections 48–55 give color mixing and a candidate parser period. Sections 56–64 give the complex second moment and the four-mode test. Sections 65–73 give the path limit, fixed state moments and local intensity laws. Sections 74–87 give time dependence, fluctuations of pixel averages and smooth modes, and spatial contrasts. Sections 88–96 give the exact covariance operator, the Brownian sheet and the Gaussian free field. Sections 97–106 give the full time-window kernel, the single-time classification and the continuum crossover. Sections 107–120 cover all fixed active masks, one-direction scaling, ratio recovery and binary64 error bounds. Sections 121–131 give forward synthesis and packet budgets. Sections 132–141 give fixed angle tables, streaming concentration and replay bounds. Sections 142–151 give direct packet access, sign information thresholds and refined data. Sections 152–162 give list geometry, control limits, shared-seed bounds and current status.
 
 SCOPE
 
@@ -4754,5 +4754,260 @@ BX75 — DG-322. Terminal subtree error, full slotwise reversal and a separate c
 Integer checks covered the 1082 rows, independent phase residual intervals, first-strength distinctions, Hamming counts and the recurrence in (119). Counting the paired-tile deadlines in (116) gives 145800 tile pairs, minimum timing surplus zero and N-1 axial merges. These are checks of the finite data and on-paper schedule. No native packet execution, performance test, production RNG validation or Lean verification is claimed. No conjectural input, production parameter setting or compiler specification change has been added.
 
 Section 8 remains the active index. WX01 needs the configured tuple. WX02 needs the production generator, its extraction rule and statistical assessment. The independence hypotheses of DG-321 require separate justification for any application. WX03 now includes a directly addressable selector with optimal input bit count at the worked unit settings, without a global packet optimality claim. Implementation and practical cost assessment for the selected tuple remain open. WX05 needs comparison with the actual production arithmetic and measurements of drift and reversal.
+
+152. DG-323. EXACT GEOMETRY OF A LIST OF SIGN INPUTS
+
+CORRECTION: The information problem of DG-320 reduces to the radius of a set of binary vertices. This gives sharp list sizes much farther than the pairwise obstruction alone. Use L for the allowed fraction of mass outside one prescribed site, n for the site count (N=1166400 on the configured-size board) and lambda=n L. A list consists of distinct sign inputs up to global reversal served by one common word. Write M_n(lambda) for the largest such list under finite legal controls. This list size is different from the minimum number C(L) of words needed to cover every input. In Sections 152–159 the subscript on M distinguishes it from the color modulus.
+
+The upper bounds apply to exact unitary actions, with the finite-word qualification at boundary values stated explicitly. For attainability use unit H,V and either unit diagonal, the remaining slot idle. As in DG-320 the lower constructions can restore both records simultaneously on every reference input. Free target phase is essential. When varying n take even square tori with the same local rules and normalized signs. For the modulo-four argument use the unnormalized signs, or equivalently scale by the side length first.
+
+Suppose lambda<n/4. By the two-input projection bound of DG-320, orient each served sign vector against one fixed member so that it differs in at most lambda places. Then any two representatives differ in fewer than n/2 places. In particular this ordinary Hamming distance equals their projective distance and is itself at most lambda. Denote the corresponding binary vectors by a_i, with unit inputs x_i=(1-2 a_i)/sqrt(n). All their pairwise real inner products are positive.
+
+Let v be the point of least norm in the convex hull of the x_i. Write rho=||v|| and v=sum_i p_i x_i for nonnegative p_i summing to one. Then
+    min_i <v,x_i> >= rho^2,
+with equality whenever p_i>0. This follows by differentiating the squared norm on the segment from v to each x_i and then averaging. Also rho^2>=1-2 lambda/n>1/2, by the pairwise inner product bound. The real unit row v/rho has worst squared projection at least rho^2. To prove optimality even among complex rows, the positive matrix sum_i p_i x_i x_i^* has eigenvector v of eigenvalue rho^2. Its trace is one, so this eigenvalue is simple and largest. Every row's minimum squared projection is bounded by its weighted mean, hence by rho^2. Equality forces the row to be v/rho up to phase.
+
+For c in R^n let R^2 be the minimum over c of max_i ||a_i-c||^2. The smallest enclosing ball of the x_i has center v and squared radius 1-rho^2. Indeed its distances from v have this upper bound, and their p-weighted mean square about any other point z is 1-rho^2+||z-v||^2. Rescaling gives the identity
+    n min_(||u||=1) max_i (1-|<u,x_i>|^2)
+       = 4 R^2
+       = 4 max_p sum_h mu_h(1-mu_h)
+       = 2 max_p E_p d_H(A,A'),                                               (122)
+where mu_h=sum_i p_i a_ih and A,A' are independent draws from the chosen distribution on the list. The second equality follows by expanding 1-||sum p_i x_i||^2 and maximizing. All these identities are for one list and its optimally oriented representatives.
+
+Thus 4 R^2<=lambda is necessary. For strict inequality, obtain a finite record-preserving word by completing the real row to a special unitary and approximating in operator norm to less than rho-sqrt(1-L) by DG-221 and DG-298–299. At equality the unique row test above is important. In particular the modulo-four monomial obstruction of DG-207 and DG-320 still applies to actual words. The argument makes no assumption that an arbitrary optimal continuous row is exactly realizable.
+
+153. DG-324. EXACT MAXIMUM LIST SIZE THROUGH L=4/n
+
+For n=N and 0<lambda<=4 the exact maximum list size is
+    1                          0<lambda<=1
+    2                          1<lambda<=2
+    4                          2<lambda<=3
+    max(8,min(n+1,ceil(4/(4-lambda))))     3<lambda<4
+    n+1                        lambda=4.                                      (123)
+In particular the eight-class band extends through lambda=7/2. For the first three bands use DG-320 and its matching subcube construction. For the last two ranges the eight-point three-dimensional subcube is available with strict slack. We prove that every larger served list must lie in one radius-one Hamming ball.
+
+At lambda=4, the equality argument of DG-320 excludes distance four because the normalized sum of a pair at distance four has n-4 identical nonzero coefficients up to signs and zeros elsewhere, impossible for a monomial residue row. Thus throughout the new range the diameter is at most three. If a list has at least nine members, at least t>=5 of them have one fixed parity. These t members have all mutual distances two. Relative to any one, the other t-1 correspond to intersecting two-element sets. Four or more distinct pairwise-intersecting pairs have a common site because two meeting pairs require every further pair to contain their intersection or to complete their triangle, and no fourth distinct pair meets all three triangle edges. Translating by the common site, the t members are all singleton flips around a common center. Take all members of that parity in this description.
+
+Any member of the other parity has even weight relative to this center. It can be empty or a two-flip. A four-flip would have to contain all t singleton sites to stay within distance three. Larger weights are impossible. Two distinct two-flips must intersect. The following witnesses rule out too many such additions, including equality at lambda=4.
+
+  * If two two-flips share a site, choose two of the t singletons outside their three-site union. The four witnesses, weighted equally, have coordinate means 1/2 on the shared site and 1/4 on four other sites. Their sum of coordinate variances is one.
+  * If t>=6 and a single two-flip occurs, choose four singleton sites outside it. Use probability 1/3 on the pair and 1/6 on each singleton. The coordinate means are 1/3 on two sites and 1/6 on four, giving variance sum one again.
+
+By (122) each case needs lambda>=4. At equality the coordinate magnitudes of the sign mean, after a common scaling, are zero, 1/2 and 1 in the first case, or 1/3, 2/3 and 1 in the second. Every nonzero group has multiplicity at least two. Its normalized row is impossible modulo four. For t=5 at most one pair and the empty set would give at most seven members. For t>=6 there is no pair. This proves the radius-one assertion.
+
+For t singleton flips, their mean is the nearest point of their convex hull to zero in normalized sign coordinates. Equivalently, in binary coordinates the uniform mean has entries 1/t on those t sites and realizes the enclosing radius squared 1-1/t. The center vertex is within that same radius when t>=2. The necessary scaled leakage is therefore 4-4/t, and strict inequality is sufficient. Equality on the singletons forces the normalized mean row. Its coefficients up to signs and a common factor are t-2 on t sites and t on the other n-t sites. If both groups have size at least two, or t=n, the monomial test excludes it. For t=n-1 both coefficients are odd since n is even, so their ratio is an odd unit and no single nonzero residue is possible. These arguments concern t>=5. Maximizing 1+t under the strict bound, with t<=n, proves (123).
+
+154. DG-325. SHARP SUCCESS PROBABILITY AND FIXED CONTROL BITS
+
+Let B=2^(n-1), m=M_n(lambda) and r=floor(log_2 m). Give the selector a shared fixed collection of words and a b-bit index chosen after observing the input, with a deterministic word for each index. For uniform independent signs and any integer b>=0 the exact optimal success probability in the range (123) is
+    p_b(L)=min(1,2^b m/B).                                                      (124)
+Independent auxiliary randomness cannot improve this. The minimum number of fixed-length control bits for certain success is therefore n-1-r. The exact minimum number of words satisfies
+    ceil(B/m)<=C(L)<=2^(n-1-r).
+These bounds coincide at powers of two. Elsewhere the integer bit count can be exact while the optimum unrestricted collection size is unresolved.
+
+The upper probability bound is counting, conditional on any independent randomness. For m<=8 use the partition by the ignored signs of DG-320. For m>=9 the list of size m is one center with single flips on m-1 chosen coordinates. The following two binary linear constructions suffice. Binary addition represents sign reversal at a site.
+
+  * Cover. Fix one coordinate as the orientation reference, leaving n-1 freely addressable bits. Choose 2^r-1 of them and use all nonzero r-bit columns once in a parity-check matrix. The center set is the kernel, leaving all unselected bits free. Every string has zero syndrome or a syndrome equal to a unique selected column. Thus the radius-one balls on the selected coordinates partition the space into 2^r-point groups. These groups fit in the attainable m-point balls. This includes r=3.
+  * Packing. Set q=ceil(log_2 m). For m<=n use m-1 distinct nonzero q-bit columns on free coordinates, spanning q dimensions, and zeros elsewhere. Among the kernel centers, the unflipped and m-1 single-flip lists are disjoint because the syndrome determines which coordinate to undo. This gives B/2^q centers. For m=n+1 work on all n coordinates modulo the all-ones vector. Take n distinct nonzero columns of length q=21 with sum zero. This is possible by taking whole cosets of a fixed two-dimensional binary subspace, omitting the coset containing zero. Here n is divisible by four and n<=2^21-4. The columns span since n>2^20-1. Their sum makes the syndrome well-defined on sign classes and the same disjointness proof applies.
+
+Assign a word to each desired group using (122) and the strict margins in DG-324. Packing attains (124) for b<=n-1-q. Covering attains it for b>=n-1-r. There is no integer between the two regimes. Thus, for example, at lambda=4 the maximum list size is 1,166,401 and exactly 1,166,379 fixed bits suffice and are necessary. These are information bounds for a shared codebook. They do not charge the size of that codebook or imply the packet budget (116).
+
+155. DG-326. A FINITE BINARY BALL ESTIMATE
+
+Here it is helpful to work directly in {0,1}^n with Euclidean radius in the binary coordinates of DG-323. Let B_h(n) denote the maximum number of vertices inside any such ball of squared radius h/4. Each coordinate of a center can be clipped to [0,1] and, by reflecting the cube if necessary, taken in [0,1/2]. Put W=sum c_i^2 for the center c. The squared distance to the vertex of support S is
+    W+sum_(i in S)(1-2c_i).                                                     (125)
+In particular W<=h/4 for any nonempty list. The following elementary bounds apply without any finite-word restriction.
+
+For h=3 the diameter is at most three in Hamming distance. Within each parity class all distinct members have Hamming distance two. For k such vertices the uniform mean squared distance from their barycenter is (k-1)/k, by half the mean pairwise squared distance. Hence k<=4 and B_3(n)<=8.
+
+For h=4,5,6,7 every vertex of weight at least two meets the coordinate set
+    J={i : c_i >= (W+2-h/4)/4}.
+Indeed two coordinates outside J alone cost more than h/4 in (125) after adding W, and all other terms are nonnegative. The size of J is at most 16W/(W+2-h/4)^2 <=4/(2-h/4). Count the at most n+1 vertices of weight at most one. Fixing a coordinate of J to one uses squared distance at least 1/4 and reduces the remaining dimension by one. Thus
+    B_h(n)<=n+1+floor(4/(2-h/4)) B_(h-1)(n-1).
+Using factors 4,5,8,16 successively gives
+    B_7(n)<=785(n+1)+20480.                                                     (126)
+For dimension zero take the trivial bound one. These bounds are deliberately loose. They will be applied only to exceptional coordinates.
+
+156. DG-327. FOUR EXACT BALL SIZES AND A RADIUS-TWO RESULT ON THE ACTUAL BOARD
+
+For n=1,166,400 the following are exact counts of projective sign classes served by a single best finite word. The third column gives the minimum fixed-length control bits for covering all inputs.
+    lambda       M_n(lambda)          fixed bits
+       4           1,166,401          1,166,379
+       5           2,332,800          1,166,378
+       6           4,665,596          1,166,377
+       7           9,331,184          1,166,376
+       8         680,245,063,201      1,166,360 to 1,166,361.                   (127)
+The final-row list size is exact. The one-bit gap is for covering. For the first four rows the optimal success probability for each integer b is also (124).
+
+First let lambda=4+d with d=0,1,2,3. The construction ignores d sites and uses a radius-one Hamming ball on the remaining n-d sites. Its size is 2^d(n-d+1). With binary center 1/2 on the ignored coordinates and 1/(n-d) elsewhere, the squared radius is d/4+1-1/(n-d). Thus (122) has strict slack and the whole list is attainable. The vertices represent distinct projective classes because their diameter is at most d+2<n.
+
+For the upper bound use (125) with squared radius 1+d/4. Call coordinates with c_i>=1/20 the core. There are at most 700. Every vertex has at most one nonzero coordinate outside the core since 2(19/20)^2>7/4. The slice with no outside one has size at most 785 times 701+20480 by (126). For a fixed outside one the core has squared radius at most d/4+1-(19/20)^2=d/4+.0975. The diameter and variance bounds restrict this slice to at most 2^d vertices.
+  * For d=0,1,2 its diameter is at most d. At diameter two each parity class has at most two members since three of one parity already require squared radius 2/3>.5975.
+  * For d=3 the diameter is at most three. Each parity class has size at most six by the variance bound. For nine vertices the singleton argument of DG-324 would require either squared radius one by the variance witnesses, or a radius-one Hamming ball with at least eight singleton sites and hence squared radius at least 7/8>.8475. For d=0,1 the elementary bounds are one and two respectively.
+
+Call an outside site small if c_i<1/50. If no small site supports a full slice of size 2^d, then the total count is at most
+    (2^d-1)n+4375+785 times 701+20480 < 2^d(n-d+1).
+Indeed at most 4375 coordinates have c_i>=1/50. Otherwise take a full slice at a small site. Its squared core radius is <d/4+.04. We show the entire center is within distance .2 of a point a with d entries 1/2 and all others zero.
+
+For d=0 the one core vertex gives the required witness. For d=1 the two core vertices differ on one site. For d=2 the four include a pair at distance two. In both cases that pair has midpoint with d half entries and mean squared distance d/4 from it. For d=3 there are four members of one parity since five would need squared radius .8. Relative to one, the other three are intersecting pairs. They form a triangle or a star. In the triangle case the four have a barycenter with three half entries and variance 3/4. In the star case they are four singleton flips around a common vertex and their barycenter is 1/4 on those four coordinates after translation. This barycenter is within .2 of the core center by the variance identity. Every one of the eight core vertices would then be within sqrt(.79)+.2 < sqrt(5/4) of that barycenter. Only the center vertex of the star and its four singletons are that close because a second flip inside the four or any outside flip costs squared distance at least 5/4. This rules out the star.
+
+In all cases let a be the witness barycenter, extended by zeros outside the core. Its core coordinates outside the d halves cannot be one since c_i<=1/2 and the core distance is <.2. Averaging the squared distances over the witness in the small site's slice gives
+    d/4+||c-a||^2+1-2c_i <= 1+d/4.
+Thus ||c-a||<.2, including all outside coordinates. Any vertex differing in at least two of the non-half coordinates has distance at least sqrt(d/4+2)-.2>sqrt(d/4+1) from c. This forces containment in the constructed family and proves the first four list sizes.
+
+To cover, ignore the same d coordinates and use the 20-bit Hamming partition of DG-325 on 2^20-1 other free sites. To pack, on the n-d remaining coordinates take distinct nonzero 21-bit columns with zero sum. For d=0,1,2,3 respectively start with a zero-sum subset of size 0,3,6,5. Examples are the empty set, {e1,e2,e1+e2}, two such triples on disjoint basis pairs, and {e1,e2,e3,e4,e1+e2+e3+e4}. Fill the remaining multiple of four with whole cosets of a fixed two-dimensional subspace, excluding any coset already touched and the one containing zero. At most seven cosets are excluded among 2^19, more than sufficient. The columns span since n-d>2^20-1. Including every ignored pattern in each list gives the same packing and covering argument as DG-325. Here floor(log_2 M_n)=20+d, as used in (127).
+
+Now let lambda=8. A radius-two Hamming ball of size 1+n+n(n-1)/2 has binary center with all entries 2/n and squared radius 2-4/n<2. It is attainable. If a competing list lies in a Euclidean ball of squared radius two and has a vertex of weight at least three after reflection, then
+    W >= (sqrt(3)-sqrt(2))^2 > .1.
+All vertices of weight at least two meet {i : c_i>=W/4}, by (125). This set has at most 16/W<160 coordinates. Each such coordinate fixed to one leaves squared radius at most 7/4. By (126) the entire list then has size at most
+    n+1+160(785 n+20480)=146,504,283,201,
+strictly less than the radius-two Hamming ball. Without a vertex of weight at least three, containment in that Hamming ball is immediate. This proves the last exact list size.
+
+Since 2^39<M_n(8)<2^40, counting needs at least n-1-39 bits. Use two disjoint blocks of 2^19-1 coordinates outside the orientation reference and a 19-bit Hamming partition in each. The product lists have squared radius 2-2/(2^19-1)<2 and cover with n-1-38 bits. This is the stated gap.
+
+One additional packing bound holds in this last case. Over the field of 2^21 elements, choose n nonzero elements in whole affine three-dimensional binary cosets avoiding zero. This is possible since 8 divides n. Use the 42 binary coordinates of (x,x^3) as the column at x. Both components sum to zero on each coset since their coordinate polynomials in the three binary variables have degree at most two, using linearity of squaring. This defines a syndrome on projective classes. All error patterns of size at most two have distinct syndromes. For a pair x,y the sum s=x+y is nonzero and x^3+y^3=s^3+s xy determines xy, hence the unordered pair, and xy is nonzero unlike the singleton case. Kernel centers consequently pack at least 2^(n-1-42) disjoint radius-two balls. The union bound p_b=2^b M_n(8)/2^(n-1) is attained for b<=n-1-42. No matching claim is made for the intermediate budgets.
+
+157. DG-328. THE LIST GROWTH LAW AT EVERY FIXED SCALED LEAKAGE
+
+Fix lambda=4k+alpha with integer k>=1 and 0<=alpha<4 while n tends to infinity. Write A(alpha) for the largest number of ordinary binary vertices, in unrestricted finite dimension, in a Euclidean ball of squared radius alpha/4. It is
+    1                                    0<=alpha<1
+    2                                    1<=alpha<2
+    4                                    2<=alpha<3
+    max(8,1+floor(4/(4-alpha)))          3<=alpha<4.
+Indeed the diameter and parity arguments of DG-320, DG-324 and DG-326 apply to ordinary binary vertices via the variance identity. Below three a five-point family of diameter two requires four members of one parity or an impossible pair with three common neighbors, and four same-parity members require squared radius at least 3/4. Below four the two variance witnesses of DG-324 exclude every family of size nine or more except a center and singleton flips. Cubes of dimension zero through three, and the full stars with their indicated centers, attain the bounds. Equality is allowed for this ordinary Euclidean quantity.
+
+The finite-word list size satisfies
+    M_n(4k+alpha) = A(alpha) binom(n,k) + O_lambda(n^(k-1)).                    (128)
+For a lower bound, take a fixed extremal A(alpha)-point core in h coordinates. On the n-h remaining sites include all patterns of weight at most k. The binary center k/(n-h) on these sites gives squared radius k-k^2/(n-h) for n-h>=2k. The product has strict slack even when the core has none. For sufficiently large n its vertices give distinct sign classes, and (122) proves attainability. Its size is A(alpha) sum_(i=0)^k binom(n-h,i).
+
+For the upper bound reflect the enclosing center as in (125). Choose a constant delta>0 so small that
+    (k+1)(1-delta)^2 > k+alpha/4,
+    alpha+8 k delta < 4,      A(alpha+8 k delta)=A(alpha).
+Such delta exists by right continuity. At most (k+alpha/4)/delta^2 coordinates have c_i>=delta. Outside that fixed-size core at most k entries can be one. For each exact choice of k outside ones the residual squared radius is <=alpha/4+2 k delta. Hence there are at most A(alpha) core choices. With fewer outside ones, even using the full binary cube on the core gives only O_lambda(n^(k-1)) vertices. This proves (128). In particular the leading constant uses the closed Euclidean thresholds. The outer Hamming ball supplies the strict slack needed for finite synthesis.
+
+For alpha=0 the Hamming ball eventually attains the exact maximum.
+    M_n(4k)=sum_(i=0)^k binom(n,i)     for all sufficiently large n.           (129)
+Indeed, a vertex of weight at least k+1 forces W>=(sqrt(k+1)-sqrt(k))^2. All vertices of weight >=k must meet {i:c_i>=W/(2k)} by (125). This set has bounded size <=4k^2/W. Each fixed one there leaves squared radius <=k-1/4, with O_k(n^(k-1)) vertices by the upper-bound argument just given, or by A(3) when k=1. The lower weights also contribute only O_k(n^(k-1)). Thus a competing extremal list for large n must be contained in the weight-at-most-k ball. Equation (129) is asymptotic in its threshold of validity. DG-327 independently checks k=1,2 at the actual board size.
+
+Finally write d=floor(alpha) and choose r=floor(log_2(1+(n-1-d)/k)). Ignore d signs and put a Hamming partition on each of k disjoint blocks of 2^r-1 nonreference signs. For large n the product has squared radius d/4+k(1-1/(2^r-1)), strictly below lambda/4. It saves d+kr fixed bits. Together with counting from (128),
+    log_2 C(lambda/n) = n-1-k log_2 n+O_lambda(1).                              (130)
+The constants in (128)–(130) need not be uniform in lambda.
+
+158. DG-329. FIXED FRACTIONAL LEAKAGE AND A SHARP PROBABILITY SCALE
+
+Now fix 0<L<1 independently of n and take independent uniform input signs. Put rho=sqrt(1-L), a=(1-rho)/2, R=1-H_2(a), where H_2(x)=-x log_2 x-(1-x)log_2(1-x). For every complex unit row u set
+    d(u)=min_(phase phi, signs s) ||u-exp(i phi) s/sqrt(n)||_2.
+There are positive constants C_L,c_L depending only on L such that
+    Pr(|<u,X>|>=rho) <= C_L n^(-1/2) 2^(-nR) exp(-c_L n d(u)^2),               (131)
+where X is the signed flat unit vector. The maximum over finite record-preserving words has order n^(-1/2) 2^(-nR). The additional factor shows the cost of using a row far from a flat real sign row up to phase.
+
+Proof. Put t=atanh(rho)>0 and g(z)=log cosh(t sqrt(z)). It is strictly concave for z>=0 since tanh(x)/x strictly decreases for x>0, as follows by differentiating. The tangent gap at 1 satisfies
+    g(1)+g'(1)(z-1)-g(z) >= c (sqrt(z)-1)^2
+for some c>0. The quotient is positive away from 1, has positive limit at 1 by g''(1)<0 and tends to g'(1)>0 at infinity. For w_i=sqrt(n) Re(exp(-i theta)u_i) set S=sum_i w_i s_i and
+    D_theta=n-sum_i w_i^2+sum_i (|w_i|-1)^2
+           =n min_s ||u-exp(i theta) s/sqrt(n)||_2^2.
+Both terms in the first expression are nonnegative. Summing the tangent bound and using independence gives
+    log E exp(t S) <= n log cosh(t) - c' D_theta
+for c'=min(c,g'(1)). Also t rho-log cosh(t)=R log 2.
+
+Tilt the product law by exp(t S)/E exp(t S). For a threshold b=rho n-O_L(1), the remaining factor after exp(-t b) E exp(t S) is the tilted expectation of exp(-t(S-b)) on S>=b. It is at most one. If fewer than n/2 of the |w_i| lie in [1/2,2] then D_theta>=n/8, so a fixed part of the exponential penalty absorbs n^(-1/2). Otherwise on m>=n/2 such coordinates each tilted sign is a mixture with a fair-sign component of probability r=2/(1+exp(4t)). Choose these components independently. Conditional on the k fair locations and all other signs, membership in any half-open interval of length one is an antichain in those k bits because each upward change adds at least one after absorbing coefficient signs. Its fair probability is <=binom(k,floor(k/2))/2^k<=1/sqrt(k+1). The first bound follows by counting intersections with a uniformly random maximal chain, and the second by induction on the central binomial coefficients. Averaging over k distributed as Bin(m,r) gives at most 1/sqrt((m+1)r), since E[1/(k+1)]=(1-(1-r)^(m+1))/((m+1)r). Summing the tail intervals with weights exp(-t j), j>=0, gives the same n^(-1/2) factor up to a constant.
+
+To pass to absolute complex projection, rotate the phase origin so the real and imaginary parts of u are orthogonal and the real part has larger or equal squared norm. This diagonalizes the real two-by-two Gram matrix. If the larger eigenvalue is mu>=1/2 then
+    n-sum w_i^2=n[(1-mu) cos^2(theta)+mu sin^2(theta)] >= n sin^2(theta)/2.
+A uniform angular grid of ceil(2 pi sqrt(n)) points loses at most a constant in the projected threshold b because 1-cos x<=x^2/2. Keep part of the exponential penalty for n d(u)^2 and part for n sin^2(theta). The sum of the latter exponentials over the grid is bounded independently of n by a discrete Gaussian sum, using |sin x|>=2x/pi at distance x<=pi/2 from a multiple of pi. This proves (131).
+
+A flat sign row succeeds strictly on a proportion
+    p=2^(1-n) sum_(j<a n) binom(n,j).
+This has order n^(-1/2) 2^(-nR) by Stirling's bounds at the largest included integer and a geometric bound on the ratios of preceding terms. The strict finite list is preserved by sufficiently accurate record-neutral synthesis. This proves sharp order. Drawing 2^b independent flat centers gives average success at least 1-(1-p)^(2^b), so some fixed collection does as well. Conversely apply (131) and the union bound. For any fixed success fraction in (0,1), the minimum fixed bits therefore equal
+    nR + (1/2) log_2 n + O_L,success(1).                                        (132)
+For certain success on every input the lower bound is nR+(1/2)log_2 n-O_L(1). Taking more than (n log 2)/p centers and union bounding all 2^(n-1) classes gives the upper bound nR+(3/2)log_2 n+O_L(1). No equality of these logarithmic corrections is asserted.
+
+159. DG-330. WHEN THE CONTROLLER AND INPUT ARE DEPENDENT
+
+Let X denote the projective sign class, W the chosen finite word and S_w its successful list at the fixed target. The distribution may be arbitrary. Set B=2^(n-1), m=M_n(nL). Order the joint masses separately within each column. Even for deterministic common-seed generation this gives
+    Pr(success) <= sum_w sum_(i=1)^m p_(i)(w)
+                <= m sum_w max_x Pr(X=x,W=w),                                (133)
+where p_(i)(w) are the joint masses Pr(X=x,W=w) in descending order over x. This follows by taking the mass of S_w in each column. The bound becomes weak if observing W identifies X. Merely restricting the seed to 64 bits does not give 2^(1-n) as a success bound.
+
+For uniform projective X there is also an exact mutual information law. Use logarithms to base two for information. Set q=m/B with 0<q<1. To achieve probability at least p>=q over arbitrary randomized word choices, the least possible mutual information between X and W is
+    I_min(p)=p log_2(p/q)+(1-p)log_2((1-p)/(1-q)).                             (134)
+Use the continuous convention at p=1. This concerns information dependence and allows auxiliary randomness. The number of distinct controllers or worst-case index length is a different constraint as in DG-325.
+
+Proof. Under the product of the two marginals the success event has probability q'<=q by the list bound. Grouping the joint and product masses into success and failure and applying the log-sum inequality gives the binary relative entropy of the true success probability against q' as a lower bound on I(X;W). It increases with the first argument and decreases with the second in the stated order. The log-sum inequality follows from convexity of x log x.
+
+For equality use the unit H,V,diagonal control setting and a largest attainable list S. Every translate of S in the binary sign-class group is attainable. For a realizing word with matrix U and a diagonal sign matrix D, the matrix D U D focuses the translated inputs at the same site. It is obtained by keeping a gate or reversing its angle according to the product of the two endpoint signs. DG-297 realizes any required inverse by positive instructions. The difference from the original color increment is an even zero-sum vector, so the unit spanning tree and the identity words of DG-301 correct it without changing the matrix. On the exact scaled labels conjugation by D adds the corresponding shifts by two before and after the old matrix. Thus label restoration on the old inputs implies restoration on the translated ones. This proves translation invariance, also for lists without strict slack. In settings without these controls the lower bound still holds, and equality needs attainability of the translates or a corresponding balanced collection.
+
+Given X=x, choose a translation index t with probability p/m for each t with x in t+S and (1-p)/(B-m) otherwise. Exactly m indices contain any given x. The marginal on t is uniform. The joint-to-product mass ratio is p/q on successes and (1-p)/(1-q) elsewhere. This gives (134) for the translation index. Sending the associated word cannot increase the mutual information, and the event lower bound still applies. At p=1 the cost is log_2(B/m). In the first band, where m=1, nearly certain focusing requires almost all of the sign information for a uniform source.
+
+160. DG-331. AN OPTIONAL SHARED-SEED MODEL AND AN OVERLAP OBSTRUCTION
+
+Define model S+ for this investigation only. Keep the exact one-stream parser of DG-234, including rejection, field order and four slots per packet. Initialize the signs from the W0=N/64=18225 consecutive full raw words immediately preceding the parser's first raw position r. Use a fixed bijection from these W0 times 64 bit positions to the N sites, with a fixed bit-to-sign convention. Take r uniform on the raw cycle of length R0=2^64, equivalently a uniform initial 64-bit state. There are no other consumers. Parameters and initialization mapping are common to all starts. The following estimates concern exact arithmetic and do not require unit ratios. They do require the sign packing just specified, which the compiler text leaves open.
+
+Already the first raw word uniquely determines the seed phase, because the raw output is a permutation. Full sign vectors have exactly R0 possible values and each projective class has at most two preimages. Thus for a single prescribed word independent of this input the list bound is at most 2m/R0. For the actual common stream both the signs and controls depend on r. We instead compare histories at shifted starting positions.
+
+Fix a target site p and a nonnegative integer horizon T. A start is successful when its leakage there after T packets is <=L with N L<=4. Put K=2276. Call r good when its first K packets have no coordinate rejection. The fraction of other starts is at most
+    Delta=8 K times 376/R0 <3.712 times 10^(-13).
+Indeed the first rejection must occur at one of the 8K coordinate positions of the unrejected schedule, and there are only 376 exceptional raw positions in the whole cycle. A large strength word is always accepted.
+
+Compare a good start r with r'=r+12h modulo R0, 1<=h<=K. The latter is exactly the continuation after h packets of the former. Let A be the first h-packet product, B the product of the h packets immediately after horizon T at r, and U_1,U_2 the respective T-packet products. Then
+    U_2 A = B U_1.                                                              (135)
+This is equality of the combined histories through T+h, even for T<h. It imposes no rejection restriction after the common prefix.
+
+If both starts succeed and B never touches p, the two unit vectors A x_r and x_(r') are both focused by U_2. The squared-projection argument of DG-320 gives |<A x_r,x_(r')>|>=1-2L. Let D be the union of sites touched by A, with |D|<=8h. On D the absolute inner product contribution is at most |D|/N by Cauchy–Schwarz, since A preserves the norm on D. Outside D the contributions are real signs divided by N. If there are a agreements and b disagreements outside D then
+    1-2L <= (|a-b|+|D|)/N = 1-2 min(a,b)/N.
+Thus one of a,b is at most four.
+
+At least W0-8h whole input words are untouched. Each differs from its counterpart because the corresponding raw indices differ by 12h on a permutation cycle. Hence b>=W0-8h>=17 and a<=4. In particular all but at most 8h+4 whole words must be complemented, bit for bit.
+
+We use two spacing bounds.
+  1. For h<=911 this is impossible. Put d=12h. Complementarity cannot hold at both indices j and j+d within the sign block, because two successive complements would make the raw words at positions separated by 2d equal. The disjoint index pairs (j,j+d) for 0<=j<min(d,W0-d) therefore force at least min(d,W0-d) exceptional words. For 2<=h<=911 this exceeds 8h+4 since 12h>8h+4 and W0-20h>=5. At h=1 use the twelve pairs and one more pair (24,36). Thus two successes within 911 shifted steps require a target touch in the intervening tail.
+  2. For three good successful starts with total span h<=2276 shifted steps, the entire intervening tail must touch p. Otherwise the preceding argument applies to all three pairs. Discard the union of the first h packets' sites. All three input pairs have at most four agreements on the remaining common coordinates. But there are at least N-8h such coordinates and at least one of the three pairs agrees at each. This contradicts N-8h>12. This triple argument uses the same coordinate set for all pairs because the intervening prefixes are consecutive pieces of the first start's stream.
+
+The two conclusions are deterministic statements about sets of seed phases. Nothing here assumes that packets at separate times are independent.
+
+161. DG-332. FINITE- AND ALL-HORIZON ESTIMATES FOR S+
+
+Call a raw start eligible if its first three raw positions are all accepted in their nominal X,Y,S roles. Mark such a start if its packet immediately after T touches the specified target p, counting both endpoints even for a zero strength. Let h_p be the fraction of the R0 raw positions so marked. Every intermediate start r+12i, 0<=i<h, in the good prefix comparisons of DG-331 is eligible, even when it need not itself be good for K further packets.
+
+First we bound h_p at any fixed horizon. Without rejections a packet touching p must satisfy one of six single-coordinate tests. The horizontal Y is the target Y, the vertical X is the target X, and either diagonal's X is one of two anchor values. The finalizer permutes all raw words. Each qualifying accepted residue occurs floor(R0/1080) times at a given unshifted coordinate field. Charging the first rejected coordinate over the first T+1 packets gives
+    h_p <= 6/1080 + 8(T+1) times 376/R0.
+
+A different bound holds even after arbitrarily many rejections. For a fixed accepted coordinate field number j starting at zero, lift the raw stream periodically to the integer line. Write f_j(r) for the integer raw position eventually consumed as that field. Then f_j(r+R0)=f_j(r)+R0. A fixed raw residue has at most three eligible preimages as this field. To see this, lift all candidate starts to make f_j equal the same integer z. If eligible starts r<s differed by at least three, the first would have accepted at least three fields by the start of s. During the common raw scan let c count the accepted fields. On a nonexceptional raw word its update is c -> c+1. On an exceptional one the update is
+    c -> c+indicator(c mod 3=2).
+Both maps are nondecreasing and commute with adding three. Thus an initial lead of at least three persists, and the two scans cannot both have count j immediately before z. All preimages therefore lie within three consecutive positions. This argument uses the actual X,Y,S rejection rule, including the unrestricted strength field.
+
+Consequently, for this horizon,
+    h_p <= h(T) = min(18/1080, 6/1080+8(T+1) times 376/R0),
+    average_p h_p <= 8/N.                                                       (135a)
+The second bound counts at most eight endpoints per packet across the lattice.
+
+Count good successes in the four cycles of the permutation r -> r+12 modulo R0. On each nonempty cycle take the successive gaps between good successes, including the cyclic wrap. Charge a gap if its half-open interval of shifted starts contains a mark. At most R0 h_p gaps can be charged in total. Every uncharged gap has length at least 912 by DG-331. Counting a charged gap at length at least one therefore gives
+    Pr(success) <= Delta+1/912+(911/912) h_p.                                  (136)
+Here and below the Delta term covers all discarded bad starts. The argument counts a mark only once.
+
+There is a stronger sparse-touch alternative. Consecutive uncharged gaps have combined length at least 2277 by the three-start result. For a run containing g consecutive uncharged gaps, the total length is at least
+    2277 floor(g/2)+912 (g mod 2) >= (2277/2)g-453/2.
+In cycles with any charged gaps the number of such runs is at most the number of charged gaps. In the wholly uncharged cycles one can sum the two-gap inequalities around the cycle with no loss. A cycle with one or two successes has length 2^62 and also satisfies the required total bound. Adding the charged lengths gives
+    Pr(success) <= Delta+2/2277+(2728/2277) h_p.                               (137)
+
+For N=1166400 and N L<=4 these bounds give three useful estimates.
+  * At any one fixed site and any one fixed nonnegative T, (136) gives probability <0.017745.
+  * At any one fixed site for a specified T<=88,600,000,000, (136) gives <0.006661.
+  * For a site sampled uniformly independently of the seed, at any one fixed T, (137) gives <0.000887 after averaging over the site.
+The second horizon permits direct comparison with the earlier error example. None of these statements is an ever-hitting bound, a bound for the best site selected after inspection, or a statistical test of a running generator. They are upper bounds under S+. Actual frequencies may be much smaller. The seed packing was an explicit investigative choice and is not assigned to the production compiler.
+
+162. UPDATED B-TIER REGISTER
+
+BX76 — DG-323. Binary enclosing radii, complex unit rows, nearest convex combinations and the exact pairwise-distance variational formula. Uses BX20, BX60 and BX73 for orientation and finite synthesis.
+BX77 — DG-324–325. Exact maximum list and optimal b-bit success through N L=4, including the finite-word threshold convention. Uses BX16, BX73 and BX76.
+BX78 — DG-326–327. Finite coordinate estimates, exact maximum lists at N L=4,5,6,7,8, and the corresponding packing and covering conclusions. Uses BX76–77.
+BX79 — DG-328. Polynomial list growth with sharp leading constant at fixed scaled leakage and eventual Hamming-ball equality at multiples of four. Uses BX76–78.
+BX80 — DG-329. Fixed fractional leakage, the sharp probability order with angular stability and the fixed-success information asymptotic. Uses the record-preserving approximation from BX60 and BX73. The signs in the probability statement are independent and uniform.
+BX81 — DG-330. General dependent-source bound and exact mutual information tradeoff for a uniform projective source with randomized controls. Uses BX16, BX59, BX61 and the list formulation of BX76.
+BX82 — DG-331–332. Shared-seed overlap obstruction, rejection multiplicity and fixed-horizon bounds for S+. Uses BX10, BX27, BX73 and the pair rotation law. No independence between the signs and packet history is assumed in S+.
+
+The finite board calculations in Sections 155–156 and 160–161 are inequalities on the models. The list and covering claims concern existence of selected controls without a new length budget. The distinct-word count at general non-power-of-two list sizes, the one-bit covering gap at N L=8 and the logarithmic gap for covering at fixed fractional leakage have not been promoted to exact results. No conjectural hypothesis, native execution, production seed choice, benchmark, compiler change or Lean verification has been introduced.
+
+Section 8 remains the active index. WX01 still needs the authoritative strength tuple. WX02 now has an independence-free obstruction for a specified shared-seed initialization. Selecting or identifying the actual generator and extraction scheme, assessing mixing and checking measured statistics remain open. WX03 still needs practical implementation and cost assessment at the chosen settings. WX05 still needs validation against production arithmetic and measured errors.
 
 Remaining WX endpoints: 4
