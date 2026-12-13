@@ -5,7 +5,7 @@
  */
 #ifndef ZETA_GPU_TRANSACTION_CHECK_H
 #define ZETA_GPU_TRANSACTION_CHECK_H
-#include "zeta_transaction.h"
+#include "zeta_publication.h"
 
 typedef struct {
     void *device;
@@ -17,7 +17,9 @@ typedef struct {
 typedef struct {
     Gpu *gpu;
     ZgtSlot slots[2];
-    unsigned active;
+    unsigned active, receipt_slot;
+    uint64_t receipt_token;
+    Zpub *publication;
     ZtxState tx;
     uint16_t *expected;
 } ZgtCheck;
@@ -32,6 +34,7 @@ static int zgt_upload(ZgtCheck *c,unsigned slot,const uint16_t *target,
         ZgtUpload *stats) {
     ZgtSlot *b=&c->slots[slot];
     const int known=b->valid;
+    c->receipt_slot=2;
     b->valid=0;b->frame_ready=0;
     *stats=(ZgtUpload){0,0};
     if(!known) {
@@ -63,6 +66,7 @@ static int zgt_read_source(ZgtCheck *c,unsigned slot) {
 static int zgt_verify_source(ZgtCheck *c,unsigned slot,
         const uint16_t *target,uint64_t token) {
     ZgtSlot *b=&c->slots[slot];
+    c->receipt_slot=2;
     b->valid=0;b->frame_ready=0;
     if(!zgt_read_source(c,slot)) return -1;
     if(memcmp(c->gpu->staging,target,frame_bytes)!=0) return 0;
@@ -76,6 +80,7 @@ static int zgt_verify_source(ZgtCheck *c,unsigned slot,
  */
 static int zgt_frame(ZgtCheck *c,unsigned slot,const ZctlState *state) {
     ZgtSlot *b=&c->slots[slot];
+    c->receipt_slot=2;
     b->frame_ready=0;
     /* Bind the verification to exactly the active or pending descriptor;
      * identical source words do not imply identical control settings. */
@@ -97,6 +102,7 @@ static int zgt_frame(ZgtCheck *c,unsigned slot,const ZctlState *state) {
     if(!zctl_render(state,c->expected) || !submit(&view,setting,0) ||
         !compare_frame((const uint16_t *)view.staging,c->expected,setting)) return 0;
     b->frame_ready=1;
+    c->receipt_slot=slot;c->receipt_token=token;
     return 1;
 }
 static int zgt_active_ok(ZgtCheck *c) {
@@ -114,22 +120,49 @@ static int zgt_stage_check(ZgtCheck *c,uint64_t token,unsigned *slot,
 static int zgt_commit_checked(ZgtCheck *c,unsigned slot,uint64_t token) {
     if(slot!=1u-c->active || !token || token!=c->tx.pending ||
         !c->slots[slot].valid || !c->slots[slot].frame_ready ||
-        c->slots[slot].token!=token) return 0;
-    /* All launches and readbacks have retired on the sole stream.
-     * This is a headless publication boundary, not a UI presentation.
+        c->slots[slot].token!=token || c->receipt_slot!=slot ||
+        c->receipt_token!=token) return 0;
+    /* Staging still holds this exact verified frame; any intervening
+     * source transfer or frame attempt invalidates its receipt.
+     * All device work has retired on the sole stream.
      */
-    if(!ztx_commit(&c->tx,token)) return 0;
-    c->active=slot;
+    if(c->publication) {
+        ZpubWrite w;
+        if(!zpub_reserve(c->publication,&c->tx,token,&w)) return 0;
+        memcpy(w.pixels,c->gpu->staging,frame_bytes);
+        if(memcmp(w.pixels,c->expected,frame_bytes)!=0 ||
+           !zpub_commit_verified(c->publication,&c->tx,&w)) return 0;
+    } else if(!ztx_commit(&c->tx,token)) return 0;
+    c->active=slot;c->receipt_slot=2;
     return 1;
 }
 #define ZGT_CHECK(e) do { if(!(e)) { \
     fprintf(stderr,"GPU_TRANSACTION_FAIL line=%d expression=%s\n",__LINE__,#e); \
     goto done; } } while(0)
 
-static int run_gpu_transactions(void) {
+/* Independent display snapshot reconstruction for the known fixture. */
+static int zgt_snapshot_ok(const ZpubRead *r,uint64_t rev,unsigned tick,int bend,
+        size_t changed,uint16_t mask) {
+    ZptMap map;
+    if(!zpub_meta_equal(r->meta,(ZpubMeta){rev,tick,bend}) ||
+       !zpt_prepare(&map,tick,bend)) return 0;
+    for(size_t i=0;i<ZPT_COUNT;++i) {
+        size_t k=zpt_index(zpt_inverse(&map,zpt_point(i)));
+        uint16_t want=(uint16_t)(k*40503u+17u*(k/ZPT_SIDE));
+        if(k==changed) want^=mask;
+        if(r->pixels[i]!=want) {
+            fprintf(stderr,"GPU_SNAPSHOT_MISMATCH revision=%llu index=%zu\n",
+                (unsigned long long)rev,i);return 0;
+        }
+    }
+    return 1;
+}
+static int run_gpu_transactions(int publication) {
     Gpu gpu={0};ZgtCheck c={0};
     uint16_t *bank0=NULL,*bank1=NULL,*shadow0=NULL,*shadow1=NULL,*expected=NULL;
     void *second=NULL;
+    uint16_t *display[ZPUB_SLOTS]={NULL,NULL,NULL};
+    Zpub pub;ZpubRead held={0},mid={0},last={0};
     int rc=1;
     unsigned slot=0;
     ZgtUpload st;
@@ -141,7 +174,7 @@ static int run_gpu_transactions(void) {
     ZGT_CHECK(ztx_init(&c.tx,bank0,bank1,UINT16_C(0xf800),128,256));
     ZGT_CHECK(open_gpu(&gpu));
     ZGT_CHECK(checked(hipMalloc(&second,frame_bytes),"second transaction source slot"));
-    c.gpu=&gpu;c.expected=expected;
+    c.gpu=&gpu;c.expected=expected;c.receipt_slot=2;
     c.slots[0]=(ZgtSlot){gpu.dsource,shadow0,0,0,0};
     c.slots[1]=(ZgtSlot){second,shadow1,0,0,0};
 
@@ -150,6 +183,17 @@ static int run_gpu_transactions(void) {
     ZGT_CHECK(st.words==ZPT_COUNT && st.runs==1);
     ZGT_CHECK(zgt_verify_source(&c,0,c.tx.active.canonical,0)==1);
     ZGT_CHECK(zgt_active_ok(&c));
+    if(publication) {
+        for(unsigned i=0;i<ZPUB_SLOTS;++i) {
+            display[i]=malloc(frame_bytes);
+            ZGT_CHECK(display[i]);
+        }
+        memcpy(display[0],gpu.staging,frame_bytes);
+        ZGT_CHECK(zpub_init(&pub,display[0],display[1],display[2],128,256));
+        c.publication=&pub;
+        ZGT_CHECK(zpub_acquire(&pub,&held));
+        ZGT_CHECK(zgt_snapshot_ok(&held,0,128,256,0,0));
+    }
 
     /* Use the independently established old-setting coordinate fixture. */
     const size_t k=zpt_index((ZptPoint){-540,-540});
@@ -176,6 +220,14 @@ static int run_gpu_transactions(void) {
     ZGT_CHECK(zgt_frame(&c,slot,&c.tx.staged));
     ZGT_CHECK(zgt_commit_checked(&c,slot,t) && c.active==0);
     puts("GPU_TX_STALE_SPARE_REPAIR_PASS token=2 words=1");
+    if(publication) {
+        ZGT_CHECK(zgt_snapshot_ok(&held,0,128,256,0,0));
+        ZGT_CHECK(zpub_release(&pub,&held));
+        ZGT_CHECK(zpub_acquire(&pub,&mid));
+        ZGT_CHECK(zgt_snapshot_ok(&mid,2,255,193,k,edit.mask));
+        ZGT_CHECK(!zpub_release(&pub,&held));
+        puts("GPU_SNAPSHOT_PIN_PASS held=0 latest=2");
+    }
 
     /* Stage, verify, then deliberately abort. Keep the spare shadow
      * known as the aborted field, never label it committed.
@@ -216,6 +268,14 @@ static int run_gpu_transactions(void) {
     for(size_t i=0;i<ZPT_COUNT;++i)
         ZGT_CHECK(c.tx.active.canonical[i]==(uint16_t)(i*40503u+17u*(i/ZPT_SIDE)));
     puts("GPU_TX_RECOVERY_PASS token=5");
+    if(publication) {
+        ZGT_CHECK(zgt_snapshot_ok(&mid,2,255,193,k,edit.mask));
+        ZGT_CHECK(zpub_release(&pub,&mid));
+        ZGT_CHECK(zpub_acquire(&pub,&last));
+        ZGT_CHECK(zgt_snapshot_ok(&last,5,1024,256,0,0));
+        ZGT_CHECK(zpub_release(&pub,&last));
+        puts("GPU_SNAPSHOT_PUBLICATION_WORK_CHECK_PASS (headless; not a UI/timing pass)");
+    }
     puts("GPU_TRANSACTION_WORK_CHECK_PASS (headless; not a frame-budget pass)");
     rc=0;
 done:
@@ -225,6 +285,7 @@ done:
     if(gpu.stream) (void)hipStreamSynchronize(gpu.stream);
     if(second) (void)hipFree(second);
     close_gpu(&gpu);
+    for(unsigned i=0;i<ZPUB_SLOTS;++i) free(display[i]);
     free(expected);free(shadow1);free(shadow0);free(bank1);free(bank0);
     return rc;
 }
