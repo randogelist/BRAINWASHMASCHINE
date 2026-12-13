@@ -281,4 +281,32 @@ DG-180 — Complete joint orbit closure: derived under the DG-177 hypotheses.
 
 BX05 — DG-180 complete joint orbit classification: B-Tier closed on paper under the exact-arithmetic joint controllability hypotheses. Not Lean-verified. This is an orbit-closure theorem, not a quantitative reachability bound.
 
+20. INFORMATION-THEORETIC LOWER BOUND ON PACKET SYNTHESIS
+
+Let N=1,166,400 and d=dim SU(N)=N^2-1=1,360,488,959,999.
+
+The number of valid one-operator instructions is
+    K1=1080^2*65536.
+The four-instruction packet alphabet has cardinality
+    K=K1^4=(1080^2*65536)^4,
+assuming all coordinates and strengths are allowed.
+
+There are at most 1+K+...+K^n < K^(n+1) packet words of length at most n.
+
+For fixed N, the covering number of the compact d-dimensional Lie group SU(N), in operator norm, satisfies a local metric-entropy lower bound
+    N_epsilon(SU(N)) >= (c_N/epsilon)^d
+for sufficiently small epsilon, with c_N>0 depending on N and the chosen metric normalization.
+
+Therefore any packet family capable of approximating every element of SU(N) to operator-norm error epsilon with words of length at most n must satisfy
+    n >= d*log(c_N/epsilon)/log(K)-1
+      = (N^2-1)*log(c_N/epsilon)/(4*log(1080^2*65536))-1.
+
+This is a worst-case counting lower bound. It is not a constructive synthesis algorithm, does not give a matching upper bound, and does not close the quantitative word-length problem.
+
+DG-181 — Information-theoretic worst-case packet-count lower bound: derived.
+
+21. UPDATED B-TIER CLOSURE CLASSIFICATION
+
+BX06 — DG-181 packet-count lower bound: B-Tier closed on paper, conditional on the finite packet alphabet and standard local metric-entropy estimate for SU(N). WX03 remains open because matching upper bounds and practical synthesis complexity are not established.
+
 Remaining WX endpoints: 5
