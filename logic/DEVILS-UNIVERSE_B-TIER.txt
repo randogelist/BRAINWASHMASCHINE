@@ -1,9 +1,10 @@
 DEVILS-UNIVERSE_B-TIER.txt
-Version 0.1 | 2026-12-13 | Mode B-Tier
+Version 0.2 | 2026-12-13 | Mode B-Tier
 Target: DEVILS-UNIVERSE — four-operator controllability algebra
 Repository: randogelist/BRAINWASHMASCHINE
 Branch: main
-Status: paper-derived conditional controllability theorem; not Lean-verified and not a stochastic-mixing theorem.
+Status: On-paper derivations for isolated legal instructions in exact arithmetic. The stochastic results have separate assumptions. No Lean or implementation verification.
+Current index: Section 8 lists open endpoints. Sections 32–39 give DG-200 onward and the updated closure register.
 
 SCOPE
 
@@ -35,7 +36,7 @@ Assume A_j>0. At strength S=1,
 t_j=A_j/(Q_j*65535),
 so 0<t_j<=1/65535<1.
 
-The angle theta_j=2 arctan(t_j) satisfies theta_j/pi irrational. Indeed, if theta_j/pi were rational, then tan(theta_j/2)=t_j would be a rational tangent of a rational multiple of pi. The only such rational values are 0 and +/-1, contradicting 0<t_j<1.
+The angle theta_j=2 arctan(t_j) satisfies theta_j/pi irrational. Indeed, if theta_j/pi were rational, then exp(i theta_j) would be a root of unity. Thus 2 cos(theta_j) would be a rational algebraic integer, hence an integer. But 2 cos(theta_j)=2(1-t_j^2)/(1+t_j^2) lies strictly between 1 and 2 for 0<t_j<=1/65535. This proves the needed rational-tangent exclusion directly.
 
 Therefore the powers of the strength-one edge gate are dense in its one-parameter circle subgroup.
 
@@ -61,8 +62,9 @@ X_pq=-i(E_pq+E_qp).
 For distinct i,j,k,
 [X_ij,X_jk]=-(E_ik-E_ki).
 
-If the edge {i,k} is also present, then
-[X_ik,E_ik-E_ki]=-2i(E_ii-E_kk).
+CORRECTION: For X_ik=-i(E_ik+E_ki), if the edge {i,k} is present then
+[X_ik,E_ik-E_ki]=+2i(E_ii-E_kk).
+The sign follows by subtracting the two products. It does not affect the generated span.
 
 A triangle therefore generates the diagonal traceless directions and the full su(3) algebra on its three vertices.
 
@@ -111,13 +113,10 @@ DG-170 — Dense SU(N) controllability: derived under the stated active-directio
 WX01 — Determine the actual configured A_j values and establish which active-direction case applies.
 WX02 — Analyze the exact RNG packet distribution and determine whether its random walk is ergodic/mixing; dense controllability alone does not settle this.
 WX03 — Derive quantitative word-length/approximation bounds for implementing target transformations using the finite strength alphabet.
-WX04 — Analyze the modular color-plane reachable subgroup for the configured A_j and graph.
 WX05 — Establish numerical robustness and long-run binary64 error bounds for the complex-state implementation.
 
-No endpoint is marked BX merely because its abstract derivation is complete. No Lean verification is claimed.
-
-
-
+Section 35, BX15 resolves WX04 (the modular color-plane reachable subgroup for the configured A_j and graph) for every legal parameter choice. Substitution of the actual configuration belongs to WX01. The remaining questions keep their numbering.
+All BX results here are on-paper implications with their specified assumptions. The separate compiler register has its own numbering.
 
 9. MODULAR COLOR-PLANE REACHABILITY
 
@@ -145,9 +144,6 @@ DG-172 — Exact weighted-incidence characterization: derived.
 DG-173 — Full zero-sum color reachability when active edge weights are units and the corresponding graph is connected: derived.
 
 The complex-state dense-controllability theorem and modular color-plane reachability theorem concern separate state factors. Their product action is reversible under packet history, but no claim is made that the color plane is a function of the complex state.
-
-Remaining WX endpoints: 5
-
 
 11. GENERAL DUAL CLASSIFICATION OF COLOR REACHABILITY
 
@@ -177,11 +173,9 @@ Proof: each minimum-valuation edge can generate every multiple of d times its in
 DG-174 — Exact annihilator characterization: derived.
 DG-175 — Minimum-valuation connectivity criterion: derived.
 
-The five active WX endpoints listed in Section 8 remain open. No project-specific parameter configuration has been supplied or inferred.
+The general case is evaluated explicitly in Section 35. No project-specific parameters have been inferred.
 
-Remaining WX endpoints: 5
-
-11. B-TIER CLOSURE CLASSIFICATION
+12A. B-TIER CLOSURE CLASSIFICATION
 
 BX01 — DG-170 dense SU(N) controllability theorem, conditional on the explicit active-direction and nonzero-parameter hypotheses in Section 5: B-Tier closed on paper. This is a conditional theorem about the ideal exact-arithmetic gate group. It is not Lean-verified and does not close WX02 (random packet mixing), WX03 (efficient synthesis), or WX05 (binary64 robustness).
 
@@ -248,7 +242,7 @@ DG-179 — Induced limiting state distribution: derived under the same hypothese
 
 BX03 — DG-178–DG-179 ideal-IID stochastic convergence theorem: B-Tier closed on paper under the explicit compact-group, IID, identity-support and dense-generation hypotheses. This does not certify the actual deterministic SplitMix64 implementation and does not establish a uniform spectral gap or quantitative mixing time.
 
-WX02 remains open for the actual specified PRNG/packet process. WX03–WX05 also remain open.
+See Section 8 for current status. The ideal-IID law is separate from the actual PRNG/packet process.
 
 17. FINITE-STATE PRNG PERIODICITY OBSTRUCTION
 
@@ -256,15 +250,17 @@ The specified SplitMix64 state transition is
     s_(n+1)=s_n+gamma mod 2^64,
 with gamma odd. Its state sequence has exact period 2^64.
 
-For a fixed seed, any deterministic packet parser/decoder with finite internal state is a deterministic finite-state process. Its packet-state trajectory is eventually periodic. If the parser state is included explicitly, the augmented deterministic state machine is finite, so eventual periodicity follows by the pigeonhole principle.
+CORRECTION: For a fixed seed, a deterministic, finite-state parser with no external inputs or feedback from the exact complex state produces an eventually periodic packet stream, assuming each packet is completed. This follows by repeating the augmented driver state at packet boundaries. Periodicity of the stream alone does not imply periodicity of the exact unitary product. A constant strength-one edge instruction already has infinite order.
 
-Therefore a fixed-seed SplitMix64-driven DEVILS trajectory cannot have an exact long-run empirical distribution equal to Haar measure on the continuous group SU(N): its orbit is finite or eventually periodic, and its empirical orbit measure is atomic with finite support.
+After the transient of length n0 let P be the product through the transient, L the period in packets, W the ordered product in one full period and F_s the prefix product of length s in that period. New gates act on the left. For k>=0 and 0<=s<L the product at time n0+kL+s is
+    F_s W^k P.
+For the complex projection choose a unitary eigenbasis of W. All powers lie in the associated diagonal torus. The accumulation set is contained in the finite union of its translates by F_s and P. In SU(N) the torus has dimension N-1 < N^2-1. Its finitely many translates have Haar measure zero, so the empirical distribution cannot approach Haar. On a nonzero input vector each prefix likewise gives a rotated set with all eigenbasis moduli fixed, a surface-null set of dimension at most N < 2N-1.
 
-This does not rule out good finite-horizon pseudorandom approximation, nor does it rule out statistical tests or approximate designs up to a specified tolerance and horizon. Those require separate quantitative analysis.
+More precisely, in the joint compact group let H be the closure of the powers of W. It is compact abelian. For any nontrivial character of H the value at W differs from 1 by density, so its Cesaro average on W^k tends to zero by the geometric series formula. Character density gives Haar_H as the limit along the powers. The full empirical limit is the equally weighted mixture of the L pushforwards by h -> F_s h P. In the nonempty bipartite masks the same group obstruction follows since a cyclic closure is abelian and the connected product of SO groups is nonabelian. A proper closed subgroup of a compact connected group has zero Haar measure, since positive measure would give finite index and hence openness.
 
-BX04 — Fixed-seed finite-state PRNG eventual-periodicity obstruction to exact Haar empirical convergence: derived.
+A fully finite deterministic implementation including all machine-state bits is eventually periodic when run indefinitely without external input. Finite-horizon pseudorandom quality remains a separate question.
 
-This result does not replace the ideal-IID theorem. It clarifies that DG-178 is a mathematical reference model, whereas SplitMix64 is a deterministic implementation generator.
+BX04 — Periodic-driver empirical law and obstruction to Haar on the nontrivial continuous control group, under the hypotheses above. The exact product can have infinite orbit.
 
 18. COMPLETE JOINT ORBIT CLASSIFICATION
 
@@ -315,9 +311,9 @@ Fix an active edge e in direction j with strength-one angle
     theta_j=2*atan(A_j/(65535*Q_j)),
 and alpha_j=theta_j/(2*pi). Under 0<A_j<=Q_j, alpha_j is irrational by the rational-tangent theorem.
 
-Let p_n/q_n be continued-fraction convergents of alpha_j. Then
+In Sections 22–24 G_e denotes only the complex gate. Color is unconstrained in these estimates. Let p_n/q_n be continued-fraction convergents of alpha_j. Then
     ||q_n*alpha_j||_(R/Z) < 1/q_(n+1).
-Since the edge generator has eigenvalues exp(+/- i theta_j),
+Since the complex edge gate has eigenvalues exp(+/- i theta_j) on the active pair,
     ||G_e^(q_n)-I||_op <= 2*pi/q_(n+1).
 Therefore
     ||G_e^(q_n-1)-G_e^(-1)||_op <= 2*pi/q_(n+1).
@@ -347,7 +343,7 @@ WX03 remains open for practical quantitative synthesis, evaluated continued-frac
 
 24. UNIVERSAL CONTINUED-FRACTION INVERSE WORD-LENGTH BOUND
 
-Let alpha be any irrational local rotation angle divided by 2*pi, and let p_n/q_n be its continued-fraction convergents. Choose the first n such that q_(n+1)>2*pi/delta. Then q_n<=2*pi/delta by minimality, while
+For 0<delta<1, let alpha be any irrational local rotation angle divided by 2*pi, and let p_n/q_n be its continued-fraction convergents. Choose the first n such that q_(n+1)>2*pi/delta. Then q_n<=2*pi/delta by minimality, while
     ||q_n*alpha|| < 1/q_(n+1) < delta/(2*pi).
 The local gate therefore satisfies
     ||G^(q_n-1)-G^(-1)||_op < delta.
@@ -374,15 +370,14 @@ BX08 — DG-186–DG-188 universal constructive packet-count upper bound: B-Tier
 
 Assume IEEE-754 binary64, round-to-nearest, unit roundoff u=2^-53, normal intermediate results, no overflow, and the standard floating-point model. Let stored coefficients be c_hat=c+delta_c and r_hat=r+delta_r.
 
-The coefficient perturbation matrix has operator norm at most
-    |delta_c|+|delta_r|.
+CORRECTION: The coefficient perturbation has exact operator norm
+    sqrt(delta_c^2+delta_r^2),
+since its adjoint times itself is this squared value times the identity. The arithmetic bound uses the stored coefficients.
 
-Each output real component uses two multiplications and one addition/subtraction. With gamma_3=3u/(1-3u), componentwise arithmetic error is bounded by gamma_3 times the sum of the two absolute products. Since c^2+r^2=1, Cauchy–Schwarz over the four real output components gives a pair-vector arithmetic error at most sqrt(2)*gamma_3 times the input pair norm.
+With separate rounded multiplications and addition/subtraction, each product term on its path to an output incurs at most two rounding factors. Their net relative perturbation is at most gamma_2=2u/(1-2u). On the four real input magnitudes the absolute product sums form the action of |c_hat| I + |r_hat| P, with P a permutation matrix. Its norm is at most |c_hat|+|r_hat|. Thus a valid local relative perturbation bound is
+    eta(j,S)=sqrt(delta_c^2+delta_r^2)+gamma_2*(|c_hat|+|r_hat|).
 
-Thus a conservative local relative perturbation bound is
-    eta_j=|delta_c,j|+|delta_r,j|+sqrt(2)*gamma_3.
-
-Let eta=max_j eta_j. For T packets, there are 4T pair operations. The recursive perturbation estimate gives
+Let eta be the maximum over all directions, strengths and both signs used. Start with identical input vectors for the following comparison. For a separate initialization error e0 add (1+eta)^(4T)*||e0||_2 to the forward bound, by applying the same error recursion. For T packets, there are 4T pair operations. The recursive perturbation estimate gives
     ||Psi_hat(T)-Psi_exact(T)||_2
       <= ((1+eta)^(4T)-1)*||Psi_0||_2
       <= (exp(4T*eta)-1)*||Psi_0||_2.
@@ -394,7 +389,7 @@ A forward run of T packets followed by its exact reverse packet history uses 8T 
     ||Psi_hat_roundtrip-Psi_0||_2/||Psi_0||_2
       <= exp(8T*eta)-1.
 
-The exact complex model preserves norm; the binary64 implementation only satisfies these conditional bounds. The modular color plane remains exactly reversible if all modular arithmetic is performed without overflow and with the specified reduction.
+The exact complex model preserves norm. The binary64 bounds require the hypotheses above. The modular color plane remains exactly reversible if all modular arithmetic is performed without overflow and with the specified reduction.
 
 Runtime diagnostics should record norm drift and inverse-roundtrip error. Automatic renormalization is not part of the specified evolution and must not be used to hide drift.
 
@@ -436,7 +431,7 @@ DG-197 — Exact full-cycle 16-bit strength marginal balance: derived.
 
 29. UPDATED B-TIER CLOSURE CLASSIFICATION
 
-BX10 — DG-194–DG-197 full-cycle SplitMix64 permutation and marginal-balance results: B-Tier closed on paper for the specified SplitMix64 recurrence/finalizer and the stated stream extraction. This does not certify IID behavior, joint packet uniformity, cryptographic security, or finite-horizon statistical quality. WX01 and WX02 remain open for the exact packet-field mapping, cross-field correlations, and finite-horizon statistical assessment.
+BX10 — DG-194–DG-197 full-cycle SplitMix64 permutation and marginal-balance results: B-Tier closed on paper for the specified SplitMix64 recurrence/finalizer and the stated stream extraction. This does not certify IID behavior, joint packet uniformity, cryptographic security, or finite-horizon statistical quality. WX02 covers the exact packet-field mapping, cross-field correlations and finite-horizon statistical assessment. WX01 concerns the actual parameters.
 
 30. COMPLETE ACTIVE-DIRECTION GRAPH AND LIE-ALGEBRA CLASSIFICATION
 
@@ -464,7 +459,9 @@ For each connected component C:
 - if its graph is bipartite, the edge-generator Lie algebra is diagonally conjugate to so(|C|);
 - if its graph is non-bipartite and has at least three vertices, the edge-generator Lie algebra is su(|C|).
 
-For disconnected active graphs, the total Lie algebra is the direct sum over connected components. Isolated vertices contribute the zero algebra.
+Proof of the component and algebra claims. Every single direction has order 1080. Each pair except the two diagonals has determinant +/-1, so generates the torus. The two diagonals span the parity kernel of x+y, since (x,y) of equal parity has integral coefficients (x+y)/2 and (y-x)/2 on them. For the listed bipartite masks a solution of the displayed parity equations supplies the two parts. Every remaining nonempty mask has the triangle from Section 3, which rules out a bipartition.
+
+On a bipartite component set D_pp=i^lambda(p). Conjugation by D^* takes X_pq to a signed real elementary skew matrix. With K_pq=E_pq-E_qp, the bracket [K_pq,K_qr]=K_pr along paths gives every such matrix. Their plane rotations generate SO(|C|) by real Givens elimination. The triangle masks use Sections 4–5. Edge isolation gives independent factors on the disjoint components. Isolated vertices contribute the zero algebra.
 
 Therefore the full classification is
     L_J = direct_sum over components C of L_C,
@@ -475,6 +472,174 @@ DG-199 — Complete active-direction Lie-algebra classification: derived.
 
 31. UPDATED B-TIER CLOSURE CLASSIFICATION
 
-BX11 — DG-198–DG-199 complete active-direction graph/Lie-algebra classification: B-Tier closed on paper. This is conditional on treating precisely the listed direction families as available generators. WX01 remains open only for identifying the actual configured A_j and hence the applicable row; WX02–WX05 remain open as previously stated.
+BX11 — DG-198–DG-199 complete active-direction graph/Lie-algebra classification: B-Tier closed on paper. This is conditional on treating precisely the listed direction families as available generators. WX01 still requires the configured A_j for the applicable row. See Section 8 for the current list.
 
-Remaining WX endpoints: 5
+32. DG-200–201. COMMUTANT AND QUADRATIC OBSERVABLES FOR ALL MASKS
+
+Use J={j:A_j>0}, the active graph of Section 30 and the parameters and gates of Sections 1–2, 5 and 9 here. The compiler specification fixes odd denominators in its Section 4. Every instruction can be isolated with arbitrary anchor and legal strength by setting the other three strengths to zero. We study all finite forward words. Their closure contains each full edge circle by Section 2. No statement about following a particular seed is implicit.
+
+DG-200. Let P_p=E_pp and P_C=sum_{p in C} P_p. For J nonempty the complex unital algebra generated by the gates and its complex-linear commutant are
+    A_J = direct_sum_C M_|C|(complex),
+    A_J' = {sum_C a_C P_C : a_C complex}.
+Each block acts on the coordinates of one component C. Indeed the algebra is finite dimensional and closed, so it contains the circle derivatives X_e. Each vertex p has distinct neighbors q,r in opposite directions along any active family. Thus
+    -X_pq^2=P_p+P_q,    X_pq^2 X_pr^2=P_p,
+    i P_p X_pq P_q=E_pq.
+Products along paths yield every matrix unit inside a component. No word crosses components. Commutation with the projections forces a diagonal matrix, and the edge units force its entries to agree within each component. Thus the commutant has complex dimension 1080, 2 or 1 according to Section 30. The invariant complex subspaces are precisely sums of whole component spaces. Invariant Hermitian quadratic observables are exactly real linear combinations of the masses
+    R_C(Psi)=sum_{p in C} |Psi_p|^2.
+Throughout Sections 32–39 R_C denotes squared norm. Section 18 used R for norm.
+
+DG-201. Assume J is nonempty. On each bipartite component fix one of the two colorings lambda:C -> {0,1} and put
+    Q_C(Psi)=sum_{p in C} (-1)^lambda(p) Psi_p^2.
+This is a complex square, with no conjugation. It is independent of the rational denominators Q_j. Reversing the chosen coloring changes its sign. These forms span the invariant complex quadratic forms. In fact invariance of a bilinear matrix B is equivalent to X_e^T B+B X_e=0 for each generator, by differentiating and exponentiating. Since X_e^T=X_e, B anticommutes with X_e and commutes with X_e^2. The vertex formula above forces B diagonal. Its entries satisfy b_p=-b_q across each edge. An odd cycle forces zero, while one free entry determines the alternating signs on a bipartite component. This also proves that no cross-component bilinear forms survive.
+
+Every real-linear operator has a unique expression A+B K with K coordinate conjugation and A,B complex linear. Since K X_e=-X_e K, the commutant conditions are precisely the two matrix conditions just solved. On a bipartite component the gauge D^* from Section 30 turns this real commutant into all real 2 by 2 matrices mixing the real and imaginary columns. On a triangle component only complex scalars survive. The real invariant quadratic forms are spanned by R_C and, where present, Re Q_C and Im Q_C, by decomposition into Hermitian and complex symmetric parts.
+
+Empty mask. Every state is fixed. The complex algebra is C I, its commutant is the full complex matrix algebra, all subspaces and forms are invariant and the real commutant is the full real matrix algebra on 2N coordinates.
+
+33. DG-202. COMPLETE JOINT ORBIT CLOSURE
+
+For every nonempty mask two vector/color states belong to the same orbit closure if and only if
+    (i)   R_C agrees on every component,
+    (ii)  Q_C agrees on every bipartite component, and
+    (iii) their color difference belongs to C_reach.
+The comparison uses vectors with their actual complex phases. The empty mask requires equality of the states.
+
+Proof. Section 13 isolates any edge circle while returning its color exactly. This works with every mask, including an active direction with g_j=0. The resulting continuous group is the product of the Section 30 component groups. Composing a coupled move with its inverse continuous rotation in the closure leaves a pure color translation, proving the product assertion. All inverses here are in the forward closure by density of positive powers of the circle rotations at fixed color.
+
+For SU(n) the norm suffices by transitivity, including the zero orbit separately. On a bipartite component write D^* Psi=x+i y with x,y real. Then Q_C=(x+i y)^T(x+i y), and the real Gram matrix of the ordered columns is
+    Gram(x,y) = (1/2) [[R_C+Re Q_C, Im Q_C],
+                        [Im Q_C, R_C-Re Q_C]].
+Equality of Gram matrices gives an isometry on the column spans, including the rank-zero and rank-one cases, since every linear combination has the same squared length. Extend to a real orthogonal map of the whole component. If needed reverse one unused orthogonal direction to get determinant +1, possible because n>=1080. The gauged action is SO(n), so this proves sufficiency. Necessity follows from Section 32 and the color law. Any continuous invariant is therefore determined by the displayed data. This last assertion does not classify discontinuous arithmetic invariants.
+
+34. DG-203–204. EXACT INTENSITY REGION IN THE CLOSURE
+
+DG-203. Write d_p=|Psi_p|^2. For a nonempty mask, on each bipartite component the complete image of its closed orbit is
+    d_p>=0,    sum_C d_p=R_C,    max_{p in C} d_p <= (R_C+|Q_C|)/2.
+For an SU component the image is the whole simplex with the same mass. For a fixed initial state with nonempty mask these choices can be combined independently across components and with any attainable color.
+
+Proof. In the real gauge of Section 33 write z_p=sqrt(d_p) exp(i phi_p). The remaining equation is sum_C d_p exp(2i phi_p)=Q_C. For segments of lengths d_p with total R and maximum m the attainable resultant lengths are exactly [max(0,2m-R), R]. Starting with one segment, when adding length a to a current interval [l,u], the new extrema are max(0,l-a,a-u) and u+a by the triangle inequalities and alignment. All intermediate values occur by continuity on the connected space of angles. Induction gives the claimed interval. A common rotation fixes the argument of the target sum and every doubled angle can be halved. This proves the criterion using DG-202. For real weights w_1>=w_2>=... sorted on C, the maximum weighted intensity is
+    ((R_C+|Q_C|) w_1 + (R_C-|Q_C|) w_2)/2,
+since the cap can be placed on the first site and the remainder on the second.
+
+DG-204. For the reference Psi_p=+/-1/1080 the signs disappear on squaring. Translation along any active direction interchanges the two parts of each bipartite component, so R_C=|C|/N and Q_C=0. The per-site suprema over forward words are
+    no directions                       1/N (constant),
+    any one direction                   1/2160,
+    two diagonals only                  1/4,
+    connected bipartite masks           1/2,
+    H and V and at least one diagonal   1.
+In a bipartite component any prescribed two distinct pixels can share the entire component mass equally in the limit. For a connected bipartite mask the distance infimum to any specified phase times a coordinate vector is sqrt(2-sqrt(2)). The cap bounds the real inner product by 1/sqrt(2), and the two-term construction allows the first phase to be prescribed since the two squared terms cancel. Section 36 proves that the nonempty-mask caps are strict at finite times. These are intensities of the complex field. The compiler's RGB16 output reads the separate color plane.
+
+35. DG-205–206. EXPLICIT COLOR GROUP AND CONSTRUCTION FOR EVERY CONFIGURATION
+
+Let L=1080, N=L^2, M=2^16. For each direction take a_j=min(16,v_2(A_j)), with v_2(0)=infinity. The odd Q_j gives exactly the ideal 2^a_j (Z/M) on each edge. Sort the four directions u1,u2,u3,u4 by these exponents a<=b<=c<=d, breaking ties in any fixed order. Set
+    h = c if u1 and u2 are both diagonals, and h = b otherwise.
+Here h is a single exponent in this section. A positive A_j divisible by M still acts on the complex field.
+
+DG-205. A difference z is attainable on the color plane exactly when all the following tests hold.
+    Every z_p is zero modulo 2^a.
+    Each u1-line sum is zero modulo 2^b.
+    If the first pair are diagonals, each x+y parity sum is zero modulo 2^h.
+    The total sum is zero modulo M.
+A u1-line is a coset of the cyclic subgroup generated by u1. Modulus 1 gives a vacuous test. The isomorphism type is
+    C_reach ≅ (Z/2^(16-a))^(N-L) × (Z/2^(16-b))^(L-2) × Z/2^(16-h).
+A factor of order 1 is trivial. In particular all zero-total differences are attainable exactly when h=0, i.e. at least two numerators are odd and at least one odd direction is horizontal or vertical. The fourth valuation never changes the cyclic orders.
+
+DG-206. Proof and synthesis. Necessity follows by inspecting edges crossing each cut. The first family stays within each line. If both first directions are diagonal they preserve parity. Every crossing edge supplies a multiple of the modulus required at that cut.
+
+Build a formal spanning tree by deleting one cycle edge on each u1-line. This uses N-L edges. The L lines are indexed by det(u1,p) mod L, since u1 is primitive with a coordinate +/-1. Direction u2 moves the index by +/-1 unless both directions are diagonals, when it moves by +/-2.
+    Step +/-1: join the lines in a path with L-1 edges of type u2.
+    Step +/-2: join the lines in two parity paths with L-2 edges of type u2, then join the paths by one axial edge of type u3.
+Edges of exponent 16 are formal zero slots. The complete tree has weights a repeated N-L times, b repeated L-2 times and h once.
+
+Orient each tree edge by its allowed instruction. For any zero-total z the unique tree flow over Z/M is the signed sum of z on one side of each edge cut. This follows by deleting leaves, fixing their flow and passing the residual to the parent. Cutting a u1 edge gives a sum of pixel entries. Cutting a u2 edge gives a sum of whole lines. Cutting the final axial edge in the two-path case gives a parity sum. The tests therefore put each flow f_e in the required ideal. At exponent w<16 solve
+    S = (f_e / 2^w) (g_j / 2^w)^(-1) mod 2^(16-w).
+Take the least nonnegative representative, a legal strength. At w=16 the flow is zero. Thus one isolated instruction per nonzero flow suffices. Tree incidence is injective on flows by leaf removal. Its image on these ideals is the entire reachable subgroup, proving the product formula even with ties and missing directions.
+
+The number of isolated packets used is at most
+    (N-L) 1_{a<16} + (L-2) 1_{b<16} + 1_{h<16} <= N-1.
+This synthesizes the color exactly and can change the complex vector. It gives no finite-word assertion of a prescribed complex return. WX04 is thereby evaluated for every legal parameter choice, while WX01 retains the task of identifying the actual tuple.
+
+36. DG-207–209. A FINITE-WORD ARITHMETIC OBSTRUCTION
+
+DG-207. Start from the specified Psi_p=+/-1/1080 with arbitrary recorded chi. Set w_p=1080 Psi_p. Work in Z_(2)[i], where real and imaginary parts are rationals with odd denominator. Reduce each part separately modulo powers of two by inverting its denominator. Put Delta=g_j S mod M. Since 65535 is -1 modulo 4 and Q_j is odd, t=A_j S/(65535 Q_j) satisfies t=-Delta mod 4.
+
+For even Delta, 1+t^2 is odd, c=1 mod 8 and r=0 mod 4. For odd Delta, t^2=1 mod 8, so (1+t^2)/2=1 mod 4 is a unit. Dividing both formulas by 2 yields c=0 mod 4 and r=t mod 4. In particular c,r always have odd reduced denominators. On the two scaled coordinates the gate modulo 4 thus acts as
+    Delta even: identity,
+    Delta odd:  (w_p,w_q) -> i^Delta (w_q,w_p).
+In the odd case -i r=i Delta=i^Delta modulo 4. The initial signs are fourth roots of unity. Induction supplies a unique label k_p in Z/4 with w_p=i^k_p mod 4 at every finite time. These are four distinct residues. Each w_p has one odd part and one part divisible by 4. Consequently
+    N |Psi_p|^2 = |w_p|^2 = 1 mod 8    at every site.
+This is an identity for odd-denominator rationals under the exact gate law. Binary64 rounding need not respect it.
+
+DG-208. No pixel ever vanishes at a finite time. In a nontrivial bipartite component of size n the half-mass cap would require |w_p|^2=n/2, an even integer for every size here. Full SU concentration would require other sites to vanish. Thus DG-204 gives strict suprema for every nonempty mask.
+
+If D is any odd common denominator of the final w_p, for example the product of common denominators of the (c,r) pairs used, each D w_p is a nonzero Gaussian integer. Outside m selected sites the mass is at least (N-m)/(N D^2). On a bipartite component
+    N D^2 (n/(2N)-|Psi_p|^2) = D^2 n/2 - |D w_p|^2
+is nonnegative and congruent to n/2-1 mod 8 since D^2=1 mod 8. Its minimum allowed by this congruence is 3 for n=1080 and 7 for n=583200 or 1166400. These gaps depend on the word, so they allow arbitrarily close approximation as denominators grow.
+
+DG-209. A separate bound counts the sites that can influence m chosen outputs. Trace their coordinate projection backwards through K nonidentity pair gates. A gate can add at most one input site to the current support, since it must intersect that support to enlarge it. The resulting operator has norm at most one and depends on at most m+K initial entries. Therefore, after T packets from the flat reference,
+    sum_{p in S} |Psi_p(T)|^2 <= min(1,(m+K)/N) <= min(1,(m+|J| T)/N).
+For a unit target supported on S and state error <=epsilon<=sqrt(2), the real inner product is at least 1-epsilon^2/2. Cauchy–Schwarz then gives, for J nonempty,
+    T >= max(0,ceil((N (1-epsilon^2/2)^2-m)/|J|)).
+For example, with all four directions active, putting at least 99 percent of the mass at one site requires at least ceil((0.99 N-1)/4)=288684 packets. This necessary cost makes no sufficiency claim.
+
+37. DG-210–211. EXACT FINITE JOINT RESIDUE AND COLOR ORBITS
+
+The relevant graph here consists only of directions with odd A_j. It may have more components than the complex graph in Section 30. Write k,k' for the initial and requested phase labels of DG-207 and z=chi'-chi for the color difference. All tests below concern finite records, independently of the final unrounded complex vector. A target record (k',chi') occurs after a finite legal word if and only if z passes DG-205 and each odd-graph component C passes these tests.
+
+    Isolated vertex: k'_p=k_p.
+    Nontrivial bipartite C: choose a coloring lambda and put B={p:lambda(p)=1}.
+        The number of ones in (k mod 2)+lambda over F_2 is unchanged.
+        sum_{p in C} (k'_p-k_p) = 2 sum_{p in B} z_p mod 4.
+    Nonbipartite C: sum_{p in C} (k'_p-k_p) = 0 mod 2.
+
+DG-210. Necessity. An even increment fixes k and has zero color parity. An odd increment swaps the two labels and adds Delta to both modulo 4. In the bipartite case this simply swaps the two bits k mod 2 + lambda. It changes the component label sum by 2 mod 4 and toggles one color parity in B. For a nonbipartite component it preserves the parity of the label sum. This also gives a multiplicative form on every nontrivial bipartite odd component,
+    (-1)^(sum_{p in B} chi_p) product_{p in C} w_p mod 4
+is invariant.
+
+DG-211. Sufficiency. On each odd edge e, choose a legal strength with Delta=1 using the inverse of g_j. Call its action on the records T_e. Its permutation part is the transposition of the endpoints. Each such step adds 2 to the component label sum modulo 4. Thus choose the required permutation parity to be half the desired sum change modulo 2. The tests ensure that change is even. We construct only finite forward words.
+
+1. Arrange the label bits and permutation parity. Color a spanning tree by lambda. On this tree T_e simply permutes the bits b_p=(k_p mod 2)+lambda(p) in F_2. Tree transpositions generate all permutations, since a path yields the transposition of its endpoints by moving along the path and back along all but the last edge. In a bipartite component the weight test supplies a matching permutation of the bits. Either parity is possible because at least two bits agree when |C|>=3. Swap two equal bits if needed.
+
+In a nonbipartite component first use any tree permutation of the required parity. There is an extra edge with endpoints of equal tree color, or the full graph would be bipartite. Its step on b is a transposition with both bits toggled. Follow it by the same transposition implemented on the tree. This toggles exactly that pair with identity permutation. Conjugating by tree permutations gives any pair toggle. The discrepancy has even weight by the parity test, hence pair toggles suffice. Tree permutation inverses at the bit level are obtained by reversing the transposition list. All these corrections have even permutation parity, so the label sum is now correct modulo 4.
+
+2. Arrange color parity. The residual target parity has even total on each odd component, since z is reachable and all other directions contribute even increments. In a bipartite component the residual is even on each side by the sum condition and step 1. For two adjacent distinct edges e,f use (T_e T_f)^3. Its permutation on the three sites is the cube of a 3-cycle. Each double step adds shifts of total 4 to those labels, and over three cycles each site experiences each shift once. Thus it fixes k modulo 4 exactly. It toggles only the two outer color parities. Such length-two moves span all even-weight bit changes on each even-walk class. Indeed a path of even length decomposes into consecutive two-edge moves, whose internal toggles cancel. Immediate reversals can be omitted. In a bipartite component the classes are the two sides. In a connected nonbipartite component insertion of a detour around an odd cycle changes the parity of a walk, so there is one class. This proves the required correction.
+
+3. Arrange the high label bits. The remaining label differences are 0 or 2 and their sum is zero mod 4 on each component. Use T_e twice, then the same edge with Delta=-2 mod M. This fixes color exactly and adds 2 to each of its two labels. Along paths it realizes any pair of high-bit toggles, which suffices because their number is even.
+
+4. Lift color from parity to the exact target. The residual belongs to C_reach and is entrywise even. Write it as the sum of an odd-edge contribution and a contribution on the remaining edges, using the incidence description in Section 9. The latter is entrywise even and leaves k fixed. Hence the odd-edge contribution is even at every site and zero-total on each odd component. Its tree flows are even by leaf removal, so they too can be realized without changing k. This completes the construction, including isolated vertices.
+
+38. DG-212–214. LIFTING FINITE RECORDS TO THE CONTINUOUS ORBIT
+
+DG-212. For each reachable color plane and the reference signs, the number of reachable label vectors is the product over odd-graph components C of the following numbers, n=|C|:
+    isolated                  1,
+    bipartite, nontrivial     binomial(n,n/2) 2^(n-1),
+    nonbipartite              2^(2n-1).
+The reference labels are even and each nontrivial bipartite component is balanced. Thus the bit weight is n/2, and for each bit choice the label-sum congruence fixes one parity among the n high bits. In the nonbipartite case only the low-bit parity is fixed. The number of complete records is this product times |C_reach| from DG-205.
+
+DG-213. Fix ANY reachable record (k',chi'). The Euclidean closure of the vectors obtainable with exactly this record is the entire complex orbit of DG-202. Indeed first implement the record by DG-211. Every isolated strength-one gate repeated 65536 times fixes both finite records, since its translation has order dividing 65536 and its affine label action has order dividing 4. Its resulting rotation still has irrational angle divided by pi. Positive powers therefore yield every edge circle in the closure without changing either record. Section 30 recovers the whole continuous group, and the first word already lay in that group. The empty mask is immediate. This proves equality of the closures in every record separately. The residue operation is discontinuous in the Euclidean topology, which explains why zero coordinates can occur as limits.
+
+DG-214. Under the separate full-support IID model of Section 15 the limiting law of (Psi,k,chi) is the product of the pushforward of continuous group Haar on the DG-202 complex orbit and the uniform law on the finite records of DG-211. To see this, let F be the finite permutation group on the records generated by all instructions. The 65536th powers act trivially on every record. DG-213 therefore puts the whole continuous group times the identity in the joint transformation closure. Cancelling the continuous part of each generator puts its finite action there independently, so the joint group is the product with F. Apply the identity-support representation argument of Section 15 to this compact product. Counting measure on a finite group pushes to uniform measure on each orbit by equal stabilizer sizes. Convergence is weak on the joint space and in total variation on the finite records alone. No rate or actual SplitMix64 law follows.
+
+Small independent arithmetic checks. On each of the following graphs all edges were assigned unit weights. Starting from k=0 and chi=0, enumerate the orbit by successively adding all moves Delta=1,2,3 modulo 4 on every edge until no new state appears. Compare membership for each pair of vectors (k,chi mod 4) against the component tests of Section 37 and zero total color modulo 4.
+    Graph                  candidates   reachable   predicted   discrepancies
+    Path on 3                     4096         192         192               0
+    Triangle                      4096         512         512               0
+    Cycle on 4                   65536        3072        3072               0
+    Cycle on 4 with chord        65536        8192        8192               0
+A separate count on the 4 by 4 torus modulo 16 compared the reduced DG-205 exponent with the sum over r=1,...,4 of (16 - number of components using weights < r), counting components by translation from the origin. All 625 ordered valuation tuples in {0,...,4}^4 agreed. These checks concern only the finite mathematical models described here. The compiler and 1080 by 1080 implementation remain untested.
+
+39. UPDATED B-TIER REGISTER
+
+BX12 — DG-200–201. Generated algebra, commutants, invariant complex subspaces and quadratic observables. Uses Sections 1–2 and 30.
+BX13 — DG-202. Complete joint orbit closure for all 16 masks. Uses BX11–12 and the edge separation of Section 13.
+BX14 — DG-203–204. Complete closed intensity region, weighted extrema and reference-state suprema. Uses BX13.
+BX15 — DG-205–206. Exact color group, membership and synthesis for all admissible tuples. Uses the compiler's odd denominators, full strength range and isolated instructions. Resolves WX04.
+BX16 — DG-207–209. Modulo-8 intensity obstruction, finite gaps and influence lower bound. Uses the exact signed reference initialization and BX14.
+BX17 — DG-210–212. Finite joint label/color orbit and count. Uses BX15–16 and the odd-direction graph.
+BX18 — DG-213–214. Equal complex closure in every reachable finite record and the conditional ideal-IID limit. Uses BX03's representation argument, BX13 and BX17. The closure alone requires no stochastic hypothesis.
+
+All BX entries are on paper. No conjectural input was added. No compiler file, target parameter, seed, rendering rule or arithmetic implementation was changed. Corrections to Sections 4, 17 and 26 preserve the target and are included above.
+
+Open set from Section 8: WX01, WX02, WX03, WX05. The exact tuple is unconfirmed. A configured packet law, useful synthesis costs and implementation-specific numerical control remain outstanding.
+
+Remaining WX endpoints: 4
