@@ -58,3 +58,7 @@ Exit classifications: 0 = full sampled transport parity and deadline success; 1 
 ## 4. Status and remaining admission gates
 
 The fusion and bound are exact on-paper derivations. The device code, native work-check source and launcher are prepared; actual HIP compilation, symbol resolution, exhaustive index probe execution, pixel parity and timing results are all pending. The 2.50 ms target remains unchanged. No performance number, freeze branch, provider-pin adoption, Lean verification, production admission or modification of the existing explorer follows from source publication. After verified native transport results, validate the thirteen real baselines and integrate a separately measured complete interactive path.
+
+## 5. Full thirteen-geometry work check
+
+[BATCH_ADMISSION.md](BATCH_ADMISSION.md) extends the standalone harness to all thirteen actual generated reference rasters, reusing the checked original CPU inverse index relation and the single HIP module. The opt-in `admit_zeta_batch.cmd` builds and executes both reference export and the native transport work check; the source is prepared and native execution remains pending. The prior 864-frame single-source mode remains available.
