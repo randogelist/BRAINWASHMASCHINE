@@ -56,3 +56,7 @@ Exit 0 = full sampled headless publication parity and every deadline passed; 1 =
 ## 5. Evidence boundary
 
 The one-word invariant, repair bound and paired schedule are derived on paper; the native source, launcher and regression path are prepared. The scheduled transfer counts were independently checked by a finite symbolic edit/debt simulation, not by executing the C/HIP harness. Actual native compilation, device correctness, timing, UI integration and full thirteen-candidate admission remain pending. The 400 FPS target is unchanged. No provider pin, service, cache, active catalogue or frozen runner was modified.
+
+## 6. Generalized multi-pixel brush arithmetic
+
+[BRUSH_ARITHMETIC.md](BRUSH_ARITHMETIC.md) extends the one-word invariant to exact sparse XOR debt, duplicate/overlap cancellation, and a bounded 4096-record CPU planner with full-screen replica regressions. Native tests and device/publication integration remain pending; the prior single-word HIP path is unchanged.
