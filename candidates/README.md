@@ -12,6 +12,8 @@ A candidate may contain a derivation, a machine-readable manifest, and a referen
 
 | [Zeta fractal generators](zeta-fractal-generators/) | `zeta-fractal-generators-v1` | Mathematical specification; native implementation and validation pending |
 
+| [TPC_RH arithmetic fractal renderer](tpc-rh-fractal-renderer/) | `tpc-rh-fractal-renderer-v2.1` | 78 paper-derived endpoints; standalone browser reference; native admission pending |
+
 ## Admission path
 
 1. Keep the mathematical operator fixed.
