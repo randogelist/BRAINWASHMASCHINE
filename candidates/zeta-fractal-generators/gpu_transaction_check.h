@@ -77,7 +77,12 @@ static int zgt_verify_source(ZgtCheck *c,unsigned slot,
 static int zgt_frame(ZgtCheck *c,unsigned slot,const ZctlState *state) {
     ZgtSlot *b=&c->slots[slot];
     b->frame_ready=0;
-    if(!b->valid || memcmp(b->shadow,state->canonical,frame_bytes)!=0) return 0;
+    /* Bind the verification to exactly the active or pending descriptor;
+     * identical source words do not imply identical control settings. */
+    const ZctlState *bound=slot==c->active?&c->tx.active:&c->tx.staged;
+    uint64_t token=slot==c->active?c->tx.revision:c->tx.pending;
+    if(state!=bound || (slot!=c->active && !token) || b->token!=token ||
+        !b->valid || memcmp(b->shadow,state->canonical,frame_bytes)!=0) return 0;
     Gpu view=*c->gpu;
     view.dsource=c->slots[slot].device;
     Setting setting={state->tick,state->bend};
