@@ -54,3 +54,7 @@ The launcher uses the existing AMD HIP 7 / COMGR 3 C interface and logs the work
 ## 5. Admission boundary
 
 On-paper invariants and source publication are established for the specified ownership model. Native CPU/GPU build and tests, actual UI ownership and painting, asynchronous device-to-display handoff under the real scheduler, sustained full-resolution timing and the earlier thirteen-geometry transport admission remain pending. A real user presentation must be a separate verified integration, preserving the existing explorer workflow. No provider pin, service, cache, active catalogue or frozen runner was changed.
+
+## 6. Prepared interactive diagnostic preview
+
+[INTERACTIVE_PREVIEW.md](INTERACTIVE_PREVIEW.md) adds an opt-in Windows window with a dedicated HIP producer, revision-gated keyboard and pointer controls, canonical undo and immutable RGB565 GDI painting. It verifies every step rather than claiming the production frame budget. The native execution and active explorer admission remain pending.
