@@ -1,10 +1,10 @@
 DEVILS-UNIVERSE_B-TIER.txt
-Version 0.10 | 2026-12-13 | Mode B-Tier
+Version 0.11 | 2026-12-13 | Mode B-Tier
 Target: DEVILS-UNIVERSE — four-operator controllability algebra
 Repository: randogelist/BRAINWASHMASCHINE
 Branch: main
 Status: On-paper derivations for isolated legal instructions in exact arithmetic. The stochastic results have separate assumptions. No Lean or implementation verification.
-Current index: Section 8 lists open endpoints. Sections 32–39 give the orbit classification. Sections 40–47 give quantitative packet bounds. Sections 48–55 give color mixing and a candidate parser period. Sections 56–64 give the complex second moment and the four-mode test. Sections 65–73 give the path limit, fixed state moments and local intensity laws. Sections 74–87 give time dependence, fluctuations of pixel averages and smooth modes, and spatial contrasts. Sections 88–96 give the exact covariance operator, the Brownian sheet and the Gaussian free field. Sections 97–106 give the full time-window kernel, the single-time classification and the continuum crossover. Sections 107–120 cover all fixed active masks, one-direction scaling, ratio recovery, binary64 error bounds and current status.
+Current index: Section 8 lists open endpoints. Sections 32–39 give the orbit classification. Sections 40–47 give quantitative packet bounds. Sections 48–55 give color mixing and a candidate parser period. Sections 56–64 give the complex second moment and the four-mode test. Sections 65–73 give the path limit, fixed state moments and local intensity laws. Sections 74–87 give time dependence, fluctuations of pixel averages and smooth modes, and spatial contrasts. Sections 88–96 give the exact covariance operator, the Brownian sheet and the Gaussian free field. Sections 97–106 give the full time-window kernel, the single-time classification and the continuum crossover. Sections 107–120 cover all fixed active masks, one-direction scaling, ratio recovery and binary64 error bounds. Sections 121–131 give forward synthesis, packet budgets and current status.
 
 SCOPE
 
@@ -2393,5 +2393,290 @@ BX58 — DG-295–296. Recorded depth, deterministic error propagation, conditio
 The fluctuation results through DG-291 use the ideal independent packet law for each fixed legal tuple and exact arithmetic. Their constants need not remain uniform as an active ratio approaches zero. The calibration and error sections state separately which conclusions are deterministic and which require specified random anchors or strengths. The decoder and coefficient procedure are paper constructions. They do not claim a stored run was retrieved or replayed.
 
 Current status of Section 8. WX01 still needs the authoritative tuple or an actual qualifying observation. The four-parameter constraints in the compiler text leave that choice open. WX02 still needs the selected generator, field extraction and finite-horizon assessment. WX03 still needs the practical implementation and cost assessment for the intended tuple. WX05 now has general coefficient, subnormal, supported operation-order and long-run bounds for the specified arithmetic contract. Matching the production arithmetic and validating measured drift and roundtrip error on the target CPU remain open as in Sections 27 and 47. No conjectural input, executable, benchmark, Lean verification or compiler-specification change was introduced.
+
+121. DG-297. EXACT INVERSES WHEN ONE DIRECTION HAS UNIT RATIO
+
+The next sections address WX03. They concern deliberately chosen legal packets, with unused strengths zero. They are independent of the stochastic laws. Use m=65535 and M=65536. On an oriented edge e of direction j let G_e(s) be the joint instruction at strength s, with complex rotation X_e(f_j(s)) as in DG-215 and color increment g_j s times the oriented incidence vector b_e. In identities involving several edges, products act on column vectors from right to left. The inverse of a joint instruction means both its complex adjoint and the negative of its color update.
+
+Call a direction unit when its ratio is one. On a unit edge h put P_h=G_h(m)^2. Its complex action multiplies both endpoints by -1. Its color increment is -2 b_h. For an adjacent edge e sharing just one endpoint, conjugation by this sign matrix reverses the generator X_e. In particular
+    I(e,u | h)=G_e(u) P_h G_e(u) P_h
+has identity complex action, with color 2 g_j u b_e-4 b_h. Its length is at most six. It also has identity label action under DG-207, since the complex action is exactly the identity. In fact the label action is simply the reduction of the exact matrix modulo 4 on the scaled input.
+
+If e,h are both unit then
+    I(e,u | h) I(h,2 | e)
+has color (2u-4) b_e and identity complex action. Thus every even flow along e can be made exactly by at most 12 instructions, choosing u modulo M/2. This remains true independently of any incident amplitudes.
+
+For e of any active ratio and h unit as above form
+    J=P_h G_e(s) G_e(u) P_h G_e(u),   u=-s mod (M/2).
+Its matrix is X_e(-f_j(s)) and its color is -g_j s b_e-4 b_h. Use the preceding 12-instruction construction to add 4 b_h, using a second adjacent unit edge for h. This gives the exact joint inverse of G_e(s) in at most 19 forward packets. If e itself is unit, take u=2-s mod (M/2) instead and append only I(h,2 | e). The resulting cost is at most 13. Each residue is taken in 0,...,M/2-1. If a unit direction exists anywhere, every edge has a suitable h by translation, including an edge in that direction itself. Two consecutive edges on a unit cycle supply the second helper. The graph has side 1080, so no such cycle degenerates to two sites.
+
+Consequently with at least one unit direction the joint semigroup of finite words is already a group. Reversing a word requires no limiting argument in this case. This statement concerns exact inverses of words, and does not assert that every continuous target has a finite exact word.
+
+122. DG-298. A FORWARD-ONLY PRECISION RECURSION VALID AT EVERY POSITIVE RATIO
+
+CORRECTION: Arbitrarily accurate synthesis with both finite records fixed can use a three-site path of two successive edges of the same active direction. This removes the large isolated-edge return time in DG-218 even when no direction is unit. The following explicit recursion has constants independent of the board size. The two edges use the same packet slot, so they will be charged serially.
+
+In the alternating diagonal phase gauge of Section 30 the two controlled edges act by the two adjacent real rotation subgroups of SO(3). Every member is a product of three such rotations in the order first, second, first. Indeed the first subgroup fixes the third basis vector. A middle rotation sets the desired polar angle of that vector and a left first rotation its azimuth. Removing these leaves a rotation fixing the third vector, including at the poles.
+
+Suppose a procedure gives every element of SO(3) to operator error delta<=1/4096 in at most L0 packets, fixing chi and k exactly and acting trivially outside the path. There is a new procedure with
+    delta_new <= 16 delta^(3/2),     L_new <= 25 L0.                           (100)
+It calls the first procedure only on positive-word compilation tasks. No physical inverse gates are assumed.
+
+Step 1. Approximate the target V by V0. For R=V V0^(-1), ||R-I||<=delta. There are rotations A,B within 2 sqrt(delta) of identity with
+    R=[A,B]=A B A^(-1) B^(-1).
+For an angle theta in [0,pi] of R, use equal rotation angles q about perpendicular axes with sin(q/2)^2=sin(theta/4). In unit quaternions, conjugating the second axis rotates it by q. The scalar part after multiplication by the inverse second quaternion is cos(q/2)^2+sin(q/2)^2 cos q=1-2 sin(q/2)^4=cos(theta/2). Thus the commutator has the required angle. Rotate the two axes together to orient it as R. The norm claim follows from 2 sin(theta/2)<=delta. The identity case is immediate.
+
+Compile A,B as a,b with error at most delta. The ideal inverse commutator [a,b] differs from R by at most (8+2 sqrt(delta)) delta^(3/2). To see this, varying the first argument costs at most 2 ||a-A|| ||B-I|| by expanding a(B-I)a^T-A(B-I)A^T. Varying the second costs at most 2 ||b-B|| ||a-I|| by applying the same argument to the inverse commutator.
+
+Step 2. Compile a^(-1), b^(-1) as forward words a', b' to error delta. Write E=a a', F=b b', so E and F are within delta of identity. These same two words will be reused exactly. Let H be the four diagonal determinant-one sign matrices on three coordinates. The signs h1=diag(-1,-1,1), h2=diag(1,-1,-1) generate H. Compile them as forward words p1,p2 to error delta. On H take a directed Euler circuit of the edges h -> h h_i for i=1,2, starting at identity. The graph is connected with indegree and outdegree two. For example, the labels 1,2,1,2,2,1,2,1 traverse each directed edge once.
+
+Insert one E and one F loop at each vertex, choosing the initial two loops as E F. In the resulting product read the labels from left to right, replace generator labels by p_i and loops by E,F. The ideal prefixes for this multiplication order are the four signs. Denote the resulting product by E F Z. We claim
+    ||E F Z-I|| <= 140 delta^2.
+There are sixteen approximate letters in this count, each within delta of its ideal matrix. Factor each letter as (I+D) times its ideal value and move all ideal values to the right. Thus each D is conjugated by its ideal prefix. For each of the four letter types exactly the same D occurs once at each sign. The sign conjugations sum to zero on every real skew matrix, since each off-diagonal entry has two signs of each kind. Orthogonality gives D+D^T=-D^T D, so the symmetric parts in the linear sum cost at most 8 delta^2. Terms of degree >=2 cost at most (16 delta)^2 exp(16 delta)/2. Their total with the linear remainder is below 140 delta^2. This proof uses the same compiled word at every occurrence of a given letter.
+
+Step 3. Emit a b a' b' Z V0 as a product, reversing its written order for execution. The first four factors equal [a,b] (b E b^(-1)) F. Replacing b E b^(-1) by E costs at most 2 ||b-I|| ||E-I|| <=(4+2 sqrt(delta)) delta^(3/2). The three bounds add to at most
+    [12+144 sqrt(delta)] delta^(3/2) <=16 delta^(3/2).
+The suffix Z has eight compiled sign letters and six loops of two calls each. The four initial calls and V0 bring the count to 25. Every call fixes the finite records, hence so does the whole procedure. This proves (100), including the error on the helper coordinate and on all inputs simultaneously.
+
+123. DG-299. SHARP WEAK-ROTATION COST AND A UNIVERSAL ACCURACY BOUND
+
+For direction ratio a>0 the DG-217 construction gives a starting SO(3) compiler on the two-edge path with
+    delta0=36 a^3/m^3,    L0=3(2 nmax+21),
+using nmax from DG-215. At a=1 one may take L0=102 instead. All calls preserve both records. For any starting pair satisfying DG-298 and integer j>=0, iteration gives
+    delta_j <= (256 delta0)^((3/2)^j)/256,       L_j <=25^j L0.                 (101)
+Choose the smallest j with the displayed upper bound at most the requested error. This is a constructive polylogarithmic precision bound, with exponent log(25)/log(3/2), for any fixed active ratio. Embed a desired edge gate as that rotation on the three sites with the helper fixed. For an arbitrary circuit substitute the resulting paths serially if necessary and sum the operator errors. For example a circuit of K elementary rotations needs local tolerance epsilon/K to have error <=epsilon. This gives an explicit alternative to unknown high-dimensional approximation constants. The finite grids remain cheaper at ordinary tolerances.
+
+There is a better starting point for small a. The record-neutral pair (1,m) has angle p=2 atan(a/m)+2 atan(a), with a<=p<=2a(1+1/m). Round any desired angle in [0,2 pi) to a nonnegative multiple of p. Its error is at most p/2. The three rotations of an Euler factorization therefore cost at most
+    L0=6 ceil(2 pi/a+1),      delta0=3.1a.
+For 0<a<=1/65536, this is within the range of (100). One iteration gives
+    error <=16 (3.1 a)^(3/2) < 0.35 a,    cost <=150 ceil(2 pi/a+1).            (102)
+Thus the whole path approximates any prescribed edge rotation to error below 2 sin(a/4), the operator tolerance corresponding to angular tolerance a/2 for an isolated rotation. It acts within the same error of the identity on the helper when the target fixes that site. Both finite records return exactly.
+
+Conversely when using only that direction, each packet has operator displacement at most 2a from identity. A target edge quarter-turn has displacement sqrt(2), so tolerance a/2 requires at least (sqrt(2)-a/2)/(2a) packets by telescoping. The worst-target order on the path is therefore exactly 1/a at this tolerance. More generally for every fixed exponent p0>0 the same order suffices and is necessary for tolerances a^p0 as a tends to zero, taking a fixed number j with (3/2)^j>p0 in (101). DG-225 proves a quadratic lower bound along a sequence when every gate must remain on the one isolated edge. The distinction is permission to use the neighboring edge, with final operator error still assessed on the whole space.
+
+124. DG-300. SHORT UNIT-RATIO WORDS WITH DEFERRED RECORD CORRECTIONS
+
+For Sections 124–129 take unit ratios in the directions being used. To reduce packet counts one can temporarily allow a known pair of sign changes in the modulo-four labels and a known even color flow. The following finite calculation then gives angular error modulo pi in 9, 10, 11 or 13 slots on a single edge. The missing sign and both finite records are handled explicitly below.
+
+Write f(s)=2 atan(s/m), u0=4/m^3, B=16384. Define the dimensionless deficit
+    d(s)=(2s/m-f(s))/u0,   0<=s<=4000.
+Put
+    v(s)=floor[B s^3 sum_(j=0)^9 (-1)^j (s/m)^(2j)/(2(2j+3))].
+By the alternating series for atan,
+    0<=d(s)-v(s)/B < 2/B,
+since the first omitted term is at most 4000^3 (4000/m)^20/46 < 8 times 10^(-16). All entries v(s) can be evaluated by integer quotient with a common positive denominator m^18 product_(j=0)^9 [2(2j+3)].
+
+For n fine strengths with fixed sum t, retain a grid of possible integer sums of v(s). The following table gives the gap parameter G, the successive strength-total caps T_3,...,T_n, the retained endpoints at t=T_n and their width in excess of B m^2. Each final t is even.
+
+    G=120, n=7,  caps 72,164,480,1950,3692
+        endpoints 23244021798291   93704270011026     excess 93651502335
+    G=60,  n=8,  caps 72,160,320,950,2200,3590
+        endpoints 15688829149360   86057035157186     excess 1609297426
+    G=20,  n=9,  caps 55,95,170,500,1900,4000,3674
+        endpoints 21088204437776   91559261966706     excess 104460818530
+    G=6,   n=11, caps 36,64,110,200,350,700,1450,2300,3752
+        endpoints 26632894196791   97113866425815     excess 114375518624
+
+Here is the full finite recurrence for verification and selection. It is enough to retain two integers for each state (k,t), with optional pointers for reconstruction.
+  1. At k=3 for each t from 0 to T_3 list singleton intervals [z,z] for z=v(i)+v(j)+v(t-i-j), 0<=i<=j<=t-i-j.
+  2. At k>3 for each t from 0 to T_k, list the intervals
+        v(t-r)+[L_(k-1,r),U_(k-1,r)]   for 0<=r<=min(t,T_(k-1)).
+     Only t=T_n is needed at the last step.
+  3. At every state sort the list by lower then upper endpoint. Scan in order, merging the next interval into the current one when its lower endpoint is <=current upper endpoint+B G. Update the upper endpoint to the maximum. Otherwise close the current interval and start a new one. Choose the closed interval of greatest width, keeping the first in ties, and store its endpoints as L_(k,t),U_(k,t). Include the last interval in this comparison.
+  4. Subtract B m^2=70366596710400 from the selected final width to reproduce the excess column.
+
+The preceding entries were checked with exact integer floors and again with independent evaluation of the common denominator and interval scan. Every stored endpoint is attainable and the retained points have gaps at most B G by induction and the grid lemma of DG-217. A merge does not declare every intermediate integer attainable. To retrieve a near point, find a child interval containing the desired value or take the nearer attainable endpoint across a gap. Recurse on a containing child after subtracting the translation. This gives distance at most B G/2. The largest intermediate sum at the stated caps is below 2^53 since sum s_i^3<=4000^3, even though the initial rational floors require larger integers.
+
+The nominal angle of the fine block is 2t/m-u0 z/B. Its retained interval has width at least u0 m^2=4/m, gaps <=u0 G, and the true angle differs by <=2n u0/B. For the coarse part take two even strengths. First increase the first from 0 to m-1 with the second zero, then the second from 0 to m-1 with the first fixed. The angles advance in steps <=4/m by the derivative of f. The distance from the last sum to pi is 2(f(m)-f(m-1))<=4/m. Thus, modulo pi, the translated fine intervals cover the circle. Locate a covering coarse choice and use the recurrence. The total length r=n+2 and angular error satisfy
+    delta_r <= (2G+8n/B)/m^3.                                                  (103)
+There are no comparisons at an unknown safety margin in the integer table. The continuous target selection is mathematical, as in DG-215. It requires either exact comparisons or a separate allowance for finite-precision angle selection. The two coarse and n fine strengths are all in the positive alphabet including zero.
+
+Since the strength sum is even, the number of odd instructions on this edge is even. By DG-207 all swaps cancel and the only possible label change is a simultaneous shift by 2 on its endpoints. The color flow is even. The possible complex sign from working modulo pi and this arithmetic label shift are distinct pieces of information. The former concerns the ideal rotation approximated and the latter is obtained directly from the chosen strengths.
+
+125. DG-301. RESTORATION ON A TREE WITHOUT CHANGING INTENSITIES
+
+Consider any list of words of DG-300. The total label change is 2 times a binary vector with an even number of ones in each connected component of the unit graph. It is independent of the initial labels. On a spanning tree of such a component, solve for binary edge marks whose incident sums equal this vector over F_2. Eliminate leaves, setting the incident edge to the requested leaf value and adding the same bit at its parent. The root equation holds by parity. Apply P_e on each marked edge. These rotations add 2 at each endpoint, hence restore every label. Their complex action is a known diagonal sign matrix of determinant one and their color contributions are even. The cost is <=2(N-1) instructions for a connected tree. If the transformation must be prescribed, these diagonal signs must be included in the design, as in DG-303.
+
+Now the outstanding color discrepancy is even at every site and sums to zero modulo M. Solve it on the oriented tree by the same leaf elimination over the even subgroup of Z/MZ. Write the desired additional color as sum_e z_e b_e with each z_e even, using the physical orientations for signs. Choose for each tree edge e an adjacent tree edge h(e). Such a choice exists in the connected graphs used below. Let n_e count the edges using e as helper. Take the six-instruction identity I(e,u_e | h(e)) of DG-297 on every edge with
+    u_e=z_e/2+2 n_e mod (M/2).
+The resulting net coefficient at e is 2u_e-4 n_e=z_e mod M. Thus at most 6(N-1) further instructions restore the color, leaving the complex state and all labels unchanged. This global compensation halves the per-edge cost of the isolated 12-instruction correction of DG-297. If an even color target other than zero is requested, use that difference in the same computation.
+
+126. DG-302. A BALANCED HAMILTONIAN PATH AND A DIRECT REAL FACTORIZATION
+
+For the full operator construction let L=1080, N=L^2. Use either k=4 unit directions or k=3 consisting of H,V and one unit diagonal. Other slots, if present, are set to zero. There is a Hamiltonian path whose alternating edge matchings have at most N/(2k) edges in any one direction. The parity gauge is now the parity of the position along this path. It is allowed to be nonlinear as a function of spatial position. All path edges become real plane rotations with signs determined by their order. No bipartition of the full graph is asserted.
+
+The following are coordinate lists with xy denoting (x,y) in a tile. The last coordinate is the entry to the next tile. For k=4 use a 4 by 4 tile:
+    00 10 11 02 01 12 03 13 22 33 23 32 21 20 31 30 40
+For k=3 with D3 use a 6 by 6 tile:
+    00 10 20 30 40 41 31 21 11 12 01 02 03 04 05 15 25 14
+    13 24 35 45 34 23 22 33 44 55 54 43 32 42 53 52 51 50 60
+For D4 reflect the entire D3 construction horizontally. For a vertical tile exit transpose the horizontal list before any reflection. In each list the points before the final exit are exactly the sites of the tile without repetition. Counting consecutive differences up to sign gives (2,2,2,2) on both edge parities for the first list and (6,6,6,0) on both parities for the second. Transposition preserves the counts.
+
+For side l of the tile write J=L/l. Repeatedly take J-1 east exits then one south exit, for J rows of tiles, with torus wrapping. This visits each tile once, since a row visits all J columns and each south exit advances to the next row. The horizontal shift per row is -1 modulo J and the last exit returns to the starting corner. Each tile uses an even number of edges, so the local parity counts add without change. Delete the last exit to obtain the stated path. A descending physical edge is executed at the translated anchor with the prescribed positive offset. Its complex generator depends only on the unordered pair.
+
+Real factorization. For any O in SO(N), in path order there is a product of N alternating disjoint matchings of adjacent real rotations followed on the right by a determinant-one diagonal sign. The total number of available adjacent pairs is N(N-1)/2. The following construction gives the angles directly in exact real arithmetic.
+
+First add earlier columns to later columns with scalar multipliers so that the bottommost nonzero rows of the columns are distinct. Process columns in order, clearing any already occupied bottommost row with the earlier column having that pivot. The pivot moves strictly up and invertibility excludes a zero column. The result is O R with R upper unit triangular. Label each row by the index of its pivot column. Use the alternating adjacent compare-exchange network starting with edges (1,2),(3,4),... . On an inverted neighboring pair of labels rotate those two rows to zero the lower entry of the column pivoting in the lower row and move that pivot up. The column originally pivoting in the upper row has a nonzero upper entry and zero lower entry, hence its pivot moves down because the rotation has nonzero sine. Columns pivoting elsewhere keep their pivot rows. A noninverted comparison uses the identity.
+
+For completeness the network sorts in N layers. It suffices to sort binary strings, since a threshold between any two inverted final labels would give a binary failure and thresholding commutes with comparison. Number zeros and ones separately from the left. If zero j must cross one i, the edge of that crossing has lower index j+i-1. It must wait for its crossing with one i+1 and for the crossing of one i with zero j-1 whenever these inversions exist. These are all predecessors needed for adjacency, by preservation of order within each type. With no predecessors the first eligible layer is at most 2. After the later predecessor the next layer has the correct parity. Thus with b ones the crossing occurs by layer 2+(j-1)+(b-i)<=N, by induction. The resulting matrix is upper triangular. Removing R on the right leaves an upper triangular orthogonal matrix, a diagonal sign of determinant one. Reversing the row reductions gives the claimed factorization. The path matchings supply exactly the balanced directional capacities just proved. A transposed factorization places the sign at the opposite end.
+
+127. DG-303. A FULL SPECIAL UNITARY WITH BOTH RECORDS FIXED
+
+For the k unit directions of DG-302 and any V in SU(N), there is a legal word of length and operator error bounded by
+    packets <= r N^2/k + 180(N-1),
+    error   <= 2 N delta_r + 80 (12/m^3),                                    (104)
+where (103) gives the selected r in {9,10,11,13}. The word fixes all colors and all reference labels at the end.
+
+Step 1. Change coordinates by the diagonal path gauge and call the target U. Factor U=O_L D O_R, where O_L,O_R are in SO(N) and D is diagonal special unitary. Indeed U^T U is symmetric unitary. Its real and imaginary parts are commuting real symmetric matrices by unitarity, so they are simultaneously diagonalized by a real orthogonal Q chosen with determinant one. Write Q^T U^T U Q=D^2, choosing square roots with product one since det(U^T U)=1. The matrix U Q D^(-1) is both complex orthogonal and unitary, hence real orthogonal with determinant one. Take this as O_L and Q^T as O_R.
+
+Step 2. Use DG-302 with signs at the inner ends, factoring O_L from the left and O_R from the right. Compile each path rotation modulo pi by DG-300. A difference of pi multiplies both involved coordinates by -1. Move that diagonal sign toward the center of the full product before choosing the next approximation. Conjugation by any diagonal sign only reverses or preserves the next real angle. The signs within one matching commute and the disjoint pair errors cost their maximum. Consequently there exist known determinant-one signs S_L,S_R and compiled words W_L,W_R with
+    ||O_L-W_L S_L||<=N delta_r,       ||O_R-S_R W_R||<=N delta_r.
+This procedure includes the original factorization signs. It places no restriction on the labels of intermediate states.
+
+Independently compute the actual modulo-four label shifts in each W from its integer strengths. The binary tree corrections of DG-301 give physical sign matrices P_L,P_R correcting these shifts, at cost <=4(N-1) instructions total. Place them at the inner ends. The middle diagonal to synthesize is now
+    D'=P_L S_L D S_R P_R.
+It still has determinant one. The product W_L P_L D' P_R W_R equals W_L S_L D S_R W_R exactly at the matrix level. The two correction words can be inserted at these ends because the record actions of W_L,W_R are additive shifts with no permutations. The physical diagonal phases commute with the gauge.
+
+Step 3. Any determinant-one diagonal is a product of N-1 opposite-phase factors on consecutive path sites, using prefix sums of its phases. Each such edge p,q has a completing triangle with a third vertex z. The real rotation Y_pq(t) is obtained as in DG-219 by conjugating X_zq(t) with X_pz(pi/2). Conjugating Y_pq(t) by X_pq(pi/4) gives opposite phases on p,q with the sign of t chosen for the requested ordering. Thus five physical angle rotations per factor suffice, including the two inverse angles. Compile all five by the 34-slot, full-turn, record-fixing DG-217 construction. This costs at most 170(N-1) packets.
+
+For the error, split the path edges into its two matchings, then into k directions and two transverse parity classes. Orient each edge by its fixed direction. For a given direction use a fixed completing offset from its anchor. With D3 one may complete H and V using D3, and D3 using H. With D4 one may complete H using V, V using D4 and D4 using V. With four directions use any one applicable choice for each. For each direction there is a parity functional vanishing on the edge offset and equal to one on the completing offset, since their determinant is odd. All helpers in a class are translated injectively from anchors into the opposite parity class, disjoint from the primary sites. The triangle factors can therefore be executed in at most 2 times 4 times 2 times 5=80 disjoint angle layers. Order the implementation this way from the outset, since the central exact diagonal factors commute. The middle error is <=80 (12/m^3).
+
+Step 4. Every resulting color flow is even. Use the six-slot tree identity in DG-301 on the path, costing <=6(N-1) and changing no matrix or label. In each of the 2N real matchings there are <=N/(2k) edges of each direction. Place the same numbered edge of each direction in the same r-packet batch. Distinct supports commute exactly, so the within-packet order is respected. This costs <=r N^2/k packets, proving (104) with the middle, sign and color costs included. An earlier prescribed attainable record change can be handled by DG-211 first and compilation of the residual transformation as in DG-221. Its own packet count must then be added.
+
+Numerical bounds at N=1166400 for unchanged records:
+    r       k=4 packets             k=3 packets             operator error below
+    9       3,061,310,111,820       4,081,676,831,820       1.9892 times 10^(-6)
+   10       3,401,432,351,820       4,535,173,151,820       9.947  times 10^(-7)
+   11       3,741,554,591,820       4,988,669,471,820       3.316  times 10^(-7)
+   13       4,421,799,071,820       5,895,660,211,820       9.951  times 10^(-8)
+
+The r=9 bound for k=4 is smaller than the DG-221 packet upper bound by a factor exceeding 30.22, at the same error threshold 1.99 times 10^(-6). These are upper bounds on chosen packet counts. They do not represent an observed speed ratio, and computing a general dense target still has major storage and factorization costs.
+
+For a fixed prescribed word, the two sign restorations take at most eight disjoint gate layers by path parity. In the final color correction take the next path edge as helper for every edge except the last, which uses its predecessor. Split the first N-2 edges by index modulo three and treat the last separately. Each class acts on disjoint triples. Thus 24 gate layers suffice there, and total gate depth is <=2 N r+8+80 times 34+24. At r=9 this is 20,997,952. For a replay with the initialized unit input of DG-295 the additional binary64 state discrepancy is below 8.946 times 10^(-9) under that contract. Operator approximation in (104) and binary64 state error are separate estimates.
+
+128. DG-304. TWO-DIRECTION PACKING FOR SIGNED FLAT CONCENTRATION
+
+Use unit H,V and one unit diagonal, as in DG-223. The fourth direction is unnecessary. The goal is concentration at a chosen site with phase free and both initial records restored. The initial signs are arbitrary and known to the selector. Reflect horizontally if necessary to use D3, and translate the board so the target is (539,540). Split the 1080 square into four 540 squares. Root each at its innermost corner. The four roots form a central 2 by 2 square. Take the axial gauge with parity relative to the target.
+
+Pair the half of the sites with odd relative parity along D3. Explicitly, in every aligned 2 by 2 tile the two sites with both coordinates even and both coordinates odd have odd relative parity. They are the two ends of a D3 edge, in the same quadrant. A diagonal angle pi/2 modulo pi within error delta_D leaves total imaginary-column mass <=delta_D^2/2 in the gauge, by DG-222. Every real magnitude after this stage is between cos(delta_D)/sqrt(N) and 1/sqrt(N).
+
+In two quadrants eliminate the real column along each row toward the root column, and then along that column toward the root. In the other two quadrants transpose this plan. Match each row-first quadrant with one column-first quadrant. Each running pivot moves one step toward the inner end, leaving the departing coordinate as the eliminated site. Corresponding steps use H and V in the same packets on disjoint sites. There are 1080 matched first-stage chains of length 540 sites and two matched second-stage chains of that length. The last three axial eliminations join the four central roots in two layers, with three serial blocks charged. Total matched or individually charged axial blocks:
+    1082 times 539 + 3 = N/2+1 = 583201.
+
+Diagonal preparation can be pipelined exactly. Sweep two rows of the first quadrant of a matched pair and two columns of the other together, one pair of 2 by 2 tiles at a time. Each pair of tiles needs two D3 words. The first tile pair in a sweep gives two matched H,V eliminations and each later tile pair gives four. Preload the first pair of tiles once. Prepare the next pair in the D3 slots of the current axial work, moving across sweep and quadrant-pair boundaries as needed. These future tiles are disjoint from the current supports. At the end of a sweep the running pivots do not enter the next sweep. The second-stage chains can wait until all first-stage chains are finished. In the two constructions below we verify there is enough capacity even when the H,V words have different lengths. Shorter words are padded by identities. The selector may plan the diagonal choices before pipelining them.
+
+A sharper mass bound replaces the factor 1080 in DG-222 for these chains. At step j=1,...,539 the participating real pairs in the entire first stage each contain at most (j+1)/N mass, being made from j+1 input sites. There are 2160 such chains. At step j in the second stage a pair has at most 540(j+1)/N mass and there are four such chains. Each stage therefore costs at most
+    sum_(j=1)^539 (j+1)/540 < 271
+in total squared pair norms. The two final layers add at most two. The departing site is never fed again in the reduction. An adaptive angular error at most delta_A leaves squared real residual at most delta_A^2 times the participating real norm squared. Thus at the end
+    leakage = 1-|Psi_target|^2 <= 544 delta_A^2 + delta_D^2/2.                 (105)
+Diagonal signs and exact identity transformations after this reduction preserve every intensity.
+
+129. DG-305. TWO CONCENTRATION BUDGETS WITH EXACT FINAL RECORDS
+
+First construction, coarse. On each diagonal pair choose either (m-1,2) giving an angle within 3/m of pi/2, or (m,m,m,3) within 6/m of 3 pi/2. The latter has four odd swaps and total 3M. Both words fix the records. The two choices give opposite signs on both real gauge entries of the pair, with absolute values in the interval of DG-304. Take delta_D=6/m and delta_A=1/m.
+
+The following short axial blocks use the even-strength redistribution of DG-216. With n slots and total b M, start at b entries m-1, one entry 2b and remaining zeros. Redistribute toward the balanced even vector. The angle interval starts no higher than b pi/2+4b/m. The table gives strict lower bounds for the final angle minus b pi/2.
+    n=9   b=2,4,3,5    lower bounds 0.792, 1.242, 1.076, 1.270
+    n=7   b=3,5        lower bounds 0.954, 0.826
+    n=4   b=1,3        lower bounds 0.388, 0.433
+    n=2   b=1          lower bound  0.283
+For verification set x=2 floor(b M/(2n))/m. Lower bound the width by 2n sum_(l=0)^31 (-1)^l x^(2l+1)/(2l+1)-11b/7. The integer floors of one million times these bounds are respectively
+    792834,1242170,1076977,1270560,954121,826248,388429,433781,283186.
+Successive grid gaps are <=2/m as in DG-216. Every block fixes both records.
+
+Here is the rule for the two possible signs of the surviving pivot. Write the real rotation in ordered departing and fresh coordinates as
+    x'=cos(t) x+eta sin(t) y,    y'=cos(t) y-eta sin(t) x,    eta in {+1,-1}.
+At step j let epsilon_j=atan(|y|/|x|). The magnitude ratio |y|/|x| lies between c0/sqrt(j) and 1/(c0 sqrt(j)), where c0=cos(6/m) cos(1/m)^1080>0.999999. Indeed each ideal elimination combines squared masses and the approximate one retains at least cos(1/m)^2 of the pair mass at the pivot. Each contributing site has passed through at most 1080 eliminations. Within each chain the fresh group has the same original size as each of the j groups in the running pivot. This also accounts for the earlier row or column stage. The inequality for c0 follows from cos x>=1-x^2/2.
+
+At j=1 the target modulo pi is within 0.00001 of either pi/4 or 3 pi/4. Use n=9 with b=2,4 in the first case or 3,5 in the second. The two lifts differ by pi and allow either sign for the survivor. Choose that sign so that at the next step sign(x)=eta sign(y). The fresh sign and next orientation are known. At each step j>=2 this makes pi/2+epsilon_j the desired angle modulo pi. Its lift by an additional pi again reverses the survivor sign. Selection errors of at most 1/m cannot reverse the selected survivor sign since its magnitude is the pair norm times the cosine of that small error.
+
+For j=2,...,6 use n=7 with b=3,5. For j>=7 use n=4 with b=1,3. The required offsets epsilon_j are >0.042 for all j and are <0.617 for j>=2 and <0.363 for j>=7, by the preceding ratio bounds. They therefore fit both indicated intervals. For j>=13 the offset is <0.272 and whenever the b=1 lift is required the two-slot block suffices. These inequalities follow directly from monotonicity of atan, or its alternating bounds. At the end of a chain the last sign can be chosen freely. The next chain restarts with the two-lift first step, so no sign condition is imposed on the endpoint of an earlier stage.
+
+The baseline cost per matched chain is 9+5 times 7+533 times 4=2176 packets. There is a deterministic saving. Temporarily give each tile an independent fair choice between its two diagonal words. In the 1080 first-stage matched chains, for each j=13,...,538 the b=1 lift on one chain is required with probability one half. Indeed at pi/2+epsilon_j the survivor has sign -sign(y). Its required sign for the next step is eta_next sign(y_next). Among these two successive fresh sites exactly one has odd relative parity and its real sign flips with its tile choice. The choice on the chain in the other quadrant is independent. Thus both words can be two slots long with probability 1/4 and save two packets together. This counts 526 steps per matched chain. Independence across steps is unnecessary. Some fixed assignment saves at least 1080 times 526/2=284040 packets. To find one, fix the tile choices successively to retain or increase conditional expected savings. Each counted event involves just two fair bits. No assumption on the input sign pattern is used.
+
+The first tile pair in each sweep provides two nine-slot blocks. Later pairs give four blocks of at least two slots. Either provides at least eight D3 slots for the following pair of tiles. The first preload costs at most eight packets. Use the 12-slot general modulo-pi word for the three central merges. Combining these counts gives
+    packets <=1082 times 2176 + 36 + 8 - 284040 = 2,070,436,
+    leakage <=562/m^2 < 1.309 times 10^(-7).                                  (106)
+No final cleanup is required in this construction.
+
+Second construction, refined. Use r=13 from DG-300 for the diagonal pi/2 modulo pi and for every adaptive axial angle modulo pi, with no sign constraint. The first tile pair needs 26 D3 slots, which the two matched blocks of its predecessor always supply after the initial preload. Restore all label shifts by the tree signs of DG-301 after the reduction, preserving the intensities. Then restore the color with the six-slot identities.
+
+For this cleanup take the tree formed by the 540-site row or column chains within each quadrant, the root chains and the three central joins. Pair the two transposed quadrant traversals as in DG-304. Each internal chain edge uses a neighboring edge of the same chain as helper, choosing the next edge except at the last, which uses the preceding one. Thus each six-slot identity uses only H or only V, opposite to the matched word in the other quadrant. The same packing works for the two-slot sign corrections, including padding for absent marks. Handle the three central joins serially with any adjacent tree helpers. The two corrections together cost at most 8(N/2+1) packets. Hence by (103),(105)
+    packets <=(13+8)(N/2+1)+26 = 12,247,247,
+    leakage <=544.5 [(12+88/16384)/m^3]^2 < 9.907 times 10^(-25).               (107)
+This uses 1080 axial layers and one diagonal layer in the error calculation. The cleanup must restore the actual label shifts of the chosen strengths, independently of the approximate signs selected for concentration.
+
+For a fixed word the two methods have respective upper bounds 12964 and 14141 on disjoint gate depth. These counts omit exact zero slots, which act as identities under the arithmetic contract. The prepared diagonal pairs can all be placed in the first layers for this calculation. In the pipelined order each of them already precedes every axial operation touching its sites. Subsequent steps can be grouped by step index on disjoint chains. For the first construction use four diagonal layers and at most twelve slots per axial layer.
+
+For the second construction first use 13 times 1081 gate layers. Split the first-stage chains into four classes of edges by position within a chain, using the index modulo three up to the penultimate edge, and a separate class for the last edge. The triples consisting of the primary edge and its helper are disjoint inside each class. Apply the same four classes to the root chains. Use three additional single classes for the central joins. The sign blocks commute with one another. Each complete six-slot color block acts on the exact complex field as identity, and all color increments add. So prescribe the implementation in this class order within each cleanup stage. Matching the transposed quadrant traversals by the same edge index preserves the earlier packet count. This adds at most (2+6) times 11 layers.
+
+By DG-295 the additional state errors under its binary64 contract are respectively <5.524 times 10^(-12) and <6.026 times 10^(-12). With exact leakage bound L and state error bound E, the fraction of stored mass outside the target is at most
+    [(sqrt(L)+E)/(1-E)]^2,
+by projection and the reverse triangle inequality. With the unrounded bounds of (106),(107) and DG-295 this is respectively <1.309 times 10^(-7) and <4.94 times 10^(-23). These estimates concern replay of a fixed preselected word. Selection using rounded intermediate states would need its own analysis. The original color-only renderer shows the original colors after either construction.
+
+130. DG-306. A FIFTH-ORDER GRID ON ONE UNIT EDGE
+
+At unit ratio the following higher-precision option needs no helper. It gives any desired full angle to error
+    delta_* = 5040/m^5 < 4.17 times 10^(-21) radians                          (108)
+in at most 113 packets, returning both finite records exactly.
+
+Take triples (a,b,c) of nonnegative strengths and write
+    s=a+b+c,   e=ab+bc+ca,   K=(a+b)(b+c)(c+a)=s e-abc.
+We use two triples at a time, choosing one of the two. They have the same s<=448 and K, and different e. By the tangent addition formula the angle sum for one triple equals
+    2 atan(s/m + K/[m(m^2-e)]).
+There is no change of branch since the sum of the three half angles is at most s/m. Varying e between the two values with s,K fixed, the derivative is
+    (2K/m^5) / [(1-e/m^2)^2 + (s/m-(s e-K)/m^3)^2].
+Throughout that segment 0<=e<=s^2/3 and 0<=s e-K<=s^3/27 by the endpoint inequalities and linearity. The denominator is at most 1+s^2/m^2<1.001. It is at least 1 since, with z=s^2/m^2, it is bounded below by
+    (1-z/3)^2+z(1-z/27)^2 >= 1.
+Thus the separation between the two choices is between 0.99 and 1 times 2P/m^5 where P=K |e-e'|.
+
+Here are the two choices and P in order. The repeated row is intentional.
+    0,7,9/2,4,10                       5040
+    2,8,10/4,5,11                      6480
+    2,10,12/3,8,13                    11088
+    4,14,14/5,11,16                   27216
+    1,12,15/2,10,16                   28080
+    1,12,15/2,10,16                   28080
+    8,18,22/9,16,23                   93600
+    10,20,22/12,16,24                161280
+    4,20,24/6,16,26                  354816
+    20,30,34/24,24,36                691200
+    6,30,40/7,28,41                 1275120
+    0,28,32/4,20,36                 2580480
+    20,40,44/24,32,48               5160960
+    22,44,58/25,39,60              10232640
+    44,60,76/50,52,78              20367360
+    4,40,60/16,24,64               40550400
+    26,64,66/39,41,76              80730000
+    20,50,118/28,41,119           160665120
+    32,79,101/41,64,107           318880800
+    28,95,117/35,81,124           635211360
+    65,136,139/72,115,153        1262923200
+    28,88,168/52,60,172          2514419712
+    31,176,241/34,170,244        5000977584
+    38,166,184/52,133,203        9938451600
+    16,171,229/31,144,241       19792080000
+    43,189,216/88,115,245       39326394240
+
+To check the integer certificate, on each row verify equal s and K, s divisible by four and the sum of the odd entries of each triple divisible by four. In particular every triple fixes k by DG-207. Starting at S=0, verify 100 P<=504000+99 S before setting S to S+P. The final S=79112307456 satisfies 99 S>1200 m^2. The common sum of the 26 values of s is 4148. Add the even strength 61388 to bring the total to M, fixing the color as well.
+
+The inequality on P is the grid lemma of DG-217 with gap 2 times 5040/m^5. The span exceeds 24/m^3. The full-turn grid in DG-217 has circular gaps <=24/m^3, so adding that grid last covers the entire circle to the asserted tolerance, regardless of the common translation. This proves (108) with 34+3 times 26+1=113 packets.
+
+For instance in DG-303 use this full-turn option for every real and middle angle. Only the two original real factorization signs need to be absorbed into the middle diagonal. The record corrections can be omitted. For k unit directions as there, the resulting budget is
+    113 N^2/k + 565(N-1) packets,   error <=(2N+80) delta_* < 9.727 times 10^(-15).
+For k=4 this is 38,434,472,135,435 packets. In DG-304 the same option on the diagonal and axial stages gives 113(N/2+1)+226=65,901,939 packets and leakage <=544.5 delta_*^2 < 9.466 times 10^(-39). These are exact-arithmetic examples. They require correspondingly precise word selection. In particular (108) gives no comparable binary64 accuracy guarantee.
+
+131. UPDATED B-TIER REGISTER
+
+BX59 — DG-297. Exact forward realization of joint inverses with a unit direction and exact even color flows on adjacent unit edges. Uses Sections 1 and 9 and BX16, BX19.
+BX60 — DG-298–299. Forward-only SO(3) refinement on three sites with both finite records fixed, arbitrary precision and sharp weak-ratio order at fixed power tolerances. Uses Sections 30, 40–41, 46 and BX16, BX19, BX23.
+BX61 — DG-300–301. Finite strength grids for unit directions, deferred sign handling and exact tree restoration of both records. Uses BX16, BX19, BX59.
+BX62 — DG-302–303. Balanced path construction, alternating real factorizations, four- and three-direction special unitary budgets with fixed final records. Uses BX17, BX19–20, BX22, BX58, BX61.
+BX63 — DG-304–305. Packed concentration of the signed flat field at a specified site, with phase free, and deterministic binary64 bounds for replay of the selected words. Uses BX19, BX21–22, BX58, BX61.
+BX64 — DG-306. Equal-sum and equal-K triple construction and its high-precision consequences for a unit edge, a full operator and concentration. Uses BX16, BX19, BX62–63.
+
+These are on-paper bounds for deliberately selected controls. The arithmetic certificates concern the grids and counts. They do not constitute a target CPU execution or Lean verification. No conjectural hypothesis or change to the compiler specification has been introduced.
+
+Section 8 remains the active index. WX01 needs the actual configured tuple. WX02 needs the production generator, its field extraction and mixing assessment. WX03 has new theoretical upper bounds and a matching weak-ratio order for the stated task. Implementation, selection costs, storage and practical cost assessment for the chosen tuple remain open. WX05 needs validation against the production arithmetic and measured error on the target. A random stream producing any particular control word is a separate problem.
 
 Remaining WX endpoints: 4
