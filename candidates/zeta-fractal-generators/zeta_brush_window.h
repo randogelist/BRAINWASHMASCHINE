@@ -5,7 +5,7 @@
  */
 #ifndef ZETA_BRUSH_WINDOW_H
 #define ZETA_BRUSH_WINDOW_H
-#include "zeta_history.h"
+#include "checkpoint_files.h"
 
 static int zwin_brush_frame(Zbh *h,unsigned slot,const ZptMap *map,
         const uint16_t *src,uint16_t *expected,Setting next) {
@@ -30,15 +30,38 @@ static DWORD WINAPI zwin_brush_producer(LPVOID arg) {
     uint16_t *a=malloc(frame_bytes),*b=malloc(frame_bytes),*expected=malloc(frame_bytes);
     void *second=NULL,*records=NULL;
     Zjh *history=calloc(1,sizeof(*history));
+    unsigned char *encoded=NULL,*readback=NULL;
+    uint64_t saved=0;
     LARGE_INTEGER hz;
     DWORD rc=1;
     if(!h || !a || !b || !expected || !history || !QueryPerformanceFrequency(&hz) || hz.QuadPart<=0)
         goto done;
     if(zwin_stopped(w)) {rc=0;goto done;}
-    printf("BRUSH_PREVIEW_BASELINE\t%s\n",w->path);
-    if(!read_reference_bmp(w->path,a) ||
-       !zbr_init(&h->brush,a,b,UINT16_C(0xf800),0,256) ||
-       !open_gpu(&gpu) ||
+    if(w->save_dir || w->restore_mode) {
+        encoded=malloc(ZCK_MAX);readback=malloc(ZCK_MAX);
+        if(!encoded || !readback) goto done;
+    }
+    if(w->restore_mode) {
+        size_t bytes=0,again=0;
+        ZckMeta meta;
+        printf("BRUSH_PREVIEW_RESTORE\t%s\n",w->path);
+        if(!zcf_load(w->path,encoded,ZCK_MAX,&bytes) ||
+           !zck_validate(encoded,bytes,&meta)) goto done;
+        /* This preview's fixed blue brush/red protection policy is not
+         * changed by loading a generic checkpoint with another mask. */
+        if(meta.protect!=UINT16_C(0xf800)) {
+            fputs("BRUSH_PREVIEW_RESTORE_PROTECTION_MISMATCH\n",stderr);goto done;
+        }
+        if(!zck_decode(encoded,bytes,&h->brush,history,a,b) ||
+           !zck_encode(&h->brush,history,readback,ZCK_MAX,&again) ||
+           again!=bytes || memcmp(encoded,readback,bytes)!=0) goto done;
+        puts("BRUSH_CHECKPOINT_DECODE_ROUNDTRIP_PASS");
+    } else {
+        printf("BRUSH_PREVIEW_BASELINE\t%s\n",w->path);
+        if(!read_reference_bmp(w->path,a) ||
+           !zbr_init(&h->brush,a,b,UINT16_C(0xf800),0,256)) goto done;
+    }
+    if(!open_gpu(&gpu) ||
        !checked(hipMalloc(&second,frame_bytes),"brush preview spare")) goto done;
     h->gpu=&gpu;h->dev[0]=gpu.dsource;h->dev[1]=second;h->packed=1;
     if(!checked(hipModuleGetFunction(&h->patch_kernel,gpu.module,
@@ -53,13 +76,17 @@ static DWORD WINAPI zwin_brush_producer(LPVOID arg) {
     for(unsigned i=0;i<2;++i)
         if(!checked(hipMemcpy(h->dev[i],a,frame_bytes,HOST_TO_DEVICE),
                     "brush preview initial replica") || !zbh_source(h,i,a)) goto done;
-    if(!zwin_brush_frame(h,0,&h->brush.tx.active.map,a,expected,(Setting){0,256}))
+    Setting initial={h->brush.tx.active.tick,h->brush.tx.active.bend};
+    if(!zwin_brush_frame(h,0,&h->brush.tx.active.map,a,expected,initial))
         goto done;
     memcpy(w->display[0],gpu.staging,frame_bytes);
     if(memcmp(w->display[0],expected,frame_bytes)!=0 ||
-       !zpub_init(&h->pub,w->display[0],w->display[1],w->display[2],0,256)) goto done;
-    zwin_ready(w,&h->brush.tx,0,0,0);
-    puts("BRUSH_PREVIEW_INITIAL_FRAME_VERIFIED");fflush(stdout);
+       !zpub_init(&h->pub,w->display[0],w->display[1],w->display[2],
+                  initial.tick,initial.bend)) goto done;
+    zwin_ready(w,&h->brush.tx,(int)history->cursor,(int)(history->length-history->cursor),0);
+    puts(w->restore_mode?"BRUSH_CHECKPOINT_GPU_RESTORE_VERIFIED":
+                         "BRUSH_PREVIEW_INITIAL_FRAME_VERIFIED");
+    fflush(stdout);
     HANDLE events[]={w->stop,w->request};
     for(;;) {
         DWORD wait=WaitForMultipleObjects(2,events,FALSE,INFINITE);
@@ -73,6 +100,24 @@ static DWORD WINAPI zwin_brush_producer(LPVOID arg) {
         ZbrState *s=&h->brush;
         if(!busy || cmd.base!=s->tx.revision) goto done;
         if(zwin_stopped(w)) {rc=0;break;}
+        if(cmd.kind==ZWIN_SAVE) {
+            char final[4096];size_t bytes=0;
+            if(!w->save_dir || !encoded || !readback || saved==UINT64_MAX ||
+               cmd.tick!=s->tx.active.tick || cmd.bend!=s->tx.active.bend) goto done;
+            int len=snprintf(final,sizeof(final),"%s\\checkpoint-r%llu-s%llu.zck",
+                w->save_dir,(unsigned long long)s->tx.revision,(unsigned long long)(saved+1u));
+            if(len<0 || (size_t)len>=sizeof(final) ||
+               !zbh_source(h,h->active,s->tx.active.canonical) ||
+               !zck_encode(s,history,encoded,ZCK_MAX,&bytes) ||
+               !zcf_publish_new(final,encoded,bytes,readback,ZCK_MAX)) goto done;
+            ++saved;
+            printf("BRUSH_CHECKPOINT_SAVED\t%s\tbytes=%zu\trevision=%llu\tundo=%u\tredo=%u\n",
+                final,bytes,(unsigned long long)s->tx.revision,history->cursor,
+                history->length-history->cursor);
+            fflush(stdout);
+            zwin_saved(w,saved);
+            continue;
+        }
         const ZtxEdit *raw=NULL;size_t n=0;
         ZtxSpace space=ZTX_CANONICAL;
         ZjhKind kind=ZJH_VIEW;
@@ -128,7 +173,7 @@ done:
     if(h && h->drecords && !checked(hipFree(h->drecords),"brush preview device records release")) rc=1;
     if(records && !checked(hipHostFree(records),"brush preview pinned records release")) rc=1;
     if(second && !checked(hipFree(second),"brush preview spare release")) rc=1;
-    close_gpu(&gpu);free(history);free(expected);free(b);free(a);
+    close_gpu(&gpu);free(readback);free(encoded);free(history);free(expected);free(b);free(a);
     if(rc) {fputs("BRUSH_PREVIEW_PRODUCER_FAILED\n",stderr);zwin_set_state(w,ZWIN_FAILED);}
     else zwin_set_state(w,ZWIN_STOPPED);
     return rc;
