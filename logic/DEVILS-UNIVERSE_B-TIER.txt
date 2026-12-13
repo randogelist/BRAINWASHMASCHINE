@@ -1,10 +1,10 @@
 DEVILS-UNIVERSE_B-TIER.txt
-Version 0.4 | 2026-12-13 | Mode B-Tier
+Version 0.5 | 2026-12-13 | Mode B-Tier
 Target: DEVILS-UNIVERSE — four-operator controllability algebra
 Repository: randogelist/BRAINWASHMASCHINE
 Branch: main
 Status: On-paper derivations for isolated legal instructions in exact arithmetic. The stochastic results have separate assumptions. No Lean or implementation verification.
-Current index: Section 8 lists open endpoints. Sections 32–39 give the orbit classification. Sections 40–47 give quantitative packet bounds. Sections 48–55 give color mixing, the candidate parser period and the latest register.
+Current index: Section 8 lists open endpoints. Sections 32–39 give the orbit classification. Sections 40–47 give quantitative packet bounds. Sections 48–55 give color mixing and a candidate parser period. Sections 56–64 give the complex second moment, the four-mode test and the latest register.
 
 SCOPE
 
@@ -995,5 +995,185 @@ BX26 — DG-232–233. Gaussian and Poisson limiting profiles for total variatio
 BX27 — DG-234–235. Primitive period for the specified single-stream parser, marginal imbalance and finite-support obstructions. Uses the repository raw generator and the candidate parsing contract in Section 54.
 
 These are on-paper results with finite arithmetic checks. No native implementation, Lean verification, parameter change or parser selection is claimed. The models have different source laws. WX02 remains open for the actual stream layout, its specified field mapping and empirical quality at the intended finite horizon. WX01, WX03 and WX05 retain the scope in Sections 8 and 47.
+
+56. DG-236. THE COMPLEX SECOND MOMENT UNDER THE SAME PACKETS
+
+Continue model U of Section 48 with independent uniform choices for all four slots. For the quantitative constants and diffusion law below take A_j/Q_j=1 in all four directions. This is a worked admissible choice. The color result of DG-231 applies to it. No independence between the color and complex output is assumed. We compare two different observables under these same packets.
+
+Write L=1080, N=L^2, m=65535, M=m+1 and c=cos(theta), r=sin(theta), theta=2 atan(s/m) for uniform s=0,...,m. Use the real constants
+    A=E(1-c),    b=E(r^2),    v=E(cr),    f=E r.
+The following strict intervals suffice.
+    0.42920475 < A < 0.42920476       0.57079524 < b < 0.57079525
+    0.30684813 < v < 0.30684814       0.69314423 < f < 0.69314424
+Integer verification: put d=m^2+s^2, C=m^2-s^2, R=2ms. For each numerator (d-C)d, R^2, CR, Rd in this order, sum floor(10^21 numerator/d^2) over s and floor the result divided by M. The four integers are
+    429204753490723193614, 570795246528679656086,
+    306848137179401072280, 693144233329053429205.
+Each exact mean times 10^21 lies between its integer and that integer plus 2.
+
+Let B_e=E_pq+E_qp, U_e=exp(-i theta B_e). Equip matrices with inner product <X,Y>=Tr(X^*Y)/N and corresponding norm ||X||. For a direction j let T_j X=E[U_e^* X U_e], averaging one uniform anchor and strength. The Heisenberg channel for a packet is T=T_1 T_2 T_3 T_4. Every T_j is a contraction. If W_t is the random matrix product of t packets, then
+    E[W_t^* X W_t]=T^t X.
+This is exactly dual to propagation of the expected density matrix. The nonnegative angle law generally couples the diagonal to off-diagonal entries.
+
+Fix a Fourier index k=(k_x,k_y) and put
+    D_pp=exp(2 pi i k.p/L),   h_j=|1-exp(2 pi i k.d_j/L)|,   S=sum_j h_j^2.
+Translation covariance preserves the subspace of matrices D Z with Z translation invariant, i.e. Z_pq depending only on q-p. Its diagonal part is the line spanned by D. In that subspace let P project onto D and Q=I-P, the off-diagonal projection. Denote the averaged response by a_t=<D,T^t D>. For a point input e_0,
+    a_t = E sum_p exp(2 pi i k.p/L) |(W_t e_0)_p|^2.
+Indeed the diagonal of T^t D is a_t D. Simultaneous site reflection p -> -p and matrix adjoint define a conjugate-linear isometry fixing D and commuting with every T_j. Reflection preserves the unordered uniform edges. In particular a_t is real. The point input tests transport of one column of the transformation. The signed flat input of the compiler is treated in Sections 61–62.
+
+57. DG-237. EXACT BLOCK FORMULAS AND OFF-DIAGONAL DAMPING
+
+Put R_j=N(T_j-I), R=sum_j R_j. Multiplication of the two by two gate gives
+    R_j D = -b h_j^2 D + u_j,        R_j^* D = -b h_j^2 D - u_j,
+    u_j=i v sum_{e of type j} [B_e,D],      ||u_j||^2=2 v^2 h_j^2.
+Each u_j is antisymmetric under ordinary transpose. They are orthogonal because their matrix supports are disjoint. Set
+    u=sum_j u_j,   g=||u||=sqrt(2 v^2 S),   l=sum_j sqrt(b^2 h_j^4+2 v^2 h_j^2).
+Thus l<=2 sqrt(b^2 S^2+2 v^2 S).
+
+Write -Q R Q=H-J, with H self-adjoint and J skew-adjoint. Then
+    H >=14 A I,     H u=gamma u,    gamma=14 A+2 b,
+    J X=i f sum_j [L_j,X]  on Q,     L_j=sum_{e of type j} B_e,
+    ||J||_op <= 2 f sum_j h_j <= 4 f sqrt(S).
+To verify, on an entry with exactly one index in a chosen pair the real loss is A, and the skew part is the commutator term with coefficient i f. On the internal pair block the real loss is b(X-B_e X B_e) restricted to that block. Its skew term uses i v and sends internal off-diagonal entries to diagonal ones, killed by Q. Hence the coefficient f can be used throughout after projection. For an off-diagonal position there are 16 incidences in the four directions, counted with multiplicity. If the two sites are neighbors there are 14 single incidences and one internal block. Otherwise all 16 are single. On an antisymmetric internal entry the extra real loss is 2b. This proves the first line, including the identity on u. Finally each L_j is the sum of two opposite shifts. A shift commutes with Z and commuting it past D costs a scalar of modulus h_j in the commutator. This proves the last bound.
+
+For every matrix X the sum over anchors and average over strengths of ||U_e^* X U_e-X||^2 equals -2 Re<X,R_j X>. Each entry can change at at most four anchors of a direction. Entrywise Cauchy–Schwarz yields
+    ||R_j X||^2 <= -8 Re<X,R_j X>,   ||R_j||_op <= 8.
+Summing and using Cauchy–Schwarz once more gives ||R X||^2<=-32 Re<X,R X>. For X in Q, expanding ||(I+R/N)X||^2 now bounds the norm of Q(I+R/N)Q by 1-14 A(1-16/N)/N. Terms of order at least two in T have total operator norm at most
+    (1+8/N)^4 - 1 - 32/N <= 385/N^2
+at N>=1166400. Thus ||Q T Q||_op <= 1-G/N with G=6. All operator norms on channels here are induced by the normalized matrix norm.
+
+58. DG-238. A UNIFORM RATE FOR THE WHOLE AVERAGED DENSITY MATRIX
+
+For traceless X and N=L^2>=1166400,
+    ||T^t X|| <= exp(-alpha t) ||X||,
+    alpha=12 b sin^2(pi/L) (1-4/N) / (N (1+6 sqrt(8)/N)^2).
+At L=1080 this gives alpha>4.96 × 10^(-11). This estimate also holds for the adjoint channel and controls quadratic observables uniformly.
+
+Proof. Let F_j X be the vector of one-edge conjugation differences in direction j, with squared norm summed over anchors and averaged over strengths, as in DG-237. For one edge the commutator with B_e has frequencies 0, +/-1, +/-2. On frequency h the squared difference is 4 sin^2(h theta/2)>=h^2 sin^2(theta). Hence
+    sum_j ||F_j X||^2 >= b sum_e ||[B_e,X]||^2.
+On diagonals the last sum is twice the graph Dirichlet energy, using the normalized site sum. On off-diagonals it is at least 14 times the squared norm by the single incidences above. The commutator contributions from these two parts are orthogonal: diagonal input only changes internal off-diagonal entries and off-diagonal input changes internal diagonal entries or external entries. The graph Laplacian has symbol S=8-2 cos x-2 cos y-4 cos x cos y at x=2 pi k_x/L, y=2 pi k_y/L. Its smallest nonzero value is 12 sin^2(pi/L). To check this, if at least one cosine is <=cos(2 pi/L), maximize 2u+2v+4uv on [-1,cos(2 pi/L)] times [-1,1] or its transpose. Its maximum occurs at the corner (cos(2 pi/L),1) or its transpose by bilinearity. Thus sum_j ||F_j X||^2 >=24 b sin^2(pi/L)||X||^2 on the traceless space.
+
+The internal block of a conjugation difference costs at most four times its squared input norm, the external rows and columns at most twice since c>=0. A diagonal entry is internal twice. Each off-diagonal entry is external four times, or internal once and external twice. Therefore ||F_j||_op<=sqrt(8). Entrywise support gives ||(I-T_j)X||<=2||F_j X||/N and
+    ||X||^2-||T_j X||^2 >= (1-4/N)||F_j X||^2/N.
+Apply the four contractions in their actual order, writing q_j for the norm of F_j on the input at that step. The norm of F_j on the original X is at most q_j + (2 sqrt(8)/N) sum_{i preceding j} q_i. The strictly lower triangular 4 by 4 matrix of ones has norm at most 3 by its row and column sums. Thus sum_j ||F_j X||^2 <= (1+6 sqrt(8)/N)^2 sum_j q_j^2. Telescope the four losses, take square roots and iterate. This proves DG-238.
+
+59. DG-239. FINITE LOW-FREQUENCY DECAY AND THE PHASE CORRECTION
+
+Assume 0<S<=0.001, N>=1166400 and the same four unit ratios. In the splitting P+Q write the packet as
+    T = [[1-a/N, -y^*/N], [x/N, I-B/N]],
+where y^* denotes inner product with y. Put e=24 l/N, beta=g+e. Then
+    |a-bS|<=l^2/(2N),     ||x-u||, ||y-u|| <= e,     ||B-(H-J)||_op<=385/N.
+Indeed expand T-I by telescoping the four factors against D. Replacing the remaining factors by identities incurs at most 3 times 8/N times the sum l/N. The adjoint expansion gives the other column. For the scalar entry, telescope also against the left D, leaving products of two endpoint differences with contractions in between. Their sum is bounded by sum_{i<j} ||R_i^*D|| ||R_j D|| / N^2 <= l^2/(2N^2). The last estimate is the product remainder in Section 57.
+
+For 0<=z<=S the inverse (B-zI)^(-1) has norm <=1/(G-S) by DG-237, expanding about (1-z/N)I-QTQ. Define
+    F(z)=a+<y,(B-zI)^(-1) x>.
+It is real by the reflection-adjoint symmetry of DG-236. Its deviation from a is at most beta^2/(G-S), and its Lipschitz constant is at most beta^2/(G-S)^2 by the resolvent identity. Here l<=0.869 sqrt(S) and beta<=0.435 sqrt(S), so it maps [0,S] into itself and is a strict contraction. Let rho be its unique fixed point and w=(B-rho I)^(-1) x. Then
+    T(D+w)=(1-rho/N)(D+w).
+Set lambda=1-rho/N. Write T^t D = a_t(D+w)+z_t, with z_t in Q. Direct block multiplication gives
+    z_0=-w,     z_(t+1)=(QTQ+w y^*/N)z_t,
+    a_(t+1)=lambda a_t-<y,z_t>/N.
+Since ||w||<=beta/(G-S), summing the geometric bound on the z_t gives, for every t,
+    |a_t/lambda^t-1| <= beta^2 / ((G-S)^2-beta^2) < 0.006 S.                 (1)
+
+To evaluate rho define
+    D_eff=b+2 v^2/(14 A+2b).
+The leading resolvent term is real by the same conjugate-linear symmetry, which fixes u and commutes with H and J. With K=H^(-1/2) J H^(-1/2) skew-adjoint, the Hermitian part of (I-K)^(-1) equals (I-K^2)^(-1). As H u=gamma u and ||K||_op<=4 f sqrt(S)/(14 A),
+    g^2 / [gamma (1+16 f^2 S/(14 A)^2)] <= <u,(H-J)^(-1) u> <= g^2/gamma.
+Replacing x,y by u in F(rho), then using the resolvent identity and the bounds on B, gives
+    |rho - bS - <u,(H-J)^(-1)u>| <=
+      l^2/(2N) + e(beta+g)/(G-S) + g^2 (385/N+S)/((14 A)(G-S)).              (2)
+This displays the extra term 2 v^2/gamma from off-diagonal correlations. Setting the off-diagonal entries to zero after each step would omit it.
+
+Numerical inequalities. Using the intervals in DG-236, l/sqrt(S)<=2 sqrt(b^2 S+2v^2) and 14 A>=6 gives
+    0.5971308 < D_eff < 0.5971309,
+    0.59711 < rho/S < 0.59715       for 0<S<=0.001,
+    0.59712 < rho/S < 0.59714       for 0<S<=0.00010154.
+For the latter two rows the right side of (2) divided by S is below 0.00000988 and 0.00000517 respectively, and the normalized loss from the factor 1/(1+||K||^2) is below 0.00000563 and 0.000000572 respectively. These bounds use only the four stated means, the indicated upper endpoint of S and N>=1166400.
+
+60. DG-240. POINT-SOURCE TIME SCALE AND THE HEAT EQUATION
+
+For k=(1,0) or (0,1) at L=1080,
+    0.0001015388535 < S=12 sin^2(pi/1080) < 0.0001015388536.
+By (1) and the last row above, at t0=2,363,977 one has a_t0>0.999876. For a point input at the origin, the expectation of the sum of squared shortest torus distances weighted by the intensities is below 36.16 in squared pixel units. Indeed 1-cos(2 pi j/L)>=8 j^2/L^2 for |j|<=L/2. Use the two coordinate modes and sum. No individual history bound follows from this mean.
+
+The first integer t at which this mean cosine response a_t is <=0.01 satisfies
+    88,589,000,000 < t <= 88,594,000,000.
+For verification the decreasing lower envelope (1-0.006 S)(1-0.59714 S/N)^t exceeds 0.0100005 at the first endpoint. The upper envelope (1+0.006 S)(1-0.59712 S/N)^t is below 0.0099995 at the second endpoint. Substitution of the enclosing S endpoints, or -x/(1-x)<=log(1-x)<=-x, suffices. These thresholds apply to the mean cosine response alone.
+
+For any fixed integer wavevector k and even L tending to infinity, keep the same strength alphabet and ratios. At t=floor(tau N L^2), tau>=0,
+    a_t -> exp(-12 pi^2 D_eff |k|^2 tau).
+Indeed S=12 pi^2 |k|^2/L^2 + O_k(L^(-4)), rho/S=D_eff+O(S+1/N) by (2), and (1) has vanishing relative error. The zero mode is identically one. Thus the expected point-source intensity, pushed forward by p -> p/L onto the unit torus, converges weakly to the heat kernel with generator 3 D_eff times the usual Laplacian, started at the origin. Fourier convergence suffices by uniform approximation by trigonometric polynomials. This is an ensemble mean statement on the spatial intensity measure. It does not assert convergence of each realization or of the entire unitary law.
+
+61. DG-241–242. FOUR INTENSITY MODES FOR THE SIGNED FLAT START
+
+Use the reference normalization Psi_0(p)=epsilon_p/sqrt(N). For this probability comparison the signs are independent fair bits, independent of the future packet word W=W_t. This is an explicit ideal initialization assumption. Section 62 also gives a counting statement about fixed signs. Define
+    K={(1,0),(0,1),(1,1),(1,-1)},    s_k=|k|^2,
+    Y_k(Psi)=sum_p exp(2 pi i k.p/L) |Psi_p|^2,
+    Z(Psi)=N sum_{k in K} |Y_k(Psi)|^2 / s_k.
+This requires four low spatial frequencies of the intensity plane. It makes no use of the original sign vector or the arithmetic labels. It cannot in general be reconstructed from the color-only RGB image. All following finite constants use L=1080 and t=t0=2363977.
+
+DG-241. For each k in K let D be its diagonal character and let
+    X=||W^* D W-D||^2 = 2-2 Re<D,W^* D W>.
+Then
+    E X < 0.000250 s_k,     Var X < 8.1 × 10^(-9) s_k^2.                    (3)
+For the first bound, (1) gives E X <=2(0.603 t/N+0.006) S. Use S<=3(2 pi/L)^2 s_k by |1-exp(i x)|<=|x| and sum_j (k.d_j)^2=3s_k. All four S are below 0.001.
+
+For the variance expose the 4t slots one by one in time order. In the Doob martingale for X the future conjugations of D following a slot are replaced by their mean B. This consists of full applications of T followed by up to three additional direction maps. For a product of full packets started at D, the off-diagonal norm satisfies
+    q_(n+1) <= (1-G/N) q_n + beta/N,
+since the diagonal coefficient has modulus at most 1. Hence q_n<=beta/G. Each extra direction contributes at most ||u_j||/N to this bound. Thus ||Q B||<=beta/G+l/N<0.08 sqrt(S). Also P B is a multiple of D of modulus <=1.
+
+Condition on the preceding slots. Their conjugation of the matrix paired with B is unitary. The next martingale increment has conditional variance bounded by the second moment of the change from B to U_e^* B U_e before centering, paired with that unitary and multiplied by 2. In the ordinary Frobenius norm ||.||_F=sqrt(N)||.|| the change of D has rank <=2 and squared norm 2 r^2 h_j^2. The change of Q B has rank <=4, by expanding it into two terms containing U_e-I or its adjoint. Its mean squared Frobenius norm is <=8 ||Q B||^2 by the one-direction F_j estimate in DG-238. The absolute trace of a rank-r0 matrix times a unitary is at most sqrt(r0) times its Frobenius norm by singular values. Including the normalization 1/N, the conditional standard deviation is therefore at most
+    (4 sqrt(b) h_j + 4 sqrt(8) 0.08 sqrt(S))/N.
+Sum the 4t conditional variances by martingale orthogonality. With h_j<=sqrt(2 s_k) 2 pi/L and the preceding bound on S, this gives Var X < 8.1 × 10^(-9) s_k, which implies (3) since s_k>=1.
+
+DG-242. Condition on W. Take the off-diagonal entries of W^* D W and symmetrize by ordinary transpose to obtain C. Its trace vanishes, and since Tr(D)=0 the original diagonal terms sum to zero on the signed input. Hence
+    Y_k=epsilon^T C epsilon/N,   ||C||_F^2<=N X,   ||C||_op<=2.
+The last bound uses the unitary matrix W^* D W and its diagonal, each of operator norm at most one, and the fact that transpose preserves that norm.
+
+For each of the real symmetric matrices H=Re C and H=Im C, with u_H=Tr(H^2), replacing signs one at a time by independent standard real Gaussians can only increase the fourth moment of epsilon^T H epsilon. Indeed, the zero diagonal makes this polynomial affine in each variable separately. The fourth power of a real affine form has equal contributions from the first three moments and a nonnegative coefficient on the fourth moment. For Gaussian input diagonalize H and use Tr H=0. The sum of the independent centered terms lambda_i(g_i^2-1) has fourth moment
+    12 u_H^2 + 48 Tr(H^4) <= 12 u_H^2 + 192 u_H,
+using second and fourth centered moments 2 and 60 of g_i^2, and ||H||_op<=2. For the complex form apply the triangle inequality in L^2 to the sum of the two real squares. With u=sum_H u_H=||C||_F^2, Cauchy–Schwarz bounds the resulting squared sum of square roots by u(12u+384). Therefore
+    E_signs |Y_k|^4 <= (12 (N X)^2 + 384 N X)/N^4.
+By (3), followed by the L^2 triangle inequality across the four frequencies,
+    E Z^2 <= 16 [12 (0.000250^2 + 8.1 × 10^(-9)) + 384(0.000250)/N]
+           < 0.00001488.
+This argument requires no independence between the four measured frequencies. Markov's inequality yields
+    P_model U(Z<=0.2)>0.999628.
+
+62. DG-243. THE SAME TEST ON A HAAR UNIT VECTOR
+
+For a uniform unit vector on the complex sphere, write its intensities as E_p/T0 with independent mean-one exponentials E_p and T0=sum E_p. This follows by normalizing independent complex Gaussians. The vector of normalized intensities is independent of T0, directly from the change of variables to total and proportions.
+
+Let m0=4, let v_p in R^(2m0) collect the cosine and sine pairs of the four chosen frequencies, and let V=sum v_p E_p. Discrete Fourier orthogonality gives
+    |v_p|^2=m0,   sum v_p v_p^T=(N/2) I.
+No two selected frequencies are equal up to sign. The modulus of the characteristic function of V at xi is the product of (1+(xi.v_p)^2)^(-1/2). By the chord bound for log(1+x) on [0,m0 |xi|^2], it is at most
+    (1+m0 |xi|^2)^(-N/(4m0)).
+Fourier inversion bounds the density everywhere by
+    (pi N)^(-m0) product_{j=1}^{m0} (1-4 m0 j/N)^(-1).
+Indeed integrate the displayed radial bound with the substitution z=m0 |xi|^2, using the beta integral and the inversion factor (2 pi)^(-2m0).
+
+For any a>0 and h>0, the event Z<=a and T0<=(1+h)N places V in the ellipsoid
+    sum_{k in K} |V_k|^2/s_k <= (1+h)^2 a N,
+where V_k is the two-coordinate block. Its volume is pi^m0 ((1+h)^2 a N)^m0 product_k s_k / m0!. Independence allows division by P(T0<=(1+h)N). The exponential moment bound gives P(T0>(1+h)N)<=exp(-N(h-log(1+h))). For a=0.2, h=0.005 and product s_k=4 this proves
+    P_Haar(Z<=0.2) < 0.000278.
+
+In conclusion, at exactly t0=2363977 under model U with four unit ratios and independent fair reference signs,
+    TV(color,uniform on its coset) < 0.01,
+    P_model U(Z<=0.2) - P_Haar(Z<=0.2) > 0.999350.
+The first line is DG-231. The second uses only the intensities and an ordinary polynomial threshold. It avoids the automatic singularity of the finite packet distribution with respect to continuous Haar measure. Even when the initial signs are fixed, at least 95 percent of sign patterns under uniform counting have conditional failure probability below 0.00744 by Markov over the signs. For those patterns the gap is greater than 0.992282. No particular recorded seed has been certified by this counting assertion.
+
+63. DG-244. GROWING-LATTICE SEPARATION
+
+With the same unit ratios, ideal independent signs and even L tending to infinity, for any t=o(N L^2) the statistic Z tends to zero in probability. The first-moment estimate for X gives E X=O((1+t/N)/L^2) for each fixed mode. Conditionally on W, the elementary sign second moment gives E_signs |Y_k|^2=2||C||_F^2/N^2<=2X/N. This proves the assertion by Markov. For Haar vectors, Section 62 gives P_Haar(Z<=a)=O(a^4) uniformly for large L and 0<a<=1. Choosing a tending to zero slower than E Z makes the test's distinguishing advantage tend to one.
+
+At fixed M=65536, take t/(N log N) tending to infinity while t/(N L^2) tends to zero. The color TV distance then tends to zero by monotonicity and DG-232, while the advantage of this intensity test tends to one. Thus there is a growing interval of times on which the rendered color statistics have equilibrated in this sense and the internal spatial intensity fluctuations remain distinguishable. No full mixing upper bound for higher complex moments follows from DG-238.
+
+64. UPDATED B-TIER REGISTER
+
+BX28 — DG-236–238. Complex second-moment operator, diagonal/off-diagonal decomposition and uniform quadratic contraction for four unit ratios in model U. Uses Sections 1, 5 and 48.
+BX29 — DG-239–240. Low-frequency decay with an explicit correction from coherences, point-source estimates and the heat limit of expected intensity. Uses BX28.
+BX30 — DG-241–243. Four-mode finite probability test separating the signed flat ensemble from Haar at the color 1 percent time. Uses BX25, BX28–29 and the additional independent fair sign law.
+BX31 — DG-244. Separation on growing lattices under the same specified input law and the ideal source. Uses BX26, BX29–30.
+
+These are paper derivations. The integer coefficient sums and numerical enclosures were checked separately. The unit parameter choice and independent sign law are examples. No actual parser, sign seed or production configuration is inferred. There is no new conjectural premise. No native benchmark or Lean verification is claimed. Sections 8, 47 and 55 retain the active obligations WX01, WX02, WX03 and WX05.
 
 Remaining WX endpoints: 4
