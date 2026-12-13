@@ -86,7 +86,7 @@ static int zgt_frame(ZgtCheck *c,unsigned slot,const ZctlState *state) {
      * identical source words do not imply identical control settings. */
     const ZctlState *bound=slot==c->active?&c->tx.active:&c->tx.staged;
     uint64_t token=slot==c->active?c->tx.revision:c->tx.pending;
-    if(state!=bound || (slot!=c->active && !token) || b->token!=token ||
+    if(state!=bound || (slot!=c->active && (!token || c->tx.view_only)) || b->token!=token ||
         !b->valid || memcmp(b->shadow,state->canonical,frame_bytes)!=0) return 0;
     Gpu view=*c->gpu;
     view.dsource=c->slots[slot].device;
@@ -113,7 +113,7 @@ static int zgt_active_ok(ZgtCheck *c) {
 }
 static int zgt_stage_check(ZgtCheck *c,uint64_t token,unsigned *slot,
         ZgtUpload *stats) {
-    if(!token || c->tx.pending!=token) return 0;
+    if(!token || c->tx.pending!=token || c->tx.view_only) return 0;
     *slot=1u-c->active;
     return zgt_upload(c,*slot,c->tx.staged.canonical,stats);
 }
