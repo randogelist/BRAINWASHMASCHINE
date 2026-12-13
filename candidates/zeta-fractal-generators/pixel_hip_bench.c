@@ -294,7 +294,9 @@ static int run_source(Gpu *g,const Setting *settings,const uint32_t *cpu_indices
 int main(int argc,char **argv) {
 #ifdef ZETA_INTERACTIVE_PREVIEW
     if(argc==3 && strcmp(argv[1],"--preview")==0 && argv[2][0])
-        return run_zeta_preview(argv[2]);
+        return run_zeta_preview(argv[2],0);
+    if(argc==3 && strcmp(argv[1],"--brush-preview")==0 && argv[2][0])
+        return run_zeta_preview(argv[2],1);
 #endif
     if(argc==2 && strcmp(argv[1],"--transactions")==0)
         return run_gpu_transactions(0);
