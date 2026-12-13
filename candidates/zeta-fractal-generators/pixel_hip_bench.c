@@ -284,6 +284,7 @@ static int run_source(Gpu *g,const Setting *settings,const uint32_t *cpu_indices
     return 1;
 }
 #include "gpu_transaction_check.h"
+#include "fast_view_check.h"
 #ifdef ZETA_INTERACTIVE_PREVIEW
 #include "zeta_verified_window.h"
 #endif
@@ -297,13 +298,15 @@ int main(int argc,char **argv) {
         return run_gpu_transactions(0);
     if(argc==2 && strcmp(argv[1],"--publication")==0)
         return run_gpu_transactions(1);
+    if((argc==2 || argc==3) && strcmp(argv[1],"--fast-view")==0)
+        return run_fast_view(argc==3?argv[2]:NULL);
     const char *batch_dir=NULL,*single_path=NULL;
     if(argc==3 && strcmp(argv[1],"--batch")==0 && argv[2][0])
         batch_dir=argv[2];
     else if(argc==2 && argv[1][0] && strcmp(argv[1],"--batch")!=0)
         single_path=argv[1];
     else if(argc!=1) {
-        fputs("Usage: pixel_hip_bench [reference-baseline.bmp | --batch export-directory]\n",stderr);
+        fputs("Usage: pixel_hip_bench [reference-baseline.bmp | --batch export-directory | --fast-view [reference-baseline.bmp] | --transactions | --publication]\n",stderr);
         return 2;
     }
     const unsigned ticks[]={0,1,128,255,256,257,511,512,768,769,1023,1024};
