@@ -391,10 +391,99 @@ static int regress(unsigned d) {
     return fabs(re/(double)used-prod)<=tol && fabs(im/(double)used)<=tol;
 }
 
+/* Closed rational clock.  Four Cayley quadrants, 256 ticks each.
+ * Curvature is a dyadic value bend / 1024, |bend| <= 256.
+ * The phase law is a circle action, not an additive uniform-tick rotation.
+ */
+typedef struct { double c,s,k; } Warp;
+static Warp warp_clock(unsigned tick,int bend) {
+    tick%=1024;
+    unsigned q=tick/256, n=tick%256;
+    double u=(double)n/256, v=u*u, den=1+v;
+    double c=(1-v)/den, s=2*u/den;
+    for(unsigned i=0;i<q;++i) {
+        double old=c; c=-s; s=old;
+    }
+    return (Warp){c,s,(double)bend/1024};
+}
+/* Evaluate S^-1 R S and its directional derivative, without integration. */
+static void warp_eval(Warp w,Z p,Z v,Z *out,Z *tangent) {
+    if(w.c==1 && w.s==0) { *out=p; *tangent=v; return; }
+    double a=p.x+w.k*p.y*p.y, b=p.y;
+    double da=v.x+2*w.k*p.y*v.y, db=v.y;
+    double x=w.c*a-w.s*b, y=w.s*a+w.c*b;
+    double dx=w.c*da-w.s*db, dy=w.s*da+w.c*db;
+    *out=(Z){x-w.k*y*y,y};
+    *tangent=(Z){dx-2*w.k*y*dy,dy};
+}
+static Z warp_point(Warp w,Z p) {
+    Z out,tangent;
+    warp_eval(w,p,(Z){0,0},&out,&tangent);
+    return out;
+}
+static double warp_invariant(Warp w,Z p) {
+    double a=p.x+w.k*p.y*p.y;
+    return a*a+p.y*p.y;
+}
+static int warp_regress(void) {
+    const unsigned ticks[]={0,1,93,255,256,512,768,1023,1024};
+    const int bends[]={-256,0,256};
+    const Z pts[]={{-1,-1},{1,1},{0.375,-0.625},{0,0}};
+    const double tol=3e-12;
+    for(unsigned i=0;i<sizeof(ticks)/sizeof(ticks[0]);++i)
+        for(unsigned j=0;j<sizeof(bends)/sizeof(bends[0]);++j) {
+            Warp w=warp_clock(ticks[i],bends[j]);
+            if(fabs(w.c*w.c+w.s*w.s-1)>tol) return 0;
+            Warp inv={w.c,-w.s,w.k};
+            Warp h=warp_clock(137,bends[j]);
+            Warp m={w.c*h.c-w.s*h.s,w.s*h.c+w.c*h.s,w.k};
+            for(unsigned l=0;l<sizeof(pts)/sizeof(pts[0]);++l) {
+                Z p=pts[l], z=warp_point(w,p);
+                if(!near_z(warp_point(inv,z),p,tol) ||
+                    fabs(warp_invariant(w,z)-warp_invariant(w,p))>tol ||
+                    !near_z(warp_point(w,warp_point(h,p)),warp_point(m,p),tol) ||
+                    fabs(z.x)>2.25 || fabs(z.y)>2.25) return 0;
+                if((ticks[i]==0 || ticks[i]==1024) &&
+                    (p.x!=z.x || p.y!=z.y)) return 0;
+            }
+        }
+    /* Quartic Hermite remainder at a subinterval midpoint. */
+    Warp w=warp_clock(256,256);
+    Z a={-1,-1}, v={2,2}, p0,p1,t0,t1,mid;
+    warp_eval(w,a,v,&p0,&t0);
+    warp_eval(w,plus(a,scale_z(v,0.25)),v,&p1,&t1);
+    mid=warp_point(w,plus(a,scale_z(v,0.125)));
+    Z h=plus(scale_z(plus(p0,p1),0.5),scale_z(plus(t0,scale_z(t1,-1)),1.0/32));
+    double quartic=-w.k*w.k*w.k*w.s*w.s*pow(v.y,4);
+    if(fabs((mid.x-h.x)-quartic/4096)>tol || fabs(mid.y-h.y)>tol) return 0;
+    return 1;
+}
+/* Render the nonlinear image of each whole original segment.
+ * Four cubic Hermite pieces; only x has a quartic remainder.
+ * Fixed normalization across all ticks, never frame-by-frame auto-fit.
+ */
+static int write_warp_edge(FILE *f,Warp w,Z a,Z b,const char *color,double width) {
+    const double zoom=500.0/2.25, h=0.25;
+    Z v=plus(b,scale_z(a,-1)), p0,t0;
+    warp_eval(w,a,v,&p0,&t0);
+    if(fprintf(f,"<path d=\"M %.6f %.6f",540+zoom*p0.x,540-zoom*p0.y)<0) return 0;
+    for(unsigned j=1;j<=4;++j) {
+        Z p1,t1;
+        warp_eval(w,plus(a,scale_z(v,h*j)),v,&p1,&t1);
+        Z c1=plus(p0,scale_z(t0,h/3)), c2=plus(p1,scale_z(t1,-h/3));
+        if(fprintf(f," C %.6f %.6f %.6f %.6f %.6f %.6f",
+                540+zoom*c1.x,540-zoom*c1.y,
+                540+zoom*c2.x,540-zoom*c2.y,
+                540+zoom*p1.x,540-zoom*p1.y)<0) return 0;
+        p0=p1; t0=t1;
+    }
+    return fprintf(f,"\" stroke=\"%s\" stroke-width=\"%.3f\"/>\n",color,width)>=0;
+}
+
 /* Coordinate evaluation is independent of palette and viewport.
  * Auto-fit a single square to the completed segment geometry.
  */
-static int write_svg(const char *path,unsigned id,unsigned depth) {
+static int write_svg(const char *path,unsigned id,unsigned depth,const Warp *warp,unsigned tick,int bend) {
     static const char *colors[]={"#ffd166","#ff946a","#f565a0","#c782ff",
         "#878aff","#59b9ff","#33d4de","#83f3db","#d5fff3"};
     double rad=0;
@@ -408,13 +497,24 @@ static int write_svg(const char *path,unsigned id,unsigned depth) {
     if(!f) { fprintf(stderr,"Cannot create %s (existing file or IO error): %s\n",path,strerror(errno)); return 0; }
     fprintf(f,"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1080\" height=\"1080\" viewBox=\"0 0 1080 1080\">\n"
         "<title>Zeta candidate %02u, depth %u</title>\n"
-        "<desc>Finite reference; fixed-point phase, binary64 geometry, auto-fit viewport.</desc>\n"
+        "<desc>Finite reference; fixed-point phase, binary64 geometry; time_mode=%u tick=%u bend=%d.</desc>\n"
         "<rect width=\"1080\" height=\"1080\" fill=\"#070b19\"/>\n"
-        "<g fill=\"none\" stroke-linecap=\"round\">\n",id,depth);
+        "<g fill=\"none\" stroke-linecap=\"round\">\n",id,depth,warp?1u:0u,tick,bend);
     for(size_t i=0;i<used;++i) {
         Segment s=segments[i]; unsigned k=s.level-1;
         double width=id==9?1.15:fmax(0.65,3.8*pow(0.77,(double)k));
-        if(id==14) {
+        if(warp) {
+            /* Normalize using the unchanged baseline geometry. */
+            Z a={s.a.x/rad,s.a.y/rad}, b={s.b.x/rad,s.b.y/rad};
+            if(id==14) {
+                Z z=warp_point(*warp,a);
+                double scale=500.0/2.25;
+                fprintf(f,"<circle cx=\"%.6f\" cy=\"%.6f\" r=\"1.7\" fill=\"%s\" fill-opacity=\"0.7\"/>\n",
+                    540+scale*z.x,540-scale*z.y,colors[k%9]);
+            } else if(!write_warp_edge(f,*warp,a,b,colors[k%9],width)) {
+                fclose(f); fprintf(stderr,"Incomplete output: %s\n",path); return 0;
+            }
+        } else if(id==14) {
             fprintf(f,"<circle cx=\"%.6f\" cy=\"%.6f\" r=\"1.7\" fill=\"%s\" fill-opacity=\"0.7\"/>\n",
                 540+zoom*s.a.x,540-zoom*s.a.y,colors[k%9]);
         } else {
@@ -429,16 +529,22 @@ static int write_svg(const char *path,unsigned id,unsigned depth) {
     return ok;
 }
 
+static int read_int(const char *s,long low,long high,long *out) {
+    char *end=NULL; errno=0; long v=strtol(s,&end,10);
+    if(errno || end==s || *end || v<low || v>high) return 0;
+    *out=v; return 1;
+}
 int main(int argc,char **argv) {
-    unsigned d=9;
-    if(argc>2) { fprintf(stderr,"Usage: reference_renderer [depth 1..9]\n");return 2; }
-    if(argc==2) {
-        char *end=NULL; errno=0; long v=strtol(argv[1],&end,10);
-        if(errno || end==argv[1] || *end || v<1 || v>MAX_D) {
-            fprintf(stderr,"Depth must be 1..9\n"); return 2;
-        }
-        d=(unsigned)v;
+    long depth=9,t=0,b=256;
+    if(argc>4 || (argc>=2 && !read_int(argv[1],1,MAX_D,&depth)) ||
+        (argc>=3 && !read_int(argv[2],0,1024,&t)) ||
+        (argc>=4 && !read_int(argv[3],-256,256,&b))) {
+        fprintf(stderr,"Usage: reference_renderer [depth 1..9 [tick 0..1024 [bend -256..256]]]\n");
+        return 2;
     }
+    unsigned d=(unsigned)depth, tick=(unsigned)t;
+    int bend=(int)b, temporal=argc>=3;
+    Warp w=warp_clock(tick,bend);
     if(FLT_RADIX!=2 || DBL_MANT_DIG!=53 || DBL_MAX_EXP!=1024) {
         fprintf(stderr,"Binary64 double is required.\n");return 2;
     }
@@ -459,7 +565,7 @@ int main(int argc,char **argv) {
             fprintf(stderr,"Normalized remainder failed at %u\n",j);return 1;
         }
     }
-    if(!regress(d)) { fprintf(stderr,"Independent finite regression failed.\n");return 1; }
+    if(!regress(d) || !warp_regress()) { fprintf(stderr,"Independent finite regression failed.\n");return 1; }
     puts("FINITE_REGRESSIONS_PASS (smoke checks only)");
     const unsigned ids[]={1,2,3,4,5,6,8,9,10,11,12,13,14};
     const char *paths[]={"zeta-01-torus.svg","zeta-02-spiral.svg",
@@ -468,11 +574,12 @@ int main(int argc,char **argv) {
         "zeta-10-graded.svg","zeta-11-mobius.svg","zeta-12-hankel.svg",
         "zeta-13-commutator.svg","zeta-14-bernoulli.svg"};
     for(unsigned i=0;i<sizeof(ids)/sizeof(ids[0]);++i) {
-        if(!generate(ids[i],d) || !write_svg(paths[i],ids[i],d)) {
+        if(!generate(ids[i],d) || !write_svg(paths[i],ids[i],d,temporal?&w:NULL,tick,bend)) {
             fprintf(stderr,"Stopped at candidate %02u\n",ids[i]); return 1;
         }
         printf("%s %s=%zu depth=%u\n",paths[i],ids[i]==14?"points":"segments",used,d);
     }
+    if(temporal) printf("TIME_MODE tick=%u bend=%d phase=(%.17g,%.17g)\n",tick,bend,w.c,w.s);
     puts("REFERENCE_RENDER_COMPLETE (not a HIP or frame-budget pass)");
     return 0;
 }
