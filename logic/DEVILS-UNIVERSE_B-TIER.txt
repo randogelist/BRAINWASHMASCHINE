@@ -345,4 +345,29 @@ BX07 — DG-182–DG-185 constructive finite synthesis existence and parameter-d
 
 WX03 remains open for practical quantitative synthesis, evaluated continued-fraction costs, and useful upper bounds.
 
+24. UNIVERSAL CONTINUED-FRACTION INVERSE WORD-LENGTH BOUND
+
+Let alpha be any irrational local rotation angle divided by 2*pi, and let p_n/q_n be its continued-fraction convergents. Choose the first n such that q_(n+1)>2*pi/delta. Then q_n<=2*pi/delta by minimality, while
+    ||q_n*alpha|| < 1/q_(n+1) < delta/(2*pi).
+The local gate therefore satisfies
+    ||G^(q_n-1)-G^(-1)||_op < delta.
+Thus the physical inverse approximation requires at most ceil(2*pi/delta) forward gates. This bound is universal over irrational alpha; it does not require an effective irrationality measure or bounds on partial quotients.
+
+For a Solovay–Kitaev word of length L approximating a target to epsilon/2, replace each inverse with error delta=epsilon/(2L). At most L inverse symbols occur. The total replacement error is at most epsilon/2, and the total physical packet count is bounded by
+    L_physical(epsilon)
+      <= L + L*ceil(4*pi*L/epsilon).
+
+With L <= C_N*(log(2/epsilon))^c, this gives
+    L_physical(epsilon)
+      = O_N((log(2/epsilon))^(2c)/epsilon).
+The implied constant depends on the fixed dimension and the chosen finite generating set. This is an existence/constructive asymptotic bound, not a practical runtime estimate.
+
+DG-186 — Uniform continued-fraction inverse word-length bound: derived.
+DG-187 — Explicit physical packet-count upper bound: derived.
+DG-188 — Asymptotic packet synthesis upper bound: derived.
+
+25. UPDATED B-TIER CLOSURE CLASSIFICATION
+
+BX08 — DG-186–DG-188 universal constructive packet-count upper bound: B-Tier closed on paper under the DG-170 hypotheses and the standard Solovay–Kitaev theorem. WX03 remains open for practical constants, implementation, and useful finite-accuracy packet budgets.
+
 Remaining WX endpoints: 5
