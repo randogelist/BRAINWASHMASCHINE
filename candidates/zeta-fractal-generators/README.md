@@ -205,3 +205,7 @@ Separate mathematical coordinates from display colour, bloom, line thickness and
 - [ ] Only after verified admission, add to the active model catalogue and live review batch. No runner freeze is authorized by this source-only publication.
 
 Suggested first five structurally distinct review candidates: 01 baseline, 09 Fourier curve, 10 graded-history tree, 11 Mobius tree, 12 Hankel spectral tree. This order is a proposal, not a launched presentation or a change to the current review.
+
+## Standalone native reference
+
+See [REFERENCE.md](REFERENCE.md) for the five-candidate C17 reference batch, its fixed-point arithmetic and analytical error bounds, the Windows launcher, and the unexecuted admission checks. This is a prepared source-only renderer, not an active CPU/HIP operator or performance result.
