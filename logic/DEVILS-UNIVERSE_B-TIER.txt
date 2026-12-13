@@ -250,4 +250,20 @@ BX03 — DG-178–DG-179 ideal-IID stochastic convergence theorem: B-Tier closed
 
 WX02 remains open for the actual specified PRNG/packet process. WX03–WX05 also remain open.
 
+17. FINITE-STATE PRNG PERIODICITY OBSTRUCTION
+
+The specified SplitMix64 state transition is
+    s_(n+1)=s_n+gamma mod 2^64,
+with gamma odd. Its state sequence has exact period 2^64.
+
+For a fixed seed, any deterministic packet parser/decoder with finite internal state is a deterministic finite-state process. Its packet-state trajectory is eventually periodic. If the parser state is included explicitly, the augmented deterministic state machine is finite, so eventual periodicity follows by the pigeonhole principle.
+
+Therefore a fixed-seed SplitMix64-driven DEVILS trajectory cannot have an exact long-run empirical distribution equal to Haar measure on the continuous group SU(N): its orbit is finite or eventually periodic, and its empirical orbit measure is atomic with finite support.
+
+This does not rule out good finite-horizon pseudorandom approximation, nor does it rule out statistical tests or approximate designs up to a specified tolerance and horizon. Those require separate quantitative analysis.
+
+BX04 — Fixed-seed finite-state PRNG eventual-periodicity obstruction to exact Haar empirical convergence: derived.
+
+This result does not replace the ideal-IID theorem. It clarifies that DG-178 is a mathematical reference model, whereas SplitMix64 is a deterministic implementation generator.
+
 Remaining WX endpoints: 5
