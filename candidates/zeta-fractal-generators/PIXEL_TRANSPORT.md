@@ -124,3 +124,7 @@ Evidence status: exact on-paper permutation and isometry derivations, independen
 ## 8. Prepared native HIP transport
 
 [HIP_TRANSPORT.md](HIP_TRANSPORT.md) derives an exact adjacent-shear fusion (four lookups in general, three in the first quadrant) and documents the standalone AMD HIP source, full inverse-index and RGB565 parity benchmark, and 2.50 ms transport-only admission gate. Native execution is pending; the active explorer is unchanged.
+
+## 9. Reversible interventions and protected components
+
+[CONTROLLABILITY.md](CONTROLLABILITY.md) derives the exact covariance and fixed-mask reachability theorem. A standalone C17 reference supports canonical XOR edits, full compatible target construction, cross-setting undo and rejection without partial mutation. Native tests are prepared; no new GPU timing or admission evidence is asserted.
