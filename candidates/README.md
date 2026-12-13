@@ -10,6 +10,8 @@ A candidate may contain a derivation, a machine-readable manifest, and a referen
 |---|---|---|
 | [Dyadic proper-time relativistic oscillator](rho-dyadic-proper-time-binomial-kernel/) | `rho-dyadic-proper-time-binomial-kernel-v1` | B-Tier; reference kernel prepared; uncompiled |
 
+| [Zeta fractal generators](zeta-fractal-generators/) | `zeta-fractal-generators-v1` | Mathematical specification; native implementation and validation pending |
+
 ## Admission path
 
 1. Keep the mathematical operator fixed.
