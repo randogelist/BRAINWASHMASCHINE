@@ -1,0 +1,24 @@
+    # BEGIN STREAMCAST
+    handle /live {
+        redir /live/ 308
+    }
+    handle_path /live/* {
+        @streammedia path /status.json /live.m3u8 /s-*.ts
+        @streamlist path /live.m3u8
+        @streamvideo path /s-*.ts
+        header {
+            X-Content-Type-Options nosniff
+            X-Robots-Tag "noindex, nofollow, noarchive"
+            Referrer-Policy no-referrer
+            Content-Security-Policy "default-src 'self'; connect-src 'self'; media-src 'self' blob:; worker-src 'self' blob:; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
+            Cache-Control "no-store"
+        }
+        route {
+            root @streammedia /srv/streamcast/media
+            root * /srv/streamcast/player
+            header @streamlist Content-Type application/vnd.apple.mpegurl
+            header @streamvideo Content-Type video/mp2t
+            file_server
+        }
+    }
+    # END STREAMCAST

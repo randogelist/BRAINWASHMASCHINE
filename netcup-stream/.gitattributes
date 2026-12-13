@@ -1,0 +1,4 @@
+* text=auto eol=lf
+player/hls.min.js -text -diff
+player/hls-license.txt -text
+docs/Apache-2.0.txt -text

@@ -1,0 +1,150 @@
+using System;
+using System.IO;
+using System.Text;
+using System.Threading;
+using System.Diagnostics;
+using System.Security.Cryptography;
+using System.Globalization;
+using System.Threading.Tasks;
+
+public static class Broadcast
+{
+    static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+    public static string WatchUrl { get {return "https://__WATCH_HOST__/live/";} }
+    sealed class Link : IDisposable
+    {
+        readonly Process p;
+        readonly CancellationTokenRegistration registration;
+        readonly CancellationToken token;
+        readonly Task<string> errors;
+        public int Next;
+        public double Buffered;
+        public long Bytes;
+        public string State;
+        public Link(CancellationToken cancel)
+        {
+            token=cancel;
+            token.ThrowIfCancellationRequested();
+            string key=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),".ssh","id_ed25519_netcup_stream");
+            if (!File.Exists(key)) throw new FileNotFoundException("The private Netcup publisher key is missing.");
+            var info=new ProcessStartInfo(Path.Combine(Environment.SystemDirectory,"OpenSSH","ssh.exe"),
+                "-T -o BatchMode=yes -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes -o ConnectTimeout=10 " +
+                "-o ServerAliveInterval=10 -o ServerAliveCountMax=3 -i \""+key+"\" streamcast@__PUBLISH_HOST__ publish");
+            info.CreateNoWindow=true;
+            info.UseShellExecute=false;
+            info.RedirectStandardInput=info.RedirectStandardOutput=info.RedirectStandardError=true;
+            p=Process.Start(info);
+            errors=p.StandardError.ReadToEndAsync();
+            registration=token.Register(Kill);
+        }
+        void Kill()
+        {
+            try { if (!p.HasExited) p.Kill(); } catch(InvalidOperationException){} catch(System.ComponentModel.Win32Exception){}
+        }
+        public string Request(string text, byte[] payload=null)
+        {
+            token.ThrowIfCancellationRequested();
+            using (var timer=new Timer(delegate { Kill(); },null,60000,Timeout.Infinite))
+            {
+                var s=p.StandardInput.BaseStream;
+                byte[] header=Encoding.ASCII.GetBytes(text+"\n");
+                s.Write(header,0,header.Length);
+                if (payload!=null) s.Write(payload,0,payload.Length);
+                s.Flush();
+                string reply=p.StandardOutput.ReadLine();
+                token.ThrowIfCancellationRequested();
+                if (reply==null) throw new IOException("Disconnected from Netcup. "+(errors.Wait(1000)?errors.Result.Trim():""));
+                if (reply.StartsWith("ERR ")) throw new InvalidOperationException("Netcup: "+reply.Substring(4));
+                var fields=reply.Split(' ');
+                if(fields.Length!=5 || fields[0]!="OK") throw new InvalidDataException("Unexpected Netcup reply.");
+                Buffered=double.Parse(fields[1],Inv);
+                State=fields[2];
+                Next=int.Parse(fields[3],Inv);
+                Bytes=long.Parse(fields[4],Inv);
+                return reply;
+            }
+        }
+        public void Dispose()
+        {
+            registration.Dispose();
+            try {p.StandardInput.Close();} catch(IOException){}
+            if(!p.WaitForExit(600)) Kill();
+            p.Dispose();
+        }
+    }
+
+    public static string Status()
+    {
+        using (var link=new Link(CancellationToken.None)) return link.Request("STATUS");
+    }
+    public static void Stop()
+    {
+        using (var link=new Link(CancellationToken.None)) link.Request("STOP");
+    }
+    public static void Send(string[] paths,Action<int,double,double,string> progress,CancellationToken token)
+    {
+        if(paths==null || paths.Length==0) throw new ArgumentException("Choose a video first.");
+        foreach (string path in paths) if(!File.Exists(path)) throw new FileNotFoundException("File not found: "+path);
+        string batch=Guid.NewGuid().ToString("N");
+        int sequence=0;
+        Link link=null;
+        using(var sha=SHA256.Create())
+        try
+        {
+            progress(0,0,0,"Connecting to Netcup...");
+            link=new Link(token);
+            link.Request("BEGIN "+batch);
+            for (int i=0;i<paths.Length;i++)
+            {
+                bool first=true;
+                progress(i,0,link.Buffered,"Preparing "+Path.GetFileName(paths[i]));
+                Transcode.Encode(paths[i],delegate(byte[] bytes,double duration,double fraction){
+                    string digest=BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-","").ToLowerInvariant();
+                    string header=string.Format(Inv,"DATA {0} {1} {2} {3} {4}",sequence,(int)Math.Round(duration*1000000),first?1:0,bytes.Length,digest);
+                    for(int attempt=0;;attempt++)
+                    {
+                        token.ThrowIfCancellationRequested();
+                        try
+                        {
+                            if(link==null){
+                                link=new Link(token);
+                                link.Request("BEGIN "+batch);
+                            }
+                            if (link.Next==sequence)
+                            {
+                                // Keep enough headroom in the server spool without spinning on very long files.
+                                while(link.Bytes>14L*1024*1024*1024)
+                                {
+                                    progress(i,fraction,link.Buffered,"Queue full. Waiting for playout...");
+                                    token.WaitHandle.WaitOne(4000);
+                                    link.Request("STATUS");
+                                }
+                                var clock=Stopwatch.StartNew();
+                                link.Request(header,bytes);
+                                double mbps=bytes.Length*8e-6/Math.Max(.001,clock.Elapsed.TotalSeconds);
+                                progress(i,fraction,link.Buffered, string.Format(Inv,"{0:0.0} Mbps   /   Netcup {1}",mbps,link.State));
+                            }
+                            // After a lost ACK, continue only at the server's confirmed next sequence.
+                            if(link.Next!=sequence+1) throw new InvalidOperationException("The server queue changed. Check playback before resending.");
+                            sequence++;
+                            first=false;
+                            break;
+                        }
+                        catch(IOException)
+                        {
+                            token.ThrowIfCancellationRequested();
+                            if(attempt==3) throw;
+                            if(link!=null)link.Dispose();
+                            link=null;
+                            progress(i,fraction,0,"Reconnecting to Netcup...");
+                            token.WaitHandle.WaitOne(1000<<attempt);
+                        }
+                    }
+                },token);
+            }
+            link.Request("FINISH");
+            progress(paths.Length-1,1,link.Buffered,"All segments confirmed.");
+        }
+        finally { if(link!=null)link.Dispose(); }
+    }
+}

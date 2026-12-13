@@ -1,0 +1,33 @@
+# Per-site destination and compiled applications
+/encoder/Broadcast.cs
+*.exe
+*.pdb
+*.log
+*.key
+*.pem
+*.pub
+*.ppk
+*.pfx
+id_ed25519*
+.ssh/
+.env
+.env.*
+__pycache__/
+*.pyc
+
+# Runtime queues, credentials and captured samples
+*.db
+*.db-*
+*.sqlite*
+*.ts
+*.m3u8
+*.mp4
+*.mkv
+*.webm
+*.mov
+*.part
+/tests/endlist.txt
+/server/original.caddy
+/server/with-live.caddy
+/server/authorized_keys
+/server/status.json

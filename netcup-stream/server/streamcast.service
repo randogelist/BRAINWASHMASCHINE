@@ -1,0 +1,31 @@
+[Unit]
+Description=Randogelion buffered video playout
+After=local-fs.target
+[Service]
+Type=simple
+User=streamcast
+Group=streamcast
+ExecStart=/usr/bin/python3 -I -B -u /opt/streamcast/playout.py
+Restart=on-failure
+RestartSec=2
+StateDirectory=streamcast
+StateDirectoryMode=0700
+RuntimeDirectory=streamcast
+RuntimeDirectoryMode=0700
+ReadWritePaths=/srv/streamcast/media
+PrivateDevices=true
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectHome=true
+ProtectSystem=strict
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+MemoryMax=180M
+TasksMax=12
+UMask=0022
+[Install]
+WantedBy=multi-user.target

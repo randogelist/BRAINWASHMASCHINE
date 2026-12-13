@@ -1,5 +1,11 @@
 # BRAINWASHMASCHINE
 
+## Freeze 05 · Netcup Stream
+
+[Start here](netcup-stream/README.md) · [Windows encoder](netcup-stream/docs/WINDOWS.md) · [Debian service](netcup-stream/docs/SERVER.md) · [Worked timeline and operations](netcup-stream/docs/OPERATIONS.md) · [Verification](netcup-stream/docs/VERIFICATION.md)
+
+Queue local videos on Windows, encode them while uploading over SSH and let Netcup play the buffered segments through one public HTTPS channel. The standalone [netcup-stream](netcup-stream/) directory contains the sender, server, player, setup scripts and tests. Supply your own hostnames and publisher key when configuring a new instance. The earlier renderer remains available below.
+
 ## Freeze 04 · 100 animated zeta candidates
 
 [Depth 16 gallery](gallery/depth-16/overview.png) · [Depth 9 gallery](gallery/overview.png) · [Controls and verification](GALLERY.md) · [Mathematical catalogue](candidates/zeta-fractal-generators/README.md)

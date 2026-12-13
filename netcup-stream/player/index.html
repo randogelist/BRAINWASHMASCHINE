@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#101113">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <title>Randogelion Live</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./player.css">
+  <script defer src="./hls.min.js"></script>
+  <script defer src="./player.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>
+        <svg class="logo" viewBox="0 0 34 32" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true">
+          <path d="M3 14v4m7-10v16M17 3v26m7-19v12m7-8v4"/>
+        </svg>
+        Randogelion <span>Live</span>
+      </h1>
+      <div class="indicator" role="status"><i aria-hidden="true"></i><span id="state">Connecting</span></div>
+    </header>
+    <section class="frame" aria-label="Live player">
+      <video id="screen" controls playsinline muted preload="none" aria-label="Randogelion live broadcast"></video>
+      <div class="slate" id="slate">
+        <div class="tuning" aria-hidden="true">
+          <svg viewBox="0 0 100 100" fill="none" stroke="currentColor">
+            <circle class="scale" cx="50" cy="50" r="44" stroke-width="5" stroke-dasharray=".8 3.808"/>
+            <circle cx="50" cy="50" r="36" stroke-opacity=".3"/>
+            <g stroke-width="3.5" stroke-linecap="round">
+              <path d="M34 47v6"/><path d="M42 40v20"/><path d="M50 32v36"/><path d="M58 43v14"/><path d="M66 47v6"/>
+            </g>
+          </svg>
+        </div>
+        <h2 id="heading">Connecting</h2>
+        <p id="detail">Checking the broadcast signal.</p>
+        <button id="start" type="button" hidden>
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5 3l12 7-12 7z"/></svg>
+          Play broadcast
+        </button>
+        <noscript>Enable JavaScript to watch this broadcast.</noscript>
+      </div>
+    </section>
+    <div class="controls" id="controls" hidden>
+      <button id="edge" type="button" hidden>Jump to live</button>
+      <p id="activity" role="status"></p>
+      <button id="sound" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 9h4l5-4v14l-5-4H3z"/>
+          <path class="muteGlyph" d="m16 10 5 5m0-5-5 5"/>
+          <path class="soundGlyph" d="M16 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"/>
+        </svg>
+        <span id="soundLabel">Unmute</span>
+      </button>
+      <button id="full" type="button" aria-label="Fullscreen" title="Fullscreen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>
+        </svg>
+      </button>
+    </div>
+  </main>
+</body>
+</html>
