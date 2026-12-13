@@ -75,3 +75,7 @@ The launcher creates a fresh work directory, builds the standalone native C17 re
 ## 5. Remaining integration boundary
 
 The general debt identity and finite symbolic checks are complete in their stated scope. Native compilation and full-screen CPU regression, actual multi-word HIP uploads/readbacks and publication integration, latency-aware transfer grouping, brush input handling and measured interactive frame timing remain pending. The previous native checks and the 2.50 ms admission requirement remain unchanged. No active catalogue, provider pin, service, cache or frozen runner was modified.
+
+## 6. Prepared coalesced HIP brush work check
+
+[BRUSH_TRANSFER.md](BRUSH_TRANSFER.md) gives the exact additive-cost interval partition, threshold iterator and a separate native HIP work check comparing gap limits 0 and 32. The original CPU planner remains available; native execution and live integration are pending.
