@@ -1,10 +1,10 @@
 DEVILS-UNIVERSE_B-TIER.txt
-Version 0.9 | 2026-12-13 | Mode B-Tier
+Version 0.10 | 2026-12-13 | Mode B-Tier
 Target: DEVILS-UNIVERSE — four-operator controllability algebra
 Repository: randogelist/BRAINWASHMASCHINE
 Branch: main
 Status: On-paper derivations for isolated legal instructions in exact arithmetic. The stochastic results have separate assumptions. No Lean or implementation verification.
-Current index: Section 8 lists open endpoints. Sections 32–39 give the orbit classification. Sections 40–47 give quantitative packet bounds. Sections 48–55 give color mixing and a candidate parser period. Sections 56–64 give the complex second moment and the four-mode test. Sections 65–73 give the path limit, fixed state moments and local intensity laws. Sections 74–87 give time dependence, fluctuations of pixel averages and smooth modes, and spatial contrasts. Sections 88–96 give the exact covariance operator, the Brownian sheet and the Gaussian free field. Sections 97–106 give the full time-window kernel, the single-time classification, the continuum crossover and current status.
+Current index: Section 8 lists open endpoints. Sections 32–39 give the orbit classification. Sections 40–47 give quantitative packet bounds. Sections 48–55 give color mixing and a candidate parser period. Sections 56–64 give the complex second moment and the four-mode test. Sections 65–73 give the path limit, fixed state moments and local intensity laws. Sections 74–87 give time dependence, fluctuations of pixel averages and smooth modes, and spatial contrasts. Sections 88–96 give the exact covariance operator, the Brownian sheet and the Gaussian free field. Sections 97–106 give the full time-window kernel, the single-time classification and the continuum crossover. Sections 107–120 cover all fixed active masks, one-direction scaling, ratio recovery, binary64 error bounds and current status.
 
 SCOPE
 
@@ -2102,5 +2102,296 @@ BX51 — DG-282–283. Explicit crossover kernel, half-window correlation, local
 The common spectral statement is (65) with M from (41). The zero mode is absent by exact mass conservation. The two half-window increments in (68) distinguish the Brownian regime from surviving time correlations. The continuum crossover (71)–(80) uses a positive limiting diffusive start and 1<<m<<L. In particular it treats the scale m comparable to sqrt(R) on the plane. For tests comparable to the torus size the discrete spectral formula (65) retains the contribution from initialization. The large-theta formulas for pinned and unit-mass tests have different normalizations.
 
 All additions are B-Tier derivations in the specified ideal unit-ratio model with independent uniform packets, deterministic flat signs and exact arithmetic. No new conjecture, native execution, finite-size accuracy claim for the statistical limits, production RNG equivalence or Lean verification was introduced. Section 8 still lists WX01, WX02, WX03 and WX05. No change was made to the separate compiler register.
+
+107. DG-284. THE TRANSPORT SYMBOL FOR EVERY FIXED PARAMETER TUPLE
+
+In Sections 107–114 let lambda_j=A_j/Q_j be any fixed admissible ratios of Sections 1–2 and the separate compiler specification. A direction is active if lambda_j>0. Use the ideal independent uniform anchor and strength law U and exact arithmetic on growing even L. No lower bound uniform over a varying tuple is assumed. Write N=L^2, m0=65535, and for a uniform strength s in {0,...,m0} let
+    theta_j=2 atan(lambda_j s/m0),   a_j=E(1-cos theta_j),   b_j=E sin^2 theta_j,
+    v_j=E(cos theta_j sin theta_j),  f_j=E sin theta_j.
+Here a_j is a loss, distinct from the numerator A_j. All four means are strictly positive on active directions and vanish otherwise. Sums below run over active directions. The empty mask acts identically and all centered intensity observations then vanish. For a nonempty mask put
+    h_j=2 |sin(xi.d_j/2)|,  S=sum h_j^2,   B=sum b_j h_j^2,   Lambda=4 sum a_j,
+    gamma_j=Lambda-2 a_j+2 b_j,         q_j=b_j+2 v_j^2/gamma_j,
+    P=sum q_j h_j^2,    D=sum q_j d_j d_j^T.                                  (81)
+This section uses D for a real diffusion matrix. It is positive definite exactly when at least two directions are active. In coordinates, with q_j=0 for inactive slots,
+    D = [[q_1+q_3+q_4, q_3-q_4],[q_3-q_4, q_2+q_3+q_4]].
+In the equal unit case D=3 D_* I, agreeing with Section 102. Exactly isotropic diffusion of positive rank requires q_1=q_2 and q_3=q_4.
+
+Use the displacement space and midpoint convention of DG-267. Replace 16 A by Lambda, the neighbor block by (Lambda-2 a_j)I+b_j(I-swap), and the coefficients of J0 and u in direction j by f_j and v_j respectively:
+    (J0 z)_r=-2 sum f_j sin(xi.d_j/2)(z_(r-d_j)-z_(r+d_j)),
+    J=Q J0 Q,    u_(+/-d_j)= -/+ 2 v_j sin(xi.d_j/2).
+Use u=0 elsewhere. Then
+    M=B+<u,(H-J)^(-1)u>,   M-B comparable to S,   P-M comparable to S^2.        (82)
+In particular B<M<P wherever S>0. All three vanish together on the conserved frequencies. The constants in these comparisons may depend on the tuple.
+
+Proof. The two endpoints of an edge have four total one-index incidences per direction except when they form the internal pair in that direction. Two single losses are then replaced by its internal swap block. This is DG-237 with the corresponding slot means, giving the stated H, which is at least (Lambda/2)I. H u_j=gamma_j u_j for the two-entry contribution u_j. The diagonal block is B, and the couplings have opposite signs with v_j on the corresponding neighbor pairs by direct conjugation as in DG-237. Thus in (41) replace b S by B. The derivation of (42) uses background Lambda, Fourier symbol omega(k)=4 sum f_j sin(xi.d_j/2) sin(k.d_j), and blocks (b_j-2 a_j)I-b_j swap on the two signed neighbors of each active direction. This gives the same finite inverse on exactly those coordinates.
+
+Put K=H^(-1/2) J H^(-1/2), z=H^(-1/2)u. The two positive forms of DG-268 for M-B and P-M continue to hold, since ||z||^2=sum 2 v_j^2 h_j^2/gamma_j. Now K z=H^(-1/2) Q J0 H^(-1)u. Before Q, the last convolution has Fourier transform
+    -16 (sum f_j t_j sin(k.d_j)) (sum (v_j/gamma_j) t_j sin(k.d_j)),
+where t_j=sin(xi.d_j/2) just in this formula. If the vector t is nonzero, both factors are nonzero trigonometric polynomials. Their product cannot vanish identically by the Laurent polynomial domain property and cannot be constant since it vanishes at k=0. Removing the origin coordinate thus leaves a nonzero vector. Compactness on the unit sphere of t and homogeneity prove ||K z|| comparable to S. This proves (82) and corrects the proportional-source shortcut u=(v/f)J0 delta_0 which need not hold for unequal ratios.
+
+At small frequency M=xi^T D xi+O(|xi|^4). More generally near each zero of S use the local displacement from that zero. For a single direction use its axial frequency xi.d_j modulo 2 pi. At S=0 each active edge has identical endpoint phases, hence the Fourier diagonal commutes with every active gate. These are exactly the characters constant on connected components. On the full lattice there is one such frequency for a connected mask, two for the two diagonals alone and L for one direction. This is the dual of Section 30.
+
+108. DG-285. FINITE SECTORS AND THE CHANGE IN THE HEAT EQUATION
+
+The estimates below use lower-case n for the number of sites in the current system. This is N on the full lattice. It will also be L for a single cycle with its own independent uniform edge at each step. The constants may depend on the fixed tuple. The numerical envelopes of Sections 57–60 remain specific to unit ratios.
+
+For a sector diagonal D_k the estimates of DG-237–239, DG-255 and DG-263 needed here become
+    ||T^t||_sector <= exp(-c S t/n),
+    ||W Q T^t D_k|| <= C sqrt(S) exp(-c S t/n),
+    ||W Sym(Q T^t D_k)|| <= C (S+sqrt(S)/n) exp(-c S t/n),
+    a_t(k) = exp(-M t/n)+O((S+1/n) exp(-c S t/n))                              (83)
+for sufficiently large n. In the last estimate the error vanishes exactly on S=0. W is the small exponential displacement weight of DG-259 and Sym is ordinary transpose symmetrization. The same estimates hold for the reverse packet.
+
+Proof. The loss argument of DG-238 uses min_active b_j>0 and the active graph symbol S. The off-diagonal lower bound from single incidences is at least two even with one active direction. The finite number of slots preserves uniform constants in the sequential loss estimate. The weighted contraction and forced recursion of DG-259 therefore apply, using degree at most eight, bounded propagation, and the graph distance of the ambient lattice. In the block expansion of DG-239 the scalar a=B+O(S/n), x,y=u+O_W(sqrt(S)/n), and the off-block B there equals H-J+O(1/n). Here x,y refer to block vectors and B in (81) is the scalar loss. These estimates follow by the same finite product expansion with zero factors omitted. In the recursion on Q the source is u/n+O_W(sqrt(S)/n^2). Each antisymmetric neighbor pair has its own damping factor 1-gamma_j/n. Applying Q T Q once to u_j differs from multiplication by that factor by O_W(S/n+sqrt(S)/n^2), since ||J||<=C sqrt(S). Telescope against the weighted contraction and sum the geometric convolution as in DG-263. This proves the two weighted estimates. On the single-slot cycle the 1/n^2 remainders vanish.
+
+For small S the resolvent fixed point of DG-239 lies in [0,C S] with contraction constant O(S), choosing C first and the small-sector cutoff second. Indeed the inverse norm stays bounded there by off-diagonal damping, the source norms are O(sqrt(S)), and the scalar map is B+<u,(H-J)^(-1)u>+O(S^2+S/n), positive for small nonzero S by (82). Replacement of the finite inverse by the infinite one costs O(S exp(-c L)) by the finite-propagation argument of (51), absorbed in O(S/n). Thus the rate is M+O(S^2+S/n), and the transient estimate (1) is O(S) relative by the same two-block recursion. Outside this sector use contraction and M>=c S. This proves (83). Reversing the word changes signs of u,J, and the scalar form in (82) is unchanged by the skew-adjoint inverse identity.
+
+For a slow character the bounded-range correction of DG-248 now uses w1=sum u_j/gamma_j, w2=H^(-1)J w1 and lambda=1-P/n. Indeed Q R(D_k+w1+w2)=J w2 and the diagonal coefficient is -B-<u,w1+w2>=-P+O(S^(3/2)). All products of two or more slot differences cost O(sqrt(S)/n^2), with bounded range as before. The residual in (10) is O(S^(3/2)/n+sqrt(S)/n^2), with the second term absent on the one-slot cycle. For a fixed low mode S=O(L^(-2)), so summing the residual over O(n L^2) steps costs o(1), both for n=N and for n=L in the one-slot case. The limiting heat generator is div(D grad) on the two-torus, or q_j times the second derivative in the cyclic step coordinate on a single line. The same proof at the second slow frequency (pi,pi) on the two-diagonal graph transports the two parity components separately.
+
+109. DG-286. REPLACING THE TRIANGLE PROOF ON BIPARTITE MASKS
+
+CORRECTION: Substituting new means into DG-245 does not prove the local Gaussian law on every mask. In a bipartite component the vector sum_x (-1)^lambda(x) e_x tensor e_x is invariant in the two-copy representation, where lambda is the parity coloring of Section 30. Its infinitesimal image cancels at the endpoints of each edge. Thus (5) at orders (2,0) fails on that graph. We instead derive real moments, then reconstruct the complex flat input.
+
+Conjugating by diag(i^lambda) gives real plane rotations with fixed orientation signs. In this and the next two sections work on either a rank-two bipartite mask on the full lattice (n=L^2, dimension d=2), or on a single cycle driven by its own uniform edges (n=L, d=1). Here rank means the dimension of the span of the active directions. Write O_t for the real orthogonal product in this gauge, K_k=E O_1^(tensor k) on ordered real tensors of order k. For each edge e=xy let L_e be the infinitesimal action of E_xy-E_yx summed over its tensor positions, and put E(Y)=sum_e ||L_e Y||_2^2. For fixed k and sufficiently large L,
+    ||Y||_2^2-||K_k Y||_2^2 >= c_k E(Y)/n,
+    ||Y_odd||_2^2 <= C_k E(Y).                                                 (84)
+Here odd denotes entries with an odd number of occurrences at one or more sites. Norms of ordered arrays use counting measure.
+
+For the first inequality repeat the support argument of (3). The skew generator on each ordered tensor has frequencies i h with integer |h|<=k. For an active direction the strength-one angle divided by pi is irrational by Section 2, so its mean squared change controls the generator square by a positive constant at fixed k. An entry meets at most 2k anchors in a slot. Squaring the averaged difference therefore loses at most a factor 2k/n relative to the averaged squared change, and the four-step telescoping proof of (3) applies. The argument works for reversed gates as well. For the second inequality, a rotation by pi on e acts by (-1)^(count_x+count_y) and its change has norm <=pi ||L_e Y||_2 by integration. Any nonzero parity pattern of a tuple of length k is nonconstant on at least one component since every component has size greater than k. Sum the squared changes over edges to get (84). In particular odd total order contracts exponentially in t/n. Also E(Y)<=C_k ||Y||_2^2 by bounded incidence of each entry.
+
+For a real unit vector a and k=2p let Y_t=E (O_t a)^(tensor 2p). The analogue of (8) is
+    ||Y_t||_2^2 <= C_p [(1+t/n)^(-d p/2)+n^(-p)].                            (85)
+To prove it write Y for such a symmetric moment. At even occupation 2 alpha with sum alpha=p denote its common ordered entry by y(2 alpha), and put
+    w(alpha)=product_x (2 alpha_x-1)!!,      g(alpha)=y(2 alpha)/w(alpha)
+with (-1)!!=1. Lift g to ordered p-tuples by their occupations. Its absolute sum is <=1, since the entries are expectations of products of squared real coordinates, w>=1 and the unweighted sum is one. Its squared norm controls the even part of ||Y||_2^2 up to a p-dependent constant by the listing multiplicities.
+
+A move of one pair from x to y has alpha_x=a0>=1, alpha_y=b0 and alpha'=alpha-e_x+e_y. On the intermediate ordered entry with 2a0-1 copies of x and 2b0+1 copies of y, the derivative equals, up to sign,
+    (2a0-1)y(2 alpha')-(2b0+1)y(2 alpha).
+Since (2a0-1)w(alpha')=(2b0+1)w(alpha), this controls the squared difference of the two g values. Counting the bounded multiplicities at fixed p yields Dir(g)<=C_p E(Y) on the ordered product graph. The Fourier symbol there is the sum of the p active symbols. In dimension two, near each zero it is comparable to squared frequency distance, with at most two zeros per factor by Section 30. In dimension one use the cycle symbol. Thus the number of modes below u in (0,1] is <=C_p(1+L sqrt(u))^(d p). As in (7) this gives
+    ||Y||_2^2 <= C_p [E(Y)+u^(d p/2)+n^(-p)+E(Y)/u].
+Optimize in u and use (84) as in DG-246 to obtain (85). Splitting the word into halves and pairing forward and reverse tensors now gives for all deterministic real unit probes a,b
+    E |b^T O_t a|^(2p) <= C_p [(1+t/n)^(-d p/2)+n^(-p)].                     (86)
+
+There is also a uniform all-time site bound for max |a_x|<=B/sqrt(n):
+    sup_(t,x) E |sqrt(n)(O_t a)_x|^(2p) <= C_(p,B).                            (87)
+Apply the entry-sum argument of DG-258 to K_(2p) for the reverse law. Its slow projection retains all even tuples. Starting at e_x^(tensor 2p), the absolute sum of even entries is <=(2p)! by the counting and positivity above. On its complement (84) gives a gap c_p/n. The bounded propagation and row and column bounds for n(K_(2p)-I) follow as in DG-258 by the 2p touched sites. Powers of the off-block compression thus have entry-sum norm <=C_p exp(-c_p t/n), by the same expansion of a fixed contraction with polynomial column support. The injection from the even projection costs O(1/n) per step. The reverse tensor has bounded absolute sum throughout. Pairing with (sqrt(n) a)^(tensor 2p) proves (87).
+
+110. DG-287. HEAT FLOW FOR PAIRS OF REAL INPUTS
+
+In the two-diagonal mask retain the component label x_1+x_2 mod 2 along with the position x/L. The limiting space is two copies of the unit two-torus, each of reference mass 1/2. In the other rank-two cases use one torus of mass one. On a cycle use the unit circle of mass one. Denote the reference measure by nu and the heat semigroup of DG-285 on these components by P_s.
+
+For a fixed finite collection of deterministic real input vectors a_i of norm <=1, pass to a subsequence where the measures sum_x a_i(x) a_j(x) delta_(position,label) converge weakly to mu_ij. Their total variation is <=1. At t/(n L^2)->s>0,
+    sum_x (O_t a_i)_x (O_t a_j)_x delta_(position,label) -> P_s mu_ij           (88)
+weakly in probability. Write rho_ij^a(s) for its limiting density with respect to nu. This is a signed density for cross terms.
+
+Proof. For one real unit input the squared coordinates in this gauge equal the original complex intensities of its diagonal phase transform. Apply the corrected Fourier path proof of DG-249 with DG-285. The fluctuation cost from (11) is bounded by C/(n L^2) times the sum of expected fourth-power sums over the time interval. On its first epsilon n L^2 steps each sum is <=1. Afterwards each expected sum is O_epsilon(1/n) by (86) with p=2. Sending epsilon to zero gives convergence in probability. The residual and endpoint costs vanish by DG-285. Test the parity character times the ordinary low modes as well if there are two components. These tests determine the measures on both copies. Polarizing the result on a_i+a_j and a_i-a_j proves (88) by homogeneity. This argument also gives (88) for the reverse law.
+
+111. DG-288. REAL MIXED MOMENTS AND THE LOCAL COMPLEX LAW
+
+For any fixed number of deterministic real inputs a_i and probes b_i of norms <=1, consider
+    Z_i=sqrt(n) b_i^T O_t a_i,     t/(n L^2)->s>0.
+Along a subsequence with the input and probe cross measures converging as in DG-287, these variables have joint Gaussian limits with mean zero and covariance
+    C_ij=integral rho_ij^a(s/2) rho_ij^b(s/2) dnu.                             (89)
+All fixed polynomial moments converge. The pairing of two densities uses the reference masses specified in DG-287, including both parity components when present.
+
+Proof. For an ordered list of 2p real vectors, allowing repetitions, set
+    Y_t=E [tensor_i O_t a_i].
+By taking an independent copy of the word and applying Holder to the product of 2p inner products, ||Y_t||_2^2 is bounded by the geometric mean of the 2p squared norms in (85), hence is O(n^(-p)) at positive scaled times. By (86) and Holder all entries are O(n^(-p)) there. We show that Y_t agrees up to o(n^(-p/2)) in Euclidean norm with the sum over perfect pairings pi of the following arrays:
+    n^(-p) product_({i,j} in pi) [1_(x_i=x_j) rho_ij^a(s,x_i)].                (90)
+Here a site argument in a limiting density means its scaled position and component. The pairing arrays are asymptotically orthogonal after multiplication by n^(p/2), since two different pairings meet on O_p(n^(p-1)) tuples. Products of the random measures in (88), tested on continuous functions, converge also in mean by bounded total variation. This gives the weak limits of n^p times the paired entries on the p-dimensional product of site spaces with normalized mesh measure. In particular their pairings with the smooth limiting products give a lower bound on n^p ||Y_t||_2^2 by the sum of the squared limiting product norms, up to o(1), using the test (90).
+
+For an upper bound take an earlier interval [(s-epsilon)n L^2,(s-epsilon/2)n L^2] with 0<epsilon<s. Telescoping (84) gives a time r in it with E(Y_r)<=C_epsilon n^(-p)/L^2. Pass to a subsequence with r/(n L^2)->s'. Odd entries are negligible by (84). Even tuples with fewer than p occupied sites cost O(1/n) in n^p ||Y_r||_2^2 by the entry bound. Each remaining tuple has a unique pairing.
+
+We detail compactness on each such pairing, including for a cycle. On distinct ordered p-tuples use the function n^p times the corresponding entry of Y_r. Extend it to tuples with collisions by replacing repeated sites with distinct sites of their own components within graph distance p. This is possible greedily, since each component has more than p vertices and every radius-p ball has at least p sites. Leave distinct tuples fixed. The extension stays bounded. Its normalized squared gradient sum is O_epsilon(1/L^2), as follows.
+
+For two neighboring ordered tuples their replacements have corresponding positions at bounded graph distance. A permutation mapping the first distinct list to the second can be implemented by O_p(1) edge transpositions within bounded neighborhoods. To see this, connect corresponding positions by paths of bounded length. On each resulting connected cluster extend the prescribed injection of labeled positions to a permutation and use a spanning tree to realize it by swaps. A real rotation by pi/2 on an edge acts as exactly its transposition on an even tuple, since all sign factors have even multiplicity. The sum of squared changes of entries for this edge is <=(pi/2)^2 ||L_e Y_r||_2^2 by integration. Each intermediate labeled tuple and edge is charged only O_p(1) times, because all original labeled positions are within bounded distance of the intermediate ones and degree is bounded. Cauchy–Schwarz along the swaps gives the normalized energy bound C_p n^p E(Y_r). This extension avoids imposing a spurious zero value on collisions in dimension one.
+
+Fourier tails outside scaled radius A around the zero modes now have normalized squared mass O_epsilon(1/A^2) by the product symbol used in DG-286. Low coefficients converge by (88) to those of the product of rho_ij^a(s') for that pairing. The extension changes only O(1/n) of mesh points. In the parity case the low modes shifted by (pi,pi) are the corresponding parity-weighted Fourier coefficients. Parseval gives convergence of the paired squared norms to those products' squared norms. Contractivity bounds the norm at t by the one at r. Let epsilon decrease to zero and use heat continuity for positive times. The matching lower bound and the previously computed inner product with (90) give the claimed strong approximation at t.
+
+Split the word at half time, pairing the forward tensor for a_i and the reverse tensor for b_i. Only identical pairings in (90) survive after multiplication by n^p. Their contributions are products of (89), exactly the real Gaussian moment formula. For odd lists (84) gives exponential contraction of the full tensor and the polynomial normalization cannot compensate at positive scaled time. The moments determine the Gaussian law by real projections. This proves (89).
+
+For the signed flat start in the real gauge, the real vector has entries +/-1/sqrt(n) on one side of the bipartition and zero elsewhere. The imaginary vector is supported on the opposite side with the same magnitudes. Each side occupies half the limiting mass of each component, by a one-edge translation interchanging the sides and moving positions by O(1/L). Their cross measure is zero. Thus (89) gives two independent Gaussian families with half the real probe Gram covariance in each, uniformly for arbitrary fixed lists of real probes by subsequence extraction. Undoing the diagonal phases gives the complex circular Gaussian probe law of DG-252 at flat density. In particular any fixed list of distinct sites has independent standard circular limits after multiplication by sqrt(n). Equation (87) gives all-time site moments. DG-265 follows by the same conditioning on an independent intervening word, since the real version of (86) makes the cross Gram entries vanish when the gap divided by n diverges.
+
+For a single active direction on the full board, condition on the line selected at each packet. Conditional words on distinct lines are independent, with independent uniform anchors on each selected cycle. In t packets each given line has a binomial count of mean t/L. For t/N^2->s>0 its count divided by L^3 tends to s in probability, and for a gap with gap/N->infinity its additional count divided by L tends to infinity in probability. Apply the cycle statements to the finitely many lines in a site list, extracting subsequences with fixed grouping as needed. Normalize each initial line by sqrt(L) before applying the cycle proof, so the final site scaling on the full board is sqrt(N). The uniform site bounds (87) pass through conditioning and ensure moment convergence. This proves the one- and two-time local assertions needed below. There is no claim of a complex circular probe law on one line at time zero.
+
+112. DG-289. THE WINDOW CRITERION FOR ALL SIXTEEN MASKS
+
+In the nonbipartite cases both axes and at least one diagonal are active. Every axial edge still lies in a triangle of active edges, even with just one diagonal direction. Thus (3)–(8) hold by DG-245–246 with the minimum positive strength gap over active slots at each fixed tensor order. For clarity, the path convergence used in (13) needs only convergence in probability. Split the word as in (16) using (8). The expected fourth-power sum is <=1 up to epsilon N^2 steps and O_epsilon(1/N) afterwards. The argument of DG-287 with the corrected characters from DG-285 proves the required weak path convergence. The pairing, mode compactness and contraction proof of (13) then applies with the heat matrix D from (81), since the axial energies and dimension are unchanged. The semigroup is symmetric and the flat initial density remains one. DG-252, DG-258 and DG-265 consequently give the same local joint moments, all-time site bounds and separated-time factorization as before. Sections 109–111 provide exactly these three inputs for the bipartite masks.
+
+For all nonempty masks one can now use DG-275–277 under the time hypotheses of DG-262 with these replacements:
+    S, M are given by (81),(82).
+    Omit every frequency with S=0 in W_R^o, Z_R^o and (65).
+    In physical space subtract the mean of the test separately on each component.
+The martingale covariance comparison (63) is for centered observations as before. More explicitly, for deterministic real spatial tests c and R increasing to infinity with R<=N,
+    W_R^o(c)=(1/N) sum_(S_k>0) |c_hat_k|^2/(1/R+S_k),
+    Z_R^o(c)=(1/N) sum_(S_k>0) |c_hat_k|^2/[R (1/R+S_k)^2].
+Bounded W_R^o is equivalent to tightness of (48). All limit points of a tight sequence are centered Gaussian. All its subsequential limits have independent increments exactly when Z_R^o tends to zero. The actual covariance is (65) summed as in DG-276 up to o(1) for bounded W_R^o. These statements hold for the empty mask with empty sums and zero paths.
+
+Proof of the transfer. Use only active edges in E_delta and in the adjacent-diagonal part of (62), retaining the small exponential weight for ambient displacement. On a diagonal the commutator energy is twice the active edge gradient sum. The off-diagonal single incidences control its complement, with no parity assumption at this one-copy order. This gives the diagonal energy bound in (25) directly by the packet loss as in DG-238. The weighted Q recursion uses the positive gap of DG-285. The single-edge absolute entry estimates involve only actual edges, so (23)–(25), the martingale moment estimates of DG-270 and the proof of DG-275 carry over. The latter proof only needs the one- and two-time local polynomial limits at bounded lists of sites, and all-time site moments. No complex higher-order gap is invoked on a bipartite mask.
+
+For each S_k>0, (83) supplies the geometric and off-diagonal estimates for (61),(62). For (67), in the small sectors use M=P+O(S^2) and (83). On the other sectors the finite resolvent comparison uses the same bounded propagation and coercivity, with the new blocks of DG-284 and scalar error O(S/N) before inversion. This proof is on the full lattice, including a single active direction with L zero modes. The nonzero symbols are all at least c/N since some active character has nonzero integer frequency modulo L. Hence the lower bounds (68) persist. At the omitted modes the gate action fixes the observation exactly. This verifies each input of DG-276–277.
+
+For later use one may center by one on arrays of bounded absolute sum. For rank two the proof of (34) uses the same shell count with at most two zero modes. For rank one the frequency in the single active direction runs through L possible values with multiplicity L. The squared symmetric bound of (83) summed for P_x as in DG-263 gives
+    |E J_t(x)-1| <= C sqrt(N) [(1+s)^(-5/4)+N^(-1)(1+s)^(-3/4)],   s=t/N.
+Indeed the one-dimensional normalized Gaussian sum with factor S^j, j>=1, is O((1+s)^(-j-1/2)). At a positive limiting diffusive time the displayed bound is O(L^(-3/2)). For a window starting earlier with R comparable to N, use the minimum with the constant bound from (23), splitting at s=N^(2/5). The sum divided by N through O(N^2) steps is O(N^(2/5))=o(sqrt(R)). This suffices for (48).
+
+113. DG-290. A COMMON CONTINUUM FIELD AND A RANK TEST
+
+Keep t0/N^2->tau>0 and 1<<m<<L. For every nonempty mask the observation (71) on the full two-dimensional board converges on each bounded time interval, on finite lists of smooth tests, to a stationary centered Gaussian field with covariance
+    E X_s(F) X_t(G)=<F,exp(|s-t| div(D grad)) G>.                              (91)
+The corresponding tested stochastic equation has noise div(sqrt(2D) dW), with the positive semidefinite matrix square root. For rank one only the coordinate parallel to the active line is diffused. At each fixed time the instantaneous field in (91) is spatial white noise.
+
+Proof. In DG-278 the small-gradient replacement of a_h is now by exp(-P h/N) by (83). The proof of (69) uses DG-275 and (83) with the active energy and requires only the hypotheses just verified. For (71), (m/L)^2 times the frequency sum converges by the sampled Fourier bounds of DG-273 to the integral with lag multiplier exp(-4 pi^2 |s-t| eta^T D eta). For the start term, omit a thin strip around the nullspace of D in each bounded eta ball. On its complement N S_k tends uniformly to infinity since m/L->0. Inside the strip the bounded sampled transforms have arbitrarily small total mesh mass in the limit, since the nullspace has zero area. The rapid tails control the rest. This includes any extra parity zero away from the origin. The deterministic mean error is O(m L^(-3/2)) or smaller. The tightness proof of DG-280 uses only the weighted bounds of (83), the active gradient energy O(1/m^2), and the all-time moments. The stochastic convolution proof of (73) uses that the heat semigroup tends to zero in planar L^2 even at rank one, by dominated convergence off the nullspace. For the empty mask (91) is replaced by the identically zero field.
+
+Put theta=lim R/m^2 in (0,infinity). The integrated paths of DG-281 have covariance (75) with this semigroup, by the same integration of (71). To isolate the rank r of D, take a unit-mass Gaussian spatial test whose Fourier transform is
+    Fhat(eta)=exp(-2 pi^2 eta^T D0 eta),   D0=D+projection onto ker D.
+For r=1 or 2 this is a nonsingular test. The cutoff justification of DG-282 uses only W_R^o<=R ||c||_2^2 and still applies. Gaussian integration gives
+    <F,exp(t div(D grad)) F>=C0 (1+t)^(-r/2),   C0=1/(4 pi sqrt(det D0)).
+Thus the integrated covariance divided by C0 equals H_r(u)+H_r(v)-H_r(|u-v|) with
+    H_1(h)=4[(1+theta h)^(3/2)-1]/(3 theta)-2h,
+    H_2(h)=(h+1/theta) log(1+theta h)-h.
+Indeed both have value and first derivative zero at zero and second derivative theta (1+theta h)^(-r/2). At theta=1 the adjacent half-window correlation is H_r(1)/(2H_r(1/2))-1. The resulting values are 0.88497059... at rank one and 0.78513266... at rank two. This test uses a known spatial shape matched to D. It does not estimate an unknown shape solely from that one correlation.
+
+114. DG-291. THE ONE-DIRECTION FRACTIONAL BROWNIAN LIMIT
+
+Let j be the only active direction, d0=d_j primitive, q=q_j>0. Let theta_L=R/m^2->infinity, m->infinity, R<=N, R/N->b0, t0/N^2->tau0 with tau0+b0>0. Use the unpinned weights m^(-2) F(y/m) of DG-281, at a common center for all tests. Then
+    theta_L^(-1/4) Y_L(F,u)
+has a joint continuous-path Gaussian limit. If b0=0 its covariance on F,G is
+    [4 A(F,G)/3] [u^(3/2)+v^(3/2)-|u-v|^(3/2)],                              (92)
+    A(F,G)=(4 pi q)^(-1/2) integral_R conjugate(Fhat(b d0_perp)) Ghat(b d0_perp) db,
+where d0_perp=(-d0_2,d0_1), using the 2 pi convention of DG-273. When A(F,F)>0 this is sqrt(8 A(F,F)/3) times standard fractional Brownian motion of Hurst index 3/4. The coefficient vanishes exactly when integration of F along the active direction gives the zero transverse profile, by Fourier restriction and injectivity in one dimension. This scale then has a degenerate limit.
+
+For b0>0 replace (92) by the product of the same transverse integral without its prefactor and
+    sqrt(b0) sum_(l in Z, l!=0) integral_0^u integral_0^v
+        [exp(-4 pi^2 q l^2 b0 |a-b|)-exp(-4 pi^2 q l^2 (2 tau0+b0(a+b)))] db da. (93)
+The discrete sum and subtraction retain the finite length of the lines and the starting state. Its tail after integration is bounded by a constant times sum l^(-2). This is a separate limit from the pure power law.
+
+Proof. Choose an integer row v0 with determinant of rows d0,v0 equal to one. Use centered frequency coordinates l=d0.k and h=v0.k modulo L, a bijection. Write k=l w+h d0_perp modulo L, where d0.w=1 and v0.w=0. Put z=sqrt(R) l/L and b=m h/L. The transformed mesh has area m sqrt(R)/N. Apart from its translation phase the sampled coefficient is Fhat_m(z w/sqrt(theta_L)+b d0_perp). It tends on compact sets to Fhat(b d0_perp). It is bounded by C_A (1+|b|)^(-A) since the fixed unimodular change of basis preserves distance to the period lattice up to constants. Here the exponent A is arbitrary. We have S=4 sin^2(pi l/L) and R M tends to 4 pi^2 q z^2 at bounded z by (82). The normalized Fourier sum in (65) has exactly the mesh factor m sqrt(R)/N after the two factors theta_L^(-1/4) and the prefactor R are combined. Both its integrand and the corresponding W_R^o integrand are bounded by
+    C_A (1+|b|)^(-A)/(1+z^2)
+using M comparable to S and dropping the zero line. These estimates give bounded energy and uniform summability of mesh tails. Apply DG-289 including tightness and mean-one centering.
+
+If b0=0 both meshes tend to zero and tau0>0. At each z away from zero the starting exponential disappears, with a vanishing strip at zero handled by the same bound. Integrate the lag exponential in z to obtain (4 pi q |a-b|)^(-1/2). Its integrable time singularity gives (92) by two integrations. If b0>0 the z-mesh tends to sqrt(b0), the b-mesh tends to zero and (93) follows term by term with the same tail bound. This proves the simultaneous lattice limit without interchanging two separate scaling limits.
+
+115. DG-292. IDENTIFICATION FROM EXACT COMPLEX STATES ALONE
+
+Return to L=1080, N=1166400 and m0=65535. The compiler text gives a class of reduced rational tuples. The unit choice in earlier estimates and the raw seed constants in logic/qft_seed.h do not identify a selected run tuple. Here are two ways to identify it if observations become available. Neither procedure changes the state law.
+
+First assume exact complex before/after snapshots of consecutive packets, even after arbitrary burn-in from the signed flat start. No packet fields or seed are needed in this first result. No amplitude ever vanishes in the rational dynamics, since the congruence N |Psi_p|^2 = 1 mod 8 in DG-207 holds after every finite word.
+
+In each packet take the changed sites and their connected components for eight-neighbor adjacency. A two-site component has an unambiguous direction up to edge reversal. For the old and new pair vectors X,Y set
+    t_obs=||Y-X||_2 / ||Y+X||_2.
+An undefined ratio is discarded. For a single gate Y=U(t)X the squared norms are 2(1-c)||X||^2 and 2(1+c)||X||^2, respectively. Hence t_obs=t, with the positive square root. The squared ratio is rational, so a rationality test and exact comparisons can be made with integers. Ignore components of other sizes. For a direction retain a datum only if there is exactly one usable two-site component of that direction, otherwise record a blank.
+
+Call the packet separated if endpoints of different instructions are all at graph distance greater than one. Given the past its failure probability in model U is at most delta=216/N by six slot pairs, four endpoint pairs and nine nearby sites per endpoint. On a separated packet an inactive direction or strength zero gives a blank. On an active pair one endpoint x can stay unchanged under a positive strength only when the other value y satisfies y=i t x. The other equation similarly requires x=i t y. For a fixed pair at most one positive t can satisfy either, since both equations together at positive t,t' would imply x=-t t' x. Thus at most two strengths including zero give a blank. This statement conditions on the old field and the anchors before choosing strengths.
+
+For a direction, score candidate lambda>0 on a packet by one when its datum is in {lambda s/m0:1<=s<=m0}, zero otherwise. Score candidate zero by one for a blank only. Candidate enumeration needs only zero and the possible legal ratios m0 t_obs/s from the nonblank data. Discard irrational values. Select the unique candidate with average score strictly above 3/4, or report inconclusive. For h observed packets, all four ratios are recovered except on an event of probability at most
+    4 (65535+2) exp(-2 h epsilon^2),    epsilon=1/4-216/N-2/65536.              (94)
+In particular h=324 gives failure probability below 7.25 times 10^(-13) under the stated exact model.
+
+Proof. A true candidate has conditional expected score >=1-delta-2/65536. An active true candidate passing the threshold appears in the enumerated list. If the true ratio is lambda>0 and a distinct positive candidate divided by lambda is p/q reduced, a separated match requires the true strength to be a positive multiple of p, with the matching candidate strength equal to q times the same multiple. For p>=2 the possible true strengths are contained in the multiples of p up to m0. For p=1,q>=2 they are contained in 1,...,32767. There are at most 65535 such masks including the low half, each with at most 32767 strengths. Empty intersections need no additional mask. On bad packets give every mask a success. Each dominating indicator has conditional mean <=1/2+delta. A false zero against an active direction costs at most delta+2/65536. Against a true zero all positive candidates can score only on a bad packet. The conditional Hoeffding bound follows by applying the bounded-variable exponential moment inequality to each score minus its conditional expectation at every step. Union over the true-score failure, false zero or inactive case and the fixed masks proves (94) without assuming independence of the successive complex states or treating data-dependent candidates as fixed. The changed-site argument is exact-arithmetic only.
+
+116. DG-293. A BINARY64 COEFFICIENT CONTRACT FOR GENERAL RATIOS
+
+This is one explicit sufficient implementation contract, not an assertion about a selected binary. For any legal lambda=A/Q and s in the alphabet, form the nonnegative integers
+    b=m0 Q,   a=s A,    C=b^2-a^2,    R0=2ab,    H=b^2+a^2.
+Produce c_hat=RN(C/H), r_hat=RN(R0/H) by rounding the exact fractions once to IEEE binary64, nearest with ties to even. For an inverse use the exact sign reversal of the stored r_hat. No early rounding of t is used.
+
+For Q<2^32 all intermediates before division are <2^97 since a<=b<2^48. A useful implementation of the two rational roundings requires no large floating conversion. Handle 0 and 1 exactly. For 0<num<H repeatedly double the remainder from num, emitting a bit and subtracting H if the doubled value is >=H. This is the identity 2 remainder=bit H+new remainder, 0<=new remainder<H. Count the leading zero bits and retain 53 significant bits starting at the first one. Compare twice the final remainder to H, incrementing for a strict excess or a tie with odd retained significand. Renormalize a carry. The remainder doubling fits in 98 bits. Exact multiplication and these operations fit four unsigned 32-bit limbs with carry propagation, for instance by schoolbook multiplication using a 64-bit accumulator for one 32 by 32 product plus one stored limb and one carry at a time. This sum is at most 2^64-1. There are at most 97 steps to the first one and 52 more retained bits. All nonzero coefficients here are normal. The same procedure using enough limbs and the binary64 subnormal grid works for larger integer inputs: if the leading one lies below the normal range, round the fraction times 2^1074 to an integer by the same remainder comparison, including ties to zero or the least normal. The fixed four-limb allocation is asserted only in the indicated size range.
+
+Use gradual underflow, no reassociation, exact integer labels, both old inputs before writes and rounded binary64 operations on the two products and their sum per real output as in Section 5 of the compiler specification. A single correctly rounded fused multiply-add with the other product separately rounded also has at most two roundings per product path. With u=2^(-53) and b0=2^(-1075), write each rounding as relative error at most u plus an absolute error at most b0, using the latter for underflow. Coefficient error in Euclidean norm is <=u+sqrt(2)b0 by c^2+r^2=1. For the stored pair use |c_hat|+|r_hat|<=sqrt(2)(1+u)+2 b0. Applying Section 26 and the two product paths, a local computed result on input X differs from U X in pair norm by
+    <= eta ||X||_2 + beta0,     eta=4.26 times 10^(-16),   beta0=2(3+2u)b0.    (95)
+Indeed u+sqrt(2)b0+[2u/(1-2u)] [sqrt(2)(1+u)+2 b0]<eta. The absolute term per real component is at most (3+2u)b0. No randomness of rounding is assumed. The bound covers arbitrary legal ratios when the exact rational rounding contract is met. The nonoverflow check for the indicated horizons is in DG-295.
+
+117. DG-294. EXACT RATIONAL RECOVERY USING THE RED CHANNEL AND ONE COMPLEX ENDPOINT
+
+Use a recorded instruction on an untouched initial pair, with known direction, strength s>0 and no other instruction touching either endpoint in this packet. Assume Q odd, Q<2^32, and the arithmetic contract of DG-293. A pair still at its stored initial values has both imaginary parts zero and real magnitudes h=RN(1/1080). Let z be the new stored complex value at the anchor p. Read also the old and new red values at p, which by Section 9 of the compiler specification are its two modular phases. No initial sign needs to be recovered.
+
+Form the rational value from the stored binary numbers interpreted exactly as dyadic rationals:
+    lambda_obs = (m0/s) |Im z| / (h+|Re z|).
+At this gate the absolute real and imaginary outputs are respectively RN(h c_hat), RN(h r_hat). All nonzero products are normal by the denominator bound in DG-293. There is no cancellation because the other term of each real formula is zero. Thus the two products have relative errors at most e=2u+u^2 compared to h c,h r, with zeros exact. Since t=r/(1+c),
+    |lambda_obs-lambda| <= lambda e (1+2c)/(1+c-e c)
+                          <= (3 e)/(2(1-e)) < 3.34 times 10^(-16).           (96)
+This statement uses an exact read of the stored binary values. Evaluating the displayed ratio with more binary64 rounding would require a further error term.
+
+Write d=gcd(s,65536), M0=65536/d, and let Delta be the anchor red change reduced to [0,65535]. It is divisible by d. Compute
+    g=(Delta/d) (s/d)^(-1) mod M0.
+The color rule and odd Q give A=g Q mod M0. Hence two distinct admissible candidates in this residue class differ by at least
+    M0/(2^32-1)^2,
+because their nonzero cross determinant is a multiple of M0. If s is not divisible by 8, then M0>=16384. The separation exceeds 8.88 times 10^(-16), more than twice the error in (96). This proves uniqueness of the original rational ratio even when 32-bit denominators are allowed.
+
+A short decoder is available. The number (lambda-g)/M0 is a reduced fraction with denominator Q: its numerator is (A-g Q)/M0, coprime to Q since gcd(A,Q)=1. Equation (96) gives
+    |(lambda_obs-g)/M0 - (A-g Q)/(M0 Q)| < 1/(2 Q^2).
+By the continued-fraction approximation criterion it occurs among the convergents of the exact dyadic-input rational (lambda_obs-g)/M0. Use floor division also for negative arguments and include the final rational itself. Recover A from each convergent p/q by A=M0 p+g q, filter for legal parameters, the modular equality and (96), and accept only the unique match. The zero ratio is included via the reduced form 0/1. Reject inconsistent records. The guarantee applies to data satisfying the stated model.
+
+Thus a single controlled packet on a copy of the signed flat state suffices for all four directions, for instance anchors (0,0),(4,0),(8,0),(12,0) in slot order and four strengths 65535. The eight endpoints are distinct. This is a mathematical calibration example, with no modification of a production stream. A passive alternative under model U uses only the first 16 packets if their records and corresponding states are available. For one slot at packet i, at most 8(i-1) previously touched sites are forbidden. Each site forbids at most two anchors. The three other slots in the current packet cause collision probability at most 12/N by the union bound. Independently a strength is divisible by 8 with probability 1/8. Thus the probability that some direction has no qualifying record in the first 16 packets is bounded by
+    4 [1/8+(16 times 15+12)/1166400]^16 < 1.47 times 10^(-14).                 (97)
+Multiply the conditional failure bounds in time, then sum over directions. The single-record decoder is deterministic, whereas (97) concerns availability of the records under model U. The renderer alone exposes red but not z. The repository specification supplies neither such an observed trace nor an authoritative tuple in the files examined.
+
+DG-294a. Exact check of information lost to rounding. At s=65535 take the two admissible ratios
+    2147483647 / 4294967295      and      2147483646 / 4294967293.
+Each denominator is twice its numerator plus one. Their cross determinant has absolute value one. Both pairs of correctly rounded coefficients are exactly
+    c_hat=5404319554186772 times 2^(-53),    r_hat=7205759402786161 times 2^(-53).
+For an integer check put H=Q^2+A^2. With (X,k) respectively (Q^2-A^2,5404319554186772) and (2 A Q,7205759402786161), direct integer substitution gives |2^54 X-2 k H|<H in all four cases. Both coefficients are between 1/2 and 1, so this is precisely the strict half-ulp test. Under the same arithmetic order both inputs to the binary64 rotation kernel are identical for these alternatives at this strength. The modular residues A/Q are 1 and 21846, giving anchor red increments 65535 and 43690. This one full-strength observation distinguishes the two ratios through color even when their binary64 complex updates coincide. The ratios were chosen solely for this arithmetic example.
+
+118. DG-295. PATHWISE LAYER DEPTH AND LONG-RUN ROUNDTRIP BOUNDS
+
+Assume the arithmetic contract (95). Use M_g=4T slots in T packets. A reproducible upper bound for any particular recorded word is obtained by setting all site heights to zero and, for each slot on x,y, assigning both heights 1+max(height_x,height_y). Let H be the final maximum height. Working in the recorded order, any two gates with a shared endpoint have strictly increasing assigned heights. Gates at one height have disjoint supports. Sorting by height respects every such dependence and exchanges only commuting operations, including in the stated floating-point evaluation with the same per-slot arithmetic. The same H bounds every prefix. The reversed word can be executed in reversed layers. This argument uses no independence of anchors.
+
+For the exact forward word starting from the mathematical unit vector, the discrepancy of the stored state is bounded by
+    E(H)=[u+H(eta+beta)]/(1-H eta),      beta=sqrt(2N)(3+2u) 2^(-1075),
+when H eta<1 and the bound stays below one. For comparison with the mathematical initial vector after forward and reverse use E(2H). For comparison with the stored initial vector add u to that roundtrip bound. Indeed the layerwise squared disjoint pair errors give relative coefficient eta and absolute coefficient beta, as in DG-224. The recursion E_(l+1)<=(1+eta) E_l+eta+beta starts at E_0<=u and gives the displayed rational upper bound. If the bound is below one then every input magnitude is below two by induction. Products, sums and coefficient operations are consequently far from overflow. The bound E on vector error also gives absolute norm drift from one <=E and absolute squared-norm error <=2E+E^2.
+
+For the numerical example take T=88,600,000,000 packets, just above the upper point-response threshold of DG-240 in its unit example. This choice is a horizon for comparison and asserts no mixing threshold for general ratios. M_g=354,400,000,000. Without any packet-law assumption, H<=M_g gives
+    E(M_g)<1.511 times 10^(-4),       E(2M_g)<3.021 times 10^(-4).
+Both are below one, so (95) is applicable throughout. For any other stream the recorded heights, if available, can be substituted directly.
+
+For the forward history under conditionally uniform anchors in each direction, the depth can be bounded with high probability. For l>0 let F=sum_x exp(l height_x). A height update on x,y increases F by at most
+    (2 exp(l)-1)[exp(l height_x)+exp(l height_y)].
+Since both endpoints are marginally uniform given the past, the conditional mean increase is <=(4 exp(l)-2) F/N. The initial F equals N, hence
+    Prob(H>=h) <= N exp((4 exp(l)-2) M_g/N-l h).
+Taking l=0.768 and h=2,620,000 gives a logarithmic bound below -171. Thus with probability greater than 1-10^(-12) the layer argument at the example horizon gives
+    E(H)<1.117 times 10^(-9),        E(2H)<2.233 times 10^(-9).                (98)
+The reverse history need not have independent anchors. The doubled bound uses its actual dependence on the forward word.
+
+119. DG-296. A STRONGER FORWARD BOUND FROM THE MASS AT THE TWO ENDPOINTS
+
+For the same forward model assume each slot anchor is conditionally uniform given all earlier slots. Rounding errors may be biased and may depend on the full local state. For any slot i let z be the stored state just before it, x the exact state, e=z-x and P the projection on the two selected coordinates. Define
+    a_i=||Pz||^2/||z||^2,    b_i=||Pe||^2/||e||^2,    Z_i=(a_i+b_i)/2,
+with zero ratios for zero denominators. Conditional on the earlier slots E Z_i<=2/N and 0<=Z_i<=1 since each site appears in two of the N anchors. For mu=2 M_g/N and probability tolerance delta in (0,1), set
+    B=mu+sqrt(2 mu log(1/delta))+(2/3) log(1/delta).
+Then sum_i Z_i<=B except on an event of probability <=delta. Indeed the chord bound exp(l Z)<=1+(exp(l)-1)Z gives a moment generating function dominated by exp(mu(exp(l)-1)) for l>=0 after iteration. The usual exponential Markov minimization, or exp(l)-1-l<=l^2/(2(1-l/3)) for 0<=l<3, gives upper tail exp(-t^2/(2(mu+t/3))) at mu+t. Substitution proves the bound.
+
+On that event of bounded cumulative mass, put
+    C=(1+u+M_g beta0) exp((2 eta+eta^2) B).
+Then every forward prefix satisfies
+    ||z-x|| <= sqrt(u^2+2 B (eta C)^2)+eta C B+M_g beta0.                      (99)
+Here beta0 is the local absolute term of (95), not the layer term beta. For the proof decompose the local discrepancy into two supported vectors xi and zeta with ||xi||<=eta ||Pz|| and ||zeta||<=beta0, which is possible by (95). Before the absolute term the squared new stored norm is at most
+    ||z||^2 [1+(2 eta+eta^2) a_i]
+because the rotation preserves the pair norm and xi is supported there. Iteration with the additive beta0 terms and sum a_i<=2 B gives ||z||<=C. This derivation is legitimate at the example horizon by the unconditional nonoverflow check in DG-295.
+
+Use the radius just before gate i
+    r_i=sqrt(||e||^2+(eta C)^2(2 B-sum_(j<i) a_j)).
+All radicands are nonnegative. In the next squared radius before zeta, the term ||xi||^2 is paid for by the decrease (eta C)^2 a_i. The remaining cross term is at most 2 eta C ||e|| sqrt(a_i b_i), since the exact rotated error on the pair has norm ||Pe||. Thus the radius grows by at most eta C sqrt(a_i b_i) before zeta, and the absolute term adds at most beta0 by the Euclidean triangle inequality in the augmented space. Sum using sqrt(a_i b_i)<=Z_i and the initial rounding bound. This proves (99), without cancellation assumptions.
+
+At T=88,600,000,000 and delta=10^(-12), mu=607681.7558... and B may be rounded upward to 613496. The right side of (99) is below 2.619 times 10^(-10) for the entire forward history. This probability guarantee and (98) each have their own failure bound. For a simultaneous guarantee use the union bound. Applying (99) to the deterministic reversal as if it were a fresh history would be unjustified. Equation (98) already handles the roundtrip.
+
+For numerical verification of the noninteger constants in Sections 113–119, it suffices to bound logarithms by
+    log x=2 sum_(j=0)^(p-1) z^(2j+1)/(2j+1)+error,     z=(x-1)/(x+1),
+    |error|<=2 |z|^(2p+1)/((2p+1)(1-z^2)).
+Scale positive arguments by powers of two to [1,2] and use p=32 there and for log 2. For exp(0.768) sum through degree 24 and bound the remaining positive tail by the next term divided by 1-0.768/26. The smaller positive exponent in C admits the same bound. Compare square roots by squaring positive endpoints. For (94) compare logarithms. These calculations are inequalities on the model parameters, independent of a benchmark.
+
+120. UPDATED B-TIER REGISTER
+
+BX52 — DG-284–285. Unequal-parameter Schur symbol, strict correction, effective diffusion matrix, conserved sectors and the modified finite estimates. Uses BX28–29, BX33, BX38 and BX42.
+BX53 — DG-286–288. Real rotation moment bounds, component heat flow, real Gaussian pairings and local circular limits of the signed flat input for bipartite masks. Uses Sections 2 and 30, the moment and energy methods of BX32–35, BX37 and BX52. The invalid unequal-order complex gap on bipartite masks is explicitly excluded.
+BX54 — DG-289–290. Window criteria for every active mask, including component projection, the anisotropic field and rank-dependent half-window test. Uses BX44, BX47–50 and BX52–53.
+BX55 — DG-291. One-direction fractional Brownian limit and finite-line crossover, including the transverse test coefficient. Uses BX54.
+BX56 — DG-292. Identification of the rational tuple from exact complex records without the seed, conditional on model U for the success probability. Uses DG-207 and the pair law.
+BX57 — DG-293–294a. General exact-fraction coefficient rounding and a joint red/complex decoder for reduced ratios with 32-bit denominators. Uses Sections 1, 9 and 26, DG-224 and the compiler's signed initialization and red mapping.
+BX58 — DG-295–296. Recorded depth, deterministic error propagation, conditional forward and reverse bounds, and a sharper forward error estimate from local mass. Uses BX57 and DG-224.
+
+The fluctuation results through DG-291 use the ideal independent packet law for each fixed legal tuple and exact arithmetic. Their constants need not remain uniform as an active ratio approaches zero. The calibration and error sections state separately which conclusions are deterministic and which require specified random anchors or strengths. The decoder and coefficient procedure are paper constructions. They do not claim a stored run was retrieved or replayed.
+
+Current status of Section 8. WX01 still needs the authoritative tuple or an actual qualifying observation. The four-parameter constraints in the compiler text leave that choice open. WX02 still needs the selected generator, field extraction and finite-horizon assessment. WX03 still needs the practical implementation and cost assessment for the intended tuple. WX05 now has general coefficient, subnormal, supported operation-order and long-run bounds for the specified arithmetic contract. Matching the production arithmetic and validating measured drift and roundtrip error on the target CPU remain open as in Sections 27 and 47. No conjectural input, executable, benchmark, Lean verification or compiler-specification change was introduced.
 
 Remaining WX endpoints: 4
