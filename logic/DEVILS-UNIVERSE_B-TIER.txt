@@ -266,4 +266,19 @@ BX04 — Fixed-seed finite-state PRNG eventual-periodicity obstruction to exact 
 
 This result does not replace the ideal-IID theorem. It clarifies that DG-178 is a mathematical reference model, whereas SplitMix64 is a deterministic implementation generator.
 
+18. COMPLETE JOINT ORBIT CLASSIFICATION
+
+Let the initial state be (Psi_0,chi_0), with R=||Psi_0||_2 and s_0=sum_p chi_0[p] mod M. Under the joint controllability hypotheses of Sections 5 and 13, the closure of the reachable joint state set is exactly
+    { Psi in C^N : ||Psi||_2=R } x (chi_0 + C_reach).
+
+Reason: SU(N) acts transitively on the sphere of radius R for N>=2. The joint transformation closure is SU(N) x C_reach, so the two factors can be approximated independently. The color orbit is the exact coset chi_0+C_reach.
+
+In particular, when C_reach is the full zero-sum submodule (for example, under the connected unit-edge-weight condition in Section 9), the only color-state invariant is the total phase sum s_0. In the general weighted case, the full coset modulo C_reach is the invariant.
+
+DG-180 — Complete joint orbit closure: derived under the DG-177 hypotheses.
+
+19. UPDATED B-TIER CLOSURE CLASSIFICATION
+
+BX05 — DG-180 complete joint orbit classification: B-Tier closed on paper under the exact-arithmetic joint controllability hypotheses. Not Lean-verified. This is an orbit-closure theorem, not a quantitative reachability bound.
+
 Remaining WX endpoints: 5
