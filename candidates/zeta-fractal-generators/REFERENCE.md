@@ -76,3 +76,7 @@ The integer algorithm and elementary identities have been specified on paper; th
 ## Optional time evolution
 
 The reference also supports a reversible nonlinear time mode for every geometry. See [TIME_EVOLUTION.md](TIME_EVOLUTION.md) for the rational clock, invariant, cocycle law, four-piece cubic edge representation and the explicit interpolation error bound. The original static invocation is preserved. Time mode accepts a depth, tick and optional signed dyadic bend numerator. This is source preparation only; no native execution or performance evidence has been produced.
+
+## Optional exact RGB565 transport
+
+[PIXEL_TRANSPORT.md](PIXEL_TRANSPORT.md) specifies the discrete 1080 x 1080 torus lift, exact word-permutation isometry, arbitrary-setting cocycle, independent integer fixtures, optional BMP exporter and its unexecuted native admission checks. Use `render_rgb565.cmd` for the separate raster/transport reference batch; the original SVG-only launcher is unchanged.
