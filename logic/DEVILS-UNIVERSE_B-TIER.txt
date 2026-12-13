@@ -117,3 +117,33 @@ WX05 — Establish numerical robustness and long-run binary64 error bounds for t
 No endpoint is marked BX merely because its abstract derivation is complete. No Lean verification is claimed.
 
 Remaining WX endpoints: 5
+
+
+9. MODULAR COLOR-PLANE REACHABILITY
+
+Let M=65536 and g_j=A_j*Q_j^{-1} mod M. An instruction on edge e={p,q} of direction j adds g_j*S to coordinate p and subtracts it from q, for S in {0,...,M-1}.
+
+Every update preserves the total color phase:
+    sum_p chi[p] mod M.
+
+Let B be the oriented vertex-edge incidence matrix of the full active spatial graph, and let D be the diagonal matrix whose entry for an edge of direction j is g_j. The exact subgroup of reachable color differences is
+    C_reach = im(BD) inside (Z/MZ)^N.
+
+This formula applies to arbitrary configured numerators and is computable by modular Smith normal form.
+
+Special case: if every active direction in a connected graph has odd A_j, then every g_j is a unit modulo M. Every edge can realize an arbitrary modular edge difference. Since the graph is connected, its incidence columns generate the complete zero-sum submodule. Hence
+    C_reach = {z in (Z/MZ)^N : sum_p z[p]=0 mod M}.
+
+The same conclusion holds if a connected spanning subgraph consists entirely of edge families whose g_j are units.
+
+For general even numerators, total phase conservation remains necessary but need not characterize reachability; the weighted incidence image above is the exact criterion.
+
+10. UPDATED ENDPOINT STATUS
+
+DG-171 — Total modular phase conservation: derived.
+DG-172 — Exact weighted-incidence characterization: derived.
+DG-173 — Full zero-sum color reachability when active edge weights are units and the corresponding graph is connected: derived.
+
+The complex-state dense-controllability theorem and modular color-plane reachability theorem concern separate state factors. Their product action is reversible under packet history, but no claim is made that the color plane is a function of the complex state.
+
+Remaining WX endpoints: 5
