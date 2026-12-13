@@ -72,3 +72,7 @@ The independent finite smoke regressions compare these values within \(2\times10
 ## Evidence boundary
 
 The integer algorithm and elementary identities have been specified on paper; the C source was prepared by static inspection. Startup checks and spectral residual diagnostics are included in source, not executed results. Still required: native compilation, independent numerical regression (including high-history phases), spectral accuracy audit, exact geometry/image tests, CPU/HIP equivalence and synchronized 2.50 ms frame measurement. No active catalogue integration, Lean verification, runner freeze, or performance claim.
+
+## Optional time evolution
+
+The reference also supports a reversible nonlinear time mode for every geometry. See [TIME_EVOLUTION.md](TIME_EVOLUTION.md) for the rational clock, invariant, cocycle law, four-piece cubic edge representation and the explicit interpolation error bound. The original static invocation is preserved. Time mode accepts a depth, tick and optional signed dyadic bend numerator. This is source preparation only; no native execution or performance evidence has been produced.
