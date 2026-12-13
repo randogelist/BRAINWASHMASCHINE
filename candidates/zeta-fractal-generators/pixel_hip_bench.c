@@ -287,7 +287,9 @@ static int run_source(Gpu *g,const Setting *settings,const uint32_t *cpu_indices
 
 int main(int argc,char **argv) {
     if(argc==2 && strcmp(argv[1],"--transactions")==0)
-        return run_gpu_transactions();
+        return run_gpu_transactions(0);
+    if(argc==2 && strcmp(argv[1],"--publication")==0)
+        return run_gpu_transactions(1);
     const char *batch_dir=NULL,*single_path=NULL;
     if(argc==3 && strcmp(argv[1],"--batch")==0 && argv[2][0])
         batch_dir=argv[2];
