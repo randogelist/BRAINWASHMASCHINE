@@ -21,6 +21,7 @@ typedef struct {
     double simulation_time; /* Nonnegative model time for continuous playback. */
     double driver_lag,kick_separation,kick_balance;
     unsigned body_count;
+    unsigned legacy_zg; /* Replay pre-parameter generator marks with their original camera. */
 } QftVisualSettings;
 /* Exclusive host QPC intervals for queue submission, stream wait and staging
    memcpy. HIP dispatch and copy-event spans overlap these host intervals.

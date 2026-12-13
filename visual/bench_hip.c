@@ -19,6 +19,11 @@
 #include "../logic/qft_structure_map.h"
 #include "../logic/qft_dynamic_shear.h"
 #include "../logic/qft_archive.h"
+#include "../logic/qft_zeta.h"
+#include "../logic/qft_generators.h"
+#define ZG_CAMERA_ONLY
+#include "zg_film.h"
+#undef ZG_CAMERA_ONLY
 #include "../logic/qft_dynamic_wave.h"
 #include "../logic/qft_dynamic_substitution.h"
 #include "../logic/qft_seeded_orbits.h"
@@ -86,6 +91,13 @@ struct RenderGpu {
     void *admission_orbit_kernel,*rotor_kernel,*schur_kernel;
     void *dynamic_kernel[3],*dynamic_reference[3];
     void *archive_kernel[5];
+    void *zeta_kernel[5],*zeta_clear,*zeta_strokes,*zeta_film;
+    void *zg_edges,*zg_shade,*zg_data,*zg_clear,*zg_film,*zg_basis,*zg_reuse,*zg_cache,*zg_fine,*zg_resolve_wreath;
+    ZgCamera zg_camera_anchor;
+    ZgParameters zg_camera_center;
+    ZgTable *zg_table,*zg_edited;
+    ZgParameters zg_parameters;
+    unsigned zg_active_id,zg_active_depth;
     void *seeded_kernel[2],*seeded_reference[2];
     void *rho_kernel,*rho_reference,*rho_check;
     void *five_body_kernel,*five_body_reference,*density_cloud_kernel,*density_cloud_reference;
@@ -198,7 +210,17 @@ static int prepare_kernel(RenderGpu *g,const char *arch) {
         char name[48];
         snprintf(name,sizeof name,"qft_render_archive_%u",i);
         if (!ok(hipModuleGetFunction(&g->archive_kernel[i],g->module,name),name)) return 0;
+        snprintf(name,sizeof name,"qft_zeta_%u",i);
+        if (!ok(hipModuleGetFunction(&g->zeta_kernel[i],g->module,name),name)) return 0;
     }
+    if (!ok(hipModuleGetFunction(&g->zg_clear,g->module,"zg_clear"),"generator clear") ||
+        !ok(hipModuleGetFunction(&g->zg_resolve_wreath,g->module,"zg_resolve_wreath"),"resolve deep wreath") ||
+        !ok(hipModuleGetFunction(&g->zg_basis,g->module,"zg_basis"),"generator basis") ||
+        !ok(hipModuleGetFunction(&g->zg_reuse,g->module,"zg_reuse"),"generator copies") ||
+        !ok(hipModuleGetFunction(&g->zg_edges,g->module,"zg_edges"),"generator edges") ||
+        !ok(hipModuleGetFunction(&g->zg_shade,g->module,"zg_shade"),"generator shade")) return 0;
+    if (!ok(hipModuleGetFunction(&g->zeta_clear,g->module,"qft_zeta_clear"),"zeta clear") ||
+        !ok(hipModuleGetFunction(&g->zeta_strokes,g->module,"qft_zeta_strokes"),"zeta strokes")) return 0;
 #define QFT_ORBIT_NAME(NAME,FIELD,DRIVER) "qft_render_orbit_" #NAME,
     const char *const orbit_names[]={QFT_FIELD_PAIRS(QFT_ORBIT_NAME)};
 #undef QFT_ORBIT_NAME
@@ -406,6 +428,12 @@ static void release_buffers(RenderGpu *g) {
     g->layered_rows=g->holonomy_axes=g->refraction_axes=g->jacobi_axes=NULL;
     if (g->staging) hipHostFree(g->staging);
     if (g->pixels) hipFree(g->pixels);
+    if (g->zeta_film) hipFree(g->zeta_film);
+    g->zeta_film=NULL;
+    if(g->zg_film)hipFree(g->zg_film);
+    g->zg_film=NULL;
+    if(g->zg_fine)hipFree(g->zg_fine);
+    g->zg_fine=NULL;
     g->golay_axes=g->ggh_axes=g->staging=g->pixels=NULL;
     g->width=g->height=0;
 }
@@ -453,7 +481,8 @@ static int submit(RenderGpu *g,void *kernel,unsigned w,unsigned rows,size_t byte
     unsigned block_x=kernel==g->quantum_bend?64:
                      uses_antipodal_pairs(g,kernel) || kernel==g->talbot_kernel || kernel==g->structure_kernel || dynamic?16:8;
     unsigned block_y=64/block_x;
-    int precomputed=orbit || kernel==g->n_body_kernel || kernel==g->n_body_reference ||
+    int precomputed=orbit || kernel==g->zg_shade || kernel==g->n_body_kernel || kernel==g->n_body_reference ||
+                    kernel==g->zeta_kernel[0] || kernel==g->zeta_kernel[1] || kernel==g->zeta_kernel[2] ||
                     kernel==g->advanced_map_kernel[QFT_ADV_HOLONOMY] ||
                     kernel==g->geometric_map_kernel[QFT_GEOM_REFRACTION] || kernel==g->ggh_kernel || kernel==g->golay_kernel || kernel==g->layered_field_kernel ||
                     kernel==g->quantum_expand ||
@@ -776,6 +805,22 @@ static int live_frame(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings
     double tau_re=1.+s.time_re_offset;
     void *kernel;
     switch (s.base_fractal) {
+    case QFT_BASE_ZG_TREE: case QFT_BASE_ZG_WREATH: case QFT_BASE_ZG_GRADED:
+    case QFT_BASE_ZG_MOBIUS: case QFT_BASE_ZG_HANKEL:
+    case QFT_BASE_ZG_SPIRAL: case QFT_BASE_ZG_CONCENTRIC: case QFT_BASE_ZG_PRIME:
+    case QFT_BASE_ZG_COMMUTATOR: case QFT_BASE_ZG_BERNOULLI:
+    case QFT_BASE_ZG_CRYSTAL: case QFT_BASE_ZG_EULER: case QFT_BASE_ZG_RESONANCE:
+        if(reference || s.legacy_zg>2 || s.depth<1 || s.depth>(s.legacy_zg?9u:ZG_DEPTH) || fabs(s.time_re_offset)>1. || fabs(s.time_im_offset)>1.) return 0;
+        kernel=g->zg_shade;
+        break;
+    case QFT_BASE_ZETA_TREE:
+    case QFT_BASE_ZETA_PACKET:
+    case QFT_BASE_ZETA_TORUS:
+    case QFT_BASE_ZETA_NEWTON:
+    case QFT_BASE_ZETA_MEMORY:
+        if(reference || s.depth>16 || fabs(s.time_re_offset)>1. || fabs(s.time_im_offset)>1.) return 0;
+        kernel=g->zeta_kernel[s.base_fractal-QFT_BASE_ZETA_TREE];
+        break;
     case QFT_BASE_ARCH_ECHO:
     case QFT_BASE_ARCH_GOLPHI:
     case QFT_BASE_ARCH_GP:
@@ -1006,7 +1051,72 @@ static int live_frame(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings
     void *n_body_args[]={&w,&h,&g->n_body_device,&g->n_body_tiles,&dual_gain,&hue_cos,&hue_sin,&exposure,&s.view,&g->pixels,&g->herglotz_nodes,&g->herglotz_spans};
     void **arguments=params;
     ArchiveMap archive;
-    if (s.base_fractal>=QFT_BASE_ARCH_ECHO && s.base_fractal<=QFT_BASE_ARCH_CAYLEY) {
+    ZetaMap zeta={0};
+    int is_zeta=s.base_fractal>=QFT_BASE_ZETA_TREE && s.base_fractal<=QFT_BASE_ZETA_MEMORY;
+    void *zeta_params[]={&w,&h,&zeta,&dual_gain,&hue_cos,&hue_sin,&exposure,&s.view,&g->zeta_film,&g->pixels};
+    ZgCamera camera={0};
+    int generator=kernel==g->zg_shade;
+    void *zg_params[]={&w,&h,&camera.kind,&s.view,&dual_gain,&hue_cos,&hue_sin,&exposure,
+                       &g->zg_film,&g->pixels};
+    if (generator) {
+        if(!g->zg_data) {
+            ZgTable *tab=calloc(1,sizeof *tab);
+            if(!tab || !zg_prepare(tab)) { free(tab); return 0; }
+            void *device=NULL;
+            if(!ok(hipMalloc(&device,sizeof *tab),"allocate generator cache") ||
+               !ok(hipMemcpyHtoDAsync(device,tab,sizeof *tab,g->stream),"upload generator cache") ||
+               !ok(hipStreamSynchronize(g->stream),"generator cache ready")) {
+                if(device) hipFree(device);
+                free(tab); return 0;
+            }
+            g->zg_table=tab; g->zg_data=device;
+        }
+        unsigned kind=s.base_fractal-QFT_BASE_ZG_TREE;
+        ZgParameters center=s.legacy_zg==1?zg_defaults(s.base_fractal):
+            (ZgParameters){s.phase,s.linear_gain,s.quadratic_gain,s.dual_gain};
+        if(!zg_valid(s.base_fractal,center))return 0;
+        ZgParameters params=s.legacy_zg?center:zg_evolve(s.base_fractal,center,s.time_re_offset,s.time_im_offset);
+        if(!g->zg_edited) {
+            g->zg_edited=malloc(sizeof *g->zg_edited);
+            if(!g->zg_edited) return 0;
+            memcpy(g->zg_edited,g->zg_table,sizeof *g->zg_edited);
+        }
+        /* Freeze the camera on the slider-defined center. In particular
+           the detail view must not follow a moving prefix through time. */
+        if(!s.legacy_zg && (g->zg_camera_anchor.depth!=s.depth || g->zg_camera_anchor.kind!=kind ||
+           g->zg_camera_anchor.view!=s.view || !zg_same(center,g->zg_camera_center))) {
+            if(!zg_tune_header(g->zg_edited,g->zg_table,kind,s.depth,center))return 0;
+            g->zg_camera_anchor=zg_camera(g->zg_edited,kind,s.depth,s.view,0.,1.,1.,0.,0.);
+            g->zg_camera_center=center;
+            g->zg_active_id=0;
+        }
+        /* The stream orders this small update before drawing. The frame readback
+           completes before this renderer can accept another parameter edit. */
+        if(g->zg_active_id!=s.base_fractal || g->zg_active_depth!=s.depth ||
+           !zg_same(params,g->zg_parameters)) {
+            if(!zg_tune_header(g->zg_edited,g->zg_table,kind,s.depth,params)) return 0;
+            if(!ok(hipMemcpyHtoDAsync(g->zg_data,g->zg_edited,offsetof(ZgTable,graded)+(kind==ZG_GRADED?(2u<<s.depth)*sizeof(ArchiveZ):0),g->stream),
+                   "upload generator parameters")) return 0;
+            g->zg_active_id=s.base_fractal;
+            g->zg_active_depth=s.depth;
+            g->zg_parameters=params;
+        }
+        if(s.legacy_zg!=1) dual_gain=1.f;
+        camera=s.legacy_zg?zg_camera(g->zg_edited,kind,s.depth,s.view,
+                         s.legacy_zg==1?s.phase:0.,s.legacy_zg==1?s.linear_gain:1.,s.legacy_zg==1?s.quadratic_gain:1.,
+                         s.time_re_offset,s.time_im_offset):g->zg_camera_anchor;
+        if(!g->zg_cache && !ok(hipMalloc(&g->zg_cache,(size_t)ZG_SAMPLES*ZG_REFINEMENT/6*sizeof(ArchiveZ)),"generator basis")) return 0;
+        if(!g->zg_film && !ok(hipMalloc(&g->zg_film,(size_t)w*h*2*sizeof(uint32_t)),"generator film")) return 0;
+        if(camera.kind==ZG_WREATH && s.depth>ZG_GRID_DEPTH && !g->zg_fine &&
+           !ok(hipMalloc(&g->zg_fine,(size_t)w*h*2*sizeof(uint64_t)),"deep wreath film"))return 0;
+        arguments=zg_params;
+    } else if (is_zeta) {
+        zeta=zp_map(s.base_fractal-QFT_BASE_ZETA_TREE,s.depth,s.phase,s.linear_gain,s.quadratic_gain,
+                    s.time_re_offset,s.time_im_offset);
+        if(zeta.kind<ZP_NEWTON && !g->zeta_film &&
+           !ok(hipMalloc(&g->zeta_film,(size_t)w*h*2*sizeof(uint32_t)),"zeta film")) return 0;
+        arguments=zeta_params;
+    } else if (s.base_fractal>=QFT_BASE_ARCH_ECHO && s.base_fractal<=QFT_BASE_ARCH_CAYLEY) {
         archive=aq_map(s.base_fractal-QFT_BASE_ARCH_ECHO,s.linear_gain,s.quadratic_gain,
                        s.time_re_offset,s.time_im_offset);
         map_params[5]=&archive;
@@ -1219,6 +1329,58 @@ static int live_frame(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings
                   kernel==g->quantum_expand_squeeze?(h+1)/2:h;
     if (kernel==g->rho_kernel) rows=QFT_RHO_BANDS;
     if (kernel==g->archive_kernel[ARCH_GOLPHI] && s.depth) rows=(h+1)/2;
+    if (generator) {
+        unsigned area=w*h;
+        unsigned lanes=s.depth>9 || camera.kind==ZG_BERNOULLI?1u:camera.kind==ZG_WREATH?2u:
+                       camera.kind==ZG_COMMUTATOR?64u:camera.count<512?64u:8u;
+        unsigned works=camera.count*lanes;
+        if(s.depth>9 && camera.kind!=ZG_MOBIUS && camera.kind!=ZG_COMMUTATOR &&
+           camera.kind!=ZG_BERNOULLI && camera.kind!=ZG_WREATH) {
+            unsigned roots=camera.kind==ZG_CONCENTRIC?6u*ZG_LAYERS:6u;
+            lanes=0;
+            works=camera.count+roots*254u*15u;
+        }
+        int fine=camera.kind==ZG_WREATH && s.depth>ZG_GRID_DEPTH;
+        unsigned clear_count=fine?2u*area:area;
+        void *target=fine?g->zg_fine:g->zg_film;
+        void *zero_args[]={&clear_count,&target};
+        void *edge_args[]={&w,&h,&g->zg_data,&camera,&lanes,&g->zg_film};
+        if(!ok(hipExtModuleLaunchKernel(g->zg_clear,(clear_count+63)/64*64,1,1,64,1,1,0,
+              g->stream,zero_args,NULL,g->start,NULL,0),"generator clear"))return 0;
+        if(s.depth>9 && (camera.kind==ZG_WREATH || camera.kind==ZG_CONCENTRIC || camera.kind==ZG_MOBIUS)) {
+            unsigned n=camera.kind==ZG_WREATH?camera.count/6u:(2u<<s.depth)*(camera.kind==ZG_MOBIUS?1u:6u);
+            void *prep[]={&g->zg_data,&camera,&n,&g->zg_cache};
+            void *draw[]={&w,&h,&g->zg_data,&camera,&g->zg_cache,&target};
+            if(!ok(hipExtModuleLaunchKernel(g->zg_basis,(n+63)/64*64,1,1,64,1,1,0,
+               g->stream,prep,NULL,NULL,NULL,0),"generator basis") ||
+               !ok(hipExtModuleLaunchKernel(g->zg_reuse,(works+63)/64*64,1,1,64,1,1,0,
+               g->stream,draw,NULL,NULL,NULL,0),"generator copies")) {
+                hipStreamSynchronize(g->stream);return 0;
+            }
+            if(fine){
+                void *resolve[]={&area,&g->zg_fine,&g->zg_film};
+                if(!ok(hipExtModuleLaunchKernel(g->zg_resolve_wreath,(area+63)/64*64,1,1,64,1,1,0,
+                    g->stream,resolve,NULL,NULL,NULL,0),"resolve deep wreath")){
+                    hipStreamSynchronize(g->stream);return 0;
+                }
+            }
+        } else if(!ok(hipExtModuleLaunchKernel(g->zg_edges,(works+63)/64*64,1,1,64,1,1,0,
+              g->stream,edge_args,NULL,NULL,NULL,0),"generator edges")) {
+            hipStreamSynchronize(g->stream);return 0;
+        }
+    }
+    if (is_zeta && zeta.kind<ZP_NEWTON) {
+        unsigned area=w*h,lanes=zeta.kind==ZP_PACKET?64u:(s.depth<=11?8u:1u);
+        unsigned works=zeta.count*lanes;
+        void *zero_args[]={&area,&g->zeta_film};
+        void *stroke_args[]={&w,&h,&zeta,&s.view,&lanes,&g->zeta_film};
+        if(!ok(hipExtModuleLaunchKernel(g->zeta_clear,(area+63)/64*64,1,1,64,1,1,0,
+                                        g->stream,zero_args,NULL,g->start,NULL,0),"zeta clear"))return 0;
+        if(works && !ok(hipExtModuleLaunchKernel(g->zeta_strokes,(works+63)/64*64,1,1,64,1,1,0,
+                                        g->stream,stroke_args,NULL,NULL,NULL,0),"zeta strokes")){
+            hipStreamSynchronize(g->stream);return 0;
+        }
+    }
     if (kernel==g->quantum_expand || kernel==g->quantum_expand_squeeze) {
         unsigned side=w<h?w:h;
         void *prepare=kernel==g->quantum_expand_squeeze?g->quantum_prepare_squeeze:g->quantum_prepare;
@@ -1290,6 +1452,10 @@ int render_gpu_mcmullen_reference(RenderGpu *g,unsigned w,unsigned h,const QftVi
 int render_gpu_candidate_reference(RenderGpu *g,unsigned w,unsigned h,const QftVisualSettings *settings,
                                    uint32_t *rgb,QftGpuTiming *timing) {
     if (!settings) return 0;
+    /* The five generators use one deterministic path for live and replay.
+       The independent scalar comparison is in visual/test_generators.c. */
+    if(qft_base_is_zeta_generator(settings->base_fractal))
+        return live_frame(g,w,h,settings,rgb,timing,0);
     switch (settings->base_fractal) {
     case QFT_BASE_MCMULLEN:
     case QFT_BASE_LINKED_TWIST:
@@ -1415,6 +1581,10 @@ void render_gpu_close(RenderGpu *g) {
     if (!g) return;
     if (g->stream) hipStreamSynchronize(g->stream);
     release_buffers(g);
+    if(g->zg_data) hipFree(g->zg_data);
+    if(g->zg_cache) hipFree(g->zg_cache);
+    free(g->zg_edited);
+    free(g->zg_table);
     if (g->copy_finish) hipEventDestroy(g->copy_finish);
     if (g->copy_start) hipEventDestroy(g->copy_start);
     if (g->finish) hipEventDestroy(g->finish);

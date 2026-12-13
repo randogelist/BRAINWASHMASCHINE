@@ -1,0 +1,50 @@
+CPU table prep 12.715 ms
+GPU AMD Radeon RX 9070 XT (gfx1201), compile 4259.15 ms
+Cold frame with table upload 125.728 ms
+id=02 view=0 full diff=0
+  offset diff=0
+id=02 view=1 full diff=0
+  offset diff=0
+id=02 view=2 full diff=0
+  offset diff=0
+id=03 view=0 full diff=0
+  offset diff=0
+id=03 view=1 full diff=0
+  offset diff=0
+id=03 view=2 full diff=0
+  offset diff=0
+id=05 view=0 full diff=0
+  offset diff=0
+id=05 view=1 full diff=0
+  offset diff=0
+id=05 view=2 full diff=0
+  offset diff=0
+id=13 view=0 full diff=0
+  offset diff=0
+id=13 view=1 full diff=0
+  offset diff=0
+id=13 view=2 full diff=0
+  offset diff=0
+id=14 view=0 full diff=0
+  offset diff=0
+id=14 view=1 full diff=0
+  offset diff=0
+id=14 view=2 full diff=0
+  offset diff=0
+CPU-HIP mismatches 0 / 46788480 pixels
+id=02 view=0 mean=0.7093 p95=0.7738 peak=0.8370 misses=0/144
+id=02 view=1 mean=0.7194 p95=0.8130 peak=0.9591 misses=0/144
+id=02 view=2 mean=0.7824 p95=0.9323 peak=1.1123 misses=0/144
+id=03 view=0 mean=0.9984 p95=1.1321 peak=1.1799 misses=0/144
+id=03 view=1 mean=0.9739 p95=1.0954 peak=1.2844 misses=0/144
+id=03 view=2 mean=0.8708 p95=1.0326 peak=1.1339 misses=0/144
+id=05 view=0 mean=0.7035 p95=0.7646 peak=0.8894 misses=0/144
+id=05 view=1 mean=0.7059 p95=0.7965 peak=0.8617 misses=0/144
+id=05 view=2 mean=0.7298 p95=0.8086 peak=0.9080 misses=0/144
+id=13 view=0 mean=0.7096 p95=0.8035 peak=0.9804 misses=0/144
+id=13 view=1 mean=0.6661 p95=0.7212 peak=0.7973 misses=0/144
+id=13 view=2 mean=0.6864 p95=0.7504 peak=0.8329 misses=0/144
+id=14 view=0 mean=0.6014 p95=0.6735 peak=0.9177 misses=0/144
+id=14 view=1 mean=0.6532 p95=0.8160 peak=1.0835 misses=0/144
+id=14 view=2 mean=0.5973 p95=0.6948 peak=0.7539 misses=0/144
+Total misses 0 / 2160 at 2.50 ms

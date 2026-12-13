@@ -308,6 +308,8 @@ static __attribute__((device)) inline Ink field_ink(QftFieldSample s,unsigned id
 
 #include "qft_structure_map.h"
 #include "archive_device.h"
+#include "zeta_device.h"
+#include "zg_device.h"
 #include "packing_device.h"
 #include "golay_device.h"
 #include "baker_device.h"

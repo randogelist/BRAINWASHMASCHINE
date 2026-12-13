@@ -16,7 +16,7 @@
 
 enum { SIDE=512, VIEWS=3, RAW=48, PROFILE=24, ROUNDS=RAW+PROFILE,
        MAX_CASES=5*2*5*VIEWS }; /* five candidates, two depths, five time samples */
-_Static_assert(QFT_REVIEW_MAX_ITEMS*2*3*VIEWS<=MAX_CASES,"five-candidate case storage");
+_Static_assert(QFT_REVIEW_BENCH_ITEMS*2*3*VIEWS<=MAX_CASES,"five-candidate case storage");
 enum { TOTAL, SUBMIT, WAIT, HOST_COPY, DISPATCH, READBACK, PREPARE, METRICS };
 typedef struct { double ms[METRICS]; } Frame;
 typedef struct {
@@ -471,21 +471,21 @@ static void check_candidate_frames(RenderGpu *gpu,int n,size_t capacity,PrimaryD
         }
     }
     if (cases[0].settings.seed_bend!=0.) {
-        size_t changed[QFT_REVIEW_MAX_ITEMS]={0};
+        size_t changed[QFT_REVIEW_BENCH_ITEMS]={0};
         for (int i=0;i<n;++i) changed[cases[i].batch_slot-1]+=cases[i].bend_changed;
-        for (int i=0;i<QFT_REVIEW_MAX_ITEMS;++i)
+        for (int i=0;i<QFT_REVIEW_BENCH_ITEMS;++i)
             if (!changed[i]) fail("seed bend left every tested frame of a candidate unchanged");
     }
     if (cases[0].settings.squeeze!=0.) {
-        size_t changed[QFT_REVIEW_MAX_ITEMS]={0};
+        size_t changed[QFT_REVIEW_BENCH_ITEMS]={0};
         for (int i=0;i<n;++i) changed[cases[i].batch_slot-1]+=cases[i].squeeze_changed;
-        for (int i=0;i<QFT_REVIEW_MAX_ITEMS;++i)
+        for (int i=0;i<QFT_REVIEW_BENCH_ITEMS;++i)
             if (!changed[i]) fail("squeeze left every tested frame of a candidate unchanged");
     }
     if (cases[0].settings.pulse_strength!=0.) {
-        size_t changed[QFT_REVIEW_MAX_ITEMS]={0};
+        size_t changed[QFT_REVIEW_BENCH_ITEMS]={0};
         for (int i=0;i<n;++i) changed[cases[i].batch_slot-1]+=cases[i].pulse_changed;
-        for (int i=0;i<QFT_REVIEW_MAX_ITEMS;++i)
+        for (int i=0;i<QFT_REVIEW_BENCH_ITEMS;++i)
             if (!changed[i]) fail("a pulse left every tested frame of its candidate unchanged");
     }
     if (cases[0].settings.base_fractal==QFT_BASE_LINKED_TWIST) check_reversal_effect(gpu,n,reference);
@@ -661,6 +661,7 @@ int main(int argc,char **argv) {
     if (argc==2 && !strcmp(argv[1],"--batch-03")) batch=&qft_review_admission;
     if (argc==2 && !strcmp(argv[1],"--batch-02")) batch=&qft_review_structures;
     if (argc==2 && !strcmp(argv[1],"--batch-01")) batch=&qft_review_wedges;
+    if(batch && batch->size>QFT_REVIEW_BENCH_ITEMS) return 2;
     unsigned candidate=batch?batch->ids[0]:0;
     if (argc==2 && !strcmp(argv[1],"--rho")) candidate=QFT_BASE_RHO_DYADIC;
     if (argc==2 && !strcmp(argv[1],"--candidate")) candidate=QFT_BASE_QQRH_WEDGE;
@@ -762,8 +763,8 @@ int main(int argc,char **argv) {
         printf("#display\t%dx%d\n#display_dpi\t%u\n#viewport\t%s\n",display.width,display.height,display.dpi,
                wide?"fullscreen-wide":"fullscreen-docked");
         if (candidate) {
-            int misses[QFT_REVIEW_MAX_ITEMS]={0},frames[QFT_REVIEW_MAX_ITEMS]={0};
-            double peak[QFT_REVIEW_MAX_ITEMS]={0};
+            int misses[QFT_REVIEW_BENCH_ITEMS]={0},frames[QFT_REVIEW_BENCH_ITEMS]={0};
+            double peak[QFT_REVIEW_BENCH_ITEMS]={0};
             for (int i=0;i<n;i++) {
                 Stats measured=describe(&cases[i],TOTAL,TEST,0,RAW);
                 int missed=measured.misses+RAW-measured.valid;

@@ -2,6 +2,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include "candidate_marks.h"
 #include "model_catalogue.h"
+#include "../logic/zg_parameters.h"
 #include <wincodec.h>
 #include <io.h>
 #include <stdio.h>
@@ -132,9 +133,11 @@ static int write_record(const wchar_t *path,const char *id,const CandidateMark *
     static const char *const names[KNOBS]={"depth","phase","dual_gain","linear_gain","quadratic_gain",
                                             "hue","exposure","frequency","radius","angle","shear_reversal","phase_twist","seed_bend","squeeze","pulse_strength",
                                             "driver_lag","kick_separation","kick_balance","body_count"};
+    const QftVisualSettings *s=&m->settings;
+    const char *revision=qft_recorded_revision(s->base_fractal,s->legacy_zg);
+    if (!revision && qft_base_is_zeta_generator(s->base_fractal)) return 0;
     FILE *f=_wfopen(path,L"wb");
     if (!f) return 0;
-    const QftVisualSettings *s=&m->settings;
     const QftModelInfo *model=qft_model_info(s->base_fractal);
     const SYSTEMTIME *t=&m->captured;
     fprintf(f,"{\n  \"schema_version\": 1,\n  \"id\": \"%s\",\n",id);
@@ -142,7 +145,29 @@ static int write_record(const wchar_t *path,const char *id,const CandidateMark *
     fprintf(f,"  \"captured_utc\": \"%04u-%02u-%02uT%02u:%02u:%02u.%03uZ\",\n",
             t->wYear,t->wMonth,t->wDay,t->wHour,t->wMinute,t->wSecond,t->wMilliseconds);
     fprintf(f,"  \"candidate\": \"%s\", \"candidate_id\": %u, \"operator_revision\": \"%s\",\n",
-            model->operator_tag,s->base_fractal,qft_candidate_revision(s->base_fractal));
+            model->operator_tag,s->base_fractal,revision?revision:"unknown");
+    if (qft_base_is_zeta_generator(s->base_fractal) && s->legacy_zg!=1) {
+        /* Preserve the original slider keys and physical values for replay.
+           Labels come from the same fixed ASCII ranges as the inspector. */
+        const ZgLimits z=zg_limits(s->base_fractal);
+        fprintf(f,"  \"object_controls\": {\n"
+                  "    \"phase\": {\"name\": \"%s\", \"physical\": %.17g},\n"
+                  "    \"linear_gain\": {\"name\": \"%s\", \"physical\": %.17g},\n"
+                  "    \"quadratic_gain\": {\"name\": \"%s\", \"physical\": %.17g},\n"
+                  "    \"dual_gain\": {\"name\": \"%s\", \"physical\": %.17g}\n"
+                  "  },\n  \"display_loop\": \"%s\",\n",
+                z.phase.name,s->phase,z.ratio.name,s->linear_gain,
+                z.shape.name,s->quadratic_gain,z.extent.name,s->dual_gain,
+                qft_zg_loop_description(s->legacy_zg));
+        if (!s->legacy_zg) {
+            /* Use the captured frame's offsets even if the live clock has advanced. */
+            ZgParameters centre={s->phase,s->linear_gain,s->quadratic_gain,s->dual_gain};
+            ZgParameters at_frame=zg_evolve(s->base_fractal,centre,s->time_re_offset,s->time_im_offset);
+            fprintf(f,"  \"evolved_parameters\": {\"phase\": %.17g, \"linear_gain\": %.17g, "
+                      "\"quadratic_gain\": %.17g, \"dual_gain\": %.17g},\n",
+                    at_frame.phase,at_frame.ratio,at_frame.shape,at_frame.extent);
+        }
+    }
     if (qft_base_is_seeded(s->base_fractal))
         fprintf(f,"  \"seed\": \"%016llx\",\n",(unsigned long long)s->seed);
     fprintf(f,"  \"score_delta\": 1, \"source\": \"%s\", \"sample_source\": \"%s\",\n",

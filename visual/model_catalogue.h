@@ -13,6 +13,42 @@ typedef struct {
 
 static inline const QftCandidateInfo *qft_candidate_info(unsigned id) {
     static const QftCandidateInfo candidates[]={
+        [QFT_BASE_ZG_TREE]={L"Zeta Torus Tree","zg-tree-v3","logic/qft_generators.h",
+            "01. By default, six roots at radius 0.55 branch by +/- (pi/7 + pi/5*(zeta(2j+1)-1)). Each successive level scales the edge length by 0.695."},
+        [QFT_BASE_ZG_WREATH]={L"Fourier Wreath","zg-wreath-v3","logic/qft_generators.h",
+            "09. By default, the closed Fourier curve has base radius 0.55, frequencies 6*2^(j-1) and amplitudes 0.695^(j-1)*2^(2j+1)*(zeta(2j+1)-1)."},
+        [QFT_BASE_ZG_GRADED]={L"Graded Torus Tree","zg-graded-v3","logic/qft_generators.h",
+            "10. At the default settings, the binary prefix n_j=2*n_(j-1)+b_j sets the angle pi/7 + pi/5*sin(2*pi*n_j^j*zeta(2j+1)) at level j."},
+        [QFT_BASE_ZG_MOBIUS]={L"M\u00f6bius Tree","zg-mobius-v3","logic/qft_generators.h",
+            "11. The tree joins ordered prefixes F_1 o ... o F_j at zero. By default each disk map translates by +/- (zeta(2j+1)-1)/2, rotates and contracts by 0.695."},
+        [QFT_BASE_ZG_HANKEL]={L"Hankel Spectral Tree","zg-hankel-v3","logic/qft_generators.h",
+            "12. By default, the descending eigenvalues of the odd-zeta Hankel matrix, scaled by 2*pi/trace, give the successive branching angles."},
+        [QFT_BASE_ZG_SPIRAL]={L"Zeta Spiral","zg-spiral-v3","logic/qft_generators.h",
+            "02. At each level j, the default spiral adds a shared drift of (pi/11)*2^(2j+1)*(zeta(2j+1)-1) to both signed turns of the six-root tree."},
+        [QFT_BASE_ZG_CONCENTRIC]={L"Concentric Trees","zg-concentric-v3","logic/qft_generators.h",
+            "03. For each of six layers m=0,...,5, the default construction scales the baseline tree by zeta(3)^(-m) and rotates it through 2*pi*m*(zeta(5)-1)."},
+        [QFT_BASE_ZG_PRIME]={L"Prime Phase Tree","zg-prime-v3","logic/qft_generators.h",
+            "05. By default, the j-th prime p_j determines the branching angle pi/7 + (pi/5)*sin(2*pi*p_j^j*zeta(2j+1))."},
+        [QFT_BASE_ZG_COMMUTATOR]={L"Commutator Tree","zg-commutator-v3","logic/qft_generators.h",
+            "13. A single affine tree joins ordered prefixes F_1 o ... o F_j at zero. By default F_j(z)=0.695*exp(+/-i*theta_j)*z +/- (zeta(2j+1)-1) using the same sign."},
+        [QFT_BASE_ZG_BERNOULLI]={L"Bernoulli Points","zg-bernoulli-v3","logic/qft_generators.h",
+            "14. The default point set assigns equal weight to all 2^d signed sums of 0.695^(j-1)*exp(2*pi*i*zeta(2j+1)), counting repeated endpoints."},
+        [QFT_BASE_ZG_CRYSTAL]={L"Crystalline Tree","zg-crystal-v3","logic/qft_generators.h",
+            "04. The area-preserving map (x,y) -> (x/u,u*y) acts on every edge. The default stretch is u=zeta(3)."},
+        [QFT_BASE_ZG_EULER]={L"Euler Product Tree","zg-euler-v3","logic/qft_generators.h",
+            "06. At level j, the default edge length is 0.695^(j-1) divided by the product of zeta(2q+1) for q=1,...,j."},
+        [QFT_BASE_ZG_RESONANCE]={L"Resonance Tree","zg-resonance-v3","logic/qft_generators.h",
+            "08. For m=3 the positive tail A_j=(3/3)^(2j+1)+(3/4)^(2j+1)+... gives the default branch angle pi/7 + (pi/5)*sin(2*pi*A_j)."},
+        [QFT_BASE_ZETA_TREE]={L"Quarter Scale","zeta-tree-v1","logic/qft_zeta.h",
+            "Rounds 30, 32, 36. Binary zeta angles on 21 roots. Default contraction 1/4. The clock moves root radius and orientation."},
+        [QFT_BASE_ZETA_PACKET]={L"Periodic Addresses","zeta-packet-v1","logic/qft_zeta.h",
+            "Round 36. Periodic sign sums warp both ends of a cyclic word shift on the circle."},
+        [QFT_BASE_ZETA_TORUS]={L"Graded Forest","zeta-torus-v1","logic/qft_zeta.h",
+            "Rounds 26 and 30. A seven-root tree is driven by graded powers of 2 and 3 on the odd-zeta torus."},
+        [QFT_BASE_ZETA_NEWTON]={L"Fredholm Newton","zeta-newton-v1","logic/qft_zeta.h",
+            "Round 34. Newton basins of the n=2,3,4 rank-one determinant with moving complex strength."},
+        [QFT_BASE_ZETA_MEMORY]={L"Resolvent Echo","zeta-memory-v1","logic/qft_zeta.h",
+            "Round 31. Two-pole cyclic resolvent in a quadratic orbit with displacement memory."},
         [QFT_BASE_ARCH_ECHO]={L"Echo Memory","archive-echo-v1","logic/qft_archive.h",
             "Quadratic orbit with a lagged displacement memory and a mixed feedback term."},
         [QFT_BASE_ARCH_GOLPHI]={L"GolPhi Lace","archive-golphi-v1","logic/qft_archive.h",
@@ -207,11 +243,120 @@ static inline const QftCandidateInfo *qft_candidate_info(unsigned id) {
 }
 
 static inline const char *qft_candidate_revision(unsigned id) {return qft_candidate_info(id)->revision;}
+
+/* Replay matches each model's complete revision. V1 used display controls,
+   v2 used fixed object parameters, and v3 evolves the object during transport. */
+static inline const char *qft_recorded_revision(unsigned id,unsigned legacy_zg) {
+    if (!legacy_zg || !qft_base_is_zeta_generator(id)) return qft_candidate_revision(id);
+    static const char *const previous[][2]={
+        [QFT_BASE_ZG_TREE-QFT_BASE_ZG_TREE]={"zg-tree-v1","zg-tree-v2"},
+        [QFT_BASE_ZG_WREATH-QFT_BASE_ZG_TREE]={"zg-wreath-v1","zg-wreath-v2"},
+        [QFT_BASE_ZG_GRADED-QFT_BASE_ZG_TREE]={"zg-graded-v1","zg-graded-v2"},
+        [QFT_BASE_ZG_MOBIUS-QFT_BASE_ZG_TREE]={"zg-mobius-v1","zg-mobius-v2"},
+        [QFT_BASE_ZG_HANKEL-QFT_BASE_ZG_TREE]={"zg-hankel-v1","zg-hankel-v2"},
+        [QFT_BASE_ZG_SPIRAL-QFT_BASE_ZG_TREE]={"zg-spiral-v1","zg-spiral-v2"},
+        [QFT_BASE_ZG_CONCENTRIC-QFT_BASE_ZG_TREE]={"zg-concentric-v1","zg-concentric-v2"},
+        [QFT_BASE_ZG_PRIME-QFT_BASE_ZG_TREE]={"zg-prime-v1","zg-prime-v2"},
+        [QFT_BASE_ZG_COMMUTATOR-QFT_BASE_ZG_TREE]={"zg-commutator-v1","zg-commutator-v2"},
+        [QFT_BASE_ZG_BERNOULLI-QFT_BASE_ZG_TREE]={"zg-bernoulli-v1","zg-bernoulli-v2"},
+        [QFT_BASE_ZG_CRYSTAL-QFT_BASE_ZG_TREE]={"zg-crystal-v1","zg-crystal-v2"},
+        [QFT_BASE_ZG_EULER-QFT_BASE_ZG_TREE]={"zg-euler-v1","zg-euler-v2"},
+        [QFT_BASE_ZG_RESONANCE-QFT_BASE_ZG_TREE]={"zg-resonance-v1","zg-resonance-v2"},
+    };
+    unsigned index=id-QFT_BASE_ZG_TREE;
+    return index<sizeof previous/sizeof previous[0] && legacy_zg<=2 ? previous[index][legacy_zg-1] : NULL;
+}
+
+static inline const char *qft_zg_v1_revision(unsigned id) {
+    return qft_base_is_zeta_generator(id)?qft_recorded_revision(id,1):NULL;
+}
+
+static inline const char *qft_zg_v2_revision(unsigned id) {
+    return qft_base_is_zeta_generator(id)?qft_recorded_revision(id,2):NULL;
+}
+
+static inline const char *qft_zg_loop_description(unsigned legacy_zg) {
+    return legacy_zg ? "Only transport animates the viewport." :
+        "The loop evolves the object around the recorded slider centres. The camera stays fixed.";
+}
+
 static inline const wchar_t *qft_candidate_name(unsigned id) {return qft_candidate_info(id)->name;}
 
 #define QFT_VIEW(tag,caption) {tag,L"QFT explorer \u00b7 " L##caption}
 static inline const QftModelInfo *qft_model_info(unsigned id) {
     static const QftModelInfo models[]={
+        [QFT_BASE_ZG_TREE]={"zg_tree",{
+            QFT_VIEW("luminous","Zeta Torus Tree - Luminous"),
+            QFT_VIEW("ink","Zeta Torus Tree - Ink on paper"),
+            QFT_VIEW("detail","Zeta Torus Tree - Magnified detail") }},
+        [QFT_BASE_ZG_WREATH]={"zg_wreath",{
+            QFT_VIEW("luminous","Fourier Wreath - Luminous"),
+            QFT_VIEW("ink","Fourier Wreath - Ink on paper"),
+            QFT_VIEW("detail","Fourier Wreath - Magnified detail") }},
+        [QFT_BASE_ZG_GRADED]={"zg_graded",{
+            QFT_VIEW("luminous","Graded Torus Tree - Luminous"),
+            QFT_VIEW("ink","Graded Torus Tree - Ink on paper"),
+            QFT_VIEW("detail","Graded Torus Tree - Magnified detail") }},
+        [QFT_BASE_ZG_MOBIUS]={"zg_mobius",{
+            QFT_VIEW("luminous","M\u00f6bius Tree - Six rotations"),
+            QFT_VIEW("ink","M\u00f6bius Tree - Single tree in ink"),
+            QFT_VIEW("detail","M\u00f6bius Tree - Magnified detail") }},
+        [QFT_BASE_ZG_HANKEL]={"zg_hankel",{
+            QFT_VIEW("luminous","Hankel Spectral Tree - Luminous"),
+            QFT_VIEW("ink","Hankel Spectral Tree - Ink on paper"),
+            QFT_VIEW("detail","Hankel Spectral Tree - Magnified detail") }},
+        [QFT_BASE_ZG_SPIRAL]={"zg_spiral",{
+            QFT_VIEW("luminous","Zeta Spiral - Luminous"),
+            QFT_VIEW("ink","Zeta Spiral - Ink on paper"),
+            QFT_VIEW("detail","Zeta Spiral - Magnified detail") }},
+        [QFT_BASE_ZG_CONCENTRIC]={"zg_concentric",{
+            QFT_VIEW("luminous","Concentric Trees - Luminous"),
+            QFT_VIEW("ink","Concentric Trees - Ink on paper"),
+            QFT_VIEW("detail","Concentric Trees - Magnified detail") }},
+        [QFT_BASE_ZG_PRIME]={"zg_prime",{
+            QFT_VIEW("luminous","Prime Phase Tree - Luminous"),
+            QFT_VIEW("ink","Prime Phase Tree - Ink on paper"),
+            QFT_VIEW("detail","Prime Phase Tree - Magnified detail") }},
+        [QFT_BASE_ZG_COMMUTATOR]={"zg_commutator",{
+            QFT_VIEW("luminous","Commutator Tree - Luminous"),
+            QFT_VIEW("ink","Commutator Tree - Ink on paper"),
+            QFT_VIEW("detail","Commutator Tree - Magnified detail") }},
+        [QFT_BASE_ZG_BERNOULLI]={"zg_bernoulli",{
+            QFT_VIEW("luminous","Bernoulli Points - Luminous"),
+            QFT_VIEW("ink","Bernoulli Points - Ink on paper"),
+            QFT_VIEW("detail","Bernoulli Points - Magnified detail") }},
+        [QFT_BASE_ZG_CRYSTAL]={"zg_crystal",{
+            QFT_VIEW("luminous","Crystalline Tree - Luminous"),
+            QFT_VIEW("ink","Crystalline Tree - Ink on paper"),
+            QFT_VIEW("detail","Crystalline Tree - Magnified detail") }},
+        [QFT_BASE_ZG_EULER]={"zg_euler",{
+            QFT_VIEW("luminous","Euler Product Tree - Luminous"),
+            QFT_VIEW("ink","Euler Product Tree - Ink on paper"),
+            QFT_VIEW("detail","Euler Product Tree - Magnified detail") }},
+        [QFT_BASE_ZG_RESONANCE]={"zg_resonance",{
+            QFT_VIEW("luminous","Resonance Tree - Luminous"),
+            QFT_VIEW("ink","Resonance Tree - Ink on paper"),
+            QFT_VIEW("detail","Resonance Tree - Magnified detail") }},
+        [QFT_BASE_ZETA_TREE]={"zeta_tree",{
+            QFT_VIEW("portrait","Quarter Scale - Portrait"),
+            QFT_VIEW("ink","Quarter Scale - Ink on paper"),
+            QFT_VIEW("joints","Quarter Scale - Junctions") }},
+        [QFT_BASE_ZETA_PACKET]={"zeta_packet",{
+            QFT_VIEW("portrait","Periodic Addresses - Portrait"),
+            QFT_VIEW("ink","Periodic Addresses - Ink on paper"),
+            QFT_VIEW("shift_three","Periodic Addresses - Triple shift") }},
+        [QFT_BASE_ZETA_TORUS]={"zeta_torus",{
+            QFT_VIEW("portrait","Graded Forest - Portrait"),
+            QFT_VIEW("ink","Graded Forest - Ink on paper"),
+            QFT_VIEW("joints","Graded Forest - Junctions") }},
+        [QFT_BASE_ZETA_NEWTON]={"zeta_newton",{
+            QFT_VIEW("portrait","Fredholm Newton - Portrait"),
+            QFT_VIEW("phase","Fredholm Newton - Endpoint phase"),
+            QFT_VIEW("traps","Fredholm Newton - Orbit traps") }},
+        [QFT_BASE_ZETA_MEMORY]={"zeta_memory",{
+            QFT_VIEW("portrait","Resolvent Echo - Portrait"),
+            QFT_VIEW("phase","Resolvent Echo - Endpoint phase"),
+            QFT_VIEW("traps","Resolvent Echo - Orbit traps") }},
         [QFT_BASE_ARCH_ECHO]={"archive_echo",{
             QFT_VIEW("portrait","Echo Memory - Portrait"),
             QFT_VIEW("phase","Echo Memory - Endpoint phase"),

@@ -1,0 +1,261 @@
+ODD-ZETA HANKEL TOTAL POSITIVITY — ROUND 33 B-TIER
+===================================================
+Branch scope: work/ozi-upsf-common-clock-notebook
+Mode: B-Tier
+Status: B-TIER COMPLETE (on-paper derivation; not Lean-verified here)
+Date: 2026-12-12
+
+TARGET
+------
+Strengthen the compact-receiver Hankel positivity from Round 31 to strict
+total positivity. Give exact Cauchy–Binet/Vandermonde expansions for every
+ordered minor and explicit positive lower certificates for principal and
+shifted Hankel determinants.
+
+No irrationality statement is proved in this file.
+
+
+0. MOMENT DATA
+==============
+
+Set
+
+  b_j := zeta(2j+3)-1,                  j >= 0.
+
+From the compact receiver,
+
+  b_j = sum_{n>=2} n^{-3}(n^{-2})^j.
+
+Write
+
+  x_n := n^{-2},
+  w_n := n^{-3}.
+
+Then
+
+  1/4=x_2>x_3>x_4>...>0,
+  w_n>0,
+  b_j=sum_{n>=2}w_n x_n^j.                              (TP-1)
+
+
+1. GENERAL ORDERED MINOR
+========================
+
+Fix d>=1 and two strictly increasing exponent lists
+
+  0<=r_0<...<r_{d-1},
+  0<=c_0<...<c_{d-1}.
+
+Define
+
+  M(r,c):=[b_{r_i+c_j}]_{0<=i,j<d}.
+
+For a finite cutoff L>=d+1, let
+
+  M_L(r,c)
+    := [sum_{n=2}^L w_n x_n^{r_i+c_j}]_{i,j}.
+
+Factor
+
+  M_L=A_L W_L B_L^T,
+
+where
+
+  (A_L)_{i,n}=x_n^{r_i},
+  (B_L)_{j,n}=x_n^{c_j},
+  W_L=diag(w_n),                  2<=n<=L.
+
+Cauchy–Binet gives
+
+  det M_L(r,c)
+    = sum_{2<=n_0<...<n_{d-1}<=L}
+        (prod_{a=0}^{d-1} w_{n_a})
+        det[x_{n_a}^{r_i}]_{i,a}
+        det[x_{n_a}^{c_j}]_{j,a}.                        (TP-2)
+
+Because n_0<...<n_{d-1}, the points x_{n_a} are strictly decreasing.
+For increasing nonnegative exponents, each generalized Vandermonde
+determinant has the fixed sign
+
+  (-1)^{d(d-1)/2}
+
+and nonzero magnitude. The two signs cancel. Every summand in (TP-2) is
+strictly positive.
+
+Passing L->infinity is legitimate because every entry converges and the
+finite sums are monotone positive. Therefore
+
+  det M(r,c)
+    = sum_{2<=n_0<...<n_{d-1}}
+        (prod_a w_{n_a})
+        det[x_{n_a}^{r_i}]_{i,a}
+        det[x_{n_a}^{c_j}]_{j,a}
+    >0.                                                   (TP-3)
+
+
+2. STRICT TOTAL POSITIVITY  [!!]
+================================
+
+Equation (TP-3) applies to every ordered row set and ordered column set of the
+infinite Hankel matrix
+
+  H_infty := [b_{i+j}]_{i,j>=0}.
+
+Hence
+
+  every finite ordered minor of H_infty is strictly positive.               (TP-4)
+
+Thus H_infty is strictly totally positive, not merely positive definite.
+
+Signal: !! substantial structural strengthening. Strict total positivity
+controls all mixed minors, ratio monotonicity, inverse signs, and variation
+properties at once.
+
+
+3. PRINCIPAL AND SHIFTED HANKEL DETERMINANTS
+============================================
+
+For N,s>=0 define
+
+  Delta_N^(s)
+    := det[b_{s+i+j}]_{0<=i,j<=N}.
+
+Taking r_i=i and c_j=j in (TP-3), and absorbing x_n^s into the weights,
+
+  Delta_N^(s)
+    = sum_{2<=n_0<...<n_N}
+        (prod_{a=0}^N n_a^{-(2s+3)})
+        prod_{0<=a<b<=N}
+          (n_a^{-2}-n_b^{-2})^2.                         (TP-5)
+
+Every term is positive. Retaining only the first N+1 atoms n=2,...,N+2 gives
+an explicit lower certificate:
+
+  Delta_N^(s)
+    >= [prod_{n=2}^{N+2} n^{-(2s+3)}]
+       prod_{2<=r<t<=N+2}(r^{-2}-t^{-2})^2
+    >0.                                                   (TP-6)
+
+Equivalently,
+
+  Delta_N^(s)
+    >=
+      [prod_{2<=r<t<=N+2}(t^2-r^2)^2]
+      /[prod_{n=2}^{N+2} n^{4N+2s+3}].                  (TP-7)
+
+The right side is a completely explicit positive rational number.
+
+
+4. TWO-BY-TWO CONSEQUENCES
+==========================
+
+Choose rows 0,1 and columns a,b with 0<=a<b. Strict total positivity gives
+
+  b_a b_{b+1}-b_b b_{a+1}>0.                            (TP-8)
+
+Therefore
+
+  b_{a+1}/b_a < b_{b+1}/b_b,             0<=a<b.       (TP-9)
+
+So the ratio sequence is strictly increasing. Taking b=a+1 yields strict
+log-convexity:
+
+  b_a b_{a+2}>b_{a+1}^2.                                (TP-10)
+
+Since Round 31 gives b_{a+1}/b_a -> 1/4, one obtains
+
+  0 < b_{a+1}/b_a < 1/4                                (TP-11)
+
+for every finite a.
+
+More generally, every 2x2 mixed minor gives a strict cross-ratio inequality
+between separated odd-zeta defects.
+
+
+5. CHECKERBOARD INVERSE SIGN
+============================
+
+Let
+
+  H_N:=[b_{i+j}]_{0<=i,j<=N}.
+
+Since every minor is positive, the cofactor formula gives
+
+  (-1)^{i+j}(H_N^{-1})_{ij}>0,             0<=i,j<=N.  (TP-12)
+
+Indeed, the unsigned complementary minor is positive by (TP-4), while the
+cofactor contributes exactly (-1)^{i+j}.
+
+Thus the inverse of every finite odd-zeta Hankel block has the strict
+checkerboard sign pattern.
+
+
+6. GENERALIZED VANDERMONDE FACTORIZATION
+========================================
+
+For increasing exponents r_0<...<r_{d-1}, write
+
+  r_i=lambda_{d-1-i}+i
+
+for the associated partition lambda after reversing the conventional order.
+Then the generalized Vandermonde determinant factors as
+
+  det[x_a^{r_i}]_{i,a}
+    = sign * Vandermonde(x_0,...,x_{d-1})
+      * s_lambda(x_0,...,x_{d-1}),                       (TP-13)
+
+where s_lambda is a Schur polynomial and is positive on positive arguments.
+Substituting both row and column factorizations into (TP-3) yields
+
+  det M(r,c)
+    = sum_{n_0<...<n_{d-1}}
+        (prod_a w_{n_a})
+        Vandermonde(x_{n_0},...,x_{n_{d-1}})^2
+        s_lambda(x_{n_*})s_mu(x_{n_*}).                  (TP-14)
+
+This is a manifestly positive Schur–Vandermonde certificate for every minor.
+
+
+7. FINITE ATOMIC TRUNCATIONS
+============================
+
+Define rational truncated moments
+
+  b_j^(L):=sum_{n=2}^L n^{-2j-3}
+
+and the truncated Hankel matrix
+
+  H_infty^(L):=[b_{i+j}^(L)]_{i,j>=0}.
+
+Every minor of order d<=L-1 is strictly positive by the finite form (TP-2).
+Every minor of order d>L-1 vanishes because the moment measure has only L-1
+atoms. Thus the exact rank profile is
+
+  rank H_infty^(L)=L-1,                                 (TP-15)
+
+and the finite truncations approach the strictly totally positive infinite
+receiver entrywise.
+
+This finite-rank rational family is the natural source for exact arithmetic
+certificates in the next round.
+
+
+8. ENDPOINT REGISTER
+=====================
+
+AX-TP01  Compact-receiver moment identity (TP-1).
+BX-TP02  General Cauchy–Binet expansion (TP-2/3).
+BX-TP03  Strict total positivity of H_infty (TP-4). [!!]
+BX-TP04  Principal/shifted determinant expansion (TP-5).
+BX-TP05  Explicit rational lower certificates (TP-6/7).
+BX-TP06  Ratio and log-convexity consequences (TP-8--11).
+BX-TP07  Checkerboard inverse sign theorem (TP-12).
+BX-TP08  Schur–Vandermonde minor certificate (TP-13/14).
+BX-TP09  Exact rank of finite atomic truncations (TP-15).
+CX: none.
+
+No active mathematical gap remains inside this target. Formal Lean
+reconstruction is separate and has not been performed in this notebook round.
+
+Remaining WX endpoints: 0
+A-Tierability ready

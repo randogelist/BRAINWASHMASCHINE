@@ -13,10 +13,12 @@
 #include "inspector_paint.h"
 #include "qft_live_controls.h"
 #include "../logic/qft_base.h"
+#include "../logic/zg_parameters.h"
 
 enum { TRACK, TOGGLE, PARTS };
 enum { ID_BASE=1000, ID_RAIL_LABEL=2800, ID_DIAL=3000, DIAL_COLUMNS=3, DIAL_KEY=40, DIAL_PITCH=44 };
-enum { ID_PANEL=2600, ID_MARK=2700, ID_MARK_NOTICE=2701, ID_NEXT=2702, ID_RESEED=2703, ID_RESTART=2704, MARK_NOTICE_TIMER=74, FULLSCREEN_COMMAND=0x1f10 };
+enum { ID_PANEL=2600, ID_MARK=2700, ID_MARK_NOTICE=2701, ID_NEXT=2702, ID_RESEED=2703, ID_RESTART=2704, ID_RESET=2705, MARK_NOTICE_TIMER=74, FULLSCREEN_COMMAND=0x1f10 };
+enum { ID_PREVIOUS=2706, ID_GO=2707, ID_TITLE=2708, ID_HINT=2709 };
 static int order[KNOBS];
 static const wchar_t *names[KNOBS]={
     L"Kick depth",L"Output phase",L"Dual colour gain",L"Linear kick gain",
@@ -40,6 +42,9 @@ static int frozen_panel(void) {
 static int runner_controls(void) {
     return canvas && canvas->base_count==1 && qft_base_has_runner_controls(canvas->base_ids[0]);
 }
+static int generator_controls(void) {
+    return canvas && canvas->base_count==1 && qft_base_is_zeta_generator(canvas->base_ids[0]);
+}
 static double last_nonzero[KNOBS];
 static const double compare_default[KNOBS]={
     [PHASE_TWIST]=QFT_QG_PHASE_TWIST_DEFAULT,[SEED_BEND]=QFT_QG_SEED_BEND_DEFAULT,[SQUEEZE]=QFT_QG_SQUEEZE_DEFAULT,
@@ -52,10 +57,16 @@ static UINT dpi=96;
 static void (*fullscreen_changed)(HWND,int);
 static struct {
     InspectorMarkCallback submit;
-    HWND button,notice,next,reseed,restart;
+    HWND button,notice,next,reseed,restart,reset;
     unsigned batch_index;
     int64_t count;
 } marking;
+typedef struct {
+    HWND previous,go,title,hint;
+    int typing;
+    unsigned number;
+} GalleryControls;
+static GalleryControls gallery;
 static struct {
     int active,wide;
     HWND panel,prior_focus,dock_focus;
@@ -78,7 +89,7 @@ static HWND child(const wchar_t *type,const wchar_t *caption,DWORD style,int id)
 }
 static int dial_height(void) {
     int dial_rows=dial_count?((dial_count+DIAL_COLUMNS-1)/DIAL_COLUMNS)*DIAL_PITCH+8:0;
-    return dial_rows+(marking.submit && !frozen_panel()?52:0);
+    return dial_rows+(marking.submit && !frozen_panel()?(canvas->jump?148:52):0);
 }
 static void set_dial_font(void) {
     HFONT font=CreateFontW(-dip(16),0,0,0,FW_SEMIBOLD,FALSE,FALSE,FALSE,DEFAULT_CHARSET,
@@ -114,6 +125,17 @@ static void select_dial(int index) {
     set_dial_selection(index);
     if(marking.submit && canvas->advance) update_marking_position((unsigned)index);
 }
+static void show_notice(const wchar_t *text,int persistent) {
+    if(!screen.active || !screen.wide || !marking.notice) return;
+    SetWindowTextW(marking.notice,text);
+    RECT r;GetClientRect(main_window,&r);
+    int width=min(r.right,dip(gallery.title?340:238)),height=min(r.bottom,dip(40));
+    SetWindowPos(marking.notice,HWND_TOP,max(0,(int)r.right-width-dip(16)),dip(16),width,height,
+                 SWP_NOACTIVATE|SWP_SHOWWINDOW);
+    InvalidateRect(marking.notice,NULL,FALSE);
+    if(persistent) KillTimer(main_window,MARK_NOTICE_TIMER);
+    else SetTimer(main_window,MARK_NOTICE_TIMER,1800,NULL);
+}
 static void show_mark_count(int failed,int notify) {
     if(!marking.button) return;
     wchar_t caption[96];
@@ -123,15 +145,7 @@ static void show_mark_count(int failed,int notify) {
         swprintf(caption,96,L"Mark \u2014 %ls",failed?L"Save failed":L"Count unavailable");
     SetWindowTextW(marking.button,caption);
     InvalidateRect(marking.button,NULL,FALSE);
-    if(notify && screen.active && screen.wide) {
-        SetWindowTextW(marking.notice,caption);
-        RECT r;GetClientRect(main_window,&r);
-        int width=min(r.right,dip(238)),height=min(r.bottom,dip(40));
-        SetWindowPos(marking.notice,HWND_TOP,max(0,(int)r.right-width-dip(16)),dip(16),width,height,
-                     SWP_NOACTIVATE|SWP_SHOWWINDOW);
-        InvalidateRect(marking.notice,NULL,FALSE);
-        SetTimer(main_window,MARK_NOTICE_TIMER,1800,NULL);
-    }
+    if(notify && !gallery.typing) show_notice(caption,0);
 }
 void qft_inspector_read_rails(InspectorMarkRail output[KNOBS]) {
     int compact=runner_controls();
@@ -173,6 +187,11 @@ static void update_canvas(const InspectorEdit *edit) {
     canvas->update(canvas_window,values,edit);
 }
 static const wchar_t *rail_name(int i) {
+    if (generator_controls() && (i==DEPTH || i==PHASE || i==LINEAR_GAIN || i==QUADRATIC_GAIN || i==DUAL_GAIN)) {
+        static wchar_t labels[KNOBS][64];
+        if(MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,knobs[i].name,-1,labels[i],64))
+            return labels[i];
+    }
     if (!runner_controls()) {
         if (i==QUADRATIC_GAIN && canvas && canvas->base_count==1 && canvas->base_ids[0]==QFT_BASE_N_BODY)
             return L"Trail light / 3D level";
@@ -191,11 +210,32 @@ static void sync_row(int i) {
     SendMessageW(c[TRACK],TBM_SETPOS,FALSE,position);
     InvalidateRect(c[TRACK],NULL,FALSE);
     if(rail_labels[i]) {
-        wchar_t text[64];
+        wchar_t text[96];
         double value=inspector_physical_value(r);
-        if(i==DEPTH || i==BODY_COUNT) swprintf(text,64,L"%ls  %u",rail_name(i),(unsigned)value);
-        else swprintf(text,64,L"%ls  %.2f%ls",rail_name(i),value,i==TIME_FREQUENCY?L"\u00d7":L"");
+        if(i==DEPTH && generator_controls()) swprintf(text,96,L"Depth  %u    D  \u00b7  9 / 16",(unsigned)value);
+        else if(i==DEPTH || i==BODY_COUNT) swprintf(text,96,L"%ls  %u",rail_name(i),(unsigned)value);
+        else if(generator_controls()) swprintf(text,96,L"%ls  %.5g%ls",rail_name(i),value,i==TIME_FREQUENCY?L" Hz":L"");
+        else swprintf(text,96,L"%ls  %.2f%ls",rail_name(i),value,i==TIME_FREQUENCY?L"\u00d7":L"");
         SetWindowTextW(rail_labels[i],text);
+    }
+}
+/* Show the actual value at the last paint without moving the editor
+   handle or feeding the animated value back into a later frame. */
+void qft_inspector_generator_frame(unsigned id,double phase,double ratio,double shape,double extent,double u,double v) {
+    if(!generator_controls() || canvas->base_ids[0]!=id || screen.wide) return;
+    ZgParameters center={phase,ratio,shape,extent};
+    ZgParameters actual=zg_evolve(id,center,u,v);
+    int which[]={PHASE,LINEAR_GAIN,QUADRATIC_GAIN,DUAL_GAIN};
+    double base[]={phase,ratio,shape,extent};
+    double live[]={actual.phase,actual.ratio,actual.shape,actual.extent};
+    for(unsigned j=0;j<4;j++) {
+        int i=which[j];
+        if(!rail_labels[i] || inspector_physical_value(&rails[i])!=base[j])continue;
+        wchar_t label[96],old[96];
+        if(u==0. && v==0.) swprintf(label,96,L"%ls  %.5g",rail_name(i),base[j]);
+        else swprintf(label,96,L"%ls  %.5g  \u2192  %.5g",rail_name(i),base[j],live[j]);
+        GetWindowTextW(rail_labels[i],old,96);
+        if(wcscmp(old,label))SetWindowTextW(rail_labels[i],label);
     }
 }
 void qft_inspector_reset_rails(void) {
@@ -205,7 +245,24 @@ void qft_inspector_reset_rails(void) {
     }
     for(int row=0;row<rows;++row) {
         int i=order[row];
+        /* Keep the chosen depth while browsing the 100 presets. */
+        if(!gallery.title || i!=DEPTH) inspector_init(&rails[i],i);
+        if(generator_controls()) SetWindowTextW(controls[i][TRACK],rail_name(i));
+        sync_row(i);
+        InvalidateRect(controls[i][TOGGLE],NULL,FALSE);
+    }
+    update_canvas(NULL);
+}
+/* One update for the whole geometry. Keep the view, palette, loop and rail modes. */
+static void reset_generator(void) {
+    static const int geometry[]={DEPTH,PHASE,LINEAR_GAIN,QUADRATIC_GAIN,DUAL_GAIN};
+    if(!generator_controls()) return;
+    if(drag.track && GetCapture()==drag.track) ReleaseCapture();
+    for(unsigned j=0;j<sizeof geometry/sizeof geometry[0];++j) {
+        int i=geometry[j];
+        QftRegimeMode mode=rails[i].regime.mode;
         inspector_init(&rails[i],i);
+        inspector_set_mode(&rails[i],mode);
         sync_row(i);
         InvalidateRect(controls[i][TOGGLE],NULL,FALSE);
     }
@@ -330,6 +387,26 @@ static LRESULT CALLBACK track_input(HWND track,UINT msg,WPARAM wp,LPARAM lp,
     }
     return DefSubclassProc(track,msg,wp,lp);
 }
+static void gallery_caption(void) {
+    if(!gallery.title) return;
+    wchar_t text[96];
+    if(gallery.typing) {
+        if(!gallery.number) swprintf(text,96,L"Go to candidate 1\u2013%u",canvas->batch_size);
+        else if(gallery.number>canvas->batch_size)
+            swprintf(text,96,L"%u is outside 1\u2013%u",gallery.number,canvas->batch_size);
+        else swprintf(text,96,L"Go to %u  \u00b7  Enter to open",gallery.number);
+    } else {
+        swprintf(text,96,L"%u/%u  \u00b7  %ls",marking.batch_index+1,canvas->batch_size,
+                 canvas->item_name(canvas->base_ids[0]));
+    }
+    SetWindowTextW(gallery.title,text);
+    SetWindowTextW(gallery.hint,gallery.typing?L"Enter to open   \u00b7   Esc to cancel":
+                                               L"PgUp / PgDn   \u00b7   G + number + Enter");
+    SetWindowTextW(gallery.go,gallery.typing?L"Open":L"Go to (G)");
+    EnableWindow(gallery.previous,marking.batch_index>0);
+    InvalidateRect(gallery.go,NULL,FALSE);
+    show_notice(text,gallery.typing);
+}
 static void caption_next(void) {
     wchar_t text[64];
     unsigned position=marking.batch_index+1;
@@ -339,8 +416,10 @@ static void caption_next(void) {
 }
 static void update_marking_position(unsigned index) {
     marking.batch_index=index;
+    gallery.typing=0;
     if(marking.next) caption_next();
     hide_mark_notice();
+    gallery_caption();
     marking.count=marking.submit(canvas_window,NULL);
     show_mark_count(0,0);
 }
@@ -353,6 +432,52 @@ static void advance_review(HWND window) {
         if(frozen_panel()) set_dial_selection((int)next);
         update_marking_position(next);
     }
+}
+
+static void gallery_jump(unsigned index) {
+    gallery.typing=0;
+    if(index!=marking.batch_index && index<canvas->batch_size && canvas->jump(canvas_window,index))
+        update_marking_position(index);
+    else gallery_caption();
+}
+
+static void gallery_go(void) {
+    if(!gallery.typing) {
+        gallery.number=0;
+        gallery.typing=1;
+    } else if(gallery.number && gallery.number<=canvas->batch_size) {
+        gallery_jump(gallery.number-1);
+        return;
+    } else gallery.number=0;
+    gallery_caption();
+}
+
+/* Consume the digits before the preview can treat 1, 2 and 3 as view shortcuts. */
+static int gallery_key(WPARAM key,int repeated) {
+    if(!gallery.title || GetKeyState(VK_CONTROL)<0 || GetKeyState(VK_MENU)<0) return 0;
+    if(key==VK_PRIOR || key==VK_NEXT) {
+        if(!repeated) {
+            if(key==VK_PRIOR && marking.batch_index) gallery_jump(marking.batch_index-1);
+            else if(key==VK_NEXT && marking.batch_index+1<canvas->batch_size) advance_review(main_window);
+        }
+        return 1;
+    }
+    if(key=='G') {
+        if(!repeated && !gallery.typing) gallery_go();
+        return 1;
+    }
+    if(!gallery.typing) return 0;
+    if(repeated) return 1;
+    if(key==VK_RETURN) {gallery_go();return 1;}
+    if(key==VK_ESCAPE) gallery.typing=0;
+    else if(key==VK_BACK) gallery.number/=10;
+    else {
+        if(key>=VK_NUMPAD0 && key<=VK_NUMPAD9) key=key-VK_NUMPAD0+'0';
+        if(key<'0' || key>'9') return 1;
+        if(gallery.number<100) gallery.number=10*gallery.number+(unsigned)(key-'0');
+    }
+    gallery_caption();
+    return 1;
 }
 
 static int continuous_time(void) {
@@ -370,6 +495,10 @@ static int create_controls(void) {
             marking.reseed=child(L"BUTTON",L"Reseed",WS_TABSTOP|BS_OWNERDRAW,ID_RESEED);
             if(!marking.reseed) return 0;
         }
+        if(generator_controls()) {
+            marking.reset=child(L"BUTTON",L"Reset (R)",WS_TABSTOP|BS_OWNERDRAW,ID_RESET);
+            if(!marking.reset) return 0;
+        }
         if(continuous_time()) {
             marking.restart=child(L"BUTTON",L"Restart",WS_TABSTOP|BS_OWNERDRAW,ID_RESTART);
             if(!marking.restart) return 0;
@@ -378,6 +507,16 @@ static int create_controls(void) {
             marking.next=child(L"BUTTON",L"Next",WS_TABSTOP|BS_OWNERDRAW,ID_NEXT);
             if(!marking.next) return 0;
             caption_next();
+        }
+        if(canvas->jump) {
+            gallery.previous=child(L"BUTTON",L"Previous",WS_TABSTOP|BS_OWNERDRAW,ID_PREVIOUS);
+            gallery.go=child(L"BUTTON",L"Go to (G)",WS_TABSTOP|BS_OWNERDRAW,ID_GO);
+            gallery.title=child(L"STATIC",L"",SS_CENTER|SS_NOPREFIX,ID_TITLE);
+            gallery.hint=child(L"STATIC",L"",SS_CENTER|SS_NOPREFIX,ID_HINT);
+            if(!gallery.previous || !gallery.go || !gallery.title || !gallery.hint) return 0;
+            SendMessageW(gallery.title,WM_SETFONT,(WPARAM)dial_font,FALSE);
+            SendMessageW(gallery.hint,WM_SETFONT,(WPARAM)dial_font,FALSE);
+            gallery_caption();
         }
     }
     for(int n=0;n<dial_count;++n) {
@@ -390,7 +529,7 @@ static int create_controls(void) {
         HWND *c=controls[i];
         c[TRACK]=child(TRACKBAR_CLASSW,rail_name(i),WS_TABSTOP|TBS_HORZ|TBS_NOTICKS,base+TRACK);
         int gravity_level=i==QUADRATIC_GAIN && canvas && canvas->base_count==1 && canvas->base_ids[0]==QFT_BASE_N_BODY;
-        if((runner_controls() && !frozen_panel()) || i==BODY_COUNT || gravity_level) {
+        if((runner_controls() && !frozen_panel()) || i==BODY_COUNT || gravity_level || generator_controls()) {
             rail_labels[i]=child(L"STATIC",L"",SS_LEFT|SS_NOPREFIX,ID_RAIL_LABEL+i);
             if(!rail_labels[i]) return 0;
             SendMessageW(rail_labels[i],WM_SETFONT,(WPARAM)dial_font,FALSE);
@@ -410,7 +549,8 @@ static void layout(void) {
     int w=MulDiv(r.right,96,(int)dpi),h=MulDiv(r.bottom,96,(int)dpi);
     int group_gap=canvas?12:0;
     int pad=dial_height();
-    int pitch=max(1,min(runner_controls() && !frozen_panel()?66:52,(h-pad-24-group_gap)/rows));
+    int generators=generator_controls();
+    int pitch=max(1,min((runner_controls() && !frozen_panel()) || generators?66:52,(h-pad-24-group_gap)/rows));
     int first_center=pad+(h-pad-group_gap-pitch*(rows-1))/2;
     int controls_left=0,controls_right=w;
     if(screen.active) {
@@ -431,14 +571,26 @@ static void layout(void) {
         controls_left=side+24;
     }
     int control_width=controls_right-controls_left;
-    if(marking.button) {
-        int width=min(marking.restart?512:marking.reseed?456:marking.next?336:224,max(1,control_width-16));
+    if(gallery.title) {
+        int width=min(456,max(1,control_width-16));
         int x=controls_left+(control_width-width)/2,y=max(0,first_center-pitch/2-pad);
-        int count=1+(marking.next!=NULL)+(marking.reseed!=NULL)+(marking.restart!=NULL);
+        int half=max(1,(width-8)/2),third=max(1,(width-16)/3);
+        place(gallery.title,x,y,width,24);
+        place(gallery.previous,x,y+28,half,36);
+        place(marking.next,x+half+8,y+28,half,36);
+        place(marking.button,x,y+72,third,36);
+        place(marking.reset,x+third+8,y+72,third,36);
+        place(gallery.go,x+2*(third+8),y+72,third,36);
+        place(gallery.hint,controls_left,y+116,control_width,24);
+    } else if(marking.button) {
+        int width=min(marking.restart?512:(marking.reseed || marking.reset)?456:marking.next?336:224,max(1,control_width-16));
+        int x=controls_left+(control_width-width)/2,y=max(0,first_center-pitch/2-pad);
+        int count=1+(marking.next!=NULL)+(marking.reseed!=NULL)+(marking.restart!=NULL)+(marking.reset!=NULL);
         int key=max(1,(width-8*(count-1))/count);
         place(marking.button,x,y,key,36);
         if(marking.reseed) {x+=key+8;place(marking.reseed,x,y,key,36);}
         if(marking.restart) {x+=key+8;place(marking.restart,x,y,key,36);}
+        if(marking.reset) {x+=key+8;place(marking.reset,x,y,key,36);}
         if(marking.next) place(marking.next,x+key+8,y,key,36);
     }
     if(dial_count) {
@@ -456,13 +608,17 @@ static void layout(void) {
     int margin=min(24,control_width/8),gap=min(16,control_width/12);
     int toggle_width=min(48,max(1,control_width/3)),toggle_x=controls_right-margin-toggle_width;
     int rail_x=controls_left+margin,row_height=frozen_panel() && !screen.active?32:min(32,pitch);
+    /* Keep generator values visible in compact windows as well as the fullscreen dock. */
+    int label_height=generators?min(22,max(1,pitch-12)):22;
+    if(generators) row_height=max(1,min(row_height,pitch-label_height));
     for(int n=0;n<rows;++n) {
         int i=order[n];
         int time_group=frozen_panel()?n>=FIELD_KNOBS:i>=TIME_FREQUENCY && i<=TIME_ANGLE;
-        int y=first_center+n*pitch+(time_group?group_gap:0);
+        int y=first_center+n*pitch+(time_group?group_gap:0)+(generators?label_height/2:0);
         place(controls[i][TRACK],rail_x,y-row_height/2,max(1,toggle_x-gap-rail_x),row_height);
         place(controls[i][TOGGLE],toggle_x,y-row_height/2,toggle_width,row_height);
-        if(rail_labels[i]) place(rail_labels[i],rail_x,y-row_height/2-22,max(1,toggle_x-rail_x),22);
+        if(rail_labels[i]) place(rail_labels[i],rail_x,y-row_height/2-label_height,
+                                 max(1,toggle_x-rail_x+(generators?toggle_width:0)),label_height);
     }
 }
 static void controls_visible(int visible) {
@@ -471,6 +627,13 @@ static void controls_visible(int visible) {
     if(marking.next) ShowWindow(marking.next,show);
     if(marking.reseed) ShowWindow(marking.reseed,show);
     if(marking.restart) ShowWindow(marking.restart,show);
+    if(marking.reset) ShowWindow(marking.reset,show);
+    if(gallery.title) {
+        ShowWindow(gallery.previous,show);
+        ShowWindow(gallery.go,show);
+        ShowWindow(gallery.title,show);
+        ShowWindow(gallery.hint,show);
+    }
     for(int i=0;i<dial_count;++i) ShowWindow(GetDlgItem(main_window,ID_DIAL+i),show);
     for(int i=0;i<rows;++i) {
         int knob=order[i];
@@ -541,8 +704,11 @@ static void set_fullscreen(int enabled) {
 }
 static int inspector_key(WPARAM key,LPARAM flags) {
     int repeated=(flags & ((LPARAM)1<<30))!=0;
+    if(gallery_key(key,repeated)) return 1;
     if(marking.button && repeated && (GetFocus()==marking.button || (marking.next && GetFocus()==marking.next) ||
-       (marking.reseed && GetFocus()==marking.reseed) || (marking.restart && GetFocus()==marking.restart)) &&
+       (marking.reseed && GetFocus()==marking.reseed) || (marking.restart && GetFocus()==marking.restart) ||
+       (marking.reset && GetFocus()==marking.reset) ||
+       (gallery.title && (GetFocus()==gallery.go || GetFocus()==gallery.previous))) &&
        (key==VK_SPACE || key==VK_RETURN)) return 1;
     if(marking.submit && key=='M' && GetKeyState(VK_CONTROL)>=0 && GetKeyState(VK_MENU)>=0) {
         if(!repeated) submit_mark("key");
@@ -556,6 +722,22 @@ static int inspector_key(WPARAM key,LPARAM flags) {
     if((marking.restart || (frozen_panel() && continuous_time())) && key==VK_HOME &&
        GetKeyState(VK_CONTROL)>=0 && GetKeyState(VK_MENU)>=0) {
         if(!repeated) canvas->transport(canvas_window,1);
+        return 1;
+    }
+    if(marking.reset && key=='D' && GetKeyState(VK_CONTROL)>=0 && GetKeyState(VK_MENU)>=0) {
+        if(!repeated) {
+            InspectorEdit edit=begin_edit(DEPTH,"depth");
+            QftRegimeMode mode=rails[DEPTH].regime.mode;
+            double target=inspector_physical_value(&rails[DEPTH])==knobs[DEPTH].hi?9.:knobs[DEPTH].hi;
+            qft_regime_init(&rails[DEPTH].regime,target);
+            rails[DEPTH].zero_band=0;
+            inspector_set_mode(&rails[DEPTH],mode);
+            finish_edit(DEPTH,&edit);
+        }
+        return 1;
+    }
+    if(marking.reset && key=='R' && GetKeyState(VK_CONTROL)>=0 && GetKeyState(VK_MENU)>=0) {
+        if(!repeated) reset_generator();
         return 1;
     }
     if(marking.reseed && key=='R' && GetKeyState(VK_CONTROL)>=0 && GetKeyState(VK_MENU)>=0) {
@@ -633,7 +815,7 @@ static void paint_mark(const DRAWITEMSTRUCT *d) {
     SetDCBrushColor(dc,(d->itemState&ODS_SELECTED)?RGB(53,61,71):RGB(42,48,56));
     RoundRect(dc,r.left,r.top,r.right,r.bottom,dip(12),dip(12));
     SelectObject(dc,dial_font?(HGDIOBJ)dial_font:GetStockObject(DEFAULT_GUI_FONT));
-    SetTextColor(dc,RGB(233,237,241));SetBkMode(dc,TRANSPARENT);
+    SetTextColor(dc,(d->itemState&ODS_DISABLED)?RGB(140,148,159):RGB(233,237,241));SetBkMode(dc,TRANSPARENT);
     wchar_t text[96];GetWindowTextW(d->hwndItem,text,96);
     DrawTextW(dc,text,-1,&r,DT_SINGLELINE|DT_CENTER|DT_VCENTER|DT_NOPREFIX|DT_END_ELLIPSIS);
     RestoreDC(dc,saved);
@@ -673,12 +855,19 @@ static LRESULT CALLBACK procedure(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
     case WM_GETMINMAXINFO:{
         MINMAXINFO *m=(MINMAXINFO*)lp;
         m->ptMinTrackSize=screen.active?(POINT){1,1}:
-            (POINT){dip(canvas?640:480),dip(canvas?402+dial_height():318)};
+            (POINT){dip(canvas?640:480),dip(canvas?(generator_controls()?482:402)+dial_height():318)};
         return 0;
     }
     case WM_DPICHANGED:{
         dpi=HIWORD(wp);RECT *r=(RECT*)lp;
         if(dial_count || marking.submit) set_dial_font();
+        if(generator_controls()) {
+            for(int i=0;i<rows;++i) SendMessageW(rail_labels[order[i]],WM_SETFONT,(WPARAM)dial_font,TRUE);
+            if(gallery.title) {
+                SendMessageW(gallery.title,WM_SETFONT,(WPARAM)dial_font,TRUE);
+                SendMessageW(gallery.hint,WM_SETFONT,(WPARAM)dial_font,TRUE);
+            }
+        }
         if(screen.active) fit_monitor(MonitorFromRect(r,MONITOR_DEFAULTTONEAREST));
         else SetWindowPos(w,NULL,r->left,r->top,r->right-r->left,r->bottom-r->top,SWP_NOZORDER|SWP_NOACTIVATE);
         layout();return 0;
@@ -710,7 +899,8 @@ static LRESULT CALLBACK procedure(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
         if(canvas_window) canvas->visible(canvas_window,wp && !IsIconic(w));
         break;
     case WM_CTLCOLORSTATIC:
-        if(GetDlgCtrlID((HWND)lp)>=ID_RAIL_LABEL && GetDlgCtrlID((HWND)lp)<ID_RAIL_LABEL+KNOBS) {
+        if((HWND)lp==gallery.title || (HWND)lp==gallery.hint ||
+           (GetDlgCtrlID((HWND)lp)>=ID_RAIL_LABEL && GetDlgCtrlID((HWND)lp)<ID_RAIL_LABEL+KNOBS)) {
             HDC dc=(HDC)wp;
             SetTextColor(dc,RGB(230,235,240));
             SetBkMode(dc,TRANSPARENT);
@@ -721,8 +911,10 @@ static LRESULT CALLBACK procedure(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
     case WM_DRAWITEM:{
         const DRAWITEMSTRUCT *d=(const DRAWITEMSTRUCT*)lp;
         if(!d || d->CtlID!=(UINT)wp) break;
-        if(marking.submit && ((d->CtlType==ODT_BUTTON && (d->hwndItem==marking.button || d->hwndItem==marking.next || d->hwndItem==marking.reseed || d->hwndItem==marking.restart)) ||
-                              (d->CtlType==ODT_STATIC && d->hwndItem==marking.notice))) {
+        if(marking.submit && ((d->CtlType==ODT_BUTTON && (d->hwndItem==marking.button || d->hwndItem==marking.next ||
+              d->hwndItem==marking.reseed || d->hwndItem==marking.restart || d->hwndItem==marking.reset ||
+              d->hwndItem==gallery.previous || d->hwndItem==gallery.go)) ||
+              (d->CtlType==ODT_STATIC && d->hwndItem==marking.notice))) {
             paint_mark(d);return TRUE;
         }
         if(d->CtlType!=ODT_BUTTON) break;
@@ -740,9 +932,13 @@ static LRESULT CALLBACK procedure(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
     case WM_COMMAND:{
         int id=LOWORD(wp);
         if(HIWORD(wp)!=BN_CLICKED || !lp || (HWND)lp!=GetDlgItem(w,id)) break;
+        if(id==ID_GO && gallery.go) {gallery_go();return 0;}
+        if(id==ID_PREVIOUS && gallery.previous && marking.batch_index) {gallery_jump(marking.batch_index-1);return 0;}
+        if(gallery.typing) {gallery.typing=0;gallery_caption();}
         if(id==ID_NEXT && marking.next) {advance_review(w);return 0;}
         if(id==ID_MARK && marking.submit) {submit_mark("button");return 0;}
         if(id==ID_RESTART && marking.restart) {canvas->transport(canvas_window,1);return 0;}
+        if(id==ID_RESET && marking.reset) {reset_generator();return 0;}
         if(id==ID_RESEED && marking.reseed) {canvas->reseed(canvas_window);return 0;}
         if(id>=ID_DIAL && id<ID_DIAL+dial_count) {select_dial(id-ID_DIAL);return 0;}
         if(!is_slider_control(id,TOGGLE)) break;
@@ -770,7 +966,8 @@ static LRESULT CALLBACK procedure(HWND w,UINT msg,WPARAM wp,LPARAM lp) {
 int qft_inspector_run_marking(HINSTANCE inst,int show,const wchar_t *title,const InspectorCanvas *content,
                               int start_fullscreen,void (*on_fullscreen)(HWND,int),InspectorMarkCallback mark) {
     canvas=content;
-    marking.button=marking.notice=marking.next=marking.reseed=marking.restart=NULL;
+    gallery=(GalleryControls){0};
+    marking.button=marking.notice=marking.next=marking.reseed=marking.restart=marking.reset=NULL;
     marking.batch_index=0;
     marking.submit=content?mark:NULL;
     marking.count=-1;
@@ -781,6 +978,8 @@ int qft_inspector_run_marking(HINSTANCE inst,int show,const wchar_t *title,const
        (!canvas->base_ids || !canvas->select_base || canvas->base_count>65536u-ID_DIAL)) return 1;
     if(canvas && canvas->dial_count &&
        (!canvas->dial_ids || !canvas->select_base || canvas->dial_count>65536u-ID_DIAL)) return 1;
+    if(canvas && canvas->jump && (!canvas->item_name || !marking.submit || !canvas->advance ||
+       !canvas->batch_size || !generator_controls() || frozen_panel())) return 1;
     dial_count=canvas?(canvas->dial_ids?(int)canvas->dial_count:!marking.submit?(int)canvas->base_count:0):0;
     selected_dial=canvas && canvas->dial_ids && dial_count?0:-1;
     canvas_window=NULL;
@@ -820,7 +1019,7 @@ int qft_inspector_run_marking(HINSTANCE inst,int show,const wchar_t *title,const
     int width=min(dip(720),work.right-work.left),height=min(dip(360),work.bottom-work.top);
     DWORD style=WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN;
     if(canvas) {
-        RECT size={0,0,dip(1040),dip(max(548,380+dial_height()))};
+        RECT size={0,0,dip(1040),dip(max(canvas->jump?660:548,380+dial_height()))};
         AdjustWindowRectExForDpi(&size,style,FALSE,WS_EX_DLGMODALFRAME,dpi);
         width=min(size.right-size.left,work.right-work.left);
         height=min(size.bottom-size.top,work.bottom-work.top);

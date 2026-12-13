@@ -1,0 +1,225 @@
+ZETA–TORUS ANALYTICAL FRACTAL DERIVATIONS — ROUNDS 33–36 INDEX
+================================================================
+Branch: work/ozi-upsf-common-clock-notebook
+Mode: B-Tier
+Status: INDEX COMPLETE
+Date: 2026-12-12
+
+PURPOSE
+-------
+Index the third derivation block extending the compact odd-zeta receiver,
+Fredholm channels, exact arithmetic certificate machinery, and the spectral
+compiler for fractal branch addresses.
+
+No Lean execution or kernel verification is claimed by this index.
+
+
+1. ROUND 33 — HANKEL STRICT TOTAL POSITIVITY
+============================================
+
+File:
+  logic/ODD_ZETA_HANKEL_TOTAL_POSITIVITY_ROUND_33_B_TIER.txt
+
+Publication commit:
+  ffa087b62b289e7aeba01cde7ca3116dafbb8d4d
+
+Core endpoints:
+
+  b_j=zeta(2j+3)-1=sum_{n>=2}n^{-3}(n^{-2})^j,
+
+  det[b_{r_i+c_j}]_{i,j}
+    =sum_{n_0<...<n_{d-1}}
+       (prod_a n_a^{-3})
+       det[(n_a^{-2})^{r_i}]
+       det[(n_a^{-2})^{c_j}]>0,
+
+  every ordered finite minor of [b_{i+j}]_{i,j>=0} is positive,
+
+  Delta_N^(s)
+    =sum_{n_0<...<n_N}
+       (prod_a n_a^{-(2s+3)})
+       prod_{a<b}(n_a^{-2}-n_b^{-2})^2.
+
+The file gives explicit rational lower certificates, strict ratio
+monotonicity, log-convexity, checkerboard inverse signs, and the exact rank of
+finite atomic truncations.
+
+Signal: !! strict total positivity, stronger than positive definiteness.
+
+
+2. ROUND 34 — TWO-CHANNEL FREDHOLM RECEIVER
+===========================================
+
+File:
+  logic/ZETA_TWO_CHANNEL_FREDHOLM_RECEIVER_ROUND_34_B_TIER.txt
+
+Publication commit:
+  7f8fde8ab5e8dca7becc1f2e7724c0fbeb5fdb0d
+
+Core endpoints:
+
+  D_T(z)=det(I-zT)
+        =sin(pi sqrt(z))/[pi sqrt(z)(1-z)],
+
+  -D_T'(z)/D_T(z)
+    =sum_{m>=0}[zeta(2m+2)-1]z^m,
+
+  F_T(z)=<v,(I-zT)^{-1}v>
+        =sum_{m>=0}[zeta(2m+3)-1]z^m,
+
+  det(I-z[T+eta|v><v|])
+    =D_T(z)[1-eta zF_T(z)],
+
+  |phi(t)|^2
+    =[(1+t^2)^2/(1+4t^2)]
+      D_T(-t^2)^2/D_T(-4t^2).
+
+The determinant/logarithmic-derivative channel recovers every even-zeta
+defect, while the cyclic resolvent channel recovers every odd-zeta defect.
+It also gives the rank-one perturbation and exact bridge to the Haar-log
+characteristic modulus.
+
+Signal: !! one operator and cyclic vector provide a complete parity-separated
+receiver for zeta(r)-1, r>=2.
+
+
+3. ROUND 35 — INTEGER GRAM COMPILER
+===================================
+
+File:
+  logic/ODD_ZETA_INTEGER_GRAM_COMPILER_ROUND_35_B_TIER.txt
+
+Publication commit:
+  8be0e554f3ced80b4d43a8d543ee8799701d2c64
+
+Core endpoints for L_M=lcm(2,...,M):
+
+  H_N^(M)=[sum_{n=2}^M n^{-2(a+b)-3}]_{a,b=0}^N,
+
+  G_N^(M)=L_M^3D_NH_N^(M)D_N,
+  D_N=diag(1,L_M^2,...,L_M^{2N}),
+
+  (G_N^(M))_{ab}
+    =sum_{n=2}^M(L_M/n)^{2(a+b)+3} in Z,
+
+  det G_N^(M)
+    =L_M^{(N+1)(2N+3)}det H_N^(M) in N_{>0},
+
+  0<=det H_N-det H_N^(M)
+    <=d epsilon_{N,M}(d/4+epsilon_{N,M})^{d-1}.
+
+The file supplies a denominator-free integer Gram factorization, exact
+Cauchy–Binet certificate, rational moment tails, an infinite determinant
+interval, and a static C1–C7 certificate contract.
+
+Signal: !! finite odd-zeta receiver blocks become proof-carrying integer Gram
+objects.
+
+
+4. ROUND 36 — FRACTAL ADDRESS RESOLVENT CALCULUS
+================================================
+
+File:
+  logic/ZETA_FRACTAL_ADDRESS_RESOLVENT_ROUND_36_B_TIER.txt
+
+Publication commit:
+  511725bec3a6e43c2e1a073d5075dd9da008f494
+
+Core endpoints:
+
+  a_j=zeta(2j+1)-1=<v,T^{j-1}v>,
+
+  C_c(T)=sum_{j>=1}c_jT^{j-1},
+
+  sum_{j>=1}c_ja_j=<v,C_c(T)v>,
+
+  A_d(sigma)
+    =(pi/7)sum_{j<=d}sigma_j
+      +(pi/5)<v,P_{sigma,d}(T)v>,
+
+  c periodic of period q
+    => C_c(T)=P_c(T)(I-T^q)^{-1},
+
+  sum_{j>=1}c_ja_j
+    =(1/q)sum_{l=0}^{q-1}c_hat_lF_T(omega_l).
+
+The complete binary renderer at quarter scale is compiled from one compact
+operator, one cyclic vector, and finite sign polynomials. Every periodic
+address becomes a rational resolvent and a finite root-of-unity DFT packet.
+The infinite arithmetic phase correction is bounded by pi/20 and is
+quarter-scale Lipschitz in the address.
+
+Signal: !! exact operator/DFT compiler for zeta-fractal branch addresses.
+
+
+5. DEPENDENCY MAP
+=================
+
+  compact receiver (T,v)
+      |
+      +--> moments b_j
+      |       |
+      |       +--> strict total positivity
+      |       +--> Vandermonde determinant certificates
+      |       +--> integer Gram compiler
+      |
+      +--> Fredholm determinant D_T
+      |       |
+      |       +--> even-zeta trace channel
+      |       +--> Haar-modulus dyadic quotient
+      |
+      +--> cyclic resolvent F_T
+              |
+              +--> odd-zeta channel
+              +--> rank-one perturbation
+              +--> periodic address DFT evaluations
+              +--> cumulative zeta-fractal phases
+
+  finite atomic receiver
+      |
+      +--> exact rational moments
+      +--> integer scaling by L_M
+      +--> positive integer determinant
+      +--> certified infinite tail interval
+
+
+6. ASSUMPTION AND EVIDENCE BOUNDARY
+===================================
+
+Unconditional within Rounds 33–36:
+  - strict total positivity and all displayed minor expansions;
+  - sine-product Fredholm determinant;
+  - even/odd zeta generating channels;
+  - rank-one determinant/resolvent identities;
+  - Haar-modulus Fredholm quotient;
+  - integer Gram scaling and determinant certificate;
+  - explicit truncation-tail enclosures;
+  - bounded, periodic, and eventually periodic address functional calculus;
+  - root-of-unity Fourier decomposition;
+  - quarter-scale address stability.
+
+Not claimed:
+  - irrationality of any previously unresolved odd zeta value;
+  - emptiness of the BKQR rational-exception set;
+  - proof of BKQRH, OZI, RH, or generalized Ramanujan;
+  - execution of the static certificate compiler;
+  - Lean/kernel verification, final certification, or database admission.
+
+
+7. STATUS REGISTER
+==================
+
+Round 33: B-Tier complete; WX=0 inside total-positivity target.
+Round 34: B-Tier complete; WX=0 inside Fredholm-receiver target.
+Round 35: B-Tier complete; WX=0 inside integer-certificate target.
+Round 36: B-Tier complete; WX=0 inside address-resolvent target.
+
+Recommended future A-Tier modules:
+  ZetaTorus.HankelTotalPositivity
+  ZetaTorus.FredholmReceiver
+  ZetaTorus.IntegerGramCertificate
+  ZetaTorus.AddressResolvent
+  ZetaTorus.ReceiverAtlas
+
+Remaining WX endpoints: 0
+A-Tierability ready

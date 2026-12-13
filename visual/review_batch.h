@@ -3,8 +3,38 @@
 
 #include "../logic/qft_base.h"
 
-enum { QFT_REVIEW_MAX_ITEMS=5 };
+enum { QFT_REVIEW_MAX_ITEMS=100, QFT_REVIEW_BENCH_ITEMS=5 };
 typedef struct { unsigned size; unsigned ids[QFT_REVIEW_MAX_ITEMS]; } QftReviewBatch;
+
+static const QftReviewBatch qft_review_zeta_generators={5,{
+    QFT_BASE_ZG_TREE,
+    QFT_BASE_ZG_WREATH,
+    QFT_BASE_ZG_GRADED,
+    QFT_BASE_ZG_MOBIUS,
+    QFT_BASE_ZG_HANKEL
+}};
+
+static const QftReviewBatch qft_review_zeta_generators_2={5,{
+    QFT_BASE_ZG_SPIRAL,
+    QFT_BASE_ZG_CONCENTRIC,
+    QFT_BASE_ZG_PRIME,
+    QFT_BASE_ZG_COMMUTATOR,
+    QFT_BASE_ZG_BERNOULLI
+}};
+
+static const QftReviewBatch qft_review_zeta_generators_3={3,{
+    QFT_BASE_ZG_CRYSTAL,
+    QFT_BASE_ZG_EULER,
+    QFT_BASE_ZG_RESONANCE
+}};
+
+static const QftReviewBatch qft_review_zeta={5,{
+    QFT_BASE_ZETA_TREE,
+    QFT_BASE_ZETA_PACKET,
+    QFT_BASE_ZETA_TORUS,
+    QFT_BASE_ZETA_NEWTON,
+    QFT_BASE_ZETA_MEMORY
+}};
 
 static const QftReviewBatch qft_review_archive={5,{
     QFT_BASE_ARCH_ECHO,

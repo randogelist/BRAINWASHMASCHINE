@@ -1,0 +1,320 @@
+ZETA-PHASE NONSTATIONARY FRACTAL — ROUND 30 B-TIER
+===================================================
+Branch scope: work/ozi-upsf-common-clock-notebook
+Mode: B-Tier
+Status: B-TIER COMPLETE (on-paper derivation; not Lean-verified here)
+Date: 2026-12-12
+
+TARGET
+------
+Turn the zeta-angle visualization rule into a precise nonstationary iterated
+system. Prove convergence, coding stability, a uniform strong-separation
+criterion, exact Hausdorff dimension, and exact dimension of the Bernoulli
+endpoint measure.
+
+This is a theorem about the deterministic rendering system. It is not evidence
+for odd-zeta irrationality, OZI, BKQRH, or RH.
+
+
+0. ZETA ANGLES AND CODE SPACE
+=============================
+
+For j>=1 define
+
+  theta_j
+    := pi/7 + (pi/5)(zeta(2j+1)-1).                    (FR-1)
+
+Since 1<zeta(2j+1)<2,
+
+  pi/7 < theta_j < pi/7+pi/5 = 12pi/35 < pi/2.         (FR-2)
+
+Hence
+
+  sin(theta_j) >= sin(pi/7)=:s_0>0.                    (FR-3)
+
+Let
+
+  Sigma := {-1,+1}^N
+
+be the one-sided sign space. Fix a root phase phi, center
+
+  c_phi:=R exp(i phi),
+
+initial orientation
+
+  u_0:=exp(i phi),
+
+segment scale ell_0>0, and contraction 0<lambda<1.
+
+For sigma=(sigma_1,sigma_2,...) in Sigma define recursively
+
+  u_j(sigma)
+    := u_{j-1}(sigma) exp(i sigma_j theta_j),            (FR-4)
+
+  z_j(sigma)
+    := z_{j-1}(sigma)+ell_0 lambda^{j-1}u_j(sigma),      (FR-5)
+
+with z_0=c_phi.
+
+Equivalently,
+
+  z_d(sigma)
+    = c_phi
+      + sum_{j=1}^d ell_0 lambda^{j-1}
+          exp(i[phi+sum_{a=1}^j sigma_a theta_a]).       (FR-6)
+
+
+1. ABSOLUTE CONVERGENCE AND UNIFORM TAIL
+=======================================
+
+Since |u_j|=1,
+
+  sum_{j>=1} |ell_0 lambda^{j-1}u_j|
+    = ell_0/(1-lambda).
+
+Therefore z_d converges uniformly on Sigma to
+
+  pi_phi(sigma)
+    := c_phi
+       + sum_{j>=1} ell_0 lambda^{j-1}
+          exp(i[phi+sum_{a=1}^j sigma_a theta_a]).       (FR-7)
+
+The exact uniform tail estimate is
+
+  |pi_phi(sigma)-z_d(sigma)|
+    <= ell_0 lambda^d/(1-lambda).                       (FR-8)
+
+Let
+
+  K_phi:=pi_phi(Sigma),
+  K_{phi,d}:={z_d(sigma):sigma in Sigma}.
+
+Then
+
+  d_H(K_{phi,d},K_phi)
+    <= ell_0 lambda^d/(1-lambda),                       (FR-9)
+
+where d_H is Hausdorff distance.
+
+Thus the finite renderer converges to the infinite-depth compact set with an
+explicit certified error bar.
+
+
+2. EXACT STATE-SPACE TRANSFER OPERATOR
+======================================
+
+Let S^1 denote the orientation circle. For bounded continuous f on C x S^1
+define
+
+  (P_j f)(z,u)
+    := 1/2 sum_{epsilon in {-1,+1}}
+         f(z+ell_0 lambda^{j-1}u exp(i epsilon theta_j),
+           u exp(i epsilon theta_j)).                   (FR-10)
+
+If sigma_j are independent fair signs, then
+
+  E[f(z_d,u_d)]
+    = (P_1 P_2 ... P_d f)(c_phi,u_0).                   (FR-11)
+
+This is a nonstationary Markov cocycle: the transfer map changes with j only
+through theta_j and lambda^{j-1}. It is the exact probabilistic implementation
+of the branch renderer.
+
+
+3. STABILITY UNDER ANGLE PERTURBATION
+=====================================
+
+Let theta_j and tilde_theta_j be two angle sequences, and let pi_phi,
+tilde_pi_phi use the same sign code. Since
+
+  |e^{iA}-e^{iB}|<=|A-B|,
+
+we have
+
+  |u_j-tilde_u_j|
+    <= sum_{a=1}^j |theta_a-tilde_theta_a|.
+
+Consequently,
+
+  sup_{sigma in Sigma}|pi_phi(sigma)-tilde_pi_phi(sigma)|
+
+    <= ell_0 sum_{j>=1} lambda^{j-1}
+         sum_{a=1}^j |theta_a-tilde_theta_a|
+
+    = ell_0/(1-lambda)
+        sum_{a>=1} lambda^{a-1}|theta_a-tilde_theta_a|. (FR-12)
+
+Therefore
+
+  d_H(K_phi,tilde_K_phi)
+    <= ell_0/(1-lambda)
+       sum_{a>=1}lambda^{a-1}|theta_a-tilde_theta_a|.   (FR-13)
+
+For zeta angles,
+
+  |theta_a-tilde_theta_a|
+    = (pi/5)|Z_a-tilde_Z_a|,
+
+so the rendering depends Lipschitz-continuously on the weighted odd-zeta
+coordinate sequence.
+
+
+4. FIRST-DIFFERENCE SEPARATION
+==============================
+
+Suppose sigma and tau first differ at index j. Their prefixes through j-1 are
+identical. At level j, the two new segment vectors differ by
+
+  ell_0 lambda^{j-1}u_{j-1}
+    [e^{i theta_j}-e^{-i theta_j}],
+
+whose magnitude is
+
+  2 ell_0 lambda^{j-1}sin(theta_j)
+    >= 2 ell_0 lambda^{j-1}s_0.                         (FR-14)
+
+The total possible difference of the two remaining tails is at most
+
+  2 ell_0 sum_{k>j}lambda^{k-1}
+    = 2 ell_0 lambda^j/(1-lambda).                      (FR-15)
+
+Hence
+
+  |pi_phi(sigma)-pi_phi(tau)|
+    >= 2 ell_0 lambda^{j-1}
+       [s_0-lambda/(1-lambda)].                         (FR-16)
+
+Also,
+
+  |pi_phi(sigma)-pi_phi(tau)|
+    <= 2 ell_0 lambda^{j-1}/(1-lambda).                 (FR-17)
+
+Define
+
+  lambda_*:=s_0/(1+s_0)
+           = sin(pi/7)/(1+sin(pi/7)).                   (FR-18)
+
+If
+
+  0<lambda<lambda_*,                                   (FR-19)
+
+then the bracket in (FR-16) is positive. Thus the coding map is injective and
+all cylinders are uniformly separated at their first differing level.
+
+Numerically, lambda_* is approximately 0.3025933883, but the theorem uses the
+exact value (FR-18).
+
+
+5. BI-LIPSCHITZ CODING
+======================
+
+Equip Sigma with the ultrametric
+
+  d_lambda(sigma,tau):=lambda^{j-1},                    (FR-20)
+
+where j is the first differing index. Under (FR-19), equations (FR-16/17) give
+
+  C_- d_lambda(sigma,tau)
+    <= |pi_phi(sigma)-pi_phi(tau)|
+    <= C_+ d_lambda(sigma,tau),                         (FR-21)
+
+with
+
+  C_-:=2ell_0[s_0-lambda/(1-lambda)]>0,
+  C_+:=2ell_0/(1-lambda).
+
+Therefore
+
+  pi_phi:(Sigma,d_lambda) -> K_phi
+
+is bi-Lipschitz. In particular K_phi is homeomorphic to the binary Cantor
+space, with quantitative Euclidean separation constants.
+
+
+6. EXACT HAUSDORFF DIMENSION  [!!]
+==================================
+
+The ultrametric code space has two cylinders of diameter lambda at each
+refinement. Its Hausdorff dimension is
+
+  s(lambda):=log 2/log(1/lambda).                       (FR-22)
+
+Bi-Lipschitz invariance of Hausdorff dimension gives
+
+  dim_H K_phi
+    = log 2/log(1/lambda),              0<lambda<lambda_*.
+                                                               (FR-23)
+
+Signal: !! the zeta-driven nonstationary branch set has an exact dimension,
+independent of unproved arithmetic properties of the individual odd zeta
+values. The arithmetic values affect geometry inside the bi-Lipschitz class,
+not the dimension in the separated regime.
+
+
+7. BERNOULLI MEASURE DIMENSION
+==============================
+
+Let beta be the fair Bernoulli measure on Sigma and define
+
+  mu_phi:=(pi_phi)_* beta.
+
+A depth-d cylinder has beta-mass 2^{-d} and ultrametric diameter comparable to
+lambda^d. Therefore beta is Ahlfors s(lambda)-regular on Sigma. By the
+bi-Lipschitz coding, mu_phi is Ahlfors s(lambda)-regular on K_phi:
+
+  c r^{s(lambda)}
+    <= mu_phi(B(z,r))
+    <= C r^{s(lambda)}                                  (FR-24)
+
+for z in K_phi and all sufficiently small r, with constants depending only on
+lambda and ell_0.
+
+Consequently,
+
+  dim_H mu_phi
+    = dim_P mu_phi
+    = dim_H K_phi
+    = log2/log(1/lambda).                               (FR-25)
+
+
+8. MULTIROOT ROTATIONAL SYMMETRY
+================================
+
+Let M>=1 and choose equally spaced phases
+
+  phi_r:=phi_0+2pi r/M,              0<=r<M.
+
+Let K:=union_r K_{phi_r} and let
+
+  mu:=(1/M)sum_r mu_{phi_r}.
+
+Rotation by 2pi/M sends K_{phi_r} onto K_{phi_{r+1}}. Hence
+
+  Rot_{2pi/M}(K)=K,
+  (Rot_{2pi/M})_*mu=mu.                                (FR-26)
+
+A finite union does not change the maximum dimension, so under (FR-19),
+
+  dim_H K=log2/log(1/lambda).                           (FR-27)
+
+
+9. ENDPOINT REGISTER
+=====================
+
+AX-FR01  Zeta-angle sequence and binary code space.
+BX-FR02  Uniform convergence and certified tail (FR-7--9).
+BX-FR03  Exact nonstationary transfer operator (FR-10/11).
+BX-FR04  Weighted Lipschitz stability (FR-12/13).
+BX-FR05  First-difference separation inequality (FR-14--19).
+BX-FR06  Bi-Lipschitz coding theorem (FR-20/21).
+BX-FR07  Exact Hausdorff dimension (FR-22/23). [!!]
+BX-FR08  Ahlfors-regular Bernoulli endpoint measure (FR-24/25).
+BX-FR09  Multiroot rotational invariance (FR-26/27).
+CX: none.
+
+No active mathematical gap remains inside the separated-regime target.
+Formal Lean reconstruction is separate and has not been performed in this
+notebook round.
+
+Remaining WX endpoints: 0
+A-Tierability ready

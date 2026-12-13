@@ -1,0 +1,364 @@
+ZETA–TORUS GRADED FLOW — ROUND 26 B-TIER
+========================================
+Branch scope: work/ozi-upsf-common-clock-notebook
+Mode: B-Tier
+Status: B-TIER COMPLETE (on-paper derivation; not Lean-verified here)
+Date: 2026-12-12
+
+TARGET
+------
+Construct the canonical graded torus dynamics attached to the odd-zeta
+coordinates, identify the existing OZI phases as an Euler-regularized prime
+sampling of that dynamics, and derive the exact orbit-closure dimension and
+entropy formulas.
+
+No odd-zeta irrationality claim is proved in this file. The purpose is to
+identify equivalent geometric/dynamical forms of the rationality profile.
+
+
+0. NOTATION
+===========
+
+Let
+
+  T := R/Z,
+  Z_m := zeta(2m+1),                  m >= 1,
+  tau_{zeta,N} := ([Z_1],...,[Z_N]) in T^N.
+
+Here [x] denotes the class of x modulo Z. For n >= 1 define
+
+  Phi_n(x_1,...,x_N)
+    := (n x_1, n^2 x_2, ..., n^N x_N).
+
+Every coordinate multiplier is an integer, so Phi_n is a well-defined
+analytic group endomorphism of T^N.
+
+
+1. GRADED SEMIGROUP ACTION
+==========================
+
+For a,b >= 1,
+
+  Phi_a(Phi_b(x_1,...,x_N))
+    = ((ab)x_1,(ab)^2 x_2,...,(ab)^N x_N)
+    = Phi_{ab}(x_1,...,x_N).
+
+Hence
+
+  Phi_a o Phi_b = Phi_{ab}.                              (TF-1)
+
+The integer and prime graded orbits are
+
+  O^{int}_{zeta,N}
+    := { Phi_n(tau_{zeta,N}) : n >= 1 },
+
+  O^{prime}_{zeta,N}
+    := { Phi_p(tau_{zeta,N}) : p prime }.
+
+The grading by n^m, rather than a common multiplier n, is essential: it
+isolates the largest active coordinate in every nonzero Fourier character.
+
+
+2. PONTRYAGIN-DUAL FORM
+=======================
+
+For h=(h_1,...,h_N) in Z^N define
+
+  chi_h(x_1,...,x_N)
+    := exp(2 pi i sum_{m=1}^N h_m x_m).
+
+Then
+
+  chi_h(Phi_n(tau_{zeta,N}))
+    = exp(2 pi i Q_h(n)),
+
+where
+
+  Q_h(t) := sum_{m=1}^N h_m Z_m t^m.                    (TF-2)
+
+The dual action is
+
+  Phi_n^*(h_1,...,h_N)
+    = (n h_1,n^2 h_2,...,n^N h_N).                     (TF-3)
+
+If M=max{m:h_m != 0}, then Q_h has leading coefficient h_M Z_M.
+Thus no Q-linear independence among different Z_m is needed to control the
+mixed character: irrationality of the single highest active Z_M suffices.
+
+
+3. INTEGER-TIME HAAR CRITERION
+==============================
+
+Define
+
+  mu^{int}_{N,X}
+    := (1/X) sum_{1 <= n <= X} delta_{Phi_n(tau_{zeta,N})}.
+
+Claim:
+
+  [for every 1 <= m <= N, Z_m notin Q]
+
+  iff
+
+  mu^{int}_{N,X} => Haar_{T^N}.                          (TF-4)
+
+Derivation, forward direction.
+For h != 0 choose M=max supp(h). The polynomial Q_h has irrational leading
+coefficient h_M Z_M. Ordinary polynomial Weyl equidistribution gives
+
+  (1/X) sum_{n <= X} exp(2 pi i Q_h(n)) -> 0.
+
+The multidimensional Weyl criterion then gives Haar convergence on T^N.
+
+Derivation, reverse direction.
+If Z_m=a/d is rational, then n^m Z_m mod 1 depends only on n mod d. The m-th
+coordinate projection of the orbit is finite, hence cannot converge to Haar
+measure on T. Therefore joint Haar convergence is impossible.
+
+No conjectural input is used in (TF-4).
+
+
+4. EXACT ORBIT CLOSURE WITH RATIONAL EXCEPTIONS
+===============================================
+
+Let
+
+  I_N := {m <= N : Z_m notin Q},
+  R_N := {m <= N : Z_m in Q}.
+
+For m in R_N write Z_m=a_m/d_m in lowest terms, and set
+
+  Q_N := lcm{d_m : m in R_N},
+
+with Q_N=1 if R_N is empty. For r mod Q_N define the slice
+
+  S_r := {x in T^N : x_m=[r^m Z_m] for every m in R_N}.
+
+The coordinates indexed by I_N are unrestricted. Along the progression
+n=r+Q_N ell, every rational coordinate is fixed. For a nonzero character on
+the irrational coordinates, its largest active degree again has irrational
+leading coefficient after the substitution n=r+Q_N ell. Polynomial Weyl
+therefore fills the entire irrational-coordinate torus.
+
+Consequently
+
+  closure(O^{int}_{zeta,N}) = union_{r mod Q_N} S_r.     (TF-5)
+
+The limiting empirical measure is
+
+  mu^{int}_{N,X}
+    => (1/Q_N) sum_{r mod Q_N} Haar_{S_r},               (TF-6)
+
+where repeated slices are counted with their natural residue multiplicity.
+
+
+5. IRRATIONALITY COUNT = ORBIT DIMENSION  [!!]
+================================================
+
+Every S_r is a torus of dimension #I_N, and a finite union has topological
+dimension equal to the maximum component dimension. Therefore
+
+  d_N
+    := dim_top closure(O^{int}_{zeta,N})
+     = #{1 <= m <= N : zeta(2m+1) notin Q}.              (TF-7)
+
+Set d_0=0. Then the individual rationality bit is recovered by
+
+  d_N-d_{N-1}
+    = 1  iff zeta(2N+1) notin Q,
+    = 0  iff zeta(2N+1) in Q.                            (TF-8)
+
+Thus the full rational/irrational profile is the discrete derivative of a
+canonical orbit-dimension sequence.
+
+Signal: !! substantial structural identification. It is an exact coordinate
+translation, not a proof that d_N=N.
+
+
+6. ENTROPY PROFILE
+==================
+
+Fix q >= 2. The set Omega_N:=closure(O^{int}_{zeta,N}) is forward invariant
+under Phi_q. Its rational-coordinate factor is finite and contributes zero
+topological entropy. On the irrational m-th coordinate the map is
+multiplication by q^m, whose entropy is log(q^m)=m log q. Hence
+
+  h_N(q)
+    := h_top(Phi_q | Omega_N)
+     = (log q) sum_{m in I_N} m.                         (TF-9)
+
+In particular,
+
+  h_N(q)-h_{N-1}(q)
+    = N log q * 1_{Z_N notin Q}.                         (TF-10)
+
+The maximum possible entropy is
+
+  h_N^max(q) = N(N+1)/2 * log q.
+
+Therefore universal odd-zeta irrationality is equivalent to each of
+
+  for every N, d_N=N,
+
+  for every N, h_N(q)=N(N+1)/2 * log q,
+
+  for every N, h_N(q)-h_{N-1}(q)=N log q.               (TF-11)
+
+Define the entropy deficit
+
+  Delta_N(q) := h_N^max(q)-h_N(q).
+
+Then
+
+  Delta_N(q)
+    = (log q) sum_{m <= N, Z_m in Q} m.                 (TF-12)
+
+
+7. BKQR RESIDUE AS TORSION/DIMENSION DEFECT
+===========================================
+
+The torus point [Z_m] is torsion iff Z_m is rational. Define the positive
+atomic measure
+
+  nu_zeta := sum_{m>=1} (Z_m-1) delta_[Z_m].
+
+Since
+
+  sum_{m>=1}(Z_m-1)
+    = sum_{n>=2} 1/[n(n^2-1)]
+    = 1/4,
+
+nu_zeta is finite. Its torsion mass is exactly the BKQR exceptional residue
+
+  rho
+    = nu_zeta(T_tors)
+    = sum_{Z_m in Q}(Z_m-1).                             (TF-13)
+
+Using (TF-8),
+
+  rho
+    = sum_{m>=1}(Z_m-1)[1-(d_m-d_{m-1})].              (TF-14)
+
+Equivalently, using (TF-10),
+
+  rho
+    = sum_{m>=1}(Z_m-1)
+        [1-(h_m(q)-h_{m-1}(q))/(m log q)].              (TF-15)
+
+Thus the BKQR Satake scalar
+
+  alpha_B := 1+4 rho                                    (TF-16)
+
+is the weighted total of missing orbit-dimension increments, equivalently
+of missing local entropy increments.
+
+
+8. EXISTING OZI PHASE AS EULER-REGULARIZED PRIME ORBIT
+======================================================
+
+For m>=1 and prime cutoff p define the finite Euler product
+
+  P_{m,p}
+    := product_{ell <= p, ell prime}
+         (1-ell^{-(2m+1)})^{-1}.
+
+The project OZI phase is
+
+  Theta_{m,p} := [p^m P_{m,p}] in T.
+
+The existing OZI approximation spine proves the scaled convergence
+
+  p^m(P_{m,p}-Z_m) -> 0.                                (TF-17)
+
+Hence every fixed integer character has the same limit on the finite-Euler
+phase and on the monomial phase [p^m Z_m]. In project notation this is the
+content of the existing character-error and transfer endpoints.
+
+The OZI energy is a positive weighted sum of squared axis-character averages:
+
+  E_X
+    = sum_{m>=1} sum_{b>=1} 2^{-m-b}
+        | (1/pi(X)) sum_{p<=X} exp(2 pi i b Theta_{m,p}) |^2.
+
+Therefore
+
+  OZI
+    iff every fixed row/frequency coefficient tends to 0,
+    iff every one-coordinate prime empirical measure tends to Haar_T.       (TF-18)
+
+
+9. JOINT PRIME FLOW — EXPLICIT CONDITIONAL EXTENSION
+====================================================
+
+CX-TF01 (PrimePolynomialWeyl):
+For every nonconstant real polynomial Q with irrational leading coefficient,
+
+  (1/pi(X)) sum_{p<=X} exp(2 pi i Q(p)) -> 0.
+
+Under CX-TF01, if Z_1,...,Z_N are all irrational, then for every nonzero
+h in Z^N the polynomial Q_h from (TF-2) has irrational leading coefficient.
+The prime Weyl criterion and (TF-17) therefore give
+
+  (1/pi(X)) sum_{p<=X}
+    delta_{(Theta_{1,p},...,Theta_{N,p})}
+      => Haar_{T^N}.                                    (TF-19)
+
+Conversely joint Haar convergence implies each coordinate is Haar and hence
+excludes rational Z_m. Thus, under CX-TF01,
+
+  [Z_1,...,Z_N all irrational]
+    iff joint finite-Euler prime Haar convergence on T^N.                   (TF-20)
+
+Scope of CX-TF01: only the prime-sampled joint statement (TF-19/20). It is
+not used for the unconditional integer-time closure, dimension, or entropy
+identities (TF-4 through TF-16).
+
+
+10. ANALYTICAL FRACTAL VISUALIZATION RULE
+=========================================
+
+For visualization only, choose 0<lambda<1, root phases phi_r, signs
+sigma_j in {-1,+1}, and zeta-dependent turns
+
+  vartheta_j
+    := pi/7 + (pi/5){zeta(2j+1)}
+     = pi/7 + (pi/5)(zeta(2j+1)-1),                     (TF-21)
+
+since 1<zeta(2j+1)<2. Define branch endpoints
+
+  z^{(r)}_{sigma_1...sigma_d}
+    := R exp(i phi_r)
+       + sum_{j=1}^d ell_0 lambda^{j-1}
+           exp(i[phi_r+sum_{a=1}^j sigma_a vartheta_a]). (TF-22)
+
+The infinite-depth series converges absolutely because
+
+  sum_{j>=1} ell_0 lambda^{j-1}=ell_0/(1-lambda).
+
+This is an analytic deterministic rendering rule. It visualizes the odd-zeta
+coordinates but does not establish any arithmetic conjecture.
+
+
+11. ENDPOINT REGISTER
+=====================
+
+AX-TF01  Torus and odd-zeta coordinate definitions.
+AX-TF02  Graded semigroup identity Phi_a Phi_b=Phi_ab.
+BX-TF03  Fourier polynomial identity (TF-2).
+BX-TF04  Integer-time Haar criterion (TF-4).
+BX-TF05  Exact finite-union orbit closure (TF-5/6).
+BX-TF06  Irrationality-count/dimension identity (TF-7/8). [!!]
+BX-TF07  Entropy profile and deficit identities (TF-9--12).
+BX-TF08  Torsion-mass/BKQR residue reconstruction (TF-13--16).
+AX-TF09  Existing finite-Euler scaled approximation (TF-17).
+BX-TF10  OZI as coordinatewise Haar/Fourier extinction (TF-18).
+CX-TF01  PrimePolynomialWeyl, used exactly for TF-19/20.
+BX-TF11  Conditional joint prime Haar theorem (TF-19/20).
+BX-TF12  Convergent analytical visualization rule (TF-21/22).
+
+No active mathematical gap remains inside the stated identity/conditional
+scope. Formal Lean reconstruction is separate and has not been performed in
+this notebook round.
+
+Remaining WX endpoints: 0
+A-Tierability ready

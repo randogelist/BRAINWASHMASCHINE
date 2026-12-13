@@ -23,6 +23,7 @@ typedef struct {
 } InspectorMark;
 void qft_inspector_read_rails(InspectorMarkRail output[KNOBS]);
 void qft_inspector_reset_rails(void);
+void qft_inspector_generator_frame(unsigned id,double phase,double ratio,double shape,double extent,double u,double v);
 enum { INSPECTOR_MARK_RESULT = WM_APP + 45 };
 /* NULL reads the confirmed count. A non-NULL mark queues one record and returns
    the count already confirmed, or a negative value on failure. After writing,
@@ -44,6 +45,9 @@ typedef struct {
     unsigned batch_size;
     int (*advance)(HWND child,unsigned next_index);
     void (*reseed)(HWND child);
+    /* Optional direct navigation by zero-based slot, independent of the model ID. */
+    int (*jump)(HWND child,unsigned index);
+    const wchar_t *(*item_name)(unsigned model_id);
 } InspectorCanvas;
 
 int qft_inspector_run(HINSTANCE instance,int show,const wchar_t *title,const InspectorCanvas *canvas);

@@ -9,8 +9,9 @@
 #include "model_catalogue.h"
 #include "review_batch.h"
 #include "../sliders/qft_live_controls.h"
+#include "../logic/zg_parameters.h"
 
-enum { PATH_CAP=2048, RECORD_CAP=32768, MARK_ID=2700, NEXT_ID=2702, RESEED_ID=2703, RESTART_ID=2704 };
+enum { PATH_CAP=2048, RECORD_CAP=32768, MARK_ID=2700, NEXT_ID=2702, RESEED_ID=2703, RESTART_ID=2704, RESET_ID=2705 };
 static wchar_t explorer[PATH_CAP],desktop_name[64],run_dir[PATH_CAP];
 static HDESK desktop;
 static unsigned failures;
@@ -78,6 +79,35 @@ static int caption_has(HWND w,const wchar_t *fragment) {
     return send_control(w,WM_GETTEXT,192,(LPARAM)text) && wcsstr(text,fragment)!=NULL;
 }
 
+static void generator_labels(HWND w,unsigned model) {
+    ZgLimits limits=zg_limits(model);
+    const int indices[]={PHASE,LINEAR_GAIN,QUADRATIC_GAIN,DUAL_GAIN};
+    const ZgRange ranges[]={limits.phase,limits.ratio,limits.shape,limits.extent};
+    check(qft_base_view_count(model)==3 && caption_has(GetDlgItem(w,2800+DEPTH),L"Depth  9") &&
+          IsWindowVisible(GetDlgItem(w,RESET_ID)) && caption_has(GetDlgItem(w,RESET_ID),L"Reset (R)"),
+          "generator views, depth and reset");
+    for(unsigned i=0;i<sizeof indices/sizeof indices[0];++i) {
+        wchar_t name[64],label[96];
+        HWND caption=GetDlgItem(w,2800+indices[i]);
+        swprintf(name,64,L"%hs",ranges[i].name);
+        swprintf(label,96,L"%ls  %.5g",name,ranges[i].initial);
+        check(IsWindowVisible(caption) && caption_has(caption,label) &&
+              caption_has(GetDlgItem(w,1000+10*indices[i]),name),"generator name and displayed value");
+    }
+    check(caption_has(GetDlgItem(w,2800+HUE),L"Hue") && caption_has(GetDlgItem(w,2800+EXPOSURE),L"Exposure") &&
+          caption_has(GetDlgItem(w,2800+TIME_FREQUENCY),L"Loop frequency") &&
+          caption_has(GetDlgItem(w,2800+TIME_RADIUS),L"Loop radius") &&
+          caption_has(GetDlgItem(w,2800+TIME_ANGLE),L"Loop angle"),"colour and transport labels");
+}
+
+static int rail_endpoint(HWND w,int index,int high) {
+    HWND rail=GetDlgItem(w,1000+10*index);
+    RECT r;
+    if(!GetClientRect(rail,&r) || r.right<20) return 0;
+    LPARAM at=MAKELPARAM(high?r.right-1:0,r.bottom/2);
+    return send_control(rail,WM_LBUTTONDOWN,MK_LBUTTON,at) && send_control(rail,WM_LBUTTONUP,0,at);
+}
+
 static int locate_tier(const wchar_t *reviews,unsigned model,wchar_t path[PATH_CAP]) {
     const char *tag=qft_model_info(model)->operator_tag;
     wchar_t pattern[PATH_CAP];
@@ -128,7 +158,21 @@ static int edit_runner_rails(HWND w) {
     return 1;
 }
 
-static void verify_marks(const wchar_t *marks,const char *tag,const char *record,const char *session,unsigned expected,int seeded,int linear_time,int compare_twist) {
+static int marked_value(const char *json,const char *name,double expected) {
+    char field[64],value[64];
+    snprintf(field,sizeof field,"\"%s\": {",name);
+    snprintf(value,sizeof value,"\"physical\": %.17g,",expected);
+    const char *sliders=strstr(json,"\"sliders\": {");
+    const char *start=sliders?strstr(sliders,field):NULL;
+    const char *end=start?strchr(start,'}'):NULL;
+    const char *found=start?strstr(start,value):NULL;
+    return found && end && found<end;
+}
+
+static void verify_marks(const wchar_t *marks,unsigned model,const char *record,const char *session,unsigned expected,int seeded,int linear_time,int compare_twist) {
+    const char *tag=qft_model_info(model)->operator_tag;
+    int compare_geometry=qft_base_is_zeta_generator(model) && expected==2;
+    unsigned adjusted=0,restored=0;
     wchar_t pattern[PATH_CAP],path[PATH_CAP];
     swprintf(pattern,PATH_CAP,L"%ls\\%hs\\mark-*",marks,tag);
     WIN32_FIND_DATAW entry;
@@ -155,6 +199,14 @@ static void verify_marks(const wchar_t *marks,const char *tag,const char *record
             swprintf(path,PATH_CAP,L"%ls\\%hs\\%ls\\snapshot.json",marks,tag,entry.cFileName);
             int matched=strstr(record,mark) && read_record(path,json) && strstr(json,id);
             check(matched,"mark and manifest refer to the same presentation");
+            if (matched && compare_geometry) {
+                ZgLimits limits=zg_limits(model);
+                adjusted+=marked_value(json,"quadratic_gain",limits.shape.lo) && marked_value(json,"depth",1.);
+                restored+=marked_value(json,"quadratic_gain",limits.shape.initial) && marked_value(json,"depth",9.);
+                check(marked_value(json,"exposure",2.) && marked_value(json,"radius",1.) &&
+                      strstr(json,"\"paused\": true") && strstr(json,"\"view\": 1,"),
+                      "reset preserves exposure, radius, pause and selected view");
+            }
             if (matched && compare_twist) {
                 const char prefix[]="\"phase_twist\": {\"value\": ";
                 const char *phase_twist=strstr(json,prefix);
@@ -210,12 +262,29 @@ static void verify_marks(const wchar_t *marks,const char *tag,const char *record
         FindClose(search);
     }
     check(found==expected,"number of marks in candidate registry");
+    if(compare_geometry) check(adjusted==1 && restored==1,"one edited and one restored generator snapshot");
     if (compare_twist) {
         check(zero_twists==1 && default_twists==1,"T saves one twisted and one exact-zero mark");
         check(zero_bends==1 && default_bends==1,"A saves one bent and one exact-zero mark");
         check(zero_squeezes==1 && default_squeezes==1,"operator comparison saves one perturbed and one exact-zero mark");
     }
     if (seeded) check(before_count==1 && after_count==1,"immediate pre- and post-reseed marks use independent seeds");
+}
+
+static void verify_generator_initial(const char *initial,unsigned model) {
+    ZgLimits limits=zg_limits(model);
+    const ZgRange ranges[]={limits.phase,limits.ratio,limits.shape,limits.extent};
+    const char *fields[]={"phase","linear_gain","quadratic_gain","dual_gain"};
+    for (unsigned i=0;i<sizeof ranges/sizeof ranges[0];++i) {
+        char value[64],lo[64],hi[64],left[64],right[64];
+        snprintf(value,sizeof value,"%.17g",ranges[i].initial);
+        snprintf(lo,sizeof lo,"%.17g",ranges[i].lo);
+        snprintf(hi,sizeof hi,"%.17g",ranges[i].hi);
+        snprintf(left,sizeof left,"rail.%s.band_left",fields[i]);
+        snprintf(right,sizeof right,"rail.%s.band_right",fields[i]);
+        check(equals_field(initial,fields[i],value) && equals_field(initial,left,lo) && equals_field(initial,right,hi),
+              "candidate-specific geometry defaults and bounds");
+    }
 }
 
 static void verify_session(const wchar_t *reviews,const wchar_t *marks,const QftReviewBatch *batch,unsigned index,unsigned expected_marks,
@@ -242,11 +311,14 @@ static void verify_session(const wchar_t *reviews,const wchar_t *marks,const Qft
           "per-presentation slider timing");
     const char *initial=strstr(record,"[initial]");
     int rho=model==QFT_BASE_RHO_DYADIC;
-    const char *depth=rho || model==QFT_BASE_N_BODY?"8":qft_base_has_runner_controls(model)?"4":"16";
+    const char *depth=qft_base_is_zeta_generator(model)?"9":rho || model==QFT_BASE_N_BODY?"8":
+                      qft_base_has_runner_controls(model)?"4":"16";
     check(initial && equals_field(initial,"depth",depth) &&
           (runner ? equals_field(initial,"paused",index?"1":"0") :
-           equals_field(initial,"view",rho?"1":"0") && equals_field(initial,"quadratic_gain","1") &&
+           equals_field(initial,"view",rho?"1":"0") &&
+           (qft_base_is_zeta_generator(model) || equals_field(initial,"quadratic_gain","1")) &&
            equals_field(initial,"paused","0")),"initial depth, transport and sliders");
+    if (initial && qft_base_is_zeta_generator(model)) verify_generator_initial(initial,model);
     if (qft_base_has_runner_controls(model))
         check(initial && equals_field(initial,"exposure","1") && equals_field(initial,"linear_gain","1") &&
               equals_field(initial,"dual_gain","1"),"hidden image controls use the recorded defaults");
@@ -267,7 +339,7 @@ static void verify_session(const wchar_t *reviews,const wchar_t *marks,const Qft
               equals_field(final,"paused","1") && strstr(final,"rail.body_count.physical="),
               "body count updates the labeled rail, restarts time and persists in the review");
     }
-    verify_marks(marks,tag,record,id,expected_marks,qft_base_is_seeded(model),qft_base_has_linear_time(model),
+    verify_marks(marks,model,record,id,expected_marks,qft_base_is_seeded(model),qft_base_has_linear_time(model),
                  edited && qft_base_is_quantum_geometry(model));
     swprintf(path,PATH_CAP,L"%ls\\%hs\\%hs.json",reviews,tag,id);
     check(read_record(path,record) && strstr(record,id) && strstr(record,reason),"closed JSON accompanies text record");
@@ -314,10 +386,12 @@ static void run_review(const wchar_t *trial,const QftReviewBatch *batch,const wc
     unsigned selected_view=0;
     const unsigned items=early?1:batch->size;
     const unsigned edit_index=batch->size>1?1:0;
-    unsigned expected[QFT_REVIEW_MAX_ITEMS]={0,2,1,1,1};
+    /* The three-item generator batch expects 0, 2, 1 marks. Only visited slots count. */
+    unsigned expected[QFT_REVIEW_MAX_ITEMS]={0};
     char item_seeds[QFT_REVIEW_MAX_ITEMS][17]={{0}};
+    for (unsigned i=1;i<items;++i) expected[i]=1;
     if (early || runner) expected[0]=1;
-    else expected[edit_index]=2;
+    if (!early) expected[edit_index]=2;
     for (unsigned index=0;w && index<items;++index) {
         wchar_t tier[PATH_CAP],position[24];
         unsigned model=batch->ids[index];
@@ -339,6 +413,17 @@ static void run_review(const wchar_t *trial,const QftReviewBatch *batch,const wc
                    caption_has(next,index+1==batch->size?L"Finish":L"Next") && caption_has(mark,L"0"),"visible Next/Finish and fresh score");
         unsigned start_view=runner?selected_view:model==QFT_BASE_RHO_DYADIC?1u:0u;
         check(caption_has(w,qft_model_info(model)->views[start_view].title),"title identifies current candidate and starting view");
+        if (qft_base_is_zeta_generator(model)) {
+            generator_labels(w,model);
+            if (index==edit_index) {
+                check(rail_endpoint(w,DEPTH,0) && caption_has(GetDlgItem(w,2800+DEPTH),L"Depth  1") &&
+                      rail_endpoint(w,DEPTH,1) && caption_has(GetDlgItem(w,2800+DEPTH),L"Depth  16") &&
+                      send_control(w,WM_KEYDOWN,'D',0) && caption_has(GetDlgItem(w,2800+DEPTH),L"Depth  9"),
+                      "generator depth range");
+                check(send_control(GetDlgItem(w,1001+10*PHASE),BM_CLICK,0,0),"switch generator phase to linear");
+                generator_labels(w,model);
+            }
+        } else check(!GetDlgItem(w,RESET_ID),"geometry reset is exclusive to generators");
         if (qft_base_has_runner_controls(model)) {
             for (int i=0;i<KNOBS;++i) {
                 int visible=i==DEPTH || i==QUADRATIC_GAIN || i==TIME_FREQUENCY || (runner && i>=DRIVER_LAG && i<=KICK_BALANCE);
@@ -385,6 +470,18 @@ static void run_review(const wchar_t *trial,const QftReviewBatch *batch,const wc
                 check(IsWindowVisible(restart) && caption_has(restart,L"Restart") &&
                       send_control(restart,BM_CLICK,0,0),"explicit restart is available and responds");
             }
+        } else if (qft_base_is_zeta_generator(model) && index==edit_index && !early) {
+            check(send_control(GetDlgItem(w,2000),WM_KEYDOWN,VK_SPACE,0) &&
+                  rail_endpoint(w,EXPOSURE,1) && rail_endpoint(w,TIME_RADIUS,1) &&
+                  rail_endpoint(w,QUADRATIC_GAIN,0) && rail_endpoint(w,DEPTH,0),
+                  "pause, adjust exposure and radius, then edit shape and depth");
+            check(send_control(mark,BM_CLICK,0,0),"mark edited generator");
+            check(send_control(w,WM_KEYDOWN,'R',0),"reset geometry from keyboard");
+            generator_labels(w,model);
+            check(send_control(mark,BM_CLICK,0,0),"mark reset generator");
+            check(rail_endpoint(w,LINEAR_GAIN,0) && send_control(GetDlgItem(w,RESET_ID),BM_CLICK,0,0),
+                  "reset geometry from button");
+            generator_labels(w,model);
         } else for (unsigned i=0;i<expected[index];++i) {
             if (!early && index==edit_index && qft_base_is_quantum_geometry(model)) {
                 check(send_control(w,WM_KEYDOWN,'T',0),"switch the phase twist for a comparison mark");
@@ -424,7 +521,35 @@ static void run_review(const wchar_t *trial,const QftReviewBatch *batch,const wc
     }
 }
 
+static void run_generators(unsigned selection) {
+    static const struct {
+        const wchar_t *trial,*option;
+        const QftReviewBatch *batch;
+        unsigned first,size;
+    } tests[]={
+        {L"zeta-generators",L"--zeta-generators",&qft_review_zeta_generators,QFT_BASE_ZG_TREE,5},
+        {L"zeta-generators-2",L"--zeta-generators-2",&qft_review_zeta_generators_2,QFT_BASE_ZG_SPIRAL,5},
+        {L"zeta-generators-3",L"--zeta-generators-3",&qft_review_zeta_generators_3,QFT_BASE_ZG_CRYSTAL,3}
+    };
+    for (unsigned i=0;i<sizeof tests/sizeof tests[0];++i) {
+        if (selection && selection!=i+1) continue;
+        const QftReviewBatch *batch=tests[i].batch;
+        if (!check(batch->size==tests[i].size,"generator batch length")) continue;
+        for (unsigned j=0;j<batch->size;++j)
+            check(batch->ids[j]==tests[i].first+j,"generator candidate order");
+        run_review(tests[i].trial,batch,tests[i].option,0);
+    }
+}
+
 int wmain(void) {
+    wchar_t selector[2];
+    DWORD length=GetEnvironmentVariableW(L"QFT_TEST_ZG_ONLY",selector,2);
+    if (length && (length!=1 || selector[0]<L'1' || selector[0]>L'3')) {
+        fputs("QFT_TEST_ZG_ONLY must be 1, 2 or 3.\n",stderr);
+        return 1;
+    }
+    /* The test owns a private Win32 desktop and must stay there. */
+    SetEnvironmentVariableW(L"QFT_REVIEW_DESKTOP",NULL);
     wchar_t root[PATH_CAP];
     DWORD n=GetFullPathNameW(L"build",PATH_CAP,root,NULL);
     if (!n || n>=PATH_CAP-120) return 1;
@@ -438,8 +563,15 @@ int wmain(void) {
     desktop=CreateDesktopW(desktop_name,NULL,NULL,0,GENERIC_ALL,NULL);
     if (!desktop || !SetThreadDesktop(desktop)) return 1;
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+    if(length) {
+        run_generators((unsigned)(selector[0]-L'0'));
+        SetThreadDesktop(original);CloseDesktop(desktop);
+        printf("%s generator GUI, isolated records in %ls\n",failures?"FAIL":"PASS",run_dir);
+        return failures?1:0;
+    }
     run_review(L"complete",&qft_review_seeded,L"",0);
     run_review(L"early",&qft_review_seeded,L"",1);
+    run_generators(0);
     run_review(L"archive-04",&qft_review_dynamics,L"--batch-04",0);
     run_review(L"archive-03",&qft_review_admission,L"--batch-03",0);
     run_review(L"archive-02",&qft_review_structures,L"--batch-02",0);

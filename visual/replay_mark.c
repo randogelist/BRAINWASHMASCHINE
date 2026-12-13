@@ -15,7 +15,7 @@
 #include <model_catalogue.h>
 
 typedef struct { const char *begin,*end; } Value;
-typedef struct { QftVisualSettings settings; unsigned width,height; } Frame;
+typedef struct { QftVisualSettings settings; unsigned width,height; char revision[96]; } Frame;
 enum { PATH_CAP=32768, MAX_MANIFEST=1024*1024 };
 
 static const char *space(const char *p) {return p+strspn(p," \r\n\t");}
@@ -141,6 +141,9 @@ static int parse_frame(const char *text,Frame *frame) {
     const QftModelInfo *model=qft_model_info(s->base_fractal);
     if (!revision || !literal(field(root,"candidate"),model->operator_tag)) return 0;
     Value recorded=field(root,"operator_revision");
+    const char *zg_v1=qft_zg_v1_revision(s->base_fractal);
+    const char *zg_v2=qft_zg_v2_revision(s->base_fractal);
+    s->legacy_zg=zg_v1 && literal(recorded,zg_v1)?1u:zg_v2 && literal(recorded,zg_v2)?2u:0u;
     int quantum=qft_base_is_quantum_geometry(s->base_fractal),legacy_quantum=0;
     if (quantum && !literal(recorded,revision)) {
         char previous[64];
@@ -153,11 +156,17 @@ static int parse_frame(const char *text,Frame *frame) {
             }
         }
     }
-    if (!literal(recorded,revision) && !legacy_quantum) {
+    if (!literal(recorded,revision) && !legacy_quantum && !s->legacy_zg) {
         fprintf(stderr,"Revision mismatch for %s: mark %.*s, renderer %s. Select the reviewed renderer checkout.\n",
                 model->operator_tag,recorded.begin?(int)(recorded.end-recorded.begin):7,recorded.begin?recorded.begin:"missing",revision);
         return -1;
     }
+    /* Copy the validated mark revision before load_frame frees its text.
+       The report identifies the exact operator used, including old marks. */
+    size_t n=(size_t)(recorded.end-recorded.begin)-2;
+    if (n>=sizeof frame->revision) return 0;
+    memcpy(frame->revision,recorded.begin+1,n);
+    frame->revision[n]=0;
     if (!literal(field(root,"view_name"),model->views[s->view].tag)) return 0;
     if (qft_base_has_linear_time(s->base_fractal)) {
         Value time=field(root,"simulation_time");
@@ -192,6 +201,8 @@ static int parse_frame(const char *text,Frame *frame) {
             if (legacy_quantum && s->squeeze!=0.) return 0;
         }
     }
+    /* V3 records the evolved values for inspection. Pass only slider centres
+       and the original offsets to the renderer so evolution occurs exactly once. */
     return integer(physical(sliders,"depth"),&s->depth) && number(physical(sliders,"phase"),&s->phase) &&
            number(physical(sliders,"linear_gain"),&s->linear_gain) && number(physical(sliders,"quadratic_gain"),&s->quadratic_gain) &&
            number(physical(sliders,"dual_gain"),&s->dual_gain) && number(physical(sliders,"hue"),&s->hue) &&
@@ -269,7 +280,7 @@ int wmain(int argc,wchar_t **argv) {
     }
     size_t mismatches=0;
     for (size_t i=0;i<count;++i) mismatches+=((png[i]^rgb[i])&0xffffffu)!=0;
-    printf("%s %s %ux%u: %zu/%zu RGB pixels differ\n",qft_candidate_revision(frame.settings.base_fractal),
+    printf("%s %s %ux%u: %zu/%zu RGB pixels differ\n",frame.revision,
            qft_model_info(frame.settings.base_fractal)->views[frame.settings.view].tag,
            frame.width,frame.height,mismatches,count);
     result=mismatches?1:0;

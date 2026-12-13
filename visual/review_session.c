@@ -1,6 +1,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include "review_session.h"
 #include "model_catalogue.h"
+#include "../logic/zg_parameters.h"
 #include <io.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -126,6 +127,11 @@ static int format_utc(char text[UTC_CAP],uint64_t utc) {
     return len>0 && len<UTC_CAP;
 }
 
+static ZgParameters evolved_parameters(unsigned id,const QftVisualSettings *p) {
+    ZgParameters centre={p->phase,p->linear_gain,p->quadratic_gain,p->dual_gain};
+    return zg_evolve(id,centre,p->time_re_offset,p->time_im_offset);
+}
+
 static void write_state(FILE *f,const char *label,const ReviewState *v,int present,unsigned candidate) {
     static const char *const names[KNOBS]={"depth","phase","dual_gain","linear_gain","quadratic_gain",
         "hue","exposure","frequency","radius","angle","shear_reversal","phase_twist","seed_bend","squeeze","pulse_strength",
@@ -139,6 +145,21 @@ static void write_state(FILE *f,const char *label,const ReviewState *v,int prese
             "hue=%.17g\nexposure=%.17g\n",
             v->width,v->height,v->fullscreen,p->view,view,p->depth,p->phase,p->linear_gain,p->quadratic_gain,
             p->dual_gain,p->hue,p->exposure);
+    if (qft_base_is_zeta_generator(candidate) && p->legacy_zg!=1) {
+        const ZgLimits z=zg_limits(candidate);
+        fprintf(f,"object.phase.name=%s\nobject.phase.physical=%.17g\n"
+                  "object.linear_gain.name=%s\nobject.linear_gain.physical=%.17g\n"
+                  "object.quadratic_gain.name=%s\nobject.quadratic_gain.physical=%.17g\n"
+                  "object.dual_gain.name=%s\nobject.dual_gain.physical=%.17g\n",
+                z.phase.name,p->phase,z.ratio.name,p->linear_gain,
+                z.shape.name,p->quadratic_gain,z.extent.name,p->dual_gain);
+        if (!p->legacy_zg) {
+            ZgParameters actual=evolved_parameters(candidate,p);
+            fprintf(f,"object.phase.evolved=%.17g\nobject.linear_gain.evolved=%.17g\n"
+                      "object.quadratic_gain.evolved=%.17g\nobject.dual_gain.evolved=%.17g\n",
+                    actual.phase,actual.ratio,actual.shape,actual.extent);
+        }
+    }
     int bodies=candidate==QFT_BASE_N_BODY;
     if (bodies) fprintf(f,"body_count=%u\n",p->body_count);
     if (candidate==QFT_BASE_LINKED_TWIST) fprintf(f,"shear_reversal=%.17g\n",p->shear_reversal);
@@ -196,14 +217,23 @@ static int write_tier(ReviewSession *s,int final) {
     FILE *f=_wfopen(pending,L"wbx");
     if (!f) return 0;
     const QftCandidateInfo *candidate=qft_candidate_info(s->candidate_id);
+    const char *revision=qft_recorded_revision(s->candidate_id,current.visual.legacy_zg);
     fprintf(f,"b-Tier presentation\nschema_version=1\nstatus=%s\npresentation_id=%s\ncandidate=%s\n"
             "candidate_id=%u\noperator_revision=%s\nopened_utc=%s\nfirst_slider_input_utc=%s\nlast_slider_input_utc=%s\n"
             "closed_utc=%s\nslider_input_count=%llu\nslider_span_ms=%s\n",
             final?"closed":closed?"closing":"open",s->id,qft_model_info(s->candidate_id)->operator_tag,s->candidate_id,
-            candidate->revision?candidate->revision:"unknown",start,first,last,end,(unsigned long long)count,span);
+            revision?revision:"unknown",start,first,last,end,(unsigned long long)count,span);
     if (s->batch_size) fprintf(f,"batch_id=%s\nbatch_index=%u\nbatch_size=%u\nclose_reason=%s\n",
         s->batch_id,s->batch_index,s->batch_size,reason?reason:"null");
     if (candidate->source) fprintf(f,"operator_source=%s\noperator=%s\n",candidate->source,candidate->formula);
+    if (qft_base_is_zeta_generator(s->candidate_id)) {
+        if (current.visual.legacy_zg==1)
+            fputs("display_controls=Phase rotates the view. Linear gain controls viewport scale, quadratic gain sets ink strength and dual gain controls colour intensity.\n",f);
+        else
+            fputs("display_controls=The four named object controls change the generator. Hue and exposure affect colour.\n",f);
+        fprintf(f,"display_loop=%s The loop offsets vanish at radius zero.\n",
+                qft_zg_loop_description(current.visual.legacy_zg));
+    }
     if (qft_base_is_quantum_geometry(s->candidate_id))
         fputs("phase_twist_operator=Rotate the kick output w through 2*atan((phase_twist/2)*|w|^2/(1+|w|^2)).\n"
               "seed_bend_operator=Add seed_bend times two compact cubic bumps in the seed plane. "
@@ -330,12 +360,52 @@ int review_session_close(ReviewSession *s) {
     if (qft_base_is_seeded(s->candidate_id) && s->presented) snprintf(seeds,sizeof seeds,
         "  \"initial_seed\": \"%016llx\", \"final_seed\": \"%016llx\", \"reseed_count\": %zu,\n",
         (unsigned long long)s->initial.visual.seed,(unsigned long long)s->current.visual.seed,s->reseed_count);
-    char json[1280];
+    char controls[2048]="";
+    if (qft_base_is_zeta_generator(s->candidate_id) && s->presented) {
+        const QftVisualSettings *a=&s->initial.visual,*b=&s->current.visual;
+        const char *revision=qft_recorded_revision(s->candidate_id,b->legacy_zg);
+        if (!revision) return 0;
+        int n=snprintf(controls,sizeof controls,
+            "  \"presentation_id\": \"%s\",\n  \"operator_revision\": \"%s\",\n"
+            "  \"display_loop\": \"%s\",\n",s->id,revision,qft_zg_loop_description(b->legacy_zg));
+        if (n<=0 || (size_t)n>=sizeof controls) return 0;
+        if (b->legacy_zg!=1) {
+            const ZgLimits z=zg_limits(s->candidate_id);
+            int k=snprintf(controls+n,sizeof controls-n,
+                "  \"object_controls\": {\n"
+                "    \"phase\": {\"name\": \"%s\", \"initial_physical\": %.17g, \"physical\": %.17g},\n"
+                "    \"linear_gain\": {\"name\": \"%s\", \"initial_physical\": %.17g, \"physical\": %.17g},\n"
+                "    \"quadratic_gain\": {\"name\": \"%s\", \"initial_physical\": %.17g, \"physical\": %.17g},\n"
+                "    \"dual_gain\": {\"name\": \"%s\", \"initial_physical\": %.17g, \"physical\": %.17g}\n"
+                "  },\n",
+                z.phase.name,a->phase,b->phase,z.ratio.name,a->linear_gain,b->linear_gain,
+                z.shape.name,a->quadratic_gain,b->quadratic_gain,z.extent.name,a->dual_gain,b->dual_gain);
+            if (k<=0 || (size_t)k>=sizeof controls-n) return 0;
+            n+=k;
+        }
+        if (!b->legacy_zg) {
+            ZgParameters first_object=evolved_parameters(s->candidate_id,a);
+            ZgParameters last_object=evolved_parameters(s->candidate_id,b);
+            int k=snprintf(controls+n,sizeof controls-n,
+                "  \"initial_depth\": %u, \"depth\": %u,\n"
+                "  \"initial_time_re_offset\": %.17g, \"initial_time_im_offset\": %.17g,\n"
+                "  \"time_re_offset\": %.17g, \"time_im_offset\": %.17g,\n"
+                "  \"initial_evolved_parameters\": {\"phase\": %.17g, \"linear_gain\": %.17g, "
+                "\"quadratic_gain\": %.17g, \"dual_gain\": %.17g},\n"
+                "  \"evolved_parameters\": {\"phase\": %.17g, \"linear_gain\": %.17g, "
+                "\"quadratic_gain\": %.17g, \"dual_gain\": %.17g},\n",
+                a->depth,b->depth,a->time_re_offset,a->time_im_offset,b->time_re_offset,b->time_im_offset,
+                first_object.phase,first_object.ratio,first_object.shape,first_object.extent,
+                last_object.phase,last_object.ratio,last_object.shape,last_object.extent);
+            if (k<=0 || (size_t)k>=sizeof controls-n) return 0;
+        }
+    }
+    char json[1280+sizeof controls];
     int len=snprintf(json,sizeof json,
         "{\n  \"schema_version\": 1,\n  \"session_id\": \"%s\",\n  \"candidate\": \"%s\", \"candidate_id\": %u,\n"
-        "%s%s  \"opened_utc\": %s,\n  \"first_slider_input_utc\": %s,\n  \"last_slider_input_utc\": %s,\n"
+        "%s%s%s  \"opened_utc\": %s,\n  \"first_slider_input_utc\": %s,\n  \"last_slider_input_utc\": %s,\n"
         "  \"closed_utc\": %s,\n  \"slider_input_count\": %llu,\n  \"slider_span_ms\": %s\n}\n",
-        s->id,qft_model_info(s->candidate_id)->operator_tag,s->candidate_id,batch,seeds,start,first,last,end,
+        s->id,qft_model_info(s->candidate_id)->operator_tag,s->candidate_id,batch,seeds,controls,start,first,last,end,
         (unsigned long long)s->input_count,span);
     if (len<=0 || (size_t)len>=sizeof json) return 0;
     wchar_t pending[PATH_CAP];

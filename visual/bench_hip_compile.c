@@ -101,6 +101,12 @@ int qft_compile_amdgpu(const char *source_name,const char *source,size_t source_
     REQUIRE(add_header(input,"logic/qft_archive.h","qft_archive.h"));
     REQUIRE(add_header(input,"visual/archive_ink.h","archive_ink.h"));
     REQUIRE(add_header(input,"visual/archive_device.h","archive_device.h"));
+    REQUIRE(add_header(input,"logic/qft_zeta.h","qft_zeta.h"));
+    REQUIRE(add_header(input,"logic/qft_generators.h","qft_generators.h"));
+    REQUIRE(add_header(input,"visual/zg_film.h","zg_film.h"));
+    REQUIRE(add_header(input,"visual/zg_device.h","zg_device.h"));
+    REQUIRE(add_header(input,"visual/zeta_film.h","zeta_film.h"));
+    REQUIRE(add_header(input,"visual/zeta_device.h","zeta_device.h"));
     REQUIRE(add_header(input,"logic/qft_field.h","qft_field.h"));
     REQUIRE(add_header(input,"logic/qft_escape.h","qft_escape.h"));
     REQUIRE(add_header(input,"logic/qft_fold.h","qft_fold.h"));

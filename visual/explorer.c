@@ -10,12 +10,18 @@
 #include "review_feedback.h"
 #include "review_session.h"
 #include "review_batch.h"
+#include "review_desktop.h"
+#include "../logic/zg_parameters.h"
+#include "zg_gallery.h"
+#include "../logic/qft_critical_dual.h"
 
 typedef struct {
     ReviewSession review;
     CandidateMarks *marks;
     HANDLE closing;
 } ReviewItem;
+_Static_assert((int)ZG_GALLERY_COUNT<=(int)QFT_REVIEW_MAX_ITEMS,"gallery exceeds review capacity");
+static QftReviewBatch gallery={.size=ZG_GALLERY_COUNT};
 static ReviewItem items[QFT_REVIEW_MAX_ITEMS];
 static const QftReviewBatch *batch=&qft_review_seeded;
 static int ready,presented,in_batch,runner_harness;
@@ -68,6 +74,7 @@ static void begin_presentation(HWND preview) {
 }
 
 static void preview_ready(HWND preview) {
+    if(qft_base_is_zeta_generator(qft_preview_base_ids[0])) place_review_window(GetParent(preview));
     if(starting_view) qft_preview_select_view(preview,starting_view);
     ready=1;
     if(IsWindowVisible(GetParent(preview)) && !IsIconic(GetParent(preview))) begin_presentation(preview);
@@ -111,6 +118,32 @@ static int finish_item(ReviewItem *item) {
     return !item->review.ready || item->review.saved || review_session_close(&item->review);
 }
 
+static void generator_knob(int index,ZgRange range) {
+    Knob *k=&knobs[index];
+    k->name=range.name;
+    k->lo=range.lo;
+    k->hi=range.hi;
+    k->value=range.initial;
+}
+
+/* The inspector edits its own rails. These settings remain the reset values for this visit. */
+static void generator_defaults(unsigned candidate) {
+    ZgLimits limits=zg_limits(candidate);
+    if(batch==&gallery) {
+        ZgParameters preset=zg_gallery_parameters(slot);
+        limits.phase.initial=preset.phase;
+        limits.ratio.initial=preset.ratio;
+        limits.shape.initial=preset.shape;
+        limits.extent.initial=preset.extent;
+        knobs[EXPOSURE].value=zg_gallery_exposure(slot);
+    }
+    generator_knob(DEPTH,(ZgRange){"Depth",1.,QFT_CRITICAL_MAX_DEPTH,batch==&gallery?QFT_CRITICAL_MAX_DEPTH:9.});
+    generator_knob(PHASE,limits.phase);
+    generator_knob(LINEAR_GAIN,limits.ratio);
+    generator_knob(QUADRATIC_GAIN,limits.shape);
+    generator_knob(DUAL_GAIN,limits.extent);
+}
+
 static int visit_item(HWND preview,unsigned next,const char *reason) {
     if(next==slot) return 1;
     unsigned candidate=batch->ids[next];
@@ -132,6 +165,7 @@ static int visit_item(HWND preview,unsigned next,const char *reason) {
     if(runner_harness) {
         if(!qft_preview_select_base(preview,candidate)) return 0;
     } else {
+        if(qft_base_is_zeta_generator(candidate)) generator_defaults(candidate);
         qft_preview_reset_item(preview,candidate,0,seed);
         qft_inspector_reset_rails();
     }
@@ -145,6 +179,12 @@ static int advance_batch(HWND preview,unsigned next) {
     if(next<batch->size) return visit_item(preview,next,"next");
     last_reason="finish";
     return 1;
+}
+
+static int jump_gallery(HWND preview,unsigned index) {
+    if(batch!=&gallery || !in_batch || index>=gallery.size) return 0;
+    /* A revisited slot must drain its old writer before it receives a new presentation ID. */
+    return visit_item(preview,index,index+1==slot?"previous":"jump");
 }
 
 static int select_runner(HWND preview,unsigned id) {
@@ -201,6 +241,14 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show
         if(length>=2 && arg[0]==L'"' && arg[length-1]==L'"') {++arg;length-=2;}
         if(length==wcslen(L"--quantum") && !wcsncmp(arg,L"--quantum",length)) batch=&qft_review_quantum;
         if(length==wcslen(L"--archive-fractals") && !wcsncmp(arg,L"--archive-fractals",length)) batch=&qft_review_archive;
+        if(length==wcslen(L"--zeta") && !wcsncmp(arg,L"--zeta",length)) batch=&qft_review_zeta;
+        if(length==wcslen(L"--zeta-gallery") && !wcsncmp(arg,L"--zeta-gallery",length)) batch=&gallery;
+        if(length==wcslen(L"--zeta-generators") && !wcsncmp(arg,L"--zeta-generators",length))
+            batch=&qft_review_zeta_generators;
+        if(length==wcslen(L"--zeta-generators-2") && !wcsncmp(arg,L"--zeta-generators-2",length))
+            batch=&qft_review_zeta_generators_2;
+        if(length==wcslen(L"--zeta-generators-3") && !wcsncmp(arg,L"--zeta-generators-3",length))
+            batch=&qft_review_zeta_generators_3;
         if(length==wcslen(L"--quantum-pulses") && !wcsncmp(arg,L"--quantum-pulses",length)) batch=&qft_review_quantum_pulses;
         if(length==wcslen(L"--quantum-squeeze") && !wcsncmp(arg,L"--quantum-squeeze",length)) {
             batch=&qft_review_quantum;
@@ -291,6 +339,13 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show
         return 1;
     }
     in_batch=!archive;
+    if(in_batch && batch==&gallery) {
+        for(unsigned i=0;i<gallery.size;++i) {
+            unsigned id=zg_gallery_id(i);
+            if(!qft_base_is_zeta_generator(id) || !zg_valid(id,zg_gallery_parameters(i))) return 1;
+            gallery.ids[i]=id;
+        }
+    }
     runner_harness=runner_harness && in_batch && qft_base_has_runner_controls(batch->ids[0]);
     qft_preview_base_ids[0]=in_batch?batch->ids[0]:archive;
     if (!new_seed(qft_preview_base_ids[0],NULL,&active_seed)) {
@@ -298,7 +353,9 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show
         return 1;
     }
     knobs[DEPTH].value=in_batch?16.:8.;
-    if(batch==&qft_review_archive) {
+    if(batch==&qft_review_zeta) knobs[DEPTH].value=10.;
+    if(qft_base_is_zeta_generator(qft_preview_base_ids[0])) generator_defaults(qft_preview_base_ids[0]);
+    if(batch==&qft_review_archive || batch==&qft_review_zeta) {
         knobs[PHASE].name="Rotation (rad)";
         knobs[LINEAR_GAIN].name="Field of view";
         knobs[QUADRATIC_GAIN].name="Map coupling";
@@ -309,7 +366,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show
     if(squeezed && batch==&qft_review_quantum) knobs[SQUEEZE].value=QFT_QG_SQUEEZE_DEFAULT;
     if(in_batch || qft_preview_base_ids[0]==QFT_BASE_TALBOT || qft_preview_base_ids[0]==QFT_BASE_GGH_TORUS ||
        qft_preview_base_ids[0]==QFT_BASE_QQRH_WEDGE) {
-        knobs[TIME_RADIUS].value=.5;
+        knobs[TIME_RADIUS].value=batch==&gallery?.38:.5;
         knobs[TIME_FREQUENCY].value=.0625;
     }
     if(qft_base_is_five_body(qft_preview_base_ids[0])) {
@@ -367,7 +424,9 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show
         .dial_ids=runner_harness?batch->ids:NULL,.dial_count=runner_harness?batch->size:0,
         .ready=preview_ready,.closing=preview_closing,
         .batch_size=in_batch?batch->size:0,.advance=in_batch?advance_batch:NULL,
-        .reseed=qft_base_is_seeded(qft_preview_base_ids[0])?reseed:NULL
+        .reseed=qft_base_is_seeded(qft_preview_base_ids[0])?reseed:NULL,
+        .jump=in_batch && batch==&gallery?jump_gallery:NULL,
+        .item_name=in_batch && batch==&gallery?qft_candidate_name:NULL
     };
     int status=qft_inspector_run_marking(instance,show,qft_model_info(qft_preview_base_ids[0])->views[starting_view].title,&canvas,
                                          start_fullscreen,qft_preview_fullscreen,qft_preview_mark);

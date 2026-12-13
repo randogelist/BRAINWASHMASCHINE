@@ -1,0 +1,32 @@
+CPU table prep 168.141 ms
+GPU AMD Radeon RX 9070 XT (gfx1201), compile 61.68 ms
+Cold frame with table upload 299.771 ms
+id=04 view=0 full diff=0
+  offset diff=0
+id=04 view=1 full diff=0
+  offset diff=0
+id=04 view=2 full diff=0
+  offset diff=0
+id=06 view=0 full diff=0
+  offset diff=0
+id=06 view=1 full diff=0
+  offset diff=0
+id=06 view=2 full diff=0
+  offset diff=0
+id=08 view=0 full diff=0
+  offset diff=0
+id=08 view=1 full diff=0
+  offset diff=0
+id=08 view=2 full diff=0
+  offset diff=0
+CPU-HIP mismatches 0 / 28073088 pixels
+id=04 view=0 mean=0.7560 p95=0.8283 peak=0.9216 misses=0/144
+id=04 view=1 mean=0.8042 p95=0.9291 peak=1.0302 misses=0/144
+id=04 view=2 mean=0.8685 p95=0.9801 peak=1.1878 misses=0/144
+id=06 view=0 mean=0.7714 p95=0.8658 peak=1.0094 misses=0/144
+id=06 view=1 mean=0.7531 p95=0.8309 peak=0.8930 misses=0/144
+id=06 view=2 mean=0.7653 p95=0.8354 peak=0.8939 misses=0/144
+id=08 view=0 mean=0.7789 p95=0.8674 peak=0.9350 misses=0/144
+id=08 view=1 mean=0.7585 p95=0.8395 peak=0.9038 misses=0/144
+id=08 view=2 mean=0.7565 p95=0.8336 peak=0.9373 misses=0/144
+Total misses 0 / 1296 at 2.50 ms

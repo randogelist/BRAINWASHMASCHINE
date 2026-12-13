@@ -1,0 +1,280 @@
+ZETA QUARTER-SCALE SPECTRAL–FRACTAL MATCH — ROUND 32 B-TIER
+============================================================
+Branch scope: work/ozi-upsf-common-clock-notebook
+Mode: B-Tier
+Status: B-TIER COMPLETE (on-paper derivation; not Lean-verified here)
+Date: 2026-12-12
+
+TARGET
+------
+Join the nonstationary zeta fractal of Round 30 to the compact odd-zeta
+receiver of Round 31 at the canonical contraction lambda=1/4. Prove exact
+matching of operator scale, angle moments, Hausdorff dimension, spectral
+dimension, and asymptotic arithmetic/geometric decay.
+
+No odd-zeta irrationality claim is proved in this file.
+
+
+0. INPUTS
+=========
+
+From Round 30, the level-j angle is
+
+  theta_j
+    = pi/7+(pi/5)[zeta(2j+1)-1],                       (QF-1)
+
+and the level-j segment length is
+
+  ell_j:=ell_0 lambda^{j-1}.                            (QF-2)
+
+From Round 31, on H=ell^2({2,3,...}),
+
+  T e_n=n^{-2}e_n,
+  v=sum_{n>=2}n^{-3/2}e_n,
+
+with
+
+  <v,T^{j-1}v>=zeta(2j+1)-1,                           (QF-3)
+
+and
+
+  ||T^{j-1}||=4^{-(j-1)}.                               (QF-4)
+
+
+1. THE QUARTER SCALE IS INSIDE THE SEPARATED REGIME
+====================================================
+
+Round 30 gives the separation condition
+
+  lambda/(1-lambda)<sin(pi/7).                          (QF-5)
+
+At lambda=1/4, the left side is 1/3. We verify
+
+  sin(pi/7)>1/3.                                        (QF-6)
+
+Indeed pi>3, sin is increasing on (0,pi/2), and for 0<x<1,
+
+  sin x>x-x^3/6.
+
+Thus
+
+  sin(pi/7)>sin(3/7)
+             >3/7-(3/7)^3/6
+             =285/686
+             >1/3.
+
+Therefore lambda=1/4 satisfies strict first-difference separation. The coding
+constants from Round 30 become
+
+  C_-=2ell_0[sin(pi/7)-1/3]>0,
+  C_+=8ell_0/3.                                         (QF-7)
+
+Hence the quarter-scale coding is injective and bi-Lipschitz.
+
+
+2. EXACT LEVELWISE OPERATOR/GEOMETRY IDENTITY  [!!]
+===================================================
+
+Set
+
+  lambda:=1/4.
+
+Then by (QF-2) and (QF-4),
+
+  ell_j
+    = ell_0 4^{-(j-1)}
+    = ell_0 ||T^{j-1}||.                                (QF-8)
+
+By (QF-1) and (QF-3),
+
+  theta_j-pi/7
+    = (pi/5)<v,T^{j-1}v>.                               (QF-9)
+
+Thus every level of the fractal is supplied by one and the same operator
+power:
+
+  geometric length  = ell_0 times its operator norm,
+  arithmetic turn   = pi/5 times its cyclic moment.     (QF-10)
+
+Signal: !! this is an exact spectral realization of the rendering data, not
+an analogy.
+
+
+3. HAUSDORFF DIMENSION = SPECTRAL DIMENSION  [!!]
+==================================================
+
+The separated quarter-scale branch set K_phi has
+
+  dim_H K_phi
+    = log 2/log 4
+    = 1/2.                                               (QF-11)
+
+The compact receiver has
+
+  d_spec(T)
+    := inf{s>0:Tr(T^s)<infinity}
+     = 1/2.                                              (QF-12)
+
+Therefore
+
+  dim_H K_phi=d_spec(T)=1/2.                            (QF-13)
+
+For finitely many root phases, the finite union has the same Hausdorff
+dimension. The fair Bernoulli endpoint measure is Ahlfors 1/2-regular on each
+root component.
+
+Signal: !! the canonical geometric dimension and the receiver's summability
+dimension coincide exactly.
+
+
+4. MATCHED ASYMPTOTIC DECAY
+===========================
+
+Let
+
+  a_j:=zeta(2j+1)-1=<v,T^{j-1}v>.
+
+Then
+
+  4^j a_j
+    = sum_{n>=2} n^{-1}(4/n^2)^j.                      (QF-14)
+
+For j>=1 the summands are dominated by 4n^{-3}, and the n=2 term equals 1/2.
+Dominated convergence gives
+
+  lim_{j->infinity}4^j[zeta(2j+1)-1]=1/2.              (QF-15)
+
+Equivalently,
+
+  lim_{j->infinity}
+    <v,T^{j-1}v>/||T^{j-1}||
+    =1/8.                                                (QF-16)
+
+The zeta angle correction
+
+  epsilon_j:=theta_j-pi/7
+
+therefore satisfies
+
+  lim_{j->infinity}4^j epsilon_j=pi/10.                 (QF-17)
+
+Since
+
+  ell_j=4ell_0 4^{-j},
+
+we obtain the exact asymptotic angle/length ratio
+
+  lim_{j->infinity} epsilon_j/ell_j
+    = pi/(40ell_0).                                     (QF-18)
+
+Thus the arithmetic turn correction and the geometric segment length decay
+at the same quarter scale.
+
+
+5. TAIL/MOMENT SCALE MATCH
+==========================
+
+At depth d, the certified geometric tail is
+
+  Tail_d
+    = ell_0 4^{-d}/(1-1/4)
+    = (4ell_0/3)4^{-d}.                                 (QF-19)
+
+Round 31 gives
+
+  b_d:=zeta(2d+3)-1
+      ~ (1/8)4^{-d}.                                    (QF-20)
+
+Therefore
+
+  lim_{d->infinity} b_d/Tail_d
+    = 3/(32ell_0).                                      (QF-21)
+
+The receiver moment at index d and the unresolved geometric tail after depth
+d carry the same exponential scale with an explicit limiting ratio.
+
+
+6. EXACT DISTANCE FROM THE CONSTANT-ANGLE BASE FRACTAL
+======================================================
+
+Let K_zeta use theta_j from (QF-1), and let K_base use the constant angles
+
+  theta_j^base:=pi/7.
+
+Round 30's stability estimate gives
+
+  d_H(K_zeta,K_base)
+
+    <= ell_0/(1-1/4)
+       sum_{j>=1}4^{-(j-1)}(theta_j-pi/7).              (QF-22)
+
+The weighted arithmetic sum has a closed form:
+
+  S
+    := sum_{j>=1}4^{-(j-1)}[zeta(2j+1)-1]
+
+     = sum_{n>=2} 4/[n(4n^2-1)]
+
+     = 8 log 2-16/3.                                    (QF-23)
+
+For the last equality, use
+
+  4/[n(4n^2-1)]
+    = 4/(2n-1)+4/(2n+1)-4/n
+
+and pass to harmonic-number limits.
+
+Substituting (QF-23) into (QF-22),
+
+  d_H(K_zeta,K_base)
+    <= (4pi ell_0/15)(8log2-16/3)
+
+    = (32pi ell_0/15)(log2-2/3).                        (QF-24)
+
+This is an exact global displacement bound between the arithmetic fractal and
+its constant-angle skeleton.
+
+
+7. SCALE DICTIONARY
+===================
+
+At lambda=1/4:
+
+  branch cylinder scale at depth j
+    <-> ||T^j||=4^{-j},
+
+  zeta turn correction at level j+1
+    <-> (pi/5)<v,T^jv>,
+
+  fractal Hausdorff dimension
+    <-> spectral summability dimension =1/2,
+
+  geometric unresolved tail
+    <-> odd-zeta receiver moment asymptotic,
+
+  full arithmetic deformation from pi/7
+    <-> the convergent resolvent-weighted sum (QF-23).
+
+Every arrow above is backed by an equality or a displayed asymptotic in this
+file.
+
+
+8. ENDPOINT REGISTER
+=====================
+
+AX-QF01  Round-30 zeta angles and separated coding theorem.
+AX-QF02  Round-31 compact receiver and cyclic moment theorem.
+BX-QF03  Quarter scale lies in separated regime (QF-5--7).
+BX-QF04  Exact levelwise norm/moment realization (QF-8--10). [!!]
+BX-QF05  Hausdorff/spectral dimension equality (QF-11--13). [!!]
+BX-QF06  Matched angle/length asymptotics (QF-14--18).
+BX-QF07  Tail/moment scale ratio (QF-19--21).
+BX-QF08  Closed-form base-fractal displacement bound (QF-22--24).
+CX: none.
+
+No active mathematical gap remains inside this quarter-scale matching target.
+Formal Lean reconstruction is separate and has not been performed in this
+notebook round.
+
+Remaining WX endpoints: 0
+A-Tierability ready

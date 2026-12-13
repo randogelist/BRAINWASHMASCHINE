@@ -1,0 +1,113 @@
+Depth 16 phase preparation 92.000 ms
+j=16 n=65535: 0.77013612606030946 turns. delta_31 = 1.0842021724942414e-19
+j=9 n=23: 0.413058668333743 turns, route interval PASS
+j=9 n=511: 0.4776342189560312 turns, route interval PASS
+PASS 31 positive defects, 131070 turns, independent Euler-Maclaurin and Pascal shifts, nearest-even boundaries
+Angle table, all 16 orders: 0.026 us per complete set (100000 repetitions)
+precision=384 fractional bits, Euler terms=352
+N=1 sweeps=0 max|HV-VD|=0.0000e+00 max|V^TV-I|=0.0000e+00 trace_error=0.0000e+00 min_eigen=0.20205690315959429
+0x1.921fb54442d18p+2
+N=2 sweeps=7 max|HV-VD|=1.7766e-115 max|V^TV-I|=1.2690e-115 trace_error=3.0455e-115 min_eigen=0.001548277690568696
+0x1.8f2a31e716883p+2, 0x1.7ac1ae9624a9fp-5
+N=3 sweeps=8 max|HV-VD|=1.4327e-108 max|V^TV-I|=4.8221e-115 trace_error=1.1928e-114 min_eigen=3.4133417585241961e-06
+0x1.8ee6b5f53b4fcp+2, 0x1.9baa649a14137p-5, 0x1.aa85d3599f468p-14
+N=4 sweeps=8 max|HV-VD|=4.9381e-108 max|V^TV-I|=6.8524e-115 trace_error=2.1573e-114 min_eigen=2.9283739781576469e-09
+0x1.8ee1e0fed90f7p+2, 0x1.9df7fadc38e0cp-5, 0x1.e3f207b3cb0b6p-14, 0x1.76a6722658a96p-24
+N=5 sweeps=8 max|HV-VD|=6.8848e-111 max|V^TV-I|=9.8980e-115 trace_error=3.7815e-114 min_eigen=1.1596176971108089e-12
+0x1.8ee18f49ebb04p+2, 0x1.9e1e670381db4p-5, 0x1.e8bec9007e064p-14, 0x1.b5f67973e5e0cp-24, 0x1.2fd6337ed1b11p-35
+N=6 sweeps=8 max|HV-VD|=6.4721e-107 max|V^TV-I|=1.4466e-114 trace_error=5.8880e-114 min_eigen=2.3917807901901012e-16
+0x1.8ee18a0f95c06p+2, 0x1.9e20d8318cd7dp-5, 0x1.e91544de97d29p-14, 0x1.bbe6fd0e60ba6p-24, 0x1.6b231a5876250p-35, 0x1.00b04523f3162p-47
+N=7 sweeps=8 max|HV-VD|=4.7105e-107 max|V^TV-I|=1.5481e-114 trace_error=7.8676e-114 min_eigen=2.809476212628029e-20
+0x1.8ee189bb157dfp+2, 0x1.9e20ff8ba1824p-5, 0x1.e91af486e6c6dp-14, 0x1.bc57fed02d5e9p-24, 0x1.712a89d7fcb98p-35, 0x1.380db864b3e1ap-47, 0x1.ee0102617623ep-61
+N=8 sweeps=8 max|HV-VD|=3.3432e-107 max|V^TV-I|=1.8781e-114 trace_error=1.0507e-113 min_eigen=2.0122916160949173e-24
+0x1.8ee189b5c76ecp+2, 0x1.9e21020332093p-5, 0x1.e91b5189bae7cp-14, 0x1.bc5f9d2aad63dp-24, 0x1.71a1edada2903p-35, 0x1.3e066fa54e653p-47, 0x1.3057fe58e7dc7p-60, 0x1.21dbc13798c88p-74
+N=9 sweeps=8 max|HV-VD|=8.7930e-107 max|V^TV-I|=2.0050e-114 trace_error=1.3883e-113 min_eigen=9.2741394180752581e-29
+0x1.8ee189b572630p+2, 0x1.9e21022ab8a7dp-5, 0x1.e91b576876d68p-14, 0x1.bc601b37c4b2ap-24, 0x1.71aa21bcaa6e2p-35, 0x1.3e8058bd72986p-47, 0x1.36d07ad3a5841p-60, 0x1.690e36cfa05cfp-74, 0x1.b5be09e394d01p-89
+N=10 sweeps=8 max|HV-VD|=4.4489e-107 max|V^TV-I|=2.5379e-114 trace_error=1.6903e-113 min_eigen=2.8721540149282517e-33
+0x1.8ee189b56d111p+2, 0x1.9e21022d3171bp-5, 0x1.e91b57c6ca6a4p-14, 0x1.bc602336dab2cp-24, 0x1.71aaaaab3778ap-35, 0x1.3e88d931d919cp-47, 0x1.3757c84a075e7p-60, 0x1.71619f82d473fp-74, 0x1.1316a510d69c5p-88, 0x1.bc397e90d8313p-104
+N=11 sweeps=8 max|HV-VD|=1.7860e-107 max|V^TV-I|=2.6141e-114 trace_error=1.9923e-113 min_eigen=6.1942326113860939e-38
+0x1.8ee189b56cbbfp+2, 0x1.9e21022d59010p-5, 0x1.e91b57ccb286dp-14, 0x1.bc6023b7a5ef3p-24, 0x1.71aab36408a9cp-35, 0x1.3e89681b59263p-47, 0x1.376154b5bdb2ep-60, 0x1.72131ca5ad3ddp-74, 0x1.19dade703f116p-88, 0x1.1944e5b74faedp-103, 0x1.39edfc7b77ae0p-119
+N=12 sweeps=8 max|HV-VD|=4.6838e-107 max|V^TV-I|=3.1724e-114 trace_error=2.5176e-113 min_eigen=9.5846240852692234e-43
+0x1.8ee189b56cb6ap+2, 0x1.9e21022d5b7a0p-5, 0x1.e91b57cd111d2p-14, 0x1.bc6023bfb8b9cp-24, 0x1.71aab3f0c578fp-35, 0x1.3e89713d433eep-47, 0x1.3761f6222435cp-60, 0x1.721fc28bfdffcp-74, 0x1.1a6d6d2791d04p-88, 0x1.208fa1f64475ep-103, 0x1.901709fadaa5ep-119, 0x1.3e58a7a9f7843p-135
+N=13 sweeps=8 max|HV-VD|=6.6501e-107 max|V^TV-I|=3.4008e-114 trace_error=2.8907e-113 min_eigen=1.0913639591066893e-47
+0x1.8ee189b56cb64p+2, 0x1.9e21022d5ba19p-5, 0x1.e91b57cd17071p-14, 0x1.bc6023c03a11dp-24, 0x1.71aab3f999cb3p-35, 0x1.3e8971d0d7e29p-47, 0x1.37620079e9d01p-60, 0x1.72209960b9ee9p-74, 0x1.1a77f483f55c7p-88, 0x1.212faf4c18e92p-103, 0x1.9aeccb43f157dp-119, 0x1.97f4b370d3721p-135, 0x1.db1efcd242d3cp-152
+N=14 sweeps=8 max|HV-VD|=2.1545e-107 max|V^TV-I|=3.4516e-114 trace_error=3.3399e-113 min_eigen=9.3458564432299399e-53
+0x1.8ee189b56cb64p+2, 0x1.9e21022d5ba41p-5, 0x1.e91b57cd1765bp-14, 0x1.bc6023c042289p-24, 0x1.71aab3fa274d4p-35, 0x1.3e8971da1bb2ep-47, 0x1.3762012141f8fp-60, 0x1.7220a72c549c8p-74, 0x1.1a78a80ec435dp-88, 0x1.213b430edffd3p-103, 0x1.9bdd502f84f27p-119, 0x1.a36b03e265073p-135, 0x1.31e37b6bb21d1p-151, 0x1.0aa528dc4939bp-168
+N=15 sweeps=8 max|HV-VD|=7.6725e-107 max|V^TV-I|=4.2891e-114 trace_error=3.8805e-113 min_eigen=6.1337395511892177e-58
+0x1.8ee189b56cb64p+2, 0x1.9e21022d5ba43p-5, 0x1.e91b57cd176bap-14, 0x1.bc6023c042aa0p-24, 0x1.71aab3fa30271p-35, 0x1.3e8971dab03b4p-47, 0x1.3762012bc4e76p-60, 0x1.7220a80bc340fp-74, 0x1.1a78b39bc8af4p-88, 0x1.213c0924f2337p-103, 0x1.9beed02d9f547p-119, 0x1.a46bf021538f6p-135, 0x1.3ac1f94593a54p-151, 0x1.58c7ef02a6171p-168, 0x1.cac104be61d4dp-186
+N=16 sweeps=8 max|HV-VD|=8.5630e-107 max|V^TV-I|=4.2384e-114 trace_error=4.4845e-113 min_eigen=3.1367077791508441e-63
+0x1.8ee189b56cb64p+2, 0x1.9e21022d5ba43p-5, 0x1.e91b57cd176c0p-14, 0x1.bc6023c042b22p-24, 0x1.71aab3fa30b4cp-35, 0x1.3e8971dab985ep-47, 0x1.3762012c6d768p-60, 0x1.7220a819cdc1ap-74, 0x1.1a78b45706acbp-88, 0x1.213c15e89af69p-103, 0x1.9beffc790fd7ep-119, 0x1.a47eba02ce4bdp-135, 0x1.3b8a74d8fcb77p-151, 0x1.630daf30b3475p-168, 0x1.29b17ea0ef488p-185, 0x1.337eccceddc9fp-203
+Jacobi recomputation, all 16 orders: 38.912 ms. Least |pivot|/error 5.0195e+10
+PASS 31 moments, all 136 eigenvalues and angles bracketed, 45 legacy angles unchanged
+d=1..16 prefix geometry: direct error 7.55e-15, rotation 4.19e-15, Mobius order 9.739e-17
+Wreath error 1.814e-12, maximum extra midpoint displacement 0.0434373 px (each grid vs its midpoint refinement)
+PASS all five CPU operators; depth 9 has 6132 segments, depth 16 has 786420
+Depth 16 extension preparation 72.000 ms
+j=1 p=2 prime=0.40411380631918858 resonance=0.080536385309045708 turns
+j=2 p=3 prime=0.33234979629032935 resonance=0.37969449983889209 turns
+j=3 p=5 prime=0.043659672740353352 resonance=0.1739321342652223 turns
+j=4 p=7 prime=0.82215117542339677 resonance=0.087836620776226393 turns
+j=5 p=11 prime=0.58956888204388669 resonance=0.046470060200788178 turns
+j=6 p=13 prime=0.31389051197961992 resonance=0.025205615442051917 turns
+j=7 p=17 prime=0.53629563320990781 resonance=0.013867682601134067 turns
+j=8 p=19 prime=0.82753984690341265 resonance=0.0076944646566839241 turns
+j=9 p=23 prime=0.413058668333743 resonance=0.004291236935654425 turns
+j=10 p=29 prime=0.34109937480403796 resonance=0.0024008427116994479 turns
+j=11 p=31 prime=0.48070081934434034 resonance=0.0013458751592341956 turns
+j=12 p=37 prime=0.84076917838525611 resonance=0.00075541694479282478 turns
+j=13 p=41 prime=0.80365447473352492 resonance=0.00042433675550586505 turns
+j=14 p=43 prime=0.85027059378124581 resonance=0.00023847979451126005 turns
+j=15 p=47 prime=0.23755833863645698 resonance=0.00013406968161957489 turns
+j=16 p=53 prime=0.28358901079344456 resonance=7.5387188400474395e-05 turns
+PASS 16 prime and 16 positive-tail m=3 turns, 23^9 route fixture, max angle difference 1.56e-16 rad
+PASS 02-06, 08, 13, 14 depths 1..16, maximum coordinate error 3.33e-15, maximum Bernoulli product error 7.035e-16
+kind=0 max changes in normalized squared distances phase=0.647124 ratio=0.110201 shape=0.0399871 extent=0.11973
+kind=1 max changes in normalized squared distances phase=0.460696 ratio=0.077084 shape=0.0327364 extent=0.10126
+kind=2 max changes in normalized squared distances phase=0.676216 ratio=0.12745 shape=0.340832 extent=0.156982
+kind=3 max changes in normalized squared distances phase=0.533637 ratio=0.00274151 shape=0.000467716 extent=0.384705
+kind=4 max changes in normalized squared distances phase=0.744373 ratio=0.0973582 shape=0.553786 extent=0.0933781
+kind=5 max changes in normalized squared distances phase=0.608362 ratio=0.135669 shape=0.239593 extent=0.119261
+kind=6 max changes in normalized squared distances phase=0.647124 ratio=0.110201 shape=0.0825329 extent=0.17026
+kind=7 max changes in normalized squared distances phase=0.793386 ratio=0.105256 shape=0.268741 extent=0.166436
+kind=8 max changes in normalized squared distances phase=0.0887085 ratio=0.0336839 shape=0.100416 extent=0.0327
+kind=9 max changes in normalized squared distances phase=0.408576 ratio=0.11181 shape=0.271872 extent=0.114375
+kind=10 max changes in normalized squared distances phase=0.581998 ratio=0.120045 shape=0.0431029 extent=0.345632
+kind=11 max changes in normalized squared distances phase=0.622741 ratio=0.111151 shape=0.0170079 extent=0.121881
+kind=12 max changes in normalized squared distances phase=0.501308 ratio=0.13361 shape=0.204325 extent=0.144806
+PASS 13 generators: exact neutral geometry at depths 1..16, 52 independent shape changes, input rejection, 208 finite corners and neutral replay
+Angle table, all 16 orders: 0.027 us per complete set (100000 repetitions)
+precision=512 fractional bits, Euler terms=480
+N=1 sweeps=0 max|HV-VD|=0.0000e+00 max|V^TV-I|=0.0000e+00 trace_error=0.0000e+00 min_eigen=0.20205690315959429
+0x1.921fb54442d18p+2
+N=2 sweeps=9 max|HV-VD|=1.0156e-147 max|V^TV-I|=5.2208e-154 trace_error=1.1933e-153 min_eigen=0.001548277690568696
+0x1.8f2a31e716883p+2, 0x1.7ac1ae9624a9fp-5
+N=3 sweeps=10 max|HV-VD|=9.1168e-146 max|V^TV-I|=9.6958e-154 trace_error=4.1021e-153 min_eigen=3.4133417585241961e-06
+0x1.8ee6b5f53b4fcp+2, 0x1.9baa649a14137p-5, 0x1.aa85d3599f468p-14
+N=4 sweeps=11 max|HV-VD|=1.3024e-146 max|V^TV-I|=2.4613e-153 trace_error=8.3533e-153 min_eigen=2.9283739781576469e-09
+0x1.8ee1e0fed90f7p+2, 0x1.9df7fadc38e0cp-5, 0x1.e3f207b3cb0b6p-14, 0x1.76a6722658a96p-24
+N=5 sweeps=11 max|HV-VD|=1.6272e-145 max|V^TV-I|=4.6988e-153 trace_error=1.4693e-152 min_eigen=1.1596176971108089e-12
+0x1.8ee18f49ebb04p+2, 0x1.9e1e670381db4p-5, 0x1.e8bec9007e064p-14, 0x1.b5f67973e5e0cp-24, 0x1.2fd6337ed1b11p-35
+N=6 sweeps=11 max|HV-VD|=5.9075e-147 max|V^TV-I|=4.8479e-153 trace_error=2.0585e-152 min_eigen=2.3917807901901012e-16
+0x1.8ee18a0f95c06p+2, 0x1.9e20d8318cd7dp-5, 0x1.e91544de97d29p-14, 0x1.bbe6fd0e60ba6p-24, 0x1.6b231a5876250p-35, 0x1.00b04523f3162p-47
+N=7 sweeps=11 max|HV-VD|=2.0020e-146 max|V^TV-I|=6.7125e-153 trace_error=2.8118e-152 min_eigen=2.809476212628029e-20
+0x1.8ee189bb157dfp+2, 0x1.9e20ff8ba1824p-5, 0x1.e91af486e6c6dp-14, 0x1.bc57fed02d5e9p-24, 0x1.712a89d7fcb98p-35, 0x1.380db864b3e1ap-47, 0x1.ee0102617623ep-61
+N=8 sweeps=11 max|HV-VD|=1.4951e-145 max|V^TV-I|=7.0854e-153 trace_error=3.9082e-152 min_eigen=2.0122916160949173e-24
+0x1.8ee189b5c76ecp+2, 0x1.9e21020332093p-5, 0x1.e91b5189bae7cp-14, 0x1.bc5f9d2aad63dp-24, 0x1.71a1edada2903p-35, 0x1.3e066fa54e653p-47, 0x1.3057fe58e7dc7p-60, 0x1.21dbc13798c88p-74
+N=9 sweeps=11 max|HV-VD|=1.2874e-145 max|V^TV-I|=8.7263e-153 trace_error=5.0045e-152 min_eigen=9.2741394180752581e-29
+0x1.8ee189b572630p+2, 0x1.9e21022ab8a7dp-5, 0x1.e91b576876d68p-14, 0x1.bc601b37c4b2ap-24, 0x1.71aa21bcaa6e2p-35, 0x1.3e8058bd72986p-47, 0x1.36d07ad3a5841p-60, 0x1.690e36cfa05cfp-74, 0x1.b5be09e394d01p-89
+N=10 sweeps=11 max|HV-VD|=1.7252e-145 max|V^TV-I|=9.5467e-153 trace_error=5.9518e-152 min_eigen=2.8721540149282517e-33
+0x1.8ee189b56d111p+2, 0x1.9e21022d3171bp-5, 0x1.e91b57c6ca6a4p-14, 0x1.bc602336dab2cp-24, 0x1.71aaaaab3778ap-35, 0x1.3e88d931d919cp-47, 0x1.3757c84a075e7p-60, 0x1.71619f82d473fp-74, 0x1.1316a510d69c5p-88, 0x1.bc397e90d8313p-104
+N=11 sweeps=11 max|HV-VD|=2.9475e-145 max|V^TV-I|=1.0218e-152 trace_error=7.5329e-152 min_eigen=6.1942326113860939e-38
+0x1.8ee189b56cbbfp+2, 0x1.9e21022d59010p-5, 0x1.e91b57ccb286dp-14, 0x1.bc6023b7a5ef3p-24, 0x1.71aab36408a9cp-35, 0x1.3e89681b59263p-47, 0x1.376154b5bdb2ep-60, 0x1.72131ca5ad3ddp-74, 0x1.19dade703f116p-88, 0x1.1944e5b74faedp-103, 0x1.39edfc7b77ae0p-119
+N=12 sweeps=11 max|HV-VD|=4.1594e-146 max|V^TV-I|=1.1933e-152 trace_error=9.1365e-152 min_eigen=9.5846240852692234e-43
+0x1.8ee189b56cb6ap+2, 0x1.9e21022d5b7a0p-5, 0x1.e91b57cd111d2p-14, 0x1.bc6023bfb8b9cp-24, 0x1.71aab3f0c578fp-35, 0x1.3e89713d433eep-47, 0x1.3761f6222435cp-60, 0x1.721fc28bfdffcp-74, 0x1.1a6d6d2791d04p-88, 0x1.208fa1f64475ep-103, 0x1.901709fadaa5ep-119, 0x1.3e58a7a9f7843p-135
+N=13 sweeps=10 max|HV-VD|=1.8637e-145 max|V^TV-I|=1.2232e-152 trace_error=1.0494e-151 min_eigen=1.0913639591066893e-47
+0x1.8ee189b56cb64p+2, 0x1.9e21022d5ba19p-5, 0x1.e91b57cd17071p-14, 0x1.bc6023c03a11dp-24, 0x1.71aab3f999cb3p-35, 0x1.3e8971d0d7e29p-47, 0x1.37620079e9d01p-60, 0x1.72209960b9ee9p-74, 0x1.1a77f483f55c7p-88, 0x1.212faf4c18e92p-103, 0x1.9aeccb43f157dp-119, 0x1.97f4b370d3721p-135, 0x1.db1efcd242d3cp-152
+N=14 sweeps=11 max|HV-VD|=1.3963e-145 max|V^TV-I|=1.3723e-152 trace_error=1.2224e-151 min_eigen=9.3458564432299399e-53
+0x1.8ee189b56cb64p+2, 0x1.9e21022d5ba41p-5, 0x1.e91b57cd1765bp-14, 0x1.bc6023c042289p-24, 0x1.71aab3fa274d4p-35, 0x1.3e8971da1bb2ep-47, 0x1.3762012141f8fp-60, 0x1.7220a72c549c8p-74, 0x1.1a78a80ec435dp-88, 0x1.213b430edffd3p-103, 0x1.9bdd502f84f27p-119, 0x1.a36b03e265073p-135, 0x1.31e37b6bb21d1p-151, 0x1.0aa528dc4939bp-168
+N=15 sweeps=11 max|HV-VD|=2.3371e-145 max|V^TV-I|=1.4395e-152 trace_error=1.3962e-151 min_eigen=6.1337395511892177e-58
+0x1.8ee189b56cb64p+2, 0x1.9e21022d5ba43p-5, 0x1.e91b57cd176bap-14, 0x1.bc6023c042aa0p-24, 0x1.71aab3fa30271p-35, 0x1.3e8971dab03b4p-47, 0x1.3762012bc4e76p-60, 0x1.7220a80bc340fp-74, 0x1.1a78b39bc8af4p-88, 0x1.213c0924f2337p-103, 0x1.9beed02d9f547p-119, 0x1.a46bf021538f6p-135, 0x1.3ac1f94593a54p-151, 0x1.58c7ef02a6171p-168, 0x1.cac104be61d4dp-186
+N=16 sweeps=11 max|HV-VD|=2.9280e-145 max|V^TV-I|=1.6781e-152 trace_error=1.5827e-151 min_eigen=3.1367077791508441e-63
+0x1.8ee189b56cb64p+2, 0x1.9e21022d5ba43p-5, 0x1.e91b57cd176c0p-14, 0x1.bc6023c042b22p-24, 0x1.71aab3fa30b4cp-35, 0x1.3e8971dab985ep-47, 0x1.3762012c6d768p-60, 0x1.7220a819cdc1ap-74, 0x1.1a78b45706acbp-88, 0x1.213c15e89af69p-103, 0x1.9beffc790fd7ep-119, 0x1.a47eba02ce4bdp-135, 0x1.3b8a74d8fcb77p-151, 0x1.630daf30b3475p-168, 0x1.29b17ea0ef488p-185, 0x1.337eccceddc9fp-203
+Jacobi recomputation, all 16 orders: 70.050 ms. Least |pivot|/error 1.708e+49
+PASS 31 moments, all 136 eigenvalues and angles bracketed, 45 legacy angles unchanged

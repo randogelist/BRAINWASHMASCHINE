@@ -1,5 +1,15 @@
 # BRAINWASHMASCHINE
 
+## Freeze 04 · 100 animated zeta candidates
+
+[Depth 16 gallery](gallery/depth-16/overview.png) · [Depth 9 gallery](gallery/overview.png) · [Controls and verification](GALLERY.md) · [Mathematical catalogue](candidates/zeta-fractal-generators/README.md)
+
+Run `run_gallery.cmd` on Windows with the project's C17 and AMD HIP toolchain. The explorer opens at depth 16. The four object parameters evolve around the slider settings on a 16-second loop while the camera remains fixed. **Space** pauses motion, **D** switches between depths 9 and 16 and **G** followed by a number and **Enter** jumps to a candidate. Set **Loop radius** to zero to match the stills.
+
+For offline viewing, open `gallery/depth-16/index.html`. Each preset links to the same candidate at depth 9. The 100 depth-16 stills matched the CPU reference. At 1080 × 1080 the median render time was 2.80 ms and 1,378 of 2,400 measured frames exceeded 2.50 ms.
+
+[![All 100 zeta candidates at depth 16](gallery/depth-16/overview.png)](gallery/depth-16/overview.png)
+
 ## Frozen review 03
 
 Run `run_archive.cmd` to build and open **Echo Memory**, **GolPhi Lace**, **GP Newton Garden**, **Potts Diamond** and **Cayley Defect** in the fullscreen explorer. Run `check_archive.cmd` for the CPU and HIP checks. [Review notes and equations](ARCHIVE.md) · [Recorded timings](visual/benchmarks/archive-fractals-400fps/initial.txt)

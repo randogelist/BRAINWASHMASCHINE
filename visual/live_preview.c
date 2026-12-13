@@ -35,7 +35,7 @@ typedef struct {
     LARGE_INTEGER frequency;
     QftTimeLoop loop;
     int trace_all_ticks;
-    int64_t cadence_epoch,last_slot,last_trace_tick;
+    int64_t cadence_epoch,last_slot,last_trace_tick,last_label_tick;
     unsigned width,height;
     uint64_t viewport_generation;
     int fullscreen,resize_notice;
@@ -574,6 +574,7 @@ void qft_preview_transport(HWND preview,int restart) {
 }
 
 static void paint_preview(Preview *p, HDC dc, int report_paint) {
+    QftVisualSettings label_frame={0};
     RECT bounds;
     GetClientRect(p->window,&bounds);
     int width=bounds.right, height=bounds.bottom, side=width<height?width:height;
@@ -624,6 +625,11 @@ static void paint_preview(Preview *p, HDC dc, int report_paint) {
             p->display.gdi=gdi;
             p->display.painted=now;
             p->last_paint=p->display;
+            if(qft_base_is_zeta_generator(p->display.settings.base_fractal) &&
+               (!p->display.clock_tick || now.QuadPart-p->last_label_tick>=p->frequency.QuadPart/20)) {
+                p->last_label_tick=now.QuadPart;
+                label_frame=p->display.settings;
+            }
             ++p->metrics.painted_frames;
             if (p->display.clock_tick) ++p->metrics.clock_painted_frames;
             p->metrics.last_input_to_paint_ms=elapsed_ms(p,p->display.entered,now);
@@ -632,6 +638,9 @@ static void paint_preview(Preview *p, HDC dc, int report_paint) {
     }
     ReleaseSRWLockExclusive(&p->lock);
     RestoreDC(dc,saved);
+    if(label_frame.base_fractal)
+        qft_inspector_generator_frame(label_frame.base_fractal,label_frame.phase,label_frame.linear_gain,
+              label_frame.quadratic_gain,label_frame.dual_gain,label_frame.time_re_offset,label_frame.time_im_offset);
 }
 
 static LRESULT CALLBACK preview_proc(HWND w,UINT msg,WPARAM wp,LPARAM lp) {

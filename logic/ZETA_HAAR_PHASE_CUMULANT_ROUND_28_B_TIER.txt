@@ -1,0 +1,413 @@
+ZETA HAAR PHASE AND CUMULANT MODEL — ROUND 28 B-TIER
+=====================================================
+Branch scope: work/ozi-upsf-common-clock-notebook
+Mode: B-Tier
+Status: B-TIER COMPLETE (on-paper derivation; not Lean-verified here)
+Date: 2026-12-12
+
+TARGET
+------
+Construct one canonical Haar-circle observable whose Mellin transform,
+cumulants, characteristic phase, positive phase velocity, Stieltjes moments,
+Herglotz transform, and renormalization jets recover the zeta sequence and in
+particular all odd zeta values.
+
+This file provides exact analytic identities. It does not prove that any odd
+zeta value beyond the known cases is irrational.
+
+
+0. CANONICAL HAAR OBSERVABLE
+============================
+
+Let U be Haar-uniform on T=R/Z and define
+
+  Y(U) := |1-exp(2 pi i U)|^2
+        = 4 sin^2(pi U),
+
+  L(U) := log Y(U).
+
+The logarithmic singularity occurs on a Haar-null set and L has finite moments
+of every finite order.
+
+
+1. CENTRAL-BINOMIAL MELLIN TRANSFORM
+====================================
+
+For Re(t)>-1/2,
+
+  M_T(t)
+    := E[Y^t]
+     = integral_0^1 (4 sin^2(pi u))^t du.
+
+Substitute x=pi u and use the beta integral:
+
+  integral_0^pi sin^(2t)(x) dx
+    = sqrt(pi) Gamma(t+1/2)/Gamma(t+1).
+
+Hence
+
+  M_T(t)
+    = 4^t Gamma(t+1/2)/[sqrt(pi) Gamma(t+1)].
+
+By the gamma duplication formula,
+
+  M_T(t) = Gamma(1+2t)/Gamma(1+t)^2.                    (HC-1)
+
+At n in N,
+
+  M_T(n)=Gamma(2n+1)/Gamma(n+1)^2
+        = binomial(2n,n).                               (HC-2)
+
+Thus Y is the canonical central-binomial moment variable.
+
+
+2. LOG-MELLIN EXPANSION AND ZETA CUMULANTS  [!!]
+=================================================
+
+Put
+
+  K_T(t):=log M_T(t)
+         =log Gamma(1+2t)-2 log Gamma(1+t).
+
+Near t=0 use
+
+  log Gamma(1+z)
+    = -gamma z + sum_{r>=2} (-1)^r zeta(r) z^r/r.
+
+The linear terms cancel, giving
+
+  K_T(t)
+    = sum_{r>=2} (-1)^r(2^r-2)zeta(r)t^r/r.            (HC-3)
+
+If kappa_r(L)=K_T^(r)(0), then
+
+  kappa_1(L)=0,
+
+  kappa_r(L)
+    = (-1)^r(r-1)!(2^r-2)zeta(r),       r>=2.          (HC-4)
+
+Equivalently,
+
+  zeta(r)
+    = (-1)^r kappa_r(L)/[(r-1)!(2^r-2)].               (HC-5)
+
+For odd r=2m+1,
+
+  kappa_{2m+1}(L)
+    = -(2m)!(2^(2m+1)-2)zeta(2m+1).                    (HC-6)
+
+Signal: !! one canonical Haar observable carries the complete zeta sequence
+as its cumulant sequence.
+
+
+3. CHARACTERISTIC MODULUS/PHASE SPLIT
+=====================================
+
+Define
+
+  phi_T(t)
+    := E[exp(i t L)]
+     = M_T(i t)
+     = Gamma(1+2it)/Gamma(1+it)^2.
+
+Write continuously near 0
+
+  phi_T(t)=R_T(t) exp(i Theta_T(t)),
+  R_T(t)>0,
+  Theta_T(0)=0.
+
+Substituting it into (HC-3) separates even and odd powers.
+
+Even sector:
+
+  log R_T(t)
+    = sum_{m>=1} (-1)^m
+        (2^(2m)-2)zeta(2m)t^(2m)/(2m).                 (HC-7)
+
+Odd sector:
+
+  Theta_T(t)
+    = sum_{m>=1} (-1)^(m+1)
+        (2^(2m+1)-2)zeta(2m+1)t^(2m+1)/(2m+1).         (HC-8)
+
+Therefore
+
+  Theta_T^(2m+1)(0)
+    = (-1)^(m+1)(2m)!(2^(2m+1)-2)zeta(2m+1).           (HC-9)
+
+The modulus contains the even zeta values; the phase contains the odd zeta
+values.
+
+The gamma modulus identity |Gamma(1+iy)|^2=pi y/sinh(pi y) gives
+
+  |phi_T(t)|^2 = tanh(pi t)/(pi t).                     (HC-10)
+
+Define the pure unitary phase ratio
+
+  S_T(t)
+    := phi_T(t)/phi_T(-t)
+     = Gamma(1+2it)Gamma(1-it)^2
+       /[Gamma(1-2it)Gamma(1+it)^2].                    (HC-11)
+
+For real t, |S_T(t)|=1 and S_T(t)=exp(2i Theta_T(t)). All even-zeta terms
+cancel from log S_T.
+
+
+4. TRIVIAL-ZERO SLOPES ARE THE SAME ODD PHASE JETS
+==================================================
+
+The zeta functional equation gives
+
+  zeta'(-2m)
+    = (-1)^m (2m)!/[2^(2m+1)pi^(2m)] zeta(2m+1).
+
+Combining with (HC-9),
+
+  Theta_T^(2m+1)(0)
+    = -2^(2m+1)(2^(2m+1)-2)
+        pi^(2m) zeta'(-2m).                             (HC-12)
+
+Equivalently,
+
+  pi^(2m)zeta'(-2m)
+    = -Theta_T^(2m+1)(0)
+       /[2^(2m+1)(2^(2m+1)-2)].                        (HC-13)
+
+Thus the odd-zeta coordinate and its reflected trivial-zero slope are two
+rational normalizations of one odd phase jet.
+
+For every cutoff N,
+
+  Q(zeta(3),...,zeta(2N+1))
+    = Q(kappa_3(L),...,kappa_{2N+1}(L))
+    = Q(Theta_T^(3)(0),...,Theta_T^(2N+1)(0))
+    = Q(pi^2 zeta'(-2),...,pi^(2N)zeta'(-2N)).          (HC-14)
+
+The same equality holds for Q-linear spans and transcendence degrees.
+
+
+5. POSITIVE PHASE VELOCITY
+==========================
+
+Differentiate log phi_T:
+
+  d/dt log phi_T(t)
+    = 2i psi(1+2it)-2i psi(1+it).
+
+Taking imaginary parts and using
+
+  Re psi(1+ix)
+    = -gamma + sum_{n>=1} x^2/[n(n^2+x^2)]
+
+yields
+
+  Theta_T'(t)
+    = 6t^2 sum_{n>=1}
+        n/[(n^2+t^2)(n^2+4t^2)].                       (HC-15)
+
+Every summand is positive for t!=0, so
+
+  Theta_T'(t)>0 for t!=0.                               (HC-16)
+
+The canonical odd-zeta phase is globally strictly increasing, not merely a
+formal Taylor series.
+
+
+6. STIELTJES MOMENT REPRESENTATION
+==================================
+
+For x>=0 define
+
+  G(x):=Theta_T'(sqrt(x))/(2x),
+
+with the continuous value at x=0. From (HC-15),
+
+  G(x)
+    = 3 sum_{n>=1} n/[(n^2+x)(n^2+4x)].                (HC-17)
+
+Expand at x=0:
+
+  G(x)
+    = sum_{j>=0} (-1)^j(4^(j+1)-1)
+        zeta(2j+3)x^j.                                  (HC-18)
+
+Use
+
+  3n/[(n^2+x)(n^2+4x)]
+    = integral_0^infty e^(-xr)
+        (1/n)(e^(-n^2 r/4)-e^(-n^2 r)) dr.
+
+Thus
+
+  G(x)=integral_0^infty e^(-xr) w(r) dr,               (HC-19)
+
+where
+
+  w(r)
+    := sum_{n>=1} (1/n)
+        [e^(-n^2 r/4)-e^(-n^2 r)].                     (HC-20)
+
+For r>0 every summand is positive, hence w(r)>0. Taking moments gives
+
+  integral_0^infty r^j w(r) dr
+    = j!(4^(j+1)-1)zeta(2j+3).                          (HC-21)
+
+Therefore
+
+  M_j:=j!(4^(j+1)-1)zeta(2j+3)
+
+is a strict Stieltjes moment sequence.
+
+For every nonzero real vector c=(c_0,...,c_N),
+
+  sum_{a,b=0}^N c_a c_b M_{a+b}
+    = integral_0^infty
+        |sum_{a=0}^N c_a r^a|^2 w(r) dr
+    > 0.                                                 (HC-22)
+
+Hence every Hankel matrix
+
+  [ (a+b)!(4^(a+b+1)-1)zeta(2a+2b+3) ]_{0<=a,b<=N}
+
+is positive definite. In particular,
+
+  M_j M_{j+2} > M_{j+1}^2.                              (HC-23)
+
+
+7. HERGLOTZ/RESOLVENT REALIZATION
+=================================
+
+For Im z>0 define
+
+  H_T(z)
+    := integral_0^infty w(r)/(r-z) dr.                  (HC-24)
+
+Since w(r)>0,
+
+  Im H_T(z)
+    = integral_0^infty
+        Im(z) w(r)/|r-z|^2 dr
+    >0.                                                  (HC-25)
+
+Thus H_T is a Herglotz function. Its moment expansion at infinity is
+
+  H_T(z)
+    ~ -sum_{j>=0}
+        j!(4^(j+1)-1)zeta(2j+3)/z^(j+1).                (HC-26)
+
+On the Hilbert space
+
+  H := L^2((0,infty),w(r)dr),
+
+let R be multiplication by r and let 1 denote the constant cyclic vector.
+Then
+
+  <1,R^j 1>
+    = j!(4^(j+1)-1)zeta(2j+3),                          (HC-27)
+
+  H_T(z)=<1,(R-z)^(-1)1>.                               (HC-28)
+
+This is a positive self-adjoint spectral model for the scaled odd-zeta
+sequence.
+
+
+8. RENORMALIZATION ACTION AND THE GRADED TORUS FLOW
+===================================================
+
+For n>=1 define an action on odd analytic germs by
+
+  (R_n F)(t):=n^(-1/2)F(sqrt(n)t).                      (HC-29)
+
+Then
+
+  R_a R_b=R_{ab}.                                       (HC-30)
+
+For an odd derivative of order 2m+1,
+
+  (R_n F)^(2m+1)(0)
+    = n^m F^(2m+1)(0).                                  (HC-31)
+
+Define the normalized jet extractor
+
+  J_m(F)
+    := (-1)^(m+1) F^(2m+1)(0)
+       /[(2m)!(2^(2m+1)-2)].                            (HC-32)
+
+Then
+
+  J_m(Theta_T)=zeta(2m+1),                              (HC-33)
+
+  J_m(R_n Theta_T)=n^m zeta(2m+1).                     (HC-34)
+
+Modulo Z, the induced action on the jet coordinates is exactly
+
+  Phi_n(x_1,...,x_N)
+    =(n x_1,n^2 x_2,...,n^N x_N).                      (HC-35)
+
+Thus the graded zeta torus dynamics is not externally imposed: it is the
+coefficient-space image of a canonical renormalization action on the Haar
+phase germ.
+
+For the continuous parameter n=e^s,
+
+  R_{e^s}F(t)=e^(-s/2)F(e^(s/2)t).
+
+Its infinitesimal generator is
+
+  D:=1/2(t d/dt - 1),                                   (HC-36)
+
+and
+
+  D(t^(2m+1))=m t^(2m+1).                               (HC-37)
+
+The integer m in the graded action is therefore the spectral eigenvalue of
+the dilation generator on the m-th odd-zeta mode.
+
+
+9. ARITHMETIC INTERPRETATION
+============================
+
+Since the multipliers in (HC-6), (HC-9), and (HC-12) are nonzero rational
+numbers after using the normalized slope pi^(2m)zeta'(-2m),
+
+  zeta(2m+1) in Q
+    iff kappa_{2m+1}(L) in Q
+    iff Theta_T^(2m+1)(0) in Q
+    iff pi^(2m)zeta'(-2m) in Q.                         (HC-38)
+
+At the project’s explicit conditional BKQR interface,
+
+  RAM_BKQR
+    iff every nontrivial odd phase jet is irrational,  (HC-39)
+
+and on the ordinary-RH fiber,
+
+  BKQRH
+    iff every nontrivial odd phase jet is irrational.  (HC-40)
+
+These are coordinate transports of the existing BKQR atlas, not independent
+proofs of its conjectural members.
+
+
+10. ENDPOINT REGISTER
+=====================
+
+AX-HC01  Haar chord observable Y and logarithm L.
+BX-HC02  Gamma/Mellin evaluation (HC-1/2).
+BX-HC03  Zeta cumulant identity (HC-3--6). [!!]
+BX-HC04  Modulus/phase separation and unitary ratio (HC-7--11).
+BX-HC05  Trivial-zero slope/phase-jet identity (HC-12--14).
+BX-HC06  Positive phase-velocity identity (HC-15/16).
+BX-HC07  Positive Laplace density and Stieltjes moments (HC-17--23).
+BX-HC08  Herglotz/resolvent realization (HC-24--28).
+BX-HC09  Renormalization semigroup and graded-jet action (HC-29--37). [!!]
+AX-HC10  Existing explicit BKQR equivalence interface.
+BX-HC11  Arithmetic phase-jet transport (HC-38--40).
+CX: none introduced by the analytic construction.
+
+No active mathematical gap remains inside this exact identity/transport
+target. Formal Lean reconstruction is separate and has not been performed in
+this notebook round.
+
+Remaining WX endpoints: 0
+A-Tierability ready
