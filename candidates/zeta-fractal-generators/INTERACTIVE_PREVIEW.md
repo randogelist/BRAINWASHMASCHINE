@@ -46,3 +46,7 @@ Accepts candidate IDs 01-06 and 08-14 (default 01). The command creates a fresh 
 ## 5. Evidence boundary
 
 The source connects the existing arithmetic transport to a native window and independent producer thread; it has not been built or executed on the intended Windows/AMD host. The initial geometric raster remains the earlier deterministic one-pixel reference rather than the artistic SVG/AI image. Native preview startup, GDI painting, UI ownership interleavings, actual control handling, real visual review, earlier thirteen-geometry GPU parity and performance admission, and full interactive timing all remain unverified. The preview does not implement the production explorer's slider, candidate-mark, audio, fullscreen, five-candidate review or feedback workflow. The active catalogue, provider pin, frozen runner, caches and services are unchanged.
+
+## 6. Separate resident-source fast-view work check
+
+[FAST_VIEW.md](FAST_VIEW.md) specifies the no-copy view-only transition, direct readback into pinned immutable display banks and the sampled headless verification-through-publication benchmark. It is an opt-in work check; the interactive diagnostic preview still uses the original full verification path. Native execution and the production admission gates remain pending.
