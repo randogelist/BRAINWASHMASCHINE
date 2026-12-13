@@ -529,6 +529,10 @@ static int write_svg(const char *path,unsigned id,unsigned depth,const Warp *war
     return ok;
 }
 
+#ifdef ZETA_PIXEL_REFERENCE
+#include "rgb565_reference.h"
+#endif
+
 static int read_int(const char *s,long low,long high,long *out) {
     char *end=NULL; errno=0; long v=strtol(s,&end,10);
     if(errno || end==s || *end || v<low || v>high) return 0;
@@ -567,6 +571,12 @@ int main(int argc,char **argv) {
     }
     if(!regress(d) || !warp_regress()) { fprintf(stderr,"Independent finite regression failed.\n");return 1; }
     puts("FINITE_REGRESSIONS_PASS (smoke checks only)");
+#ifdef ZETA_PIXEL_REFERENCE
+    ZptMap pixel_map;
+    if(!zpt_reference_regress() || !zpt_prepare(&pixel_map,tick,bend)) {
+        fprintf(stderr,"RGB565 transport regression/preparation failed.\n");return 1;
+    }
+#endif
     const unsigned ids[]={1,2,3,4,5,6,8,9,10,11,12,13,14};
     const char *paths[]={"zeta-01-torus.svg","zeta-02-spiral.svg",
         "zeta-03-concentric.svg","zeta-04-crystalline.svg","zeta-05-prime.svg",
@@ -578,6 +588,11 @@ int main(int argc,char **argv) {
             fprintf(stderr,"Stopped at candidate %02u\n",ids[i]); return 1;
         }
         printf("%s %s=%zu depth=%u\n",paths[i],ids[i]==14?"points":"segments",used,d);
+#ifdef ZETA_PIXEL_REFERENCE
+        if(!zpt_raster_reference(ids[i],tick,bend,&pixel_map)) {
+            fprintf(stderr,"Stopped at RGB565 candidate %02u\n",ids[i]);return 1;
+        }
+#endif
     }
     if(temporal) printf("TIME_MODE tick=%u bend=%d phase=(%.17g,%.17g)\n",tick,bend,w.c,w.s);
     puts("REFERENCE_RENDER_COMPLETE (not a HIP or frame-budget pass)");
