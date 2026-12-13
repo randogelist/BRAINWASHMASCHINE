@@ -1,10 +1,10 @@
 DEVILS-UNIVERSE_B-TIER.txt
-Version 0.7 | 2026-12-13 | Mode B-Tier
+Version 0.8 | 2026-12-13 | Mode B-Tier
 Target: DEVILS-UNIVERSE — four-operator controllability algebra
 Repository: randogelist/BRAINWASHMASCHINE
 Branch: main
 Status: On-paper derivations for isolated legal instructions in exact arithmetic. The stochastic results have separate assumptions. No Lean or implementation verification.
-Current index: Section 8 lists open endpoints. Sections 32–39 give the orbit classification. Sections 40–47 give quantitative packet bounds. Sections 48–55 give color mixing and a candidate parser period. Sections 56–64 give the complex second moment and the four-mode test. Sections 65–73 give the path limit, fixed state moments and local intensity laws. Sections 74–87 give time dependence, fluctuations of pixel averages and smooth modes, spatial contrasts and current status.
+Current index: Section 8 lists open endpoints. Sections 32–39 give the orbit classification. Sections 40–47 give quantitative packet bounds. Sections 48–55 give color mixing and a candidate parser period. Sections 56–64 give the complex second moment and the four-mode test. Sections 65–73 give the path limit, fixed state moments and local intensity laws. Sections 74–87 give time dependence, fluctuations of pixel averages and smooth modes, and spatial contrasts. Sections 88–96 give the exact covariance operator, the Brownian sheet, the Gaussian free field and current status.
 
 SCOPE
 
@@ -1664,5 +1664,222 @@ BX40 — DG-264. Joint fluctuations of fixed smooth Fourier modes, including the
 BX41 — DG-265–266. Separated observations, fixed zero-sum spatial contrasts, their positive residual variance and joint independence from the leading fluctuation in the limit. Uses BX32, BX35–39.
 
 The window in (30) and (38) contains about N R packets, 1<<R<=N. It either starts at a positive limiting diffusive time or covers a positive fraction of a diffusive time. The results require no randomness in the fixed flat signs. They describe the ideal independent packet law in exact arithmetic with all four ratios one. No conjectural input was added. No estimate of finite-size accuracy at L=1080, production seed law, binary64 run or Lean verification follows from these limits. The active list in Section 8 remains WX01, WX02, WX03 and WX05. The separate compiler specification is unchanged.
+
+88. DG-267. THE EXACT SPATIAL OPERATOR FOR CONTRASTS
+
+Continue the ideal model U with all four ratios one. Use deterministic flat signs, exact arithmetic and the time windows of DG-262 unless specified. Write D_* = D_eff, C_* = 1/(12 pi D_*), gamma=14 A+2 b. Here the letter f without a spatial argument denotes the rotation mean of DG-236. Let dmu(xi)=d^2 xi/(2 pi)^2 on the centered frequency square and c_hat(xi)=sum_y c_y exp(-i xi.y). The graph symbol S is that of DG-238. The following multiplier M(xi) gives the exact variance in (38) for any finitely supported real contrast with sum zero:
+    sigma_c^2 = 2 integral |c_hat(xi)|^2/M(xi) dmu(xi).                         (40)
+
+For each xi use relative coordinates on Z^2 and the midpoint convention X_(x,x+r)=exp(i xi.(x+r/2)) z_r. Let Q remove r=0, a_j=sin(xi.d_j/2), S=4 sum a_j^2. Define
+    (J0 z)_r = -2 f sum_j a_j (z_(r-d_j)-z_(r+d_j)),
+    J=Q J0 Q,    u=(v/f) J0 delta_0,    u_(+/-d_j)= -/+ 2 v a_j.
+On Q let H be 16 A times identity except on the four pairs of opposite neighbors, where its block is 14 A I+b(I-swap). Then
+    M(xi) = b S + <u,(H-J)^(-1) u>.                                           (41)
+All operators on Q are restricted to its range. The multiplier is real, even and periodic. Changing xi by 2 pi times an integer vector n changes the midpoint gauge by the diagonal signs (-1)^(n.r), leaving the scalar invariant.
+
+Proof. DG-237 in these coordinates gives the one-unit local-time negative generator
+    L_xi = [[b S, u^*],[-u,H-J]].
+For example multiplying an off-diagonal entry by exp(-i xi.r/2) changes i v(exp(i xi.r)-1) into -2 v sin(xi.r/2). The commutator with the shifts gives J0 by the same substitution. H is the real loss of DG-237. All blocks are uniformly bounded. The Fourier transform of the infinite-volume transition p_s of DG-254 is <delta_0,exp(-s L_xi) delta_0>. To justify this directly, take torus frequencies tending to xi. The packet power over floor(Ns) steps differs from the exponential of the summed slot generator by O_s(1/N) in normalized sector norm by the bounded product expansion. Every fixed Taylor coefficient at the origin agrees with its infinite-lattice formula for large L up to convergence of the frequency, since a bounded number of shifts has bounded range. The exponential tails are uniform. The finite-cone argument of DG-254, applied also to forward paths of a point input, makes the expected mass outside a large box uniformly small at fixed s. Thus the Fourier transforms pass to the same limit.
+
+The symmetric part of L_xi dominates min(b S,14 A) I. For S>0 integrate the exponential in s and solve the two block equations for its diagonal inverse entry. The opposite signs of the off-diagonal blocks give the plus sign in (41). Since |c_hat|^2<=C_c S, the bound exp(-s min(b S,14 A)) justifies integrating against |c_hat|^2 in either order. Applying (38) proves (40).
+
+CORRECTION: The infinite inverse in (41) reduces to a matrix of size eight and an ordinary two-dimensional Fourier integral. Put
+    omega(k)=4 f sum_j a_j sin(k.d_j),
+    G_(r,r')=integral exp(i k.(r-r'))/(16 A-i omega(k)) dmu(k),
+    G0_(r,r')=G_(r,r')-G_(r,0) G_(0,r')/G_(0,0)     for r,r' nonzero.
+Let E embed the eight neighbor coordinates, B=E^* G0 E, u_e=E^*u, and let V have four blocks [[b-2 A,-b],[-b,b-2 A]] on opposite pairs. Then
+    M=b S + u_e^T (I+B V)^(-1) B u_e.                                         (42)
+Indeed G inverts 16 A I-J0 by Fourier transformation. Its origin entry is positive by pairing k and -k. Imposing a zero origin coordinate by a compensating source at zero gives G0, the inverse of Q(16 A I-J0)Q. The remaining perturbation is E V E^*. Restricting the resolvent equation to the eight entries proves (42). If (I+B V)y=0 then -G0 E V y solves the homogeneous full equation and restricts to y. Coercivity forces y=0. This also checks invertibility without assuming symmetry of G.
+
+89. DG-268. A STRICT POSITIVE CORRECTION TO THE GRAPH HEAT LAW
+
+At every nonzero frequency,
+    b S < M < D_* S,    M-b S comparable to S,    D_* S-M comparable to S^2.    (43)
+Here and below comparability means upper and lower bounds by positive constants independent of frequency. In particular
+    W(xi)=2/M(xi)-2/(D_* S(xi))
+is bounded above and bounded away from zero off the origin. For every finite zero-sum contrast,
+    c0 sum_y c_y^2 <= sigma_c^2-(2/D_*) integral |c_hat|^2/S dmu
+                    <= C0 sum_y c_y^2                                         (44)
+with constants independent of its support.
+
+Proof. Put K=H^(-1/2) J H^(-1/2), z=H^(-1/2)u. The real operator K is skew-symmetric. Since H u=gamma u and ||u||^2=2 v^2 S, taking the symmetric part of the inverse gives
+    M-b S=<z,(I-K^2)^(-1)z>,
+    D_* S-M=<K z,(I-K^2)^(-1) K z>.
+The eigenvalue bounds on H and boundedness of K prove the first comparison. Moreover K z=gamma^(-1) H^(-1/2) Q J0 u. The Fourier transform of J0 u is -(v/f) omega^2. This is nonconstant when S>0, since omega vanishes at zero and is a nonzero sine polynomial. Thus Q J0 u is nonzero. The same reasoning holds for any nonzero real coefficient vector (a_j), regardless of its origin. Compactness of the unit sphere in four dimensions and homogeneity of degree two give ||Q J0 u|| comparable to S. This proves (43) and Parseval gives (44).
+
+Consequently the fixed-contrast Gaussian limit has a decomposition in law as the sum of two independent Gaussian fields with Brownian time covariance. One is the lattice Gaussian free field modulo constants, with covariance multiplier 2/(D_* S) on zero-sum tests. The other is a stationary field with multiplier W, defined even on single-site tests. This follows by constructing independent Gaussian processes from the two positive quadratic forms and adding their covariances. The decomposition is a distributional statement about the limit. It does not split a sampled sequence of packets into independent streams.
+
+90. DG-269. THE AXIAL AND DIAGONAL CORRECTIONS HAVE OPPOSITE SIGNS
+
+Write e=(cos theta,sin theta), h=|xi| and xi=h e. Let
+    k0=2 f^2 v^2/(9 D_*^2 gamma^2 A),
+    B4=k0 (6/14+10.5/16),    T4=B4-1/(72 D_*).
+At small frequency the bounded correction in DG-268 has the expansion
+    W(h e)=k0 [(32-48 e_1^2 e_2^2)/14+(46-84 e_1^2 e_2^2)/16]+O(h^2)
+          =B0+B4 cos(4 theta)+O(h^2),                                        (45)
+where B0=k0(26/14+35.5/16). Its spatial covariance at time one satisfies, as r=|y| tends to infinity with polar angle phi,
+    integral exp(i xi.y) W(xi) dmu = (2 B4/pi) cos(4 phi)/r^2 + O(r^(-4)).       (46)
+For the full variance of the two-site difference in (38) there is a constant K0 independent of direction such that
+    sigma_(delta_0-delta_y)^2 =
+       (2/(3 pi D_*)) log r + K0 - (4 T4/pi) cos(4 phi)/r^2 + O(r^(-4)).         (47)
+These are large-separation laws of the fixed-contrast limit. They are separate from the simultaneous limits below. By substitution from DG-236 and DG-239,
+    0.00139 < B4 < 0.00140,   -0.02188 < T4 < -0.02185.
+Thus the extra stationary field has positive covariance at sufficiently distant axial sites and negative covariance at sufficiently distant diagonal sites. Its spectral density is positive but its covariances are not absolutely summable.
+
+Proof of (45). From the second identity in DG-268 and ||K||=O(h),
+    D_* S-M=gamma^(-2) <Q J0 u,H^(-1) Q J0 u> + O(h^6).
+On the eight neighbors set w_d=e.d, extended by zero elsewhere. Then Q J0 u=f v h^2 Q(w*w)+O(h^4), where * denotes discrete convolution. The convolution is even. On even vectors H equals 14 A on the neighbors and 16 A elsewhere in Q. The squared sums of w*w on the shells of maximum coordinate 1 and 2 are respectively
+    32-48 e_1^2 e_2^2,      46-84 e_1^2 e_2^2.
+For a direct check, the two shell sums before normalization are degree-four polynomials invariant under independent sign changes and coordinate exchange. At (1,0) the two sums are 32 and 46. On shell 1 only the two vertical sites contribute, with value -4. On shell 2 the absolute values consist of two 3s, six 2s, four 1s and four zeros. At (1,1) shell 1 has four entries of absolute value 4 and four of absolute value 2. Shell 2 has six of absolute value 4, four of absolute value 1 and six zeros. The sums are 80 and 100. These values determine both polynomials. Divide by M D_* S and use S=3 h^2+O(h^4) to obtain (45). Since e_1^2 e_2^2=(1-cos(4 theta))/8 the displayed angular coefficients follow.
+
+Proof of (46)–(47). The scalar inverses in (41) are analytic locally away from the zero of S by uniform coercivity. At the origin all expressions after the indicated powers of h are factored out are smooth in h and the angle, with even Taylor expansions. In particular an O(h^2) remainder after taking j frequency derivatives is O_j(h^(2-j)). A smooth cutoff of such a remainder has Fourier coefficients O(r^(-4)). On a dyadic annulus of radius l its bound is C l^4 min(1,(r l)^(-5)) by the area and five integrations by parts. Sum the bounds. Smooth periodic terms away from the origin decay faster than any power.
+
+To transform the angular term it suffices to use exp(-h^2) cos(4 theta) on the whole plane. A local cutoff and this Gaussian model differ near zero by a remainder of the preceding type and have smooth tails. Write P4(x)=x_1^4-6x_1^2 x_2^2+x_2^4. Then
+    exp(-h^2) cos(4 theta)=P4(xi) integral_1^infinity (t-1) exp(-t h^2) dt.
+The inverse Fourier transform is
+    P4(y)/(64 pi) integral_1^infinity (t-1)t^(-5) exp(-r^2/(4t)) dt
+       = (2/pi) cos(4 phi)/r^2 + O(r^(-4)).
+Indeed the Gaussian inverse is exp(-r^2/(4t))/(4 pi t). Applying the harmonic fourth-degree polynomial of derivatives cancels the lower derivative contractions. Absolute integrability before transformation follows by integrating |P4(xi)| exp(-t h^2) first. Substituting r^2/(4t) gives the stated coefficient. The constant angular term with a smooth cutoff has rapidly decreasing transform. This proves (46). Absolute summability would give a continuous representative at the origin, which contradicts the distinct angular limits in (45).
+
+Finally
+    S=3 h^2-h^4(1/4+e_1^2 e_2^2/2)+O(h^6).
+Thus 2/M has singular term 2/(3 D_* h^2) and its bounded part has fourth angular coefficient T4. For the singular term use exp(-h^2)/h^2 in the difference integral. The replacement only changes an angle-independent constant in the small-frequency expansion and an O(h^2) remainder. On the plane
+    integral (1-cos(xi.y)) exp(-h^2) h^(-2) d^2 xi/(2 pi)^2
+      = (1/(4 pi)) integral_1^infinity (1-exp(-r^2/(4t))) dt/t
+      = (log r)/(2 pi) + constant + O(exp(-r^2/4)/r^2).
+Multiply by 2 times the singular coefficient since |1-exp(i xi.y)|^2=2(1-cos(xi.y)). The remaining angular transform contributes -4 T4 cos(4 phi)/(pi r^2). All residual constant integrals are finite and independent of y. This proves (47).
+
+91. DG-270. A SINGLE LIMIT CRITERION FOR VARYING SPATIAL TESTS
+
+Use the flat signs and time hypotheses of DG-262. Allow arbitrary deterministic real arrays c=c_L on the torus, and set P_c=diag(c), H_c=(d I+N(I-T))^(-1)P_c with d=1/R. Define
+    W_R(c)=(1/N) sum_k |c_hat(xi_k)|^2/(d+S_k),
+    Z_R(c)=(d/N) sum_k |c_hat(xi_k)|^2/(d+S_k)^2,
+    G_R(c,c')=(1/N) sum_k conjugate(c_hat(xi_k)) c'_hat(xi_k)/(d+M(xi_k)).
+Here xi_k=2 pi k/L, M(0)=0 by (41). W_R is an energy functional distinct from the bounded multiplier W of DG-268. The observed path, linearly interpolated, is
+    Y_R(c,u)= [1/(N sqrt(R))] sum_{0<=n<floor(N R u)} sum_x c_x
+                      (J_(t0+n)(x)-E J_(t0+n)(x)),      0<=u<=1.             (48)
+
+For each of finitely many tests suppose W_R(c)=O(1), Z_R(c)->0 and all pair limits G_R(c,c')->g(c,c') exist. Then (48) converges jointly on continuous paths to a centered Brownian vector with covariance
+    2 min(u,v) g(c,c').                                                       (49)
+For any array, regardless of these limit assumptions, every fixed even p>=4 satisfies
+    ||Y_R(c,u)-Y_R(c,v)||_(L^p) <= C_p sqrt(|u-v| W_R(c)).                   (50)
+For arrays of bounded absolute sum one can center by one in the limit. Indeed (23),(34) bound the sum of the maximum absolute mean biases divided by N sqrt(R) by o(1), including the split at N^(1/3) of DG-266. In this statement use the uniform site bound in (34) before summing the absolute coefficients.
+
+Proof, spectral estimates. By the estimates of DG-261 on each sector, including the weighted off-diagonal bound C sqrt(S)/(d+S), one has
+    E_delta(H_c)<=C W_R(c),     d ||H_c||_F^2<=C Z_R(c),     Z_R(c)<=W_R(c).
+Also
+    Tr(P_c H_(c'))=G_R(c,c')+o(1) sqrt(W_R(c) W_R(c'))                        (51)
+uniformly over arrays as L,R increase in the specified range.
+
+To see the precision needed in (51), in the sector block formula of DG-261 the true denominator is
+    a'=d+a+<y,(B+d I)^(-1)x>.
+Replacing a,x,y,B by b S,u,u,H-J in the finite sector incurs O(S/N) by DG-239, bounded inverses and the source norms O(sqrt(S)). Removing d from the off-diagonal inverse costs O(d S). Comparing the remaining finite off-diagonal inverse with (41) costs O(S exp(-c0 L)). Indeed on both lattices H-J has real part bounded below by 14 A, bounded norm and bounded propagation. For small fixed eta the inverse equals eta sum_{n>=0}(I-eta(H-J))^n with geometric norm tail. The matrix elements between neighbor coordinates agree for n below a fixed small multiple of L, since the relevant paths do not wrap. Use the midpoint gauge in this local box, allowing the finite torus phases at the distant boundary. The two source vectors supply the factor S. Thus
+    |a'-(d+M)|<=C S (N^(-1)+d+exp(-c0 L)).
+Since |1/a'|<=C/(d+S) and M>=b S, the reciprocal error is o(1)/(d+S), also at zero, where it vanishes. Parseval and Cauchy–Schwarz give (51). The unitarity identity of DG-260 now gives
+    N E_V Tr((Delta_V H_c)(Delta_V H_(c'))) = 2 G_R(c,c')+o(1)                (52)
+under the limit hypotheses. The term 2d Tr(H_c H_(c')) costs at most C sqrt(Z_R(c) Z_R(c')). In particular the vanishing Z_R condition removes both a trace error and the endpoint observations in (32).
+
+Proof, moments and tightness. The argument of (24) extends to every fixed even p>=4. With e_n=E_delta(B_n), (23) bounds the L^(p/2) norm of the conditional variance by C_p e_n/N and the pth moment of a single difference by C_p e_n^(p/2)/N, using the absolute entry bound and its supremum. Apply the martingale moment inequality
+    E|sum D_j|^p <= C_p [ E(sum E_(j-1)|D_j|^2)^(p/2) + sum E|D_j|^p ]
+and (25) with its supremum bound. This proves the L^p extension. For an interval of m>=N packets use (32) by linearity with R'=m/N. Its endpoint and final terms in L^p cost <=C_p sqrt(R' W_(R')(c)) before division by sqrt(R). The martingale term has the same bound using the last inequality, since R'>=1 and E_delta(H_c) at this parameter is <=C W_(R')(c). Now W_(R')(c)<=W_R(c). For m<N the diagonal test in (24) costs <=C_p ||c||_2<=C'_p sqrt(W_R(c)) at every time, since S is bounded. Apply the triangle inequality and m/N<=sqrt(m/N). Interpolating the mesh proves (50). For the original window the endpoint and final terms at any fixed time, divided by sqrt(R), cost at most C_p sqrt(Z_R(c)+W_R(c)/R)=o(1).
+
+Proof, integrated conditional variances. It is enough by polarization to treat one bounded-energy array. We show that for B=H_c, N times the predictable variance per step of the martingale in (32), averaged in time, may be replaced by N E_V Tr((Delta_V B)^2). This statement allows concentration through time even when a single anchor has significant weight.
+
+First truncate B to graph distance K from its diagonal, retaining that diagonal. The energy E_(delta/2) of the discarded portion is <=C exp(-delta K) by the uniform E_delta bound. DG-259 and Cauchy–Schwarz show that both replacements in the comparison cost O(exp(-delta K/2)) in L^1 after multiplication by N, uniformly in time. Fix K. Each single-edge increment of the truncated B is now a traceless test on a fixed-size neighborhood of the anchor y. Its absolute entry sum is bounded uniformly over strengths by a weight w_(j,y) with sum_(j,y) w_(j,y)^2<=C, by the row and column proof of DG-259.
+
+When all four anchor neighborhoods are disjoint the raw packet change is the sum of four single-edge changes. The collision event costs O_K(1/N) in the scaled second products. In fact, conditional on any one anchor, the probability of a collision is O_K(1/N), and averaging the sum of the four squared weights costs O(1/N) without this event. Conjugation of a single difference through the preceding slots changes its absolute entry sum by a bounded factor. Use (23) to obtain the same bounds in expectation of absolute quadratic products. The trace comparison uses the same estimates. For the sum of the four changes, conditional centering over the independent slots eliminates distinct-slot covariances exactly. For the deterministic trace products the slot means have squared Frobenius norms O_K(1/N^2) by bounded overlap.
+
+For each slot the conditional mean of its raw increment has expected square o(1/N) at any sequence of positive limiting diffusive times. Indeed it is the average of local traceless quadratic forms. For disjoint neighborhoods their product expectations are o(1) times the two weights, uniformly by DG-252 on the normalized tests at flat density. Overlaps cost O_K(1) times the weights by (23). Sum using (sum_y w_(j,y))^2<=N sum_y w_(j,y)^2 and bounded overlap. At other times use the uniform O(1/N) bound in expectation. Thus the slot mean squares vanish after scaling and integration by dominated convergence.
+
+The remaining scaled expression is a sum over anchors and directions of the strength-averaged squares of the local forms. Their means agree at positive diffusive times with the corresponding squared Frobenius norms up to o(1) times the squared weights by DG-252. At two distinct window fractions with positive limiting diffusive times, the covariance of the sums tends to zero. DG-265 applies to the joint degree-eight moments since the packet gap divided by N tends to infinity. Its error is uniform on these normalized local tests by subsequence compactness. The products of the squared weights have bounded sum. The second moments are uniformly bounded by (23). Integrating in one and two time variables as in DG-266 proves the comparison at every endpoint. Remove K by the uniform error bound and use monotonicity of the accumulated variances for uniform convergence in probability. Formula (52) identifies the limit.
+
+The summed normalized fourth moments of the martingale increments are O(1/R) by DG-259. The martingale functional central limit theorem therefore gives the Gaussian law (49). The vanishing endpoint bounds give the finite-dimensional laws of (48), and (50) gives tightness. This proves the criterion.
+
+92. DG-271. ANY DIVERGING SEPARATION, INCLUDING SUBPOWER GROWTH
+
+Let ell_xy=min(log R,log(1+r_xy^2)) with r_xy as in (26). The scaled time integral Y_R(delta_x-delta_y,u) has asymptotic variance 4 C_* ell_xy at u=1 whenever ell_xy tends to infinity. More precisely put
+    U_ab(u)=Y_R(delta_a-delta_b,u)/sqrt(4 C_* ell_ab).
+For finitely many ordered pairs with all their within-pair ell's diverging, the U_ab converge jointly to standard Brownian motions with cross covariances
+    min(u,v) lim (ell_ad+ell_bc-ell_ac-ell_bd)/(2 sqrt(ell_ab ell_cd))           (53)
+for pairs (a,b),(c,d), whenever the displayed limits exist. The sign is sensitive to orientation. This includes distances growing as slowly as log log R. Distinct powers of R are not required.
+
+Proof. Two useful consequences of DG-270 and shell counting, valid for all real arrays for sufficiently large R,L, are
+    W_R(c) comparable to Tr(P_c H_c),       Z_R(c)<=C ||c||_1^2.                (54)
+Indeed G_R(c,c) is comparable to W_R(c) by (43), and (51) has vanishing relative error. For the second use sup |c_hat|<=||c||_1 and (d/N) sum_k (d+S_k)^(-2)<=C by d>=1/N. For two point projectors the cross trace in (26) is
+    Tr(P_x H_y)=C_* (log R-ell_xy)+O(1).
+Take the signed differences before estimating the energy. The four traces give 2 C_* ell_ab+O(1) on a single unnormalized dipole and C_* (ell_ad+ell_bc-ell_ac-ell_bd)+O(1) on two. Equation (54) gives bounded W_R and vanishing Z_R after the indicated normalization. Apply (51),(49). The variance statement follows also in moments by (50). For flat signs the subtraction of means may again be dropped from the difference. This argument retains the smaller scale when ell_ab/log R tends to zero, where division of the leading pixel law by its vanishing difference would lose precision.
+
+93. DG-272. THE BROWNIAN SHEET OF NESTED SQUARE AVERAGES
+
+Let K=floor(log_2 sqrt(R)) and let nu_(x,j) be the probability array uniform on the square x+{0,...,2^j-1}^2 modulo L, 0<=j<=K. Write alpha_j=1-j/K. Define the continuous function on the unit square by interpolation in both coordinates from
+    B_(x,L)(alpha_j,u)=Y_R(nu_(x,j),u)/sqrt(2 C_* log R).                     (55)
+The alpha coordinate runs from the broadest square to one pixel. For any sequence of centers x=x_L,
+    B_(x,L) -> a standard Brownian sheet in C([0,1]^2).
+In particular its limiting covariance at (alpha,u),(beta,v) is min(alpha,beta) min(u,v). Equivalently the limit is centered Gaussian with independent increments on disjoint rectangles, each of variance equal to its area. For any fixed finite list of centers x_i and lambda_ij=lim(1-ell_(x_i x_j)/log R), the joint limit has covariance
+    min(alpha,beta,lambda_ij) min(u,v).                                      (56)
+One may replace E J by one throughout (55). The case alpha=1 recovers DG-262 in the flat setting. The broadest square tends to the zero boundary in this normalization.
+
+Proof. For independent uniform sites X,Y in two squares with anchors x,y and sides 2^j,2^k let m=max(j,k). Uniformly in both locations and scales,
+    E ell_XY = max(ell_xy,2m log 2)+O(1).                                      (57)
+The upper bound follows by the triangle inequality. When r_xy is at least four times the sum of the side lengths the torus distances are comparable, giving the lower bound as well. Otherwise it suffices to bound the loss below 2m log 2 in expectation. Condition on the site of the smaller square. A ball of radius t contains at most C(1+t)^2 sites, so P(r_XY<=t)<=C(1+t)^2/4^m. Integrating the lower tail of log(1+r_XY^2) up to 2m log 2 gives a bounded loss because the probability of a deficit q is <=C exp(-q). The truncation at log R cannot affect this bound since 4^m<=R. This proof also covers a square crossing a periodic boundary.
+
+Averaging (26) gives the cross trace C_* [log R-max(ell_xy,2m log 2)]+O(1). Equations (54),(51) and 2K log 2=log R+O(1) give the hypotheses and all limiting covariances of DG-270 for grid indices tending to prescribed scale coordinates. This proves (56) in finite-dimensional distributions.
+
+For a difference of scales at one center, use the two self traces and twice the cross trace. By (54),(57),
+    W_R((nu_(x,j)-nu_(x,k))/sqrt(2 C_* log R)) <= C |j-k|/K   for j!=k.
+The O(1) trace error is absorbed since |j-k|>=1. The energy at one normalized scale is bounded uniformly. Equation (50) with p=6 therefore bounds the sixth moment of a time increment by C|u-v|^3 and that of a scale increment by C|alpha-beta|^3. Interpolation preserves these estimates by homogeneity inside a grid interval and the triangle inequality over the two fractional ends and the grid interior. The resulting sixth moment bound by C(|alpha-beta|+|u-v|)^3 gives tightness in two parameters by the continuity criterion, since 3>2. The uniform deterministic bias bound after (50) transfers the result to centering by one. The Gaussian rectangular increments follow by taking alternating differences of the covariance (56).
+
+94. DG-273. THE WHOLE-PLANE GAUSSIAN FREE FIELD INSIDE THE DIFFUSION LENGTH
+
+Choose integers m increasing to infinity with m/sqrt(R)->0. At one center x_L observe spatial scales of m pixels and times of N R packets. Choose a smooth compactly supported real function chi on the plane with integral one. For a smooth compactly supported real test F define
+    b_m(F)=sum_{y in Z^2} F(y/m) / sum_{y in Z^2} chi(y/m),
+    c_(m,F)(x_L+y)=m^(-2) [F(y/m)-b_m(F) chi(y/m)],
+    F0=F-(integral F) chi.
+The sums for b_m use both full sampled functions. The denominator is nonzero for large m. Periodize the array onto the torus. Each fixed support fits in a translate of one lattice cell of side L eventually because m/L->0. In particular the discrete test has sum exactly zero. The subtraction fixes the additive constant by setting the observation on chi to zero.
+
+The fields Y_R(c_(m,F),u) have a joint centered Gaussian limit X_u(F) with
+    E X_u(F) X_v(G) = [2 min(u,v)/(3 D_*)] <F0,(-Delta)^(-1)G0>_(R^2).        (58)
+Here -Delta is the positive continuum Laplacian, with Fourier multiplier 4 pi^2 |eta|^2 for the convention exp(-2 pi i eta.z). This is Brownian motion in time with spatial covariance of the whole-plane Gaussian free field modulo constants, multiplied in amplitude by sqrt(2/(3 D_*)). The pinning by chi chooses a representative. The limit on zero-integral tests does not depend on that choice. The Brownian sheet in DG-272 and the field (58), observed on the same packets, are independent in the joint limit. So are fields (58) at two sequences of scales whose ratio tends to zero.
+
+Proof. Write eta=m k/L, epsilon=m/sqrt(R), and mesh h=m/L<=epsilon. Apart from the translation phase the discrete Fourier coefficient is
+    C_m(eta)=Fhat_m(eta)-b_m(F) chihat_m(eta),
+    Fhat_m(eta)=m^(-2) sum_y F(y/m) exp(-2 pi i eta.y/m).
+Poisson summation gives Fhat_m(eta)=sum_n Fhat(eta+m n). The same formula holds for chi and after any fixed number of derivatives. These sums and their derivatives decay faster than any prescribed inverse power of 1+dist(eta,m Z^2), with constants uniform for large m. The coefficients b_m(F) tend to integral F. On the centered eta square,
+    |C_m(eta)| <= C_A min(|eta|,(1+|eta|)^(-A)).
+Indeed the value at zero is exactly zero, and derivatives are bounded. On compact sets C_m tends to F0_hat. The same rules apply to G.
+
+In G_R of DG-270 the summand after extracting the area weight h^2 has denominator
+    m^2(d+M(2 pi eta/m)) -> 12 pi^2 D_* |eta|^2
+at each fixed nonzero eta by (43) and DG-255. It is comparable uniformly to epsilon^2+|eta|^2. The paired quotient is bounded near zero by a constant and at infinity by integrable inverse powers. The mesh sums on a disk of radius a have limsup O(a^2), and their tails are uniformly small by shell counting. Thus Riemann summation on compact annuli and passage to the endpoints give
+    G_R(c_(m,F),c_(m,G)) -> integral conjugate(F0_hat) G0_hat /(12 pi^2 D_* |eta|^2) d^2 eta.
+The analogous W_R is bounded. For Z_R the corresponding integrand has the additional factor comparable to epsilon^2/(epsilon^2+|eta|^2), tending to zero off the origin, so Z_R vanishes. This also explains the need for m/sqrt(R)->0 here. Equations (48)–(50) prove (58) with continuous time paths for every finite list of tests. The mean-one centering gives the same limit since the sampled coefficients have uniformly bounded absolute sum.
+
+For a mixed product with a square in (55), use |nu_hat|<=1. Before the normalizing factor 1/sqrt(2 C_* log R) the absolute cross sum is bounded, since C_m/(epsilon^2+|eta|^2) has at most an integrable 1/|eta| singularity, with value zero at the zero grid point. Its mesh sum is uniformly bounded by summing shells. Hence the normalized covariance vanishes, for any relative placement of the centers. For two scales m and m' with m/m'->0, the W_R energies lie up to arbitrarily small tails on frequency annuli a<=m |k|/L<=A and a<=m' |k|/L<=A, respectively. The annuli are eventually disjoint. Cauchy–Schwarz bounds their cross product by the tails. The same reasoning gives zero limiting covariance with any fixed translated zero-sum lattice test, since its Fourier coefficient is O(|xi|) at zero and the annuli shrink in xi. Joint application of DG-270 and Gaussianity yield the independence claims. Independence here concerns the indicated scales in the limit. It makes no assertion for scales of a fixed nonzero ratio.
+
+95. DG-274. SPATIAL AND TEMPORAL CONVERGENCE OF THE FIELD
+
+The limit (58) holds for random distributions on the whole plane with continuous paths in the local negative Sobolev spaces H^(-s) for every s>1. After convolution with a fixed smooth compactly supported unit-integral kernel at spatial scale 1/m the assertion holds for every s>0. In these statements the representatives act on F by (48) with c_(m,F), or equivalently by subtracting the chi-weighted spatial mean from each sample and placing its remaining mass at y/m with weight m^(-2). The array is lifted periodically about the chosen center. Local H^(-s) convergence means convergence after multiplying by compactly supported smooth cutoffs and using the usual Fourier norms on enclosing boxes.
+
+Proof. Use a cutoff eta0 supported strictly inside a square of integer side P. On its periodic extension test the localized distribution against the Fourier modes with integer index l, using F(z)=eta0(z) exp(-2 pi i l.z/P). The complex estimate follows by real and imaginary parts. For the centered representative q of l/P modulo m Z^2 we claim
+    W_R(c_(m,F)) <= C/(1+|q|^2).                                             (59)
+Indeed the shifted coefficient in Section 94 is
+    eta0_hat_m(eta+q)-eta0_hat_m(q) chihat_m(eta)/chihat_m(0).
+It vanishes at zero and for |eta|<=1 is bounded by C_A |eta| (1+|q|)^(-A), using the derivative bounds on the periodic frequency lattice. For 1<|eta|<=|q|/2 the bound is C_A (1+|q|)^(-A), by the triangle inequality for distance modulo m Z^2. Summing the squared coefficient against the weight C/(epsilon^2+|eta|^2) costs at most a logarithm there. For |eta|>max(1,|q|/2) the weight is <=C/(1+|q|^2). The mesh sum of the squared coefficient with area weight h^2 is bounded uniformly by periodic rapid decay, or by discrete Parseval on the sampled box. These estimates prove (59).
+
+For the atomic field take 1<s'<s. By (50) at order four, Minkowski applied to the squared norm and the summable weights (1+|l|^2)^(-s') in two dimensions, the fourth moment of a localized H^(-s') increment is <=C |u-v|^2. For the smoothed field first localize with a cutoff equal to one on an enlarged neighborhood, convolve in its enclosing periodic box, then apply the desired cutoff. This agrees locally with plane convolution for large m. The multiplier has modulus <=C_A (1+|l|/m)^(-A). For any 0<s'<s the required weighted trace sum is now bounded. In the centered frequency cell (59) gives a summable majorant C(1+|l|^2)^(-1-s'). In cells translated by m P n for n!=0, the sum of (59) in each cell is O(log(2+m)). The additional weights and squared multiplier cost at most C_A m^(-2s') |n|^(-2s') (1+|n|)^(-A). Summing proves the same fourth moment estimate for the smoothed field.
+
+All paths start at zero. The time continuity criterion and compact embedding H^(-s') into H^(-s) on a bounded periodic box give tightness in continuous H^(-s) paths by Arzela–Ascoli. Exhaust the plane by countably many such cutoffs. Convolution leaves the finite-test limits unchanged, since testing it amounts to replacing F by a function converging to F in all smooth norms on a common compact support. The bounds in DG-273 on the difference then tend to zero. Smooth tests identify every subsequential law. This proves the stated topology and the joint limits with (55). For the alternative centering, the uniform mean-bias bound in DG-270 makes the total variation of the deterministic difference on each compact tend to zero. After convolution its local density is also uniformly o(1), since only a bounded number of mesh sites meet a kernel of radius O(1/m) at any point. Hence the same topologies apply.
+
+96. UPDATED B-TIER REGISTER
+
+BX42 — DG-267–268. Exact contrast covariance, reduction to eight neighboring coordinates and the strict positive correction to the graph heat law. Uses BX28–29, BX36 and BX41.
+BX43 — DG-269. Fourth angular term, signed long-distance covariance and the two-site variance expansion in the fixed-contrast limit. Uses BX42 and the moment constants of DG-236.
+BX44 — DG-270. A joint Brownian limit and time increment estimates for varying spatial tests with bounded W_R and vanishing Z_R. Uses BX32, BX35–39, BX41 and BX42.
+BX45 — DG-271–272. All diverging separations and the continuous Brownian sheet indexed by time and nested-square scale. Uses BX38 and BX44.
+BX46 — DG-273–274. Whole-plane Gaussian free field on intermediate spatial scales, independence at separated scales and convergence of the pinned distributions. Uses BX42 and BX44–45.
+
+Interpretation of the three spatial measurements. A fixed zero-sum pixel test retains the full inverse multiplier 2/M in (40). A smooth zero-sum test on a scale 1<<m<<sqrt(R) retains its small-frequency singularity and gives (58). Positive unit-mass square averages from side about sqrt(R) down to one pixel see the shared logarithmic contribution and give (55)–(56). Each measurement uses the same underlying dynamics. The distinct centering and normalization in these statements are essential.
+
+These are on-paper results for the ideal independent uniform packets, unit ratios, deterministic flat signs and exact arithmetic. The time-window limits use R->infinity, R<=N, R/N->b0 and t0/N^2->tau0 with tau0+b0>0. The zero-frequency constant in the continuum field is fixed by chi. No conjectural input, configured strength tuple, production generator claim, finite-L error rate for these limits or Lean verification has been added. The compiler register is unchanged. Section 8 remains the active open list with WX01, WX02, WX03 and WX05.
 
 Remaining WX endpoints: 4
