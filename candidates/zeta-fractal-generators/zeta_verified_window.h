@@ -8,7 +8,7 @@
 #include "zeta_stroke.h"
 
 enum { ZWIN_INIT, ZWIN_READY, ZWIN_BUSY, ZWIN_FAILED, ZWIN_STOPPED };
-enum { ZWIN_VIEW, ZWIN_EDIT, ZWIN_UNDO };
+enum { ZWIN_VIEW, ZWIN_EDIT, ZWIN_UNDO, ZWIN_REDO };
 typedef struct {
     uint64_t base;
     unsigned tick;
@@ -17,7 +17,7 @@ typedef struct {
     ZtxEdit edits[ZBR_MAX];
 } ZwinCommand;
 typedef struct {
-    int state,initialized,can_undo;
+    int state,initialized,can_undo,can_redo;
     ZpubMeta meta;
     double verified_ms;
 } ZwinStatus;
@@ -55,9 +55,9 @@ static void zwin_set_state(Zwin *w,int state) {
     w->status.state=state;
     ReleaseSRWLockExclusive(&w->gate);
 }
-static void zwin_ready(Zwin *w,const ZtxState *tx,int can_undo,double elapsed) {
+static void zwin_ready(Zwin *w,const ZtxState *tx,int can_undo,int can_redo,double elapsed) {
     AcquireSRWLockExclusive(&w->gate);
-    w->status=(ZwinStatus){ZWIN_READY,1,can_undo,
+    w->status=(ZwinStatus){ZWIN_READY,1,can_undo,can_redo,
         {tx->revision,tx->active.tick,tx->active.bend},elapsed};
     ReleaseSRWLockExclusive(&w->gate);
 }
@@ -99,7 +99,7 @@ static DWORD WINAPI zwin_producer(LPVOID arg) {
     if(memcmp(w->display[0],expected,frame_bytes)!=0 ||
        !zpub_init(&w->pub,w->display[0],w->display[1],w->display[2],0,256)) goto done;
     c.publication=&w->pub;
-    zwin_ready(w,&c.tx,0,0);
+    zwin_ready(w,&c.tx,0,0,0);
     puts("PREVIEW_INITIAL_FRAME_VERIFIED");
     fflush(stdout);
     HANDLE events[]={w->stop,w->request};
@@ -147,7 +147,7 @@ static DWORD WINAPI zwin_producer(LPVOID arg) {
         if(cmd.kind==ZWIN_EDIT) {previous=record;can_undo=1;}
         else if(cmd.kind==ZWIN_UNDO) can_undo=0;
         double ms=1000.0*(double)(end.QuadPart-start.QuadPart)/(double)hz.QuadPart;
-        zwin_ready(w,&c.tx,can_undo,ms);
+        zwin_ready(w,&c.tx,can_undo,0,ms);
         printf("PREVIEW_REVISION\t%llu\ttick=%u\tbend=%d\tsource_words=%zu\t"
                "verified_ms=%.6f\tverified_path_over_2.50=%u\n",
             (unsigned long long)c.tx.revision,c.tx.active.tick,c.tx.active.bend,
@@ -178,7 +178,8 @@ static int zwin_send(Zwin *w,unsigned tick,int bend,int kind,size_t index) {
        zpub_meta_equal(w->painted,w->status.meta) && tick<=1024 &&
        bend>=-256 && bend<=256 &&
        (kind==ZWIN_VIEW || (kind==ZWIN_EDIT && index<ZPT_COUNT) ||
-        (kind==ZWIN_UNDO && w->status.can_undo))) {
+        (kind==ZWIN_UNDO && w->status.can_undo) ||
+        (kind==ZWIN_REDO && w->brush_mode && w->status.can_redo))) {
         w->command=(ZwinCommand){.base=w->painted.revision,.tick=tick,.bend=bend,
             .kind=kind,.index=index};
         w->status.state=ZWIN_BUSY;
@@ -292,10 +293,11 @@ static void zwin_paint(HWND hwnd,Zwin *w) {
             status.state==ZWIN_STOPPED?"stopped":"initializing";
         if(w->painted_valid && w->brush_mode)
             (void)snprintf(line,sizeof(line),
-                "Packed brush | %s | rev %llu | tick %u | bend %d | radius %d | last verify %.2f ms\n"
-                "Arrows: time/bend  Space: play  Home: neutral  Drag: blue brush  1/2/3: radius 2/4/8  U: undo\n%s",
+                "Packed brush | %s | rev %llu | tick %u | bend %d | radius %d | undo %d / redo %d | verify %.2f ms\n"
+                "Arrows: time/bend  Space: play  Home: neutral  Drag: blue brush  1/2/3: radius 2/4/8  U/R: undo/redo\n%s",
                 name,(unsigned long long)w->painted.revision,w->painted.tick,
-                w->painted.bend,w->radius,status.verified_ms,w->notice?w->notice:"");
+                w->painted.bend,w->radius,status.can_undo,status.can_redo,
+                status.verified_ms,w->notice?w->notice:"");
         else if(w->painted_valid)
             (void)snprintf(line,sizeof(line),
                 "Verified-step preview | %s | rev %llu | tick %u | bend %d | %s | last verify %.2f ms\n"
@@ -379,6 +381,7 @@ static LRESULT CALLBACK zwin_proc(HWND hwnd,UINT message,WPARAM wp,LPARAM lp) {
         else if(wp==VK_DOWN) {bend-=16;if(bend<-256) bend=-256;}
         else if(wp==VK_HOME) tick=0;
         else if(wp=='U') kind=ZWIN_UNDO;
+        else if(wp=='R' && w->brush_mode) kind=ZWIN_REDO;
         else break;
         w->playing=0;
         (void)zwin_send(w,tick,bend,kind,0);
