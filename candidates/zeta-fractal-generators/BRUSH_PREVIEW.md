@@ -31,7 +31,7 @@ The UI accepts these controls in brush mode:
 - Home: neutral time.
 - 1/2/3: choose radius 2/4/8 in the source screen grid. Default radius 4.
 - Left mouse click or drag and release: commit one brush stroke.
-- U: undo the latest committed brush using its stored normalized canonical record list, even after view changes. It is a single-level undo, not a persistent history or redo system.
+- U / R: undo / redo retained committed brushes using normalized canonical records, even after view changes. The session-local history retains up to 32 entries; new committed strokes discard the redo branch. See [BRUSH_HISTORY.md](BRUSH_HISTORY.md).
 - Escape: cancel a recording stroke; otherwise close the preview.
 
 A pointer event maps to the defined full-grid interaction cell, not a claim about the actual GDI downsample selection or physical monitor scanout. Radius controls do not change renderer quality or frame rate.
@@ -42,7 +42,7 @@ A pointer event maps to the defined full-grid interaction cell, not a claim abou
 
 The brush worker initializes both device source banks and verifies the entire backing field, uses the mirrored host banks and sparse XOR debt, and applies the packed pair repair for nonempty repairs. Every requested view or brush step performs full source readback, full independent CPU/GPU coordinate-index comparison and complete frame-word comparison before publication. The GPU frame is read into the producer's existing pinned staging buffer; after retirement it is copied to the reserved ordinary host display bank and compared again. This deliberate diagnostic copy keeps the UI-owned display banks independent from GPU resources during worker shutdown. It is not the direct pinned-output timed benchmark.
 
-Commit uses the exact reserved token, and only the single producer reconciles touched host words and source-bank ownership before marking the next request ready. Canonical undo retains the normalized edit list from the successfully committed stroke, never the displayed input coordinates. Runtime or unexpected parity failure stops the worker and leaves the last published display snapshot intact. There is no automatic fallback or retry. All device work must retire before resources can be reused; a genuinely unretired driver is not silently reset.
+Commit uses the exact reserved token, and only the single producer reconciles touched host words and source-bank ownership before marking the next request ready. Canonical undo/redo retains the bounded history of normalized committed edit lists, never the displayed input coordinates. Runtime or unexpected parity failure stops the worker and leaves the last published display snapshot intact. There is no automatic fallback or retry. All device work must retire before resources can be reused; a genuinely unretired driver is not silently reset.
 
 The worker logs revision, controls, net edit words, required repair words, packed records, upload bytes and elapsed verified-stage-through-commit time for each step. These times include diagnostic checks and exclude UI painting and display scanout. The real 2.50 ms admission requirement remains pending; this diagnostic mode does not imply a performance pass.
 
@@ -61,3 +61,7 @@ Accepts candidate IDs 01-06 or 08-14 (default 01). The command builds the existi
 ## 5. Evidence boundary
 
 The stroke union, canonical XOR undo, previously derived sparse replica-debt identity and packed-pair repair law establish the mathematical model. The new implementation and native regressions are source-prepared and statically inspected only. Actual native compilation, execution, mouse/GDI behavior, GPU repair validation, full-resolution interactive timing and the earlier thirteen-geometry admission checks remain pending. A future successful preview session does not itself constitute a 400 FPS pass. No provider pin, service, cache, active catalogue or frozen runner was changed.
+
+## 6. Bounded canonical history
+
+[BRUSH_HISTORY.md](BRUSH_HISTORY.md) specifies revision-bound 32-entry undo/redo, branch truncation, non-mutating aborts and ring eviction. The independent CPU regression and native brush preview integration are prepared; actual execution is pending.
