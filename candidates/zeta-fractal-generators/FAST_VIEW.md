@@ -61,3 +61,7 @@ Exit 0 = full sampled headless publication parity and every timed deadline passe
 ## 5. Evidence boundary
 
 The no-copy view transition, direct reserved-bank handoff and timing workload are specified and source-prepared. The mathematical coordinate map, RGB565 format, protection mask and original diagnostic edit path are unchanged. No native compile, actual device run, frame-time result, actual window presentation, provider-pin adoption, active catalogue integration or runner freeze is claimed. The previous thirteen-geometry batch, transaction checks and interactive verified-step preview remain separate pending evidence gates. A future measured fast-view pass would demonstrate the sampled headless fixed-source publication budget only, not sustained interactive or monitor refresh performance.
+
+## 6. Mixed sparse-edit extension
+
+[SPARSE_EDIT.md](SPARSE_EDIT.md) derives the one-word spare-replica debt invariant and prepares a separate mixed single-word edit/view work check. It retains the full CPU output comparison and bounds per-edit canonical upload payload by four bytes; native execution is pending. The fixed-source fast-view check and diagnostic preview remain available.
