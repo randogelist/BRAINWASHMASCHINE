@@ -1,5 +1,5 @@
 ZETA_3D_FROZEN_COMPATIBILITY_B-TIER.txt
-Revision: 01 | Companion to ZETA_3D_RENDERER_B-TIER.txt, revision 15 (BX01-BX38)
+Revision: 02 | Companion to ZETA_3D_RENDERER_B-TIER.txt, revision 15 (BX01-BX38)
 Mode: B_TIER | Working publication branch: main
 Scope: 3D lift compatible with the frozen native zeta-generator renderer.
 No CX. The original depth-nine opaque RGB565 reference remains intact.
@@ -15,15 +15,29 @@ BX41  BX  BX39,BX40 + frozen film               additive projection identity
 BX42  BX  BX41                                  exact splat-target tile partition
 BX43  BX  BX39-BX42                             depth-16 ideal arithmetic envelope
 BX44  BX  BX41,BX43                             optional bounded depth moments
-WX03  WX  BX39-BX44                             certified finite scalar profile
-                                               for nonneutral 3D projection,
-                                               sample count and rounding parity
-BX39-BX44 are on-paper results under the explicit mathematical/numerical-
-reference contracts below, not kernel checks. WX03 is a mathematical finite-
-representation obligation; separate native compilation, GPU synchronization,
-CPU/GPU parity tests and completed-frame measurements are also pending.
+BX45  BX  BX39,BX40 + frozen scalar preparation certified zeta scaling,
+                                               bounded prefix heights,
+                                               independent rational pitch
+BX46  BX  BX41,BX42,BX45                        guarded IEEE reference:
+                                               projection, midpoint count,
+                                               monotone sample partition
+BX47  BX  BX43,BX46                             rounded film capacity bound
+BX48  BX  BX40,BX44,BX46,BX47                   exact optional finite depth code
+BX49  BX  BX41                                  tent-mass film receiver for
+                                               separate volumetric fractals
+WX03  WX  BX39-BX49                             full nonneutral finite profile:
+                                               prove frozen host table and
+                                               geometry admission across
+                                               selected controls; implement
+                                               and check operation-order parity
+BX39-BX49 are on-paper results in the stated reference contracts, not kernel
+checks. BX45-BX48 close bounded scalar subbridges of WX03. Their guards and
+reference-operation assumptions are explicit, not claims that every actual
+generated frame passes the guards. Full-domain preparation remains open;
+separate native compilation, GPU synchronization, CPU/GPU parity and
+completed-frame measurements are pending.
 The original revision 15 index remains 38 BX / 0 WX in its original scope.
-Active compatibility extension: 6 BX / 1 WX. No A-Tierability-ready signal
+Active compatibility extension: 11 BX / 1 WX. No A-Tierability-ready signal
 for the enlarged target.
 
 ==========================================================================
@@ -523,5 +537,421 @@ factorization, optional camera pitch/perspective and additive depth
 moment are proposed implementation choices. The source inspection and
 mathematical compatibility derivation are complete in their stated
 scopes; the new finite arithmetic endpoint remains open.
+
+
+==========================================================================
+9. REVISION 02 -- RECONCILE THE ACTUAL FROZEN SCALAR OPERATION GRAPH
+==========================================================================
+
+Source evidence at freeze_04 (0852a2791ead0200f5e6329080af8f6737fccd8e),
+shared renderer at freeze_05 (ec3634a32093e14788ebdf19ba61102448e9a36a):
+
+* logic/zg_phase.h: ZGP_BITS=384, ZGP_BOUND_BITS=16. zgp_checked returns
+  a binary64 value only if both enclosure endpoints round to the same
+  value. Successful zg_prepare supplies the neutral zeta defect table.
+  Other existing host tables contain finite trigonometric, spectral and
+  derived data; they are not all certified exact-real trig roundings.
+* logic/qft_archive.h: aq_mul explicitly returns
+    fma(a.x,b.x,-a.y*b.y), fma(a.x,b.y,a.y*b.x).
+  The ordinary products and explicit FMAs have their own rounding
+  boundaries. aq_norm likewise has an explicit FMA. Do NOT split an
+  explicit FMA or contract other operations.
+* visual/bench_hip_compile.c:81: COMGR options -O2 -nogpuinc
+  -ffp-contract=off. check_generators.cmd and check_depth.cmd explicitly
+  choose -ffp-contract=off for the C reference. General build.cmd flags
+  do not themselves specify that flag; the dedicated parity targets
+  are the relevant precedent. New source must select and verify the
+  same arithmetic contract on both paths.
+* visual/zg_film.h: zg_raster forms dx=k*(b.x-a.x), dy=k*(a.y-b.y)
+  AFTER zg_screen. Independently rounding two screen endpoints and
+  subtracting them need not give the same bits. Preserve these source
+  expressions, count, inv=1./count, (j+.5)*inv, dot and root rules,
+  FP32 energy multiplication and splat evaluation order.
+* visual/zeta_film.h: zf_put first rejects a<.5f and converts the
+  rounded binary32 expression (a+.5f) to unsigned. This is not an
+  abstract rounding of an unrounded real weight.
+* visual/zg_device.h: zg_reuse computes wreath sign using aq_norm of
+  OLD planar endpoints, not lifted or camera-space norms. Preserve
+  it exactly. Bernoulli has point multiplicity, not line geometry.
+* visual/bench_hip.c:1084-1112 freezes the nonlegacy camera at the
+  slider center before applying time offsets; depth>9 wreath, Mobius
+  and concentric use the established cache and copy paths.
+  Its output is RGB32. The 3D adapter belongs before rasterization,
+  not in a replacement color/presentation pipeline.
+
+Define the new nonneutral numerical reference as an operation graph
+on authoritative frozen host-table bits. R64 and R32 denote nearest-even
+binary64 and binary32, including subnormals. Every scalar primitive,
+integer literal conversion, explicit FMA and square root has its
+specified rounding. No implicit contraction, reassociation or approximate
+reciprocal is allowed. Identical input bits and correctly implemented
+primitive operations imply identical output bits by induction over the
+graph. This is a mathematical statement, not an installed compiler test.
+
+An independent oracle is finite: floats are signed dyadic rationals.
+Addition, subtraction, multiplication and explicit FMA can be evaluated
+exactly before one nearest-even rounding. For division compare the
+rational result to adjacent floating-point midpoints; for positive sqrt
+compare the input rational to the square of a rounding midpoint. The
+squared comparison is order-preserving. Resolve ties by the even
+significand and include the subnormal/zero boundary explicitly. Binary
+search over the finite ordered positive code set is an exact terminating
+oracle. This is not a proposed per-pixel software emulation fast path.
+
+==========================================================================
+10. BX45 -- CERTIFIED NORMALIZED HEIGHT AND INDEPENDENT CAMERA CONTROL
+==========================================================================
+
+Given successful frozen zeta preparation,
+delta_hat_j = R64(zeta(2j+1)-1), j=1,...,16. BX01 gives
+  2^(-2j-1) < delta_j <= 2^(-2j).
+The operands and their scaled values are normal binary64. Multiplication
+by 2^(2j) maps corresponding normal bins and rounding midpoints
+bijectively, preserving significand parity. Consequently
+  ldexp(delta_hat_j,2*j) = R64(eta_j), eta_j=4^j*delta_j.
+No second zeta evaluation or cancellation-prone subtraction is needed.
+1/2<=eta_hat_j<=1 and its absolute error is <=2^-53. Use the NEUTRAL
+defect array even when the tuned generator modifies defect entries.
+
+Choose a new independent dyadic lift control kappa=b/1024,
+integer -1536<=b<=1536. This is a new optional control, not a
+quantization of existing frozen parameters. Use the actual tuned
+binary64 length L_j, 0<=L_j<=1, and prepare
+  a_j=R64(R64(kappa*L_j)*eta_hat_j).
+Every a_j has magnitude <=1.5 by monotone rounding. Each eight-term
+prefix-table sum has magnitude <=12 (induction using the exactly
+representable bounds 1.5*l); combining the two tables gives <=24.
+The declared 8+8 evaluation order need not match sequential summation.
+
+Let u64=2^-53. Each coefficient differs from kappa*L_j*eta_j by at
+most 1.5*u64+2*u64<4*u64, since both multiplication results have
+magnitude <=1.5. This covers subnormal results as well. A partial sum
+of magnitude <=24 has rounding error <=2^-49. At most sixteen terms
+and sixteen additions, including the split-table combination, give
+  |H_hat-H_real(frozen L_j)| <=64*u64+16*2^-49 <2^-43.
+This is the chosen height with frozen finite lengths, not a claim that
+the lengths themselves equal ideal powers of an exact real ratio.
+Concentric scaling and wreath height use their declared finite operations,
+with final endpoints subject to the frame guard below. In wreath,
+preserve the depth-dependent cosine recurrence of zg_radial while
+using its sine quadrature for auxiliary height.
+
+Choose an optional separate inclination tick t=0,...,1023:
+  q=floor(t/256), m=t mod 256, Dp=65536+m*m,
+  c=(65536-m*m)/Dp, s=512*m/Dp.
+Rotate the pair by q quarter turns. The integer identity
+  (65536-m*m)^2+(512*m)^2=(65536+m*m)^2
+proves an exact rational unit circle. The three integers are <2^18
+and exactly representable. Each component requires one R64 division;
+quarter turns are exact sign swaps. Component rounding errors <=2^-53.
+The clock closes exactly after 1024 ticks, with nonuniform angular
+speed. It does not replace zg_evolve or its physical controls.
+Continuous pitch is not certified by this discrete construction.
+
+Independent arithmetic-model verification: all 1024 pitch ticks passed
+both the integer unit-circle identity and comparison of the scalar
+division against independent integer significand rounding. No native run.
+
+==========================================================================
+11. BX46 -- GUARDED FINITE PROJECTION AND FROZEN SAMPLE LATTICE
+==========================================================================
+
+Preserve zg_edge or its established basis-copy route. Lift its actual
+endpoints, apply the old anchored camera origin/rotation, then the
+new inclination. This is the new geometry-to-film boundary. At neutral
+inclination with depth cues off, dispatch the original renderer unchanged.
+
+Explicit finite guards before using affected primitives:
+  1<=width,height<=1080, 1<=depth<=16, valid primitive kind/index/level;
+  finite actual camera-space endpoint coordinates (U,V,Z),
+  |U|,|V|,|Z|<=64;
+  positive finite radius, k=R64(.5*side/radius)<=2^16;
+  camera ink within the frozen nonlegacy bounds used in BX47.
+Orthographic a=(U,V). For perspective D=128 compute
+P=R64(128-Z) and R64(128/P) as magnification, then rounded coordinate
+products. 64<=P<=192, magnification<=2 and projected coordinates <=128
+in absolute value by monotone rounding. Use a conservative final guard
+|a.x|,|a.y|,|b.x|,|b.y|<=256 and finiteness. The BX43 ideal geometry
+fits inside these guards. Acceptance of every actual native frame,
+including table preparation, is NOT asserted (WX03).
+
+Use the exact original expressions with R64:
+  x=R64((w-1)/2+R64(k*a.x)),
+  y=R64((h-1)/2-R64(k*a.y)),
+  dx=R64(k*R64(b.x-a.x)), dy=R64(k*R64(a.y-b.y)).
+Then |x|,|y|<2^25 and |dx|,|dy|<=2^25: k<=2^16, endpoints<=256,
+center offset<=540, and the power-of-two bounds survive rounding.
+
+Let l=max(|dx|,|dy|), c64=R64(1.65), n=floor(R64(c64*l))+1.
+For l>=.5, the multiplication is normal and
+  1.649*l < R64(c64*l) < 1.651*l
+by the binary64 relative error bound. For 0<=l<.5, n>=1 suffices
+for n>1.649*l. Hence 1<=n<2^26, n>1.649*l, and n<=1.651*l+1
+when l>=.5. For l<2 the count is<=4. All count, j and stride
+conversions are safe in 32 bits for the established lane distribution.
+
+Let lambda_j=(j+1/2)/n (exact) and use the actual evaluated sample
+  s_j=R64((j+.5)*R64(1/n)),
+  X_j=R64(x+R64(s_j*dx)), Y_j=R64(y+R64(s_j*dy)).
+The half-integer is exact and the reciprocal normal. Two rounded
+operations give |s_j-lambda_j|<2^-51. Also 0<s_j<1, since lambda_j
+is at least 1/(2n)>2^-27 away from either endpoint. Product rounding
+error <=2^-27, final sum rounding error <=2^-26 because its magnitude
+is <2^27, and the parameter error times |dx| is <2^-26. Thus
+  |X_j-(x+lambda_j*dx)|<2^-24,
+  |Y_j-(y+lambda_j*dy)|<2^-24.
+These half-ulp bounds also cover subnormal rounding. All sample and
+endpoint-dot coordinates lie strictly within signed 32-bit floor/int
+range; +/-3 Bernoulli stencil offsets and +1 tap indices are safe.
+Keep the old early rejection as its own decision.
+
+A pixel index p can receive a bilinear tap only if the corresponding
+actual sample coordinate belongs to [p-1,p+1]. On the dominant axis
+of the ideal affine sequence the spacing is l/n. If l<2, n<=4.
+Otherwise six distinct eligible indices imply a separation >=5*l/n
+>=5/(1.651+1/2)>2.32. Actual coordinates in the interval of length
+2 and the previous error bound imply separation <=2+2*2^-24.
+Contradiction. Thus at most FIVE midpoint samples per primitive
+can supply a tap to a given pixel, including rounding boundaries.
+This is not a bound on total samples across all screen pixels.
+
+s_j is nondecreasing. Multiplication by a constant and addition
+with R64 preserve or reverse the order according to the constant's
+sign. The BX42 tile method can binary-search the actual rounded
+coordinates directly and then filter taps by exact integer destination.
+No rounded ideal grid-crossing parameter or changed midpoint lattice
+is necessary. Search and draw must share the same arithmetic contract.
+Plateaus and exact-boundary samples are allowed.
+
+Independent finite scalar model: 3000 projected chords (1500 short/
+moderate and 1500 with large coordinate spans), 75000 pixel/axis-range
+queries and 375740 actual binary32 tap checks, including zero/tiny
+spans, integer boundaries and large coordinates. Small-span queries
+were also compared against direct midpoint enumeration. All passed;
+maximum observed nonzero sample contributions at one pixel from one
+chord was 4 (uniform proved bound 5). No C/HIP execution.
+
+==========================================================================
+12. BX47 -- ROUNDING-SAFE ACCUMULATOR CAPACITY AT DEPTH SIXTEEN
+==========================================================================
+
+This strengthens ideal BX43 for the guarded IEEE reference BX46.
+Keep every original strength, level/sign/dot and attenuation rule.
+u32=2^-24. Let S bound the actual nonnegative binary32 strength.
+The factor before strength multiplication is the rounded value of
+sqrt(R64(R64(dx*dx)+R64(dy*dy)))*R64(1/n), converted to binary32.
+For l<2^-20 it is trivially below .858 (sum of squares <=2^-39
+plus its rounding and inv<=1). For l>=2^-20, rounded sum of squares
+<=2.000001*l*l by the binary64 error bound on normal terms;
+subnormal error in the smaller term is negligible relative to the
+dominant squared magnitude >=2^-40. The rounded sqrt, multiply
+and FP32 conversion yield a factor below .858 since
+sqrt(2.000001)/1.649<.858 with more than 10^-4 margin, exceeding
+their aggregate rounding error. Final FP32 strength multiplication
+therefore gives energy<=.86*S. The deep wreath's factor 4096 is
+an exact exponent scaling in its admitted range.
+
+The actual bilinear fractions are in [0,1], including a possible
+rounded 1. Each rounded product in a tap is nonnegative and <=its
+input weight by monotonicity. At most one tap per sample reaches
+a given pixel. Weights below are <2^24, so the actual rounded
+a+.5f has absolute rounding error <=1; integer truncation is
+<=ceil(W)+1 for a real upper weight W. Rejected taps give zero.
+No assertion of exact-real half-up at every native tie.
+
+Normal non-wreath ink<=1. Use exact decimal rational attenuation
+a_l=(1,.56,.31,.175,.098,.055,.031,.0175) at index max(0,l-9).
+Here l denotes primitive level. For ordinary/concentric/commutator
+power p=1120/470/1550, use S_l=ceil(p*a_l)+2.
+For Hankel use S_l=ceil(1370/2^floor(3(l-1)/4))+2.
+A rounded positive float attenuation differs from its ideal literal
+by at most u32, the first strength multiply is <=the integer power,
+and the next product has absolute rounding error <=2^-13 for
+these powers. The +2 margin suffices; Hankel's power-of-two division
+has no greater error. Dot bounds are 4*S_l through level 3,
+2*S_l at deeper levels and 3*S_l for the root dot. Actual 1.4f,
+2.4f, possible terminal substitution and .04f attenuation fit.
+
+BOTH-channel branch mass bound at one pixel at depth 16:
+  sum_{l=1}^{16} roots*2^l * [
+    5*(ceil(86*S_l/100)+1)
+    + (l<=3 ? 4*S_l : 2*S_l)+1
+    + 1_{l=1}*(3*S_l+1)].
+All ceilings evaluated by rational integer arithmetic. Exact totals:
+  ordinary six-root      306145920
+  concentric 36-root     846281448
+  commutator one-root     69849520
+  Hankel six-root         29801364.
+For smaller depths these are sub-sum bounds with the same conservative
+endpoint strengths. Single-root Mobius covered. All <2^32.
+
+Bernoulli stencil sum=256. With actual ink<=1 the two FP32 products
+ink*132.f*(integer coefficient) are bounded by the corresponding
+exact integer product. Each of 25 shifted centers has at most one
+tap to a given pixel. BOTH-channel bound
+65536*(132*256+25)=2216230912 <2^32.
+
+Wreath d<=9: S=447, 49152 chords, five midpoint taps, no dots:
+94863360. For d>9 the old center attenuation b_d gives ideal ink
+bound b_d+.24*(1-b_d). The actual FP32 bounded nonlegacy scale
+calculation has margin <2^-18: its factors are in [0,1] or rounded
+differences thereof; the clamped positive factor is <=1 irrespective
+of computed a; at most six operations/constants each add at most
+2*u32 absolute error over these bounded values and multiplication
+of two numbers in [0,1] does not amplify those errors beyond their
+sum. The stated margin allows slack. Guard the actual camera ink
+in this nonlegacy range. Multiplying by 445 adds <.002 to the
+ideal upper strength including FP32 rounding. Put
+S_d=ceil(445*(b_d+.24*(1-b_d)))+2.
+BOTH-channel raw bound=5*zg_samples(d)*(ceil(4096*86*S_d/100)+1).
+Exact integer totals:
+  d     S_d    raw bound             per-channel resolve bound
+  10    353      611187916800         149215800
+  11    285      986904330240         240943440
+  12    234     1620602388480         395654880
+  13    201     2784110837760         679714560
+  14    174     4820254064640        1176819840
+  15    157     8698614251520        2123685120
+  16    143    15845912739840        3868631040.
+Resolve uses (raw+2048)>>12, valid as a bound for each channel
+individually. Maximum raw <2^44 and maximum resolved single-channel
+<2^32. Do not separately resolve partial sums.
+
+Thus the original two uint32 normal/resolved channels and two
+uint64 raw deep-wreath channels suffice under the guarded finite
+reference. Integer sums are exact in any processing order because
+all contributions are nonnegative and the final total is below the
+capacity. Native audit should use the ZG_AUDIT_WIDE precedent,
+compare raw and resolved channel words, then compare shaded RGB32
+words. No native execution or full-domain guard acceptance claimed.
+
+==========================================================================
+13. BX48 -- EXACT OPTIONAL 16-BIT DEPTH CUE
+==========================================================================
+
+Keep the existing additive channels. Let camera depth endpoints
+z0,z1 be actual admitted binary64 values in [-64,64]. Let lambda be
+the actual finite frozen s_j (midpoint) or 0/1 (endpoint dot).
+Bernoulli uses its point depth for every shifted stencil tap.
+Orthographic s=lambda; perspective s is defined using the actual
+positive projection denominators P0,P1:
+  s=lambda*P0/((1-lambda)*P1+lambda*P0).
+This is an explicitly defined depth attribute on the finite sample
+graph. In the exact-real model it is BX40's inverse parameter.
+Separately rounded screen coordinates need not lie exactly on
+their ideal projective ray.
+
+Define z=(1-s)*z0+s*z1 as a rational and the exact code
+q=floor(65535*(z+64)/128+1/2) in [0,65535]. To guarantee ties
+even for subnormal finite inputs, use L=2^1074, so all finite
+binary64 inputs here are integer multiples of 1/L. Write Lambda,
+Z0,Z1,P0i,P1i for scaled integer representations.
+Perspective n=Lambda*P0i, d=(L-Lambda)*P1i+Lambda*P0i;
+orthographic n=Lambda,d=L. Both have d>0, 0<=n<=d.
+Let B=d*L, Z=(d-n)*Z0+n*Z1. Then z=Z/B and
+  q=floor((2*65535*(Z+64*B)+128*B)/(256*B)).
+Nonnegative numerator and positive denominator, exact half-up
+boundary decisions. Perspective d<=192 L^2<2^2156, B<2^3230,
+|Z|<=64 B<2^3236, Z+64 B<=128 B<2^3237. Including coefficient
+and rounding term gives numerator <2^3255 and denominator <2^3238.
+A 3328-bit magnitude fallback suffices, including subnormals;
+orthographic is smaller. A future narrow implementation can
+certify code intervals and fall back only near unresolved ties.
+
+Accumulate M=sum a*q with the original integer ink weights a
+(before deep-wreath resolve). BX47 gives total raw A<2^44,
+so M<2^60 and M+floor(A/2)<2^61. One extra uint64 per pixel
+suffices as in BX44. This mean depth code of deposited ink does
+not alter the old channels or represent nearest depth.
+
+Exact integer-code model: 4099 finite rational fixtures (including
+subnormal parameter and boundary examples) compared integer division
+against independent monotone threshold search. All agreed, including
+an exact half-up boundary. No native execution.
+
+==========================================================================
+14. BX49 -- TENT-MASS RECEIVER FOR OTHER 3D MATHEMATICAL MODELS
+==========================================================================
+
+Inspected main snapshot 9751d198af300a4092df504f5221558510fe0f9c:
+  candidates/dyadic-3d-fractal-2d-renderer/
+    DYADIC_3D_FRACTAL_2D_RENDERER_B-TIER.txt revision 14,
+  logic/FRACTAL_3D_TO_2D_B-TIER.txt version 2.3.
+Their six-child dyadic and Menger-sponge mass/visibility constructions
+are not the frozen Zg edge generator. Preserve that distinction.
+An exact additive receiver exposes their projected mass mathematics
+to the frozen palette without identifying different raster semantics.
+
+For each sign c choose a finite positive projected measure mu_c on
+screen coordinates. At integer pixel p=(i,j) define
+  T_p(x,y)=max(0,1-|x-i|)*max(0,1-|y-j|),
+  A_c(p)=integral T_p(x,y) d mu_c.
+An atom of weight a at (x,y) has unrounded contribution a*T_p,
+the real bilinear splat into at most four neighboring pixel centers.
+The sum of T_p over all integer pixels is 1, by the one-dimensional
+tent partition of unity in each coordinate; on a finite viewport
+the sum is <=1. Thus finite-screen film mass cannot exceed total
+input mass; missing mass is exactly in offscreen pixel contributions.
+
+On the four unit quadrants of the tent support, choose signs
+epsilon_x,epsilon_y according to the sides of p. With u=x-i,v=y-j,
+the weight is 1-epsilon_x*u-epsilon_y*v+epsilon_x*epsilon_y*u*v.
+Assign center boundaries to exactly one quadrant (half-open partition)
+to include possible atoms without double counting. Hence each
+quadrant needs only mass, first screen moments and the mixed second
+moment. If a receiver supplies these rational integrals over rational
+screen rectangles, A_c(p) is exact rational. The mixed moment also
+follows by polarization from second moments of u,v,u+v. Depth-weighted
+tent integrals add the corresponding joint polynomial moments with
+depth. This is an interface identity, not a claim all existing
+volume algorithms already expose those joint moments or support
+arbitrary projective camera integrals. Their own visibility,
+absorption and convergence contracts remain separate.
+
+In an explicitly new mass mode choose a nonnegative gain g and
+quantize g*A_c(p) once to an integer film, with its own capacity
+proof, then use zg_color/display_rgb. This differs from the frozen
+generator's per-sample FP32 evaluation and per-tap rounding.
+Two real tap weights .49 give two zeros with individual half-up
+rounding, but their sum .98 rounds to one. Neither a fused real
+tent sum nor volume moment receiver replaces the frozen sampled
+film with bitwise parity. No dense voxel allocation is forced;
+no real-time performance claim follows.
+
+==========================================================================
+15. REVISION 02 STATUS AND CONCRETE ADAPTER BOUNDARY
+==========================================================================
+
+Keep the frozen evaluator, host parameter tuning, camera anchor,
+edge-index distribution, basis/copy reuse, lane order and level/sign
+semantics. Add spatial endpoints locally to the geometry producer,
+project in a new adapter, feed the original screen-coordinate
+expressions and sample/ink loop. Preserve the two-channel integer
+film, raw wreath resolve, neighbor shader, RGB32 output, readback
+and preview ownership. Do not allocate a depth-sorted geometry
+table for additive rendering. Optional depth moments require an
+extra plane only when enabled. The compact height tables and spare
+wreath basis scalar remain the BX40 reuse options. New inclination
+and lift controls are opt-in; old marks and legacy paths unchanged.
+
+WX03 remains open in the ORIGINAL selected nonneutral compatibility
+scope: prove actual frozen host table preparation and generated
+endpoints satisfy the finite profile across the admitted parameter
+domain, including wreath double-angle recurrence, layer scaling
+and existing host trigonometric/power preparation. Decide how to
+guarantee specified primitive-operation semantics in actual new
+CPU/HIP source (explicit FMA, sqrt, div, subnormals, tap rounding),
+then check exact source parity. A guarded reference is derived,
+but rejecting otherwise valid selected frames has not been
+authorized as a replacement for the full-domain target. No such
+acceptance or native parity result follows from scalar tests.
+The optional mass receiver is separate, not a new unclosed
+obligation in the frozen edge-adapter target.
+
+No CX, no changes to any frozen branch or executable renderer source,
+no native/Lean execution, no provider pin change. The new dyadic
+pitch, guarded scalar profile and exact optional depth-code fallback
+are explicit choices. Publication is not implementation or 400 FPS
+admission.
 
 Remaining WX endpoints: 1
