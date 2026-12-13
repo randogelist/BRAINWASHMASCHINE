@@ -178,3 +178,5 @@ DG-174 — Exact annihilator characterization: derived.
 DG-175 — Minimum-valuation connectivity criterion: derived.
 
 The five active WX endpoints listed in Section 8 remain open. No project-specific parameter configuration has been supplied or inferred.
+
+Remaining WX endpoints: 5
