@@ -5,6 +5,7 @@
  */
 #ifndef ZETA_BRUSH_WINDOW_H
 #define ZETA_BRUSH_WINDOW_H
+#include "zeta_history.h"
 
 static int zwin_brush_frame(Zbh *h,unsigned slot,const ZptMap *map,
         const uint16_t *src,uint16_t *expected,Setting next) {
@@ -28,10 +29,10 @@ static DWORD WINAPI zwin_brush_producer(LPVOID arg) {
     Gpu gpu={0};
     uint16_t *a=malloc(frame_bytes),*b=malloc(frame_bytes),*expected=malloc(frame_bytes);
     void *second=NULL,*records=NULL;
-    ZbrList previous={0},record={0};
+    Zjh *history=calloc(1,sizeof(*history));
     LARGE_INTEGER hz;
     DWORD rc=1;
-    if(!h || !a || !b || !expected || !QueryPerformanceFrequency(&hz) || hz.QuadPart<=0)
+    if(!h || !a || !b || !expected || !history || !QueryPerformanceFrequency(&hz) || hz.QuadPart<=0)
         goto done;
     if(zwin_stopped(w)) {rc=0;goto done;}
     printf("BRUSH_PREVIEW_BASELINE\t%s\n",w->path);
@@ -57,7 +58,7 @@ static DWORD WINAPI zwin_brush_producer(LPVOID arg) {
     memcpy(w->display[0],gpu.staging,frame_bytes);
     if(memcmp(w->display[0],expected,frame_bytes)!=0 ||
        !zpub_init(&h->pub,w->display[0],w->display[1],w->display[2],0,256)) goto done;
-    zwin_ready(w,&h->brush.tx,0,0);
+    zwin_ready(w,&h->brush.tx,0,0,0);
     puts("BRUSH_PREVIEW_INITIAL_FRAME_VERIFIED");fflush(stdout);
     HANDLE events[]={w->stop,w->request};
     for(;;) {
@@ -74,19 +75,22 @@ static DWORD WINAPI zwin_brush_producer(LPVOID arg) {
         if(zwin_stopped(w)) {rc=0;break;}
         const ZtxEdit *raw=NULL;size_t n=0;
         ZtxSpace space=ZTX_CANONICAL;
+        ZjhKind kind=ZJH_VIEW;
         if(cmd.kind==ZWIN_EDIT) {
             if(!cmd.count || cmd.count>ZBR_MAX) goto done;
-            raw=cmd.edits;n=cmd.count;space=ZTX_DISPLAY;
-        } else if(cmd.kind==ZWIN_UNDO) {
-            if(!previous.n) goto done;
-            raw=previous.item;n=previous.n;
+            raw=cmd.edits;n=cmd.count;space=ZTX_DISPLAY;kind=ZJH_NEW;
+        } else if(cmd.kind==ZWIN_UNDO || cmd.kind==ZWIN_REDO) {
+            kind=cmd.kind==ZWIN_UNDO?ZJH_UNDO:ZJH_REDO;
+            const ZbrList *entry=kind==ZJH_UNDO?zjh_undo(history):zjh_redo(history);
+            if(!entry) goto done;
+            raw=entry->item;n=entry->n;
         } else if(cmd.kind!=ZWIN_VIEW) goto done;
         LARGE_INTEGER start,end;
         if(!now(&start)) goto done;
         uint64_t t=n?zbr_stage(s,cmd.base,cmd.tick,cmd.bend,space,raw,n):
                      ztx_stage_view(&s->tx,cmd.base,cmd.tick,cmd.bend);
-        if(!t) goto done;
-        record=s->edit;
+        if(!t || !zjh_prepare(history,s,t,kind)) goto done;
+        size_t net_words=s->edit.n;
         unsigned slot=s->edit.n?1u-h->active:h->active;
         ZbhStats st={0};
         const uint16_t *src=ztx_pending_source(&s->tx,t);
@@ -94,24 +98,23 @@ static DWORD WINAPI zwin_brush_producer(LPVOID arg) {
         if(!src || !zbh_repair(h,t,0,&st) ||
            !zwin_brush_frame(h,slot,&s->tx.staged.map,src,expected,next)) goto done;
         if(zwin_stopped(w)) {
-            if(!zbr_finish_prepared(s,t,0)) goto done;
+            if(!zbr_finish_prepared(s,t,0) || !zjh_resolve(history,&s->tx,t,0)) goto done;
             rc=0;break;
         }
         ZpubWrite pubwrite;
         if(!zpub_reserve(&h->pub,&s->tx,t,&pubwrite)) goto done;
         memcpy(pubwrite.pixels,gpu.staging,frame_bytes);
         if(!compare_frame(pubwrite.pixels,expected,next) ||
-           !zbh_resolve(h,&pubwrite,1) || !now(&end) ||
+           !zbh_resolve(h,&pubwrite,1) || !zjh_resolve(history,&s->tx,t,1) || !now(&end) ||
            end.QuadPart<start.QuadPart) goto done;
-        if(cmd.kind==ZWIN_EDIT) previous=record;
-        else if(cmd.kind==ZWIN_UNDO) previous.n=0;
         double ms=1000.0*(double)(end.QuadPart-start.QuadPart)/(double)hz.QuadPart;
-        zwin_ready(w,&s->tx,previous.n!=0,ms);
+        zwin_ready(w,&s->tx,(int)history->cursor,(int)(history->length-history->cursor),ms);
         printf("BRUSH_PREVIEW_REVISION\t%llu\ttick=%u\tbend=%d\tkind=%d\t"
                "net_edit_words=%zu\trepair_words=%zu\tpacked_records=%zu\t"
-               "repair_upload_bytes=%zu\tverified_ms=%.6f\tverified_path_over_2.50=%u\n",
+               "repair_upload_bytes=%zu\tundo=%u\tredo=%u\tverified_ms=%.6f\tverified_path_over_2.50=%u\n",
             (unsigned long long)s->tx.revision,s->tx.active.tick,s->tx.active.bend,
-            cmd.kind,record.n,st.required,st.records,st.payload_bytes,ms,(unsigned)(ms>2.50));
+            cmd.kind,net_words,st.required,st.records,st.payload_bytes,history->cursor,
+            history->length-history->cursor,ms,(unsigned)(ms>2.50));
         fflush(stdout);
     }
 done:
@@ -125,7 +128,7 @@ done:
     if(h && h->drecords && !checked(hipFree(h->drecords),"brush preview device records release")) rc=1;
     if(records && !checked(hipHostFree(records),"brush preview pinned records release")) rc=1;
     if(second && !checked(hipFree(second),"brush preview spare release")) rc=1;
-    close_gpu(&gpu);free(expected);free(b);free(a);
+    close_gpu(&gpu);free(history);free(expected);free(b);free(a);
     if(rc) {fputs("BRUSH_PREVIEW_PRODUCER_FAILED\n",stderr);zwin_set_state(w,ZWIN_FAILED);}
     else zwin_set_state(w,ZWIN_STOPPED);
     return rc;
