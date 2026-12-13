@@ -1,10 +1,10 @@
 DEVILS-UNIVERSE_B-TIER.txt
-Version 0.5 | 2026-12-13 | Mode B-Tier
+Version 0.6 | 2026-12-13 | Mode B-Tier
 Target: DEVILS-UNIVERSE — four-operator controllability algebra
 Repository: randogelist/BRAINWASHMASCHINE
 Branch: main
 Status: On-paper derivations for isolated legal instructions in exact arithmetic. The stochastic results have separate assumptions. No Lean or implementation verification.
-Current index: Section 8 lists open endpoints. Sections 32–39 give the orbit classification. Sections 40–47 give quantitative packet bounds. Sections 48–55 give color mixing and a candidate parser period. Sections 56–64 give the complex second moment, the four-mode test and the latest register.
+Current index: Section 8 lists open endpoints. Sections 32–39 give the orbit classification. Sections 40–47 give quantitative packet bounds. Sections 48–55 give color mixing and a candidate parser period. Sections 56–64 give the complex second moment and the four-mode test. Sections 65–73 give the path limit, fixed state moments, local intensity laws and current status.
 
 SCOPE
 
@@ -1175,5 +1175,175 @@ BX30 — DG-241–243. Four-mode finite probability test separating the signed f
 BX31 — DG-244. Separation on growing lattices under the same specified input law and the ideal source. Uses BX26, BX29–30.
 
 These are paper derivations. The integer coefficient sums and numerical enclosures were checked separately. The unit parameter choice and independent sign law are examples. No actual parser, sign seed or production configuration is inferred. There is no new conjectural premise. No native benchmark or Lean verification is claimed. Sections 8, 47 and 55 retain the active obligations WX01, WX02, WX03 and WX05.
+
+65. DG-245. FIXED TENSOR ORDERS AND THE COST OF OFF-DIAGONAL TERMS
+
+Scope for Sections 65–73. Continue model U with all four ratios equal to one and independent uniform packet fields. Let L increase through even integers, N=L^2. Results are for exact arithmetic and any deterministic unit vector a_L fixed before sampling the word W_t. The initial state may vary with L. There is no assumption of random signs. We also use the reverse packet law (adjoint gates and reversed slot order) for analysis. Under that law r changes sign, so v and f in DG-236 change sign, while A,b and D_eff are unchanged. The reverse law is the adjoint of a probability operator. It does not prescribe negative strengths for the forward evaluator.
+
+Tensor orders are fixed independently of L. Constants C,c>0 may change from line to line and may depend on these orders and the fixed strength law. They are independent of L, time and the initial unit vector. Use ordinary Frobenius norm ||.||_F and trace norm ||.||_1 on operators. Array norms in the energy estimates use unnormalized counting measure.
+
+Write V_p=Sym^p(C^N), d_p=binomial(N+p-1,p), V_0=C. For a matrix B on C^N let B^[p] be the sum of its actions on the p factors restricted to V_p. The action on X from V_q to V_p is
+    L(B)X=B^[p] X-X B^[q].
+It respects commutators, and its Frobenius operator norm is at most (p+q)||B||_op. Let K_{p,q} take X to the mean of W_1^(tensor p) X (W_1^*)^(tensor q) on these symmetric spaces. Its adjoint is the reverse channel. For p=q write K_p. This channel preserves positivity, trace and identity.
+
+For B_e=E_xy+E_yx and all spatial edges in all four directions put
+    E(X)=sum_e ||L(B_e) X||_F^2.
+For sufficiently large L we have for either law
+    ||X||_F^2-||K_{p,q} X||_F^2 >= c E(X)/N.                              (3)
+The scalar p=q=0 case is immediate.
+
+Proof. Put m=p+q. The eigenvalues of L(B_e) are integers in [-m,m]. For fixed m the minimum over 1<=h<=m of E_strength |1-exp(i h theta)|^2/h^2 is positive by the irrational strength-one angle of Section 2. The mean squared change on one edge therefore controls its commutator square. Let F_j(X)^2 sum the expected squared changes over the N anchors of direction j. In the normalized occupation basis an entry can change only if an endpoint occurs in one of its two occupations. At most 2m anchors of direction j can affect that entry. For slot mean K_j^(slot) this gives
+    ||(I-K_j^(slot))X||_F <= sqrt(2m) F_j(X)/N,
+    ||X||_F^2-||K_j^(slot) X||_F^2 >= (1-2m/N) F_j(X)^2/N.
+The second estimate follows by expansion and unitarity. Also F_j(X)^2<=8m ||X||_F^2, since on each edge the gate difference has norm at most two and vanishes on entries disjoint from it. Apply the triangle inequality for F_j at the original and actual intermediate inputs as in DG-238. If f_j denotes F_j at its actual input, then F_j(X)<=f_j+(4m/N) sum_{earlier i} f_i. Hence sum_j F_j(X)^2 <= (1+12m/N)^2 sum_j f_j^2. Telescoping proves (3).
+
+A local consequence is
+    ||X_off||_F^2 <= C E(X),                                                (4)
+where off means unequal occupation vectors. Every axial edge xy has a completing triangle with third site z. The commutators [B_xz,B_zy]=E_xy-E_yx and [B_xy,E_xy-E_yx]=2(E_yy-E_xx) control L(E_yy-E_xx)X by a constant times the sum of the three edge commutator norms. Expand the nested commutators of the L operators acting on X and bound the outer operators by their fixed-order norms. Each spatial edge occurs in only a bounded number of these triangles. Sum the squares over axial edges. On an occupation entry (alpha,beta) the weight is the axial gradient energy of the integer vector alpha-beta. It is at least one unless that vector is constant. For N>p+q a constant difference must vanish, by its sum p-q. This proves (4). In particular for p!=q the whole matrix is off-diagonal, and (3) gives
+    ||K_{p,q}^t||_(F to F) <= exp(-c t/N).                                 (5)
+
+66. DG-246. DIAGONAL ENERGY AND SMOOTHING OF EACH FIXED MOMENT
+
+Take p=q>=1. Write X_diag for the occupation diagonal, f(alpha)=X_{alpha,alpha}, and lift it to ordered tuples by
+    F(x_1,...,x_p)=f(occupations of x_1,...,x_p).
+This F is a scalar array on a 2p-dimensional periodic grid. Its nearest-neighbor energy, summing forward unit differences squared in every coordinate, satisfies
+    Dir(F) <= C E(X).                                                        (6)
+Indeed E(Y)<=C ||Y||_F^2 for every Y by bounded overlap of the affected entries and the bounded generator norms. Thus E(X_diag)<=2E(X)+2E(X_off)<=C E(X) by (4). Moving a particle from x to a neighboring y has matrix element sqrt(alpha_x (alpha_y+1))>=1 in B_xy^[p], by counting the choices in the normalized symmetrization. In the commutator on a diagonal input this multiplies the difference of the two diagonal values. Each such move occurs at most p p! times on lifting to ordered tuples. The axial terms alone therefore imply (6).
+
+For X positive of trace one set Y=||X||_F^2. Then ||F||_1<=p!, and ||X_diag||_F^2<=||F||_2^2. For 0<u<=1 the torus Fourier bound in dimension 2p is
+    ||F||_2^2 <= C_p (u^p+N^(-p)) ||F||_1^2 + Dir(F)/u.                    (7)
+Use the unnormalized Fourier sum and Parseval. Each coefficient is bounded by ||F||_1. The symbol 4 sum_i sin^2(pi k_i/L) is at least 16 |k|^2/L^2 for centered integer indices, so at most C_p(1+L sqrt(u))^(2p) modes have symbol at most u. Pay for the others by their energy divided by u.
+
+Combining (4), (6) and (7), and taking u=min(1,E(X)^(1/(p+1))) with the zero-energy case by a limit, gives
+    Y <= C_p [E(X) + E(X)^(p/(p+1)) + N^(-p)].
+Since Y<=1, above a fixed multiple of N^(-p) this implies E(X)>=c_p Y^(1+1/p). For X_t=K_p^t X_0 or the reverse evolution, (3) and monotonicity yield
+    ||X_t||_F^2 <= C_p [(1+t/N)^(-p) + N^(-p)].                            (8)
+Indeed until the threshold is reached, Y^(-1/p) increases by at least c_p/N per step by convexity. After it is reached the norm cannot increase. This estimate applies to arbitrary trace-one positive inputs on the symmetric space.
+
+67. DG-247. HOW OFTEN TWO INTENSITY SAMPLES COINCIDE
+
+Let psi_t=W_t a_L and I_t=sum_x |psi_t(x)|^4. This is the conditional probability that two independent samples drawn from the same intensity image select the same site. For every fixed horizon T>0,
+    sum_{0<=t<=T N^2} E I_t <= C_T N log N.                                (9)
+
+Proof. Use p=2 and average the input two-copy density over all N simultaneous spatial translations. The channel commutes with translations and the projection P_c onto the span of |x,x> is translation invariant. Thus this averaging leaves Tr(P_c X_t)=E I_t unchanged. Both forward and reverse channels preserve this symmetry. For any translation-invariant positive trace-one Y on V_2 define
+    g(z)=N Y_{occ(0,z),occ(0,z)}.
+Then sum_z g(z)<=2, ||Y_diag||_F^2<=||g||_2^2/N and Dir(g)<=C N E(Y). Indeed the lift in (6) equals g(y-x)/N, and summing just the y gradients gives Dir(g)/N. Equation (7) on the two-dimensional offset grid and (4) give, for Z=||Y||_F^2,
+    Z <= C [E(Y)+N^(-2)+sqrt(E(Y)/N)].
+Here take u=min(1,sqrt(N E(Y))) in the offset estimate. Until Z is below a fixed multiple of N^(-2), (3) therefore decreases Z per packet by at least c min(Z/N,Z^2). Above 1/N this yields geometric decay by factor at most 1-c/N. Within C N log N steps every such initial state has Z<=1/N. Thereafter 1/Z increases at least by a constant per step until the threshold. In particular for t>=C' N log N, with C' enlarged to allow at least t/2 steps after this first stage,
+    Z_t <= C (1/t+1/N^2).
+
+Split the expectation Tr(P_c X_t) into two halves, evolving the averaged initial state forward for floor(t/2) packets and the positive trace-one matrix P_c/N backward for the other half. Cauchy–Schwarz gives E I_t<=C N (1/t+1/N^2) after increasing the starting threshold once more. Before then use I_t<=1. Summing proves (9).
+
+68. DG-248. A LOCAL CORRECTION FOR THE RANDOM INTENSITY PATH
+
+CORRECTION: For a path limit it suffices to use two explicit corrections of the diagonal Fourier test. The exact eigenoperator in DG-239 gives the sharper finite-time mean estimate. The following shorter expansion keeps the test supported at bounded spatial distance.
+
+Fix an integer wavevector k independent of L. In the notation of DG-236–239 let h=sqrt(S)=O_k(1/L), and put
+    w1=u/gamma,   w2=H^(-1) J w1,    F=D+w1+w2,    lambda=1-D_eff S/N.
+Treat k=0 by exact mass conservation. Both corrections have bounded range. In displacement coordinates H acts by the scalar 16 A away from neighbors and by 14 A I + b(I-swap) on the two orientations of an adjacent pair. Its inverse can only couple these same two entries. J is the projected commutator with the sum of shifts from DG-237. It enlarges range by at most one. Therefore w1,w2 have respective entry sizes O(h),O(h^2) and ranges at most one and two in the graph. Indeed in a fixed translation sector the normalized matrix norm of Section 56 equals the Euclidean norm of the displacement coefficients. With bounded range this controls the absolute row and column sums as well.
+
+The operator norm estimates on C^N are
+    ||F-D||_op <= C h,
+    ||T F-lambda F||_op <= C (h^3/N + h/N^2).                               (10)
+For the first-order expansion T=I+R/N+... we have Q R D=u, Q R Q=-H+J, P R D=-b S D, and P R w=-<u,w> D for w in Q. Thus Q R F=J w2=O(h^3), and the diagonal coefficient is -b S-||u||^2/gamma+O(h^3)=-D_eff S+O(h^3). Subtracting -D_eff S F changes the remainder by O(h^3). The remaining product terms of T contain at least two factors R_j/N. Each first R_j applied to F gives O(h) by DG-237. Each subsequent R_j has normalized matrix-norm bound 8 and increases the range by at most two, as each changed entry uses indices at most one edge from its original indices. All ranges remain bounded independently of L. Hence these terms have operator norm O(h/N^2). This proves (10) for both laws.
+
+For any unit input psi and one random slot U_e, the matrix U_e^* F U_e-F is supported on a bounded neighborhood of the two endpoints, with each entry O(h). For D this follows by subtracting the constant D_xx on the pair, and for the corrections by their range and size. Its quadratic form therefore has magnitude <=C h sum_{z near e}|psi(z)|^2. Squaring and averaging the anchor costs at most C h^2 sum_z |psi(z)|^4/N by bounded overlap. A pair unitary can at most double the fourth-power sum, by conservation of its two-site mass. Telescoping over the four slots and conditioning successively proves the packet estimate
+    E[|<psi_(t+1),F psi_(t+1)>-<psi_t,F psi_t>|^2 | past] <= C h^2 I_t/N.     (11)
+
+69. DG-249. SINGLE-HISTORY HEAT EQUATION
+
+Define Y_k(psi)=sum_x exp(2 pi i k.x/L) |psi(x)|^2. For fixed k and any finite T, uniformly in the initial deterministic unit vector,
+    E max_{0<=t<=T N^2} |Y_k(psi_t) - exp(-12 pi^2 D_eff |k|^2 t/N^2) Y_k(a_L)|^2
+      <= C_{k,T} log(N)/N.                                                  (12)
+
+Indeed the corrected observable Z_t=<psi_t,F psi_t> satisfies
+    Z_(t+1)=lambda Z_t + r_t + m_(t+1),
+where r_t is predictable with the bound (10), and m_(t+1) is a martingale difference with conditional second moment bounded by (11), since centering decreases the variance. Over t<=T N^2, lambda^(-t) is bounded by a constant depending only on k,T. Divide by lambda^(t+1) in the recursion. The total drift error is O_{k,T}(N h^3+h)=O_{k,T}(1/L). The L^2 maximal inequality for the weighted martingale bounds its expected squared maximum by C_{k,T} h^2 sum E I_t/N = O_{k,T}(log(N)/N) by (9). Removing both endpoint corrections costs O(h). Finally S=12 pi^2 |k|^2/L^2+O_k(L^(-4)), so replacing lambda^t by the displayed exponential costs O_{k,T}(1/N) uniformly. This proves (12).
+
+Write mu_L(t)=sum_x |psi_t(x)|^2 delta_(x/L) on the unit two-torus. If mu_L(0) converges weakly to mu, then almost surely
+    mu_L(floor(tau N^2)) -> H_tau mu,   uniformly for tau in compact intervals,
+where the convergence is weak in space and H_tau is the heat semigroup with generator 3 D_eff times the ordinary Laplacian. The assertion holds under any coupling of the histories across even L with the specified marginal laws. Indeed sum_{L even} log(L^2)/L^2 is finite. Apply Markov and Borel–Cantelli to (12) for countably many Fourier modes, tolerances and integer horizons. Uniform approximation by trigonometric polynomials gives the conclusion for all continuous spatial tests. There is no assertion uniform over all initial vectors chosen after seeing a word. For the signed flat initialization every deterministic sequence of signs has the same limiting initial measure, normalized area.
+
+70. DG-250. STRONG PROFILE OF EVERY FIXED STATE MOMENT
+
+Fix p>=1. Suppose mu_L(0) converges weakly to mu and t_L/N^2 -> tau>0. Write rho_tau for the smooth probability density of H_tau mu and h_tau for the heat kernel starting at zero. Define
+    X_{p,t}=E |psi_t^(tensor p)><psi_t^(tensor p)| on V_p,
+    D_{p,L}(rho)_{alpha,alpha}=(product_{i=1}^p rho(x_i/L))/d_p
+where x_1,...,x_p is any listing of occupation alpha. The product is divided by d_p once. All other entries of D_{p,L} are zero. Then
+    sqrt(d_p) ||X_{p,t_L}-D_{p,L}(rho_tau)||_F -> 0,                          (13)
+and in particular the trace norm of the difference tends to zero. The statement holds for forward and reverse evolutions.
+
+Step 1. The occupation diagonal is the law of the unordered tuple of p independent samples from the same random intensity measure, averaged over words. Indeed the normalized symmetric basis coefficient of the tensor vector is sqrt(m_alpha) times the product of the p amplitudes, where m_alpha=p!/product_x alpha_x!. Thus each ordered tuple has probability X_{alpha,alpha}/m_alpha. DG-249 gives weak convergence of the ordered law to the density product rho_tau^(tensor p), by continuity of products of probability measures and bounded convergence. In particular the diagonal test product rho_tau gives
+    Tr(X_{p,t_L} d_p D_{p,L}(rho_tau)) -> (integral rho_tau^2)^p.
+Uniform occupation averages of bounded continuous symmetric functions have the same limit as uniform ordered averages. Indeed occupations with repeats number O_p(N^(p-1)) and all others have p! listings. Consequently d_p ||D_{p,L}(rho_tau)||_F^2 tends to the same expression. These two facts also give the required lower limit for d_p ||X_{p,t_L}||_F^2 by Cauchy–Schwarz.
+
+Step 2. Fix 0<delta<tau. Choose an integer r_L in the earlier interval [(tau-delta)N^2,(tau-delta/2)N^2] with
+    E(X_{p,r_L}) <= C_{p,tau,delta} N^(-p-1).
+Such a time exists by telescoping (3) over that interval, using (8) at its start and dividing by its length. Here E(X) denotes the commutator energy from Section 65. Work along any subsequence with r_L/N^2 -> sigma in that interval. By (4) the off-diagonal part contributes o(1) to d_p ||X_{p,r_L}||_F^2.
+
+Lift d_p times the occupation diagonal at r_L to the ordered grid as the scalar function G_L. Its normalized squared norm N^(-p) sum |G_L|^2 is bounded by (8) and the listing multiplicities. Its normalized gradient energy N^(-p) Dir(G_L) is O(1/N) by (6). In the normalized discrete Fourier expansion on the ordered grid, the sum of squared coefficients outside a centered ball of radius R is therefore <=C/R^2, by the same symbol inequality as in (7). Here R is independent of L.
+
+The Fourier coefficients at each fixed frequency converge to those of the product rho_sigma^(tensor p). To see this, on tuples without repeats the normalized array G_L/N^p is the ordered sampling probability times d_p p!/N^p -> 1. The entire repeated-site part has mass O(N^(-1/2)) under both descriptions by Cauchy–Schwarz, the O(N^(p-1)) count and (8). Use Step 1 at the moving time r_L. These coefficient limits and the uniform squared tail prove convergence of normalized squared norms to (integral rho_sigma^2)^p. They also imply that the normalized squared norm on repeated tuples tends to zero: first truncate to finitely many modes, which gives a uniformly bounded function on a set of relative size O(1/N), then let R increase. This last check permits conversion from ordered to unordered squared norms, since the multiplicity ratios are bounded at fixed p and approach one off the repeats after normalization. We have proved
+    d_p ||X_{p,r_L}||_F^2 -> (integral rho_sigma^2)^p
+on this subsequence.
+
+Step 3. The Frobenius norm contracts with time. Every subsequence of the chosen earlier times has a further subsequence as above. Hence the upper limit at t_L is bounded by (integral rho_(tau-delta)^2)^p, by heat contraction. Take delta down to zero and use continuity at positive time. Together with the two inner products of Step 1, expanding the squared difference gives (13). Finally ||Y||_1<=sqrt(d_p)||Y||_F on V_p. This argument uses no assumption of independence between the p copies of the packet word.
+
+71. DG-251. SHARP WORST-INPUT PROFILE FOR A FIXED NUMBER OF COPIES
+
+The pth Haar pure-state moment on V_p is I/d_p. For example independent coordinate phases make the occupation matrix diagonal, and integration of the Dirichlet(1,...,1) intensities gives m_alpha (N-1)! product_x alpha_x!/(N+p-1)!=1/d_p at every occupation. Thus at every tau>0,
+    (1/2)||X_{p,t_L}-I/d_p||_1 -> (1/2) integral |product_i rho_tau(x_i)-1| dx_1...dx_p.
+This follows from (13) and a Riemann sum. In particular any prescribed sequence of equal-magnitude signed inputs has limiting distance zero at every positive scaled time.
+
+The limit of the worst deterministic unit input at time floor(tau N^2) is exactly
+    B_p(tau)=(1/2) integral |product_i h_tau(x_i)-1| dx_1...dx_p.             (14)
+Indeed, products of heat-smoothed initial measures are mixtures of translates of the product heat kernel, so convexity bounds their distance by (14). A point source attains the limit. Compactness of probability measures on the torus allows passage to a subsequence for any sequence of nearly maximizing inputs.
+
+B_p decreases continuously from one to zero. The endpoints follow by concentration of heat at time zero and uniform convergence to area at infinity. Strict decrease follows because convolution with the everywhere-positive product heat kernel strictly decreases the L^1 norm of a nonzero signed density of total zero. This density is nonzero at finite time by the first Fourier mode. For any fixed 0<epsilon<1 the first packet count at which the worst p-copy state trace distance is at most epsilon therefore satisfies
+    t_p(epsilon)/N^2 -> the unique tau with B_p(tau)=epsilon.
+Use trace-norm contraction on Hermitian differences for finite-L monotonicity, then bracket by two fixed scaled times. This is a state-moment result for fixed p. It does not claim total-variation convergence of discrete complex states to continuous Haar or a bound uniform in growing p.
+
+DG-251a. Numerical bracket for the limiting one-copy threshold. With the four unit ratios, the unique solution B_1(tau)=0.01 obeys
+    0.062147 < tau < 0.062165.
+This bounds the asymptotic ratio t_1(0.01)/N^2. Section 60 concerns a different criterion, a single cosine response at finite L.
+
+Proof. Put r=exp(-12 pi^2 D_eff tau) and s=r^4/(1-r^5). In each coordinate the heat kernel series is 1+2r cos(x) plus an error bounded by 2s, since the subsequent powers are r^(n^2) for n>=2. Here angles x,y are uniform on [0,2 pi) in the spatial integral. The two-dimensional product thus gives B_1 up to error e=2s(1+2r+s) by taking half the mean absolute value of
+    A+B=2r(cos x+cos y)+4r^2 cos x cos y.
+Shifting both angles by pi negates only A, so the mean absolute value equals the mean of max(|A|,|B|). Moreover |A|=4r U V where U=|cos((x+y)/2)| and V=|cos((x-y)/2)| are independent, each with mean 2/pi. Indeed the torus map (x,y) -> (x+y,x-y) preserves uniform measure by surjectivity. Both absolute half-angle cosines are well defined on those circle coordinates. Their distribution function (2/pi) arcsin(z) is <=z for 0<=z<=1 by convexity, so their product stochastically dominates a product of two independent uniform variables on [0,1]. Consequently
+    8r/pi^2-e <= B_1(tau)
+      <= 8r/pi^2+e+2r integral_0^r z(1+log(1/z)) dz
+       = 8r/pi^2+e+2r^3(3/4+log(1/r)/2).
+For reproducibility use 3.141592653<pi<3.141592654 and the interval for D_eff in Section 59. At the first time r>0.01233740 and at the second r<0.01232172. At both, e<0.000000048 and log(1/r)<4.397. These follow by summing exp(x) through degree 40 for x=log(1/r), bounding the positive tail by (x^41/41!)/(1-x/42), then reciprocating. The bounds give B_1>0.0100002 and B_1<0.0099988 respectively.
+
+72. DG-252–253. LOCAL COMPLEX GAUSSIAN LAW AND COINCIDENCE LIMIT
+
+DG-252. Let a_L,b_L be arbitrary deterministic unit vectors with intensity measures tending weakly to mu,nu respectively. For t_L/N^2 -> tau>0 put
+    Z_L=sqrt(N) <b_L,W_(t_L) a_L>,
+    V=integral h_tau(x-y) dnu(x) dmu(y).
+Then Z_L converges in distribution and in every fixed mixed moment to a centered circular complex Gaussian with E|Z|^2=V. Its real and imaginary parts are independent normals of variance V/2.
+
+Proof. For p>=1 split t_L into two nearly equal halves. E|<b_L,W_(t_L) a_L>|^(2p) is the trace pairing of the forward p-copy state from a_L and the reverse p-copy state from b_L, evolved for the two halves. Apply (13) on both sides. The scaled Frobenius norms stay bounded, so d_p times the pairing tends to
+    (integral (H_(tau/2) mu)(x) (H_(tau/2) nu)(x) dx)^p = V^p,
+where the two smoothed measures in the integral are represented by their densities. This uses the symmetry and semigroup law of the heat kernel. Since N^p/d_p -> p!, the balanced moment of Z_L tends to p! V^p. For p!=q, the absolute value of E Z_L^p conjugate(Z_L)^q is at most N^((p+q)/2) exp(-c_{p,q} t_L/N) by (5) applied to the input outer product of the two tensor powers and paired with the corresponding output test. This tends to zero. These moments determine the circular complex Gaussian, for example by the ordinary Gaussian moment criterion on each real linear projection. Bounded second moments give tightness and higher moments give uniform integrability.
+
+In particular, choose any fixed number of distinct lattice sites x_j(L) with x_j(L)/L -> z_j. They need only be distinct at each L. Their limiting macroscopic positions may coincide. The variables sqrt(N) psi_(t_L)(x_j(L)) converge jointly to independent circular complex Gaussians of variances rho_tau(z_j). Indeed any unit linear combination is a probe b_L supported on those sites with limiting intensity measure sum |b_j|^2 delta_(z_j). Apply the scalar result to every complex combination and use the real projection criterion. Joint polynomial moments follow from bounded higher coordinate moments by uniform integrability. In particular,
+    N |psi_(t_L)(x_j(L))|^2 -> rho_tau(z_j) times an exponential of mean one
+jointly with independent exponentials. With the reference magnitudes rho_tau is identically one for every choice of initial signs. The normalized single-pixel intensity fluctuations survive even when the macroscopic intensity is spatially uniform.
+
+DG-253. For each fixed integer p>=1 and any continuous spatial weight g, we have convergence in mean square over packet histories,
+    (1/N) sum_x g(x/L) (N |psi_(t_L)(x)|^2)^p
+          -> p! integral g(x) rho_tau(x)^p dx.                              (15)
+The one-site moment limit and the two-site product moment limit of DG-252 are uniform over choices of one site and of distinct pairs after substituting the current physical locations into the smooth density. Otherwise select a violating sequence and then a convergent subsequence of the positions, contradicting DG-252. In the squared fluctuation of the average, the N diagonal terms cost O(1/N) by the uniform 2p moment bound. The normalized off-diagonal sum tends to zero by uniform convergence of covariances, including sites approaching the same macroscopic position. Riemann sums identify the mean. Hence at every fixed positive scaled time,
+    N sum_x |psi_(t_L)(x)|^4 -> 2 integral rho_tau(x)^2 dx
+in mean square. The right side equals 2 for the reference signs and 2 h_(2 tau)(0) for a point source. These limits are for L increasing at t_L/N^2 -> tau>0. The proof does not substitute equality at L=1080 or at a fixed finite packet count.
+
+73. UPDATED B-TIER REGISTER
+
+BX32 — DG-245–246. Local commutator control, unequal-order decay and finite-order smoothing. Uses the strength-one argument, triangle geometry and independence in model U.
+BX33 — DG-247–249. Time-integrated collision bound and almost-sure macroscopic heat path, including point and fixed-sign starts. Uses BX32 and the channel formulas of BX28–29.
+BX34 — DG-250–251a. Fixed state-moment limit in scaled Frobenius and trace norms, exact limiting worst-input profile and its mixing scale. Uses BX32–33.
+BX35 — DG-252–253. Circular Gaussian probes, joint local exponential intensities and spatial moment limits. Uses BX32 and BX34 for the two time directions.
+
+No conjectural premise was added. The new results are on paper for the ideal law with unit ratios and fixed tensor orders. The uniform-in-time conclusion applies to weak spatial tests. The local distributional conclusions are at positive scaled times. Neither specifies a seed or a production parser. No native run, numerical benchmark or Lean verification is claimed. The open list in Section 8 remains WX01, WX02, WX03 and WX05.
 
 Remaining WX endpoints: 4
