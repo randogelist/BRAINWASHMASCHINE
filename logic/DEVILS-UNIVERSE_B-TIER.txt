@@ -1,10 +1,10 @@
 DEVILS-UNIVERSE_B-TIER.txt
-Version 0.6 | 2026-12-13 | Mode B-Tier
+Version 0.7 | 2026-12-13 | Mode B-Tier
 Target: DEVILS-UNIVERSE — four-operator controllability algebra
 Repository: randogelist/BRAINWASHMASCHINE
 Branch: main
 Status: On-paper derivations for isolated legal instructions in exact arithmetic. The stochastic results have separate assumptions. No Lean or implementation verification.
-Current index: Section 8 lists open endpoints. Sections 32–39 give the orbit classification. Sections 40–47 give quantitative packet bounds. Sections 48–55 give color mixing and a candidate parser period. Sections 56–64 give the complex second moment and the four-mode test. Sections 65–73 give the path limit, fixed state moments, local intensity laws and current status.
+Current index: Section 8 lists open endpoints. Sections 32–39 give the orbit classification. Sections 40–47 give quantitative packet bounds. Sections 48–55 give color mixing and a candidate parser period. Sections 56–64 give the complex second moment and the four-mode test. Sections 65–73 give the path limit, fixed state moments and local intensity laws. Sections 74–87 give time dependence, fluctuations of pixel averages and smooth modes, spatial contrasts and current status.
 
 SCOPE
 
@@ -1345,5 +1345,324 @@ BX34 — DG-250–251a. Fixed state-moment limit in scaled Frobenius and trace n
 BX35 — DG-252–253. Circular Gaussian probes, joint local exponential intensities and spatial moment limits. Uses BX32 and BX34 for the two time directions.
 
 No conjectural premise was added. The new results are on paper for the ideal law with unit ratios and fixed tensor orders. The uniform-in-time conclusion applies to weak spatial tests. The local distributional conclusions are at positive scaled times. Neither specifies a seed or a production parser. No native run, numerical benchmark or Lean verification is claimed. The open list in Section 8 remains WX01, WX02, WX03 and WX05.
+
+74. DG-254. LOCAL EVOLUTION AFTER A POSITIVE DIFFUSIVE TIME
+
+Continue model U of Sections 56 and 65 with all four ratios one, independent uniform anchors and strengths, and exact arithmetic. Write D_* = D_eff, C_* = 1/(12 pi D_*), and psi_t=W_t a_L. The two time units are s=t/N and tau=t/N^2, where N=L^2. Write J_t(x)=N|psi_t(x)|^2 for one intensity. I_t in DG-247 denotes a spatial sum.
+
+For any deterministic unit probes a,b and fixed p>=1, (8) implies
+    E |<b,W_t a>|^(2p) <= C_p [(1+t/N)^(-p)+N^(-p)].                      (16)
+Split the word into two nearly equal parts, apply (8) to the two symmetric tensor power projectors in opposite directions and use Frobenius Cauchy–Schwarz as in DG-252.
+
+Suppose t0/N^2 -> tau>0, the initial measures tend weakly to mu and x_L/L -> z. Put rho=rho_tau(z)>0. For any fixed finite list of offsets y in Z^2 and local times s>=0, the variables
+    sqrt(N/rho) psi_(t0+floor(Ns))(x_L+y)
+converge jointly in law and in all fixed polynomial moments to Z_s(y) defined as follows. The initial field consists of independent standard circular complex Gaussians with E|Z_0(y)|^2=1. Give each undirected edge of the eight-neighbor lattice a rate-one Poisson clock independently of the others and of the field. At each ring apply the gate of Section 1 with a fresh independent uniform strength from Section 56. The local process is stationary.
+
+Proof. In [0,S0] the probability that a specified query has a backward path of m edge crossings is at most
+    binomial(4 floor(NS0),m) (2/N)^m <= (8 S0)^m/m!.
+Count paths that cross to the other endpoint at the indicated slots. Each current site has two possible incident anchors in the slot direction. Waiting without changing site is free. The same bound holds for the Poisson model by ordered time integrals. Thus one can restrict to boxes of graph radius m with error probability tending to zero. On each finite edge list the multinomial rare-event limit on disjoint time intervals gives the marked clocks. Simultaneous rings have zero limiting probability. Apply DG-252 at t0 independently of these clocks and then enlarge the box. Equation (16) gives uniform integrability at the observation times. The finite-box maps are unitary and preserve the spatial product Gaussian law even given the clocks and marks. Passing to the limit and using independent future clocks proves stationarity.
+
+Write r_s(y) for the random coefficient carrying 0 to y, m_s(y)=E r_s(y) and p_s(y)=E|r_s(y)|^2. Given the clocks and marks the observed pair is complex Gaussian. By its second and fourth moment identities,
+    E[Z_s(y) conjugate(Z_0(0))]=m_s(y),
+    Cov(|Z_s(y)|^2,|Z_0(0)|^2)=p_s(y).                                      (17)
+At y=0 and s>0 the difference p_s(0)-|m_s(0)|^2 is strictly positive. It equals the variance of r_s(0), which takes value 1 with no nonzero incident move and cos(theta)<1 with exactly one such move. Both events have positive probability. The two observations have Gaussian marginals and a non-Gaussian joint law. Their probability of equality is at least exp(-8(1-1/65536)s).
+
+For xi in [-pi,pi]^2 the mean multiplier of slot j is 1-(2A+2i f cos(xi.d_j))/N. Taking the local limit of the four-slot product gives
+    m_s(y)=exp(-8As) integral exp(i xi.y-2i f s sum_j cos(xi.d_j)) dxi/(2 pi)^2.
+Thus |m_s(y)|<=exp(-8As). The next section computes the slower decay of p_s.
+
+75. DG-255. A UNIFORM LOCAL HEAT KERNEL AND THE RETURN CONSTANT
+
+Let p_t^L(x)=E|(W_t e_0)_x|^2. Uniformly in x, sufficiently large L and integer t with s=t/N>=1,
+    p_t^L(x)=(C_*/s) sum_{n in Z^2} exp(-|x+nL|^2/(12 D_* s)) + O(s^(-2)).   (18)
+For s>=N we also have |p_t^L(x)-1/N| <= C exp(-cs/N)/N. In particular
+    p_s(0)=C_*/s+O(s^(-2))   as s -> infinity,
+    0.04442212 < C_* < 0.04442214.
+The interval follows from DG-239.
+
+Proof. Use centered frequencies xi=2 pi k/L. In DG-238 restricted to a translation sector retain min(2S,14) in the commutator lower bound. It controls |xi|^2 on the centered square. Thus the sector operator norm of T^t is <=exp(-cs|xi|^2). For small S, DG-239 gives rho/S=D_*+O(S+1/N) for the spectral parameter there, with relative prefactor error O(S). Since S=3|xi|^2+O(|xi|^4), expansion of the logarithm of the eigenvalue and the mean value theorem give
+    |a_t-exp(-3 D_* s |xi|^2)|
+        <= C exp(-c s |xi|^2) (|xi|^2+s |xi|^4+s |xi|^2/N).
+The zero mode agrees exactly. Outside the small sector the exponential bound implies the same inequality with adjusted constants. For j>=1, counting integer shells gives
+    (1/N) sum_k |xi|^(2j) exp(-cs|xi|^2) <= C_j s^(-1-j) exp(-c' s/N).
+Indeed a shell of radius m>=1 contains O(m) points. Sum m^(2j+1) exp(-c s m^2/N) by Gaussian integral comparison for s<=N and by a geometric tail otherwise. Consequently the inverted error is O(s^(-2)), including the term exp(-c' s/N)/(Ns). Extend the Gaussian sum to all frequencies at exponentially small cost in s. Poisson summation gives (18). Summing just the nonzero sector estimates gives the sharper centered bound for s>=N. At fixed s use the finite-box argument of DG-254 on a point source, then take s large in the infinite-volume estimate.
+
+76. DG-256. THE STATIONARY FINITE TORUS
+
+For a Haar-distributed complex unit vector independent of future packets the law at every time is Haar. The exact intensity covariance is
+    Cov(J_t(x),J_0(0)) = (N p_t^L(x)-1)/(N+1).                               (19)
+Condition on W_t and apply E[(psi psi^*)^(tensor 2)]=(I+swap)/(N(N+1)). The subtraction accounts for conservation of total mass.
+
+At x=0 and 1<<s<<N this covariance is asymptotic to C_*/s. At t/N^2 -> tau>0 and x/L -> z the covariance times N tends to h_tau(z)-1. Also
+    sum_{t>=0} Cov(J_t(0),J_0(0)) = C_* N log N + O(N).                        (20)
+Before t=N the cost is O(N). From s=1 to N the noncentral images contribute O(N) in total by the bound C exp(-cN/s)/s, and the error in (18) and the 1/N subtraction each cost O(N). Beyond N the centered exponential bound applies. These stationary identities use a Haar start. DG-254 gives the normalized fixed-lag limit from deterministic starts at positive diffusive times. It supplies no uniform relative error in (19) for those starts.
+
+77. DG-257. SHARP TWO-OBSERVATION DEPENDENCE
+
+In the local process, compare (Z_s(0),Z_0(0)) with independent copies of its marginals. With total variation defined as the supremum of differences in event probabilities, the distance is
+    2 exp(-2) p_s(0)+O(s^(-3/2)) ~ 2 exp(-2) C_*/s.                            (21)
+The same leading term holds after replacing both variables by their intensities.
+
+Proof. For the independent Gaussian pair write X=|z_1|^2, Y=|z_2|^2 and w=conjugate(z_1) z_2, the later observation first. The conditional Gaussian density relative to the product with correlation r=r_s(0) is
+    exp((2 Re(rw)-|r|^2(X+Y))/(1-|r|^2))/(1-|r|^2).
+Its expansion as a measure relative to the product is
+    1+2 Re(rw)+|r|^2(1-X)(1-Y)+Re(r^2 w^2)+O(|r|^3)
+in variation norm. On |r|<=1/2 the third derivatives of the Lebesgue density are bounded by a polynomial times a fixed integrable Gaussian. Outside this disk the same measure error follows by the triangle inequality, including singular pairs at |r|=1. Equations (5) and (16) pass to the local limit for these bounded coefficients. They give |E r|+|E r^2|<=C exp(-cs) and E|r|^3<=C(1+s)^(-3/2). The surviving term is radial in each coordinate. Its half absolute integral is p_s(0) (E|1-X|)^2/2=2 exp(-2) p_s(0) since X is exponential of mean one. Taking intensities preserves this leading term and can only reduce the error.
+
+For finite Haar input compare the scaled amplitude pair with the product of its own marginals. Uniformly for s=t/N>=1 the corresponding estimate for either pair is
+    2 exp(-2) |p_t^L(0)-1/N| + O(s^(-3/2)+N^(-3/2)).                          (22)
+Indeed the first d=1,2 complex coordinates scaled by sqrt(N) have density relative to independent standard Gaussians, at summed squared radius u,
+    product_{j=1}^d(1-j/N) exp(u) (1-u/N)_+^(N-d-1)
+    = 1+B_d(u)/N+O_{L^1}(N^(-2)),  B_d(u)=(d+1)u-u^2/2-d(d+1)/2.
+The density follows by integrating the uniform sphere law over the remaining coordinates, or by normalizing independent Gaussians. Expand the logarithm on u<=N^(1/4), where the remainder in the density is bounded by C(1+u^4)/N^2. Both radial tails beyond this cutoff are exponentially small in N^(1/4). Given the gates, map two coordinates linearly to the pair by (z_1,z_2) -> (sqrt(1-|r|^2) z_1+r z_2,z_2), r=(W_t)_{00}. The correction measure B_2 times the Gaussian changes by O(|r|) in variation under this map, by the same derivative estimate for |r|<=1/2 and bounded total mass in absolute value otherwise. After division by N its mean error is O((s^(-1/2)+N^(-1/2))/N) by (16), within (22). Subtracting the two marginal corrections gives B_2(X+Y)-B_1(X)-B_1(Y)=-(1-X)(1-Y). The preceding Gaussian expansion with (5),(16) proves (22). The large-lag limit in (21) follows the local limit. No total variation approximation of a finite discrete deterministic-start output by a continuous law is asserted.
+
+78. DG-258. MOMENT BOUNDS FOR A FIXED PATTERN OF SIGNS
+
+For Sections 78–83 let a_L be any deterministic unit input with max_x |a_L(x)|<=B/sqrt(N), where B is fixed. Put xi_t=sqrt(N) psi_t, so J_t(x)=|xi_t(x)|^2. For every fixed p,
+    sup_{t,x} E |xi_t(x)|^(2p) <= C_{p,B}.                                     (23)
+In particular this costs no randomization of the signs.
+
+Proof. On the normalized occupation matrices of DG-245 take K to be the reverse p-copy channel, P projection onto the occupation diagonal, Q=I-P. Use |.|_a for the sum of absolute values of all matrix entries. On the off-diagonal space R0=QKQ has Frobenius operator norm <=1-c_p/N by (3),(4). The matrix of B0=N(I-R0) has bounded absolute row and column sums depending only on p. Indeed each basis entry can change only when a slot touches one of at most 2p occupied sites, an event of probability O_p(1/N), and each packet has a bounded number of possible output entries given the gates. The same argument applies in reverse. Every nonzero transition moves each of 2p labeled particles at most four graph steps before forgetting labels. The number of entries within m such transitions of an entry is at most C_p(1+m)^(4p).
+
+Choose small fixed eta>0. Since Re <B0 X,X> >= c_p ||X||_F^2 and B0 has bounded norm, U0=I-eta B0 contracts the Frobenius norm by a factor q0<1. Each column of U0^m has absolute sum <=C_p(1+m)^(2p) q0^m by the support bound and Cauchy–Schwarz. Absorb the polynomial into a slightly larger factor below one. Expanding R0=(1-1/(eta N))I+U0/(eta N) now gives
+    |R0^n X|_a <= C_p exp(-c'_p n/N) |X|_a.
+Also ||QKP||_(a to a)<=C_p/N by the touched-site argument. Start the reverse evolution at the projector onto e_x^(tensor p). Its diagonal is nonnegative of sum one throughout. The forced recursion for the off-diagonal part and the last two bounds give |K^n X_0|_a<=C_p for every n. Pair with the p-copy projector of xi_0 whose entries have modulus at most p! B^(2p). This proves (23).
+
+79. DG-259. A BOUND FOR CENTERED QUADRATIC OBSERVATIONS
+
+Let P now mean the ordinary site diagonal, Q=I-P and W multiply entries (x,y) by exp(delta dist(x,y)) for a sufficiently small fixed delta>0 and graph distance dist. For a test matrix B0 define
+    E_delta(B0)=sum_{edges xy}|(B0)_xx-(B0)_yy|^2 + ||W Q B0||_F^2,
+    q_t(B0)=xi_t^* B0 xi_t-E[xi_t^* B0 xi_t].
+Then uniformly over t and deterministic tests,
+    ||q_t(B0)||_(L^4) <= C (||B0||_F + ||W Q B0||_F).                         (24)
+
+First, the absolute row and column sums of the matrix representing N(T-I) are bounded and its propagation is bounded, as in DG-258 for p=1. Conjugation of QTQ by W therefore costs O(delta/N) in Frobenius operator norm, by the row and column sum bound for the difference. Hence ||W QTQ W^(-1)||<=1-c/N by DG-237. Also
+    ||W QTP B0||_F <= (C/N) (sum_{edges xy}|(B0)_xx-(B0)_yy|^2)^(1/2).
+For a single slot this follows by summing its local edge differences at the N anchors, with bounded overlap. Telescope the four slot means acting on the diagonal. The intermediate ranges are bounded and the other means contract in Frobenius norm.
+
+Put B_n=T^n B0. By (3),(6) and telescoping, the sum over n>=0 of the diagonal energies divided by N is at most C||B0||_F^2. This uses the axial gradients to control diagonal-direction differences by two-step paths. For W Q B_n the preceding forced recursion has a geometric kernel exp(-cn/N)/N of bounded sum. The squared-sum convolution inequality gives
+    (1/N) sum_{n>=0} E_delta(B_n) <= C (||B0||_F^2+||W Q B0||_F^2).            (25)
+The same right side bounds sup_n E_delta(B_n), using ||B_n||_F<=||B0||_F to bound the forcing pointwise.
+
+For an independent fresh packet V write Delta_V B=V^* B V-B. Then
+    E_V |Delta_V B|_a^2 <= C E_delta(B)/N,   sup_V |Delta_V B|_a^2 <= C E_delta(B).
+For one edge the diagonal contribution is bounded by a constant times its endpoint difference. Off-diagonal contributions use only rows and columns meeting that edge. Their absolute sums are bounded by weighted Euclidean norms since sum_y exp(-2 delta dist(x,y)) is uniformly bounded. Square, sum over edges and use bounded overlap. Telescope a packet as four conjugated single-edge differences of B. Conjugation by any preceding slots costs a bounded factor in |.|_a.
+
+For a fixed horizon t, the Doob martingale for xi_t^* B0 xi_t has differences at step j+1 given by xi_j^* Delta_V B_(t-1-j) xi_j centered over V. By (23) with p=4 the L^4 norm over the old history for each fixed V before centering is <=C |Delta_V B|_a. Consequently the L^2 norm of each conditional variance is <=C E_delta(B)/N and the unconditional fourth moment is <=C E_delta(B)^2/N. These bounds also hold after centering, with enlarged constants. The fourth moment martingale inequality bounds the fourth moment of the sum by a constant times the expected squared sum of conditional variances plus the sum of fourth moments. Use Minkowski, (25) and the supremum bound to obtain (24). This argument applies separately to real and imaginary parts.
+
+80. DG-260. A RESOLVENT FOR THE TIME AVERAGE AT ONE PIXEL
+
+For the site projector P_x=e_x e_x^* and 1<=R<=N put
+    d=1/R,   q=(1+d/N)^(-1),
+    H_x=(d I+N(I-T))^(-1) P_x = (q/N) sum_{n>=0} q^n T^n P_x.
+Here H_x is a positive Hermitian test matrix of trace R. It differs from the off-diagonal block H of DG-237. With r_xy the Euclidean shortest torus distance in lattice units and log_+ u=max(0,log u),
+    ||H_x||_F^2 <= C R,
+    (H_x)_yy = C_* log_+(R/(1+r_xy^2)) + O(1),                               (26)
+    N E_V Tr((Delta_V H_x)(Delta_V H_y))
+        = 2 C_* log_+(R/(1+r_xy^2)) + O(1).                                   (27)
+All constants are uniform in the sites and R.
+
+For the first bound use P_x=N^(-1) sum_k exp(-2 pi i k.x/L) D_k. The sector contraction of DG-255 bounds the normalized Frobenius norm of the inverse applied to D_k by C/(d+S_k). Orthogonality gives C/N times sum_k (d+S_k)^(-2) <= C R by integer shell counting, using d>=1/N for the zero mode.
+
+The diagonal entry in (26) is the discounted sum of p_n^L(x-y). Times n<N cost O(1). At N<=n<=N^2 use (18). The total error is O(1), including all noncentral images since the chosen representative is centered and the others have summed Gaussian factor <=C exp(-cN/s) for 1<=s<=N. Later times cost O(R/N) by DG-255. On the central term one may restrict to 1+r_xy^2 <= s <= R up to O(1) error. Above R the exponential discount has bounded integral against ds/s. Below 1+r_xy^2 use the Gaussian cutoff exp(-c r_xy^2/s) and sum on dyadic intervals. On the indicated range the loss from replacing both factors by one is bounded by C(s/R+r_xy^2/s+1/N), summable against ds/s with bounded cost there. These comparisons hold for the mesh 1/N by interval counting. The remaining harmonic sum proves (26).
+
+Unitarity gives the exact bilinear identity
+    E_V Tr((Delta_V H_x)(Delta_V H_y))
+        = Tr(H_x(I-T)H_y)+Tr(((I-T)H_x)H_y).
+Use N(I-T)H_x=P_x-d H_x and d |Tr(H_x H_y)|<=C to obtain (27).
+
+81. DG-261. LOCALITY OF THE LEADING RANDOM INCREMENTS
+
+Define the diagonal G_x by
+    (G_x)_yy=N^(-1) sum_k exp(2 pi i k.(y-x)/L)/(d+D_* S_k),
+and put
+    A_x=G_x+(i v/gamma) sum_e [B_e,G_x].
+For the weight of DG-259,
+    E_delta(H_x-A_x) <= C,     E_delta(H_x) <= C log(2+R).                   (28)
+Thus the part of the resolvent that contributes growing increment energy has range one. The term with coefficient i v/gamma contributes to that energy.
+
+Proof. Use the normalized Frobenius norm of Section 56 in each sector. Suppress k. The inverse applied to D is (D+w)/a' in the block notation of DG-239, where
+    w=(B+d I)^(-1) x,   a'=d+a+<y,w>.
+Here x,y are the two block vectors of DG-239. The off-block inverse is uniformly bounded also with the exponential weight by the contraction in DG-259. The estimates on a,x,y,B at the start of DG-239 use only the product expansion and apply for the entire frequency square. In particular, with h=sqrt(S),
+    |a-bS|<=CS/N,  ||W(x-u)||+||W(y-u)||<=Ch/N.
+The weights in the last bounds cost only a constant because the source vectors have bounded range. The sector contraction gives |1/a'|<=C/(d+S). By DG-237, (H-J)u=gamma u-Ju with ||Ju||<=Ch^2. Apply B+d I to u/gamma and compare with x. All terms in this comparison have bounded range, including the packet remainder applied to u. This yields
+    ||W(w-u/gamma)||<=Ch(h+d+1/N),
+    |a'-d-D_* S|<=CS(h+d+1/N).
+Consequently the diagonal coefficient error times h and the weighted off-diagonal norm error on replacing (D+w)/a' by (D+u/gamma)/(d+D_* S) are bounded by
+    C h(h+d+1/N)/(d+S) <= C.
+For h=0 the inverse is exactly D/d. Orthogonality across k is preserved by the weight, which depends only on relative position. The squared gradient of a diagonal sector costs S times its squared norm. Conversion to ordinary Frobenius norm and the 1/N Fourier factor give the first bound in (28).
+
+For any edge direction the gradient of G_x is a translate of the inverse Fourier sum with multiplier
+    m_j(xi)=(exp(i xi.d_j)-1)/(d+D_* S(xi)).
+Its maximum in space is bounded by C, since the average over nonzero modes of 1/|xi| is bounded. Its squared spatial norm is <= C log(2+R) by summing S/(d+D_* S)^2 with factor 1/N. These estimates prove the other bound of (28), including the adjacent entries of A_x. Moreover,
+    sum_y r_xy^2 |G_x(y+d_j)-G_x(y)|^2 <= C R,                                (29)
+where G_x(y) denotes a diagonal entry. Multiply by exp(2 pi i (y_i-x_i)/L)-1 in each coordinate, apply Parseval and multiply the bound by C L^2. This takes one mesh difference of the multiplier. Its derivatives are bounded by C/(d+|xi|^2) on the periodic square with centered distance to zero. Neighboring denominators are comparable since d>=L^(-2). Thus the cost is <=C/N times sum_k (d+S_k)^(-2)<=C R.
+
+For a single slot based at y write B_{x,j,y,theta}=U_e^* A_x U_e-A_x. Each such test has trace zero and support in a bounded neighborhood of y. Its squared Frobenius norm and squared absolute entry sum are bounded by C times the sum of squared gradients of G_x in that neighborhood, by subtracting a local constant on the diagonal. The bounds are uniform over marks. Hence these weights have bounded maximum, total O(log(2+R)), and total O_epsilon(1) outside r_xy<=epsilon L by (29). This last fact will allow a nonconstant density in the limit.
+
+82. DG-262. BROWNIAN LIMIT FOR TIME AVERAGES AND THE DISTANCE LAW
+
+Let R=R_L -> infinity with R<=N, R/N -> b0 and t0/N^2 -> tau0>=0. Assume tau0+b0>0. Keep the bounded deterministic starts of DG-258 with initial measures tending weakly to mu. For a fixed finite collection of sites x_i=x_i(L), suppose x_i/L -> z_i and
+    lambda_ij = lim log_+(R/(1+r_(x_i x_j)^2))/log R
+exists for each pair. Define, with linear interpolation between packet times,
+    F_i(u) = [sum_{0<=n<floor(N R u)} (J_(t0+n)(x_i)-E J_(t0+n)(x_i))]
+             /[N sqrt(2 C_* R log R)],       0<=u<=1.                         (30)
+The vector converges in law on continuous paths to a centered real Gaussian process with independent increments and covariance
+    E[F_i^lim(u) F_j^lim(v)]
+        = lambda_ij integral_0^min(u,v) rho_(tau0+b0 w)(z_i)
+                                      rho_(tau0+b0 w)(z_j) dw.                (31)
+The integrand at an isolated time zero can be assigned arbitrarily. The initial density is bounded by B^2 as a measure against area, hence the heat densities are bounded as well. For the deterministic signed flat input one can replace every expectation in (30) by 1, as proved in DG-263. In that case each limiting process is standard Brownian motion.
+
+In particular, at any one positive diffusive time distinct pixels are asymptotically independent by DG-252. For their accumulated fluctuations any bounded separation gives lambda_ij=1. Distances R^(alpha/2+o(1)) with 0<alpha<1 give lambda_ij=1-alpha. Distances at least a fixed positive multiple of sqrt(R) give zero.
+
+Step 1. Use the resolvent with the window parameter R and put
+    M_(t+1)(x)=xi_t^* (V^* H_x V-T H_x) xi_t,
+where V is the next packet. These are real martingale differences. Exactly,
+    (J_t(x)-E J_t(x))/N
+      = M_(t+1)(x)+q_t(H_x)-q_(t+1)(H_x)+q_t(H_x)/(N R).                     (32)
+Equation (24) with (26),(28) gives ||q_t(H_x)||_4<=C sqrt(R). At each fixed endpoint the two boundary terms and accumulated last term in (32) are O(sqrt(R)) in L^4 and disappear after normalization by sqrt(2 C_* R log R).
+
+Step 2. For t/N^2 -> a>0 the conditional covariance given the history satisfies
+    N E_t[M_(t+1)(x_i) M_(t+1)(x_j)]/(2 C_* log R)
+       -> lambda_ij rho_a(z_i) rho_a(z_j)   in L^1.                           (33)
+We give the details because averaging over the field too early would show only a mean bracket.
+
+For a raw increment xi_t^* Delta_V H_x xi_t, the conditional mean is
+    xi_t^* (H_x/R-P_x) xi_t /N.
+Its L^2 norm is O(1/N) at positive scaled times by (16) for unit probes and the spectral decomposition of the positive trace-R matrix H_x. Centering therefore costs o(1) in the normalized bracket. In the raw products replace H_x by A_x. By (23), the entry bounds of DG-259 and (28), the squared L^2 cost per replacement increment is O(1/N), whereas each full increment has second moment O(log(2+R)/N). Cauchy–Schwarz makes the normalized product error o(1) in L^1. The identical replacement for expected Frobenius products in (27) costs o(log R) after multiplication by N.
+
+Outside collisions of the four bounded anchor neighborhoods, Delta_V A_x is the sum of its four single-slot differences B_{x,j,y,theta} from DG-261. The contribution of collisions is O(1/N) before normalization, since their probability is O(1/N) and all these tests have bounded absolute entry sum and bounded site moments. The estimate applies to the unconditioned absolute products and hence to their conditional means in L^1. In the sum of single-slot increments the distinct-slot cross terms factor over fresh choices. For slot j the mean matrix is (T_j-I) A_x, of Frobenius norm O(sqrt(log(2+R))/N) by bounded overlap of the single-edge supports. Its rank can grow. For the following estimate we use its local traceless structure instead.
+
+Write L_{j,y}(x)=E_theta[xi_t^* B_{x,j,y,theta} xi_t]. For this slot the conditional mean increment is N^(-1) sum_y L_{j,y}(x). Choose nonnegative w_y bounding all |B_{x,j,y,theta}|_a with sum_y w_y^2<=C log(2+R), sup_y w_y<=C by DG-261. On nonoverlapping neighborhoods the expectation of L_{j,y}(x) L_{j,y'}(x) is o(1) w_y w_y' uniformly. Indeed after dividing by the weights, DG-252 gives joint moments of independent complex Gaussians at all distinct sites with a common variance within each neighborhood, up to o(1). Each normalized test has zero trace. Uniformity follows by compactness of the positions and the bounded test entries on fixed supports, with zero weights omitted. On overlapping neighborhoods the expectation is O(w_y w_y') by (23). There are boundedly many overlaps per anchor. Since (sum_y w_y)^2<=N sum_y w_y^2, the squared L^2 norm of the slot mean is o(log R/N). Thus all distinct-slot products disappear after normalization. For the matrix trace computation the Frobenius bound on the slot means gives the same conclusion directly.
+
+For equal slots, N times the conditional product expectation is a sum over anchors of
+    E_theta [(xi_t^* B_{x_i,slot,y,theta} xi_t)(xi_t^* B_{x_j,slot,y,theta} xi_t)],
+with the slot index understood to be the same in both factors. For clarity the two subscripts i,j on x label observation sites independently of the slot. By DG-252 and the complex Gaussian fourth moment formula, its mean at each anchor equals
+    rho_a(y/L)^2 E_theta Tr(B_{x_i,slot,y,theta} B_{x_j,slot,y,theta})
+up to o(1) times the product of the two bounds w_{i,y} w_{j,y}. These products have bounded maximum and sum O(log R). The variance of the sum is o(log^2 R). For disjoint neighborhoods apply the same uniform moment convergence to the joint degree-eight polynomial to get o(1) times the two product weights. Overlaps cost O(log R) by the bounded maximum, bounded degree and (23). This proves concentration after division by log R.
+
+In the mean one may replace rho_a(y/L)^2 by rho_a(z_i) rho_a(z_j). For each center the squared weights outside epsilon L cost O_epsilon(1) by (29), hence the product sum there is o(log R) by Cauchy–Schwarz. On both neighborhoods use uniform continuity and then send epsilon to zero. What remains is the unweighted trace product computed in (27), up to o(log R). This proves (33).
+
+Step 3. Equations (23),(28) and the increment estimates of DG-259 uniformly bound the L^1 norm of the left side of (33), even at the initial time. For each w with tau0+b0 w>0 use (33) at t=t0+floor(N R w). Dominated convergence for the integrated absolute errors gives convergence of the accumulated predictable brackets uniformly in probability to (31). The fourth moment of a single centered increment is at most C log^2(2+R)/N by DG-259. After summing over N R steps and dividing by (R log R)^2 this is O(1/R). Thus the martingale Lindeberg condition holds. The vector martingale functional central limit theorem gives the continuous Gaussian limit with these deterministic brackets. Step 1 transfers the finite-dimensional laws to (30).
+
+Step 4. To obtain tightness for (30), repeat (32) on a subinterval of m packets with a fresh choice R'=m/N for m>=N. The endpoint and last terms then cost O(sqrt(R')) in L^4. The martingale fourth moment inequality used in DG-259 and (28) give an upper bound C R'^2 log^2(2+R') on the fourth moment of the martingale sum. Indeed the L^2 norms of the individual conditional variances are <=C log(2+R')/N and the fourth moments sum to <=C R' log^2(2+R'). For m<N the original centered sum divided by N has fourth moment <=C(m/N)^4 by (23). After normalization, the fourth moments of all grid increments are bounded by C|u-v|^2. Linear interpolation gives the same bound inside a mesh interval by homogeneity and across intervals by splitting off the two fractional ends. The continuous-path tightness criterion proves (30)–(31), including convergence of second moments by the fourth moment bound.
+
+83. DG-263. CENTERING THE COMPILER INPUT AND READING THE AVERAGE
+
+CORRECTION: The real flat start needs no subtraction of a time-dependent predicted intensity in (30). The mean of an individual observation can differ from one. Its accumulated bias is negligible on the scale of (30), including when t0=0 and R/N tends to a positive constant.
+
+Proof. In a sector write h=sqrt(S), U=QTQ on the off-diagonal block and let Sym mean the symmetric part under ordinary transpose. The DG-239 expansion and finite propagation give
+    QTD=u/N+O_W(h/N^2),
+    Uu=(1-gamma/N)u+O_W(h^2/N+h/N^2).
+Here O_W uses the normalized weighted Frobenius norm. The second estimate uses H u=gamma u, ||J u||<=C h^2 and bounded range at this one step. By the weighted contraction in DG-259,
+    ||W U^m u|| <= C h exp(-cm/N),
+    ||W Sym(U^m u)|| <= C (h^2+h/N) exp(-c' m/N).
+For the latter subtract (1-gamma/N)^m u, which is antisymmetric, telescope the error and absorb (m/N) into a slower exponential. Transposition preserves the weight. In the recursion
+    Q T^t D = sum_{m=0}^{t-1} U^m (QTD) a_(t-1-m)
+use |a_n|<=exp(-c n S/N) from DG-255. The geometric convolution gives a weighted norm bound C h exp(-c' t S/N), and for its symmetric part C(h^2+h/N) exp(-c' t S/N). All estimates also hold at h=0 where the sources vanish.
+
+Sum the squared symmetric bounds for P_x with the Fourier factor 1/N in ordinary Frobenius square. Shell counting as in DG-255 with s=t/N gives
+    ||W Sym(Q T^t P_x)||_F <= C [(1+s)^(-3/2)+N^(-1)(1+s)^(-1)].
+The absolute entry sum is at most C sqrt(N) times this norm by weighted Cauchy–Schwarz. With xi_0(x)=+1 or -1, the diagonal part of xi_0^* T^t P_x xi_0 equals exactly Tr(T^t P_x)=1. The antisymmetric part vanishes for real inputs. Thus
+    |E J_t(x)-1| <= C sqrt(N) [(1+s)^(-3/2)+N^(-1)(1+s)^(-1)].               (34)
+When tau0>0 this is O(1/N) throughout the window, giving a negligible normalized sum. When tau0=0 and b0>0 the full sum through O(N^2) packets divided by N is O(sqrt(N)) by summability of the first term and the extra N^(-1) in the second. Divide by sqrt(R log R) to finish. No sign law entered the proof.
+
+In particular for m=floor(N R) and the flat signs,
+    Jbar_x = (1/m) sum_{n=0}^{m-1} J_(t0+n)(x),
+    sqrt(R/(2 C_* log R)) (Jbar_x-1) -> Normal(0,1),
+    Var(Jbar_x) ~ 2 C_* log R/R.                                               (35)
+The replacement of N R by m costs a factor tending to one. For two windows with the same starting time and length, at the two prescribed pixels the correlation tends to lambda_ij. A separation of order R^(1/4) gives correlation 1/2.
+
+The infinite-lattice stationary process of Section 74 also satisfies
+    integral_0^(R u) (|Z_s(0)|^2-1) ds /sqrt(2 C_* R log R) -> standard Brownian motion.
+For any fixed R the signed-flat model at t0=N^2 converges on [0,R] for this integral by the same finite-box construction, now for the path at one site. The backward cone from the last observation includes the whole vertical path at that site. In a box there are finitely many rings with distinct times almost surely. Convergence of the ordered marks, ring times and initial data gives uniform convergence in law of the integrated paths by the continuous mapping theorem. The discrete integral is exactly the interpolated packet sum. For any sequence R increasing to infinity choose even L sufficiently large at each R so that the distance of the two normalized path laws in the bounded Lipschitz metric is below 1/R and R/N -> 0. Apply DG-262 with tau0=1 and use the triangle inequality. This proves the assertion for every such sequence.
+
+84. DG-264. FLUCTUATIONS OF SMOOTH SPATIAL MODES
+
+CORRECTION: The centered quadratic bound (24) also controls the drift error of the local test in DG-248. It avoids a separate third-order eigenoperator construction for the fluctuations.
+
+Under the bounded deterministic starts of DG-258 with initial measures tending to mu, fix finitely many integer wavevectors. For D_k of DG-236 set
+    Y_k(psi)=psi^* D_k psi,    a_k=12 pi^2 D_* |k|^2,
+    X_(k,L)(tau)=sqrt(N) [Y_k(psi_(floor(N^2 tau)))-E Y_k(psi_(floor(N^2 tau)))].
+With linear interpolation these processes converge jointly on every bounded interval to the solution started at zero of
+    dX_k=-a_k X_k d tau + dM_k,      M_(-k)=conjugate(M_k),
+    d<M_k,conjugate(M_l)> =
+        24 pi^2 D_* (k.l) integral exp(2 pi i (k-l).z) rho_tau(z)^2 dz d tau.   (36)
+Here M is a continuous centered Gaussian martingale with independent increments, and the brackets are bilinear. The nonconjugate bracket follows by replacing l by -l. The zero mode is zero. For real inputs one may center Y_k by exp(-a_k tau) Y_k(a_L) instead. For flat signs every fixed nonzero mode has zero limiting deterministic center before the scaling, with the residual bias negligible even after scaling. In that case the limiting modes, one from each pair k,-k, are independent circular complex Ornstein–Uhlenbeck processes with
+    E[X_k(s) conjugate(X_l(t))]=1_{k=l} (exp(-a_k |t-s|)-exp(-a_k(t+s))).      (37)
+
+Proof. Use F_k=D_k+w1+w2 and lambda_k from DG-248. For a bounded-range matrix B0 the estimate (24) applies also in L^6 with the same right side up to a constant. Indeed (23) holds at order six. The L^3 norm of the conditional variance of a Doob difference is bounded by C E_delta(B_n)/N and its sixth moment by C E_delta(B_n)^3/N by the same entry-sum estimates. Apply the sixth moment martingale inequality and (25) with its supremum bound. This argument works for the full weighted class as well.
+
+The centered corrected observable is q_t(F_k)/sqrt(N). It satisfies the linear recursion with multiplier lambda_k, a martingale difference, and residual q_t(T F_k-lambda_k F_k)/sqrt(N). The residual matrix has bounded range and operator norm O(N^(-5/2)) by (10). Its weighted Frobenius norm is O(N^(-2)). Thus the sum of absolute residual observations over O(N^2) packets tends to zero in L^1 by (24). The difference q_t(F_k-D_k)/sqrt(N) is O(N^(-1/2)) in L^6 by bounded range and DG-248. The union bound over O(N^2) times makes the maximum tend to zero in probability. For real starts, use the symmetric sector bound in DG-263 before Fourier summation. In a single translation sector the weighted normalized Frobenius norm controls the absolute row and column sums by Cauchy–Schwarz in displacement coordinates. Thus the symmetric off-diagonal mean contribution is O_k(1/N). Equations (1),(2) give a_t=exp(-a_k t/N^2)+O_k(1/N) on compact scaled times. This proves the alternative centering, including the rounding error.
+
+For the noise write G_k(V)=sqrt(N)(V^* F_k V-F_k). The martingale difference multiplied by N is xi_t^* G_k(V) xi_t centered over V. Here G_k is traceless with bounded entries on bounded neighborhoods of the four anchors by DG-248. Hence the uncentered expression has bounded moments of every fixed order by (23). Its conditional mean has modulus <=N sqrt(N) ||T F_k-F_k||_op=O(N^(-1/2)), since ||xi_t||^2=N.
+
+For t/N^2 -> tau>0, the conditional second products of these N-scaled increments converge in L^2 to the density of the bracket in (36). To see this, remove intersecting anchor neighborhoods at probability cost O(1/N), using the uniform moment bounds. On the remaining packets G_k is a sum of single-edge matrices, each traceless. DG-252 gives the Gaussian fourth moment formula on each bounded neighborhood, with variance rho_tau(y/L) at anchor y. Cross terms from different neighborhoods vanish in the limit by zero trace. For the second moment of the conditional product use two independent fresh packets given the same past. Except with probability O(1/N) the two support lists are disjoint. DG-252 then factors the joint degree-eight moments up to o(1), proving concentration. All errors are uniform by subsequence compactness as in DG-262.
+
+Translation of a single-edge matrix from the origin to y introduces the factor exp(2 pi i k.y/L). At the origin its limit is real-linear in k and anti-Hermitian. Indeed Taylor expansion of the diagonal after subtraction of its constant term gives a purely imaginary diagonal linear in k. The term i v sum_e [B_e,D_k]/gamma at this order is real antisymmetric, and sqrt(N) w2 tends to zero locally. Conjugation and subtraction preserve these properties. The limiting unweighted trace product summed over the slots and averaged over strengths is thus real symmetric bilinear in k,l. For its diagonal, the exact identity
+    E Tr(G_k^* G_k)=N Tr(2 F_k^* F_k-F_k^* T F_k-(T F_k)^* F_k) -> 2 a_k
+follows from unitarity, (10), Tr(F_k^* F_k)/N -> 1 and N^2(1-lambda_k) -> a_k. Disjoint supports kill the distinct-slot trace terms and collisions again cost O(1/N). Polarization now gives 24 pi^2 D_* (k.l). Averaging the translation phase times rho_tau(y/L)^2 gives precisely the integral in (36).
+
+Integrate the conditional errors by dominated convergence from time zero as in (33). The centered fourth moments per step are O(N^(-4)), giving Lindeberg. The vector martingale functional central limit theorem gives the driver M. Summation of the linear recursion gives the integral equation with drift -a_k X_k, since N^2(1-lambda_k) -> a_k and the accumulated error vanishes. For instance discrete Gronwall bounds the supremum by a constant times the supremum of the driving sums on each compact interval, and the integral equation depends continuously in uniform norm on a continuous driving path. For rho=1 the Fourier integral is 1_{k=l}. Integrating the linear solution gives (37). This proves a smooth-mode limit separately from (30). No joint independence between the two experiments is assumed.
+
+85. DG-265. SEPARATION IN TIME FOR THE FLAT INPUT
+
+Take any fixed pattern of signs at each L. At two lists of finitely many distinct sites within each time slice, let t_1/N^2 -> a>0 and (t_2-t_1)/N -> infinity. The lists may reuse the same sites. Their scaled amplitudes xi at these times become independent standard circular complex Gaussians jointly, including convergence of every fixed polynomial moment.
+
+Here is the needed uniformity argument. For any fixed number of unit probes at t_1, the joint mixed moments agree up to o(1), uniformly, with a circular Gaussian vector whose covariance is their Gram matrix. Otherwise take a contradicting subsequence on which that matrix converges. For every fixed linear combination with norm bounded away from zero normalize it and use DG-252, extracting a convergent intensity measure for the probe if necessary. Since rho_a=1 every such measure gives the same variance one. Combinations of vanishing norm tend to zero in all fixed moments by (16). The real projection criterion and uniform integrability prove the assertion. The bounds allow conditioning on any such probes chosen independently of the history through t_1.
+
+Use the original coordinate probes for the earlier observations and pull the later coordinate probes back through the independent intervening word. Within each list the Gram matrix is the identity. The cross entries have mean square <=C[(1+(t_2-t_1)/N)^(-1)+1/N] by (16), so vanish in probability. The Gaussian moments are polynomials in the bounded Gram entries. This proves the claimed factorization. Only the flat limiting density is used in this argument.
+
+86. DG-266. THE RESIDUAL AFTER SUBTRACTING NEARBY TIME AVERAGES
+
+Keep the signed flat start, t0,R and the time assumptions of DG-262. Let c_y be a fixed finite real array on Z^2 with sum zero, translated to any center x_L on the torus. For the interpolated process
+    D_c(u) = [sum_{0<=n<floor(N R u)} sum_y c_y J_(t0+n)(x_L+y)]/(N sqrt(R)),
+we have
+    D_c -> sigma_c times standard Brownian motion,
+    sigma_c^2 = 2 integral_0^infinity sum_{y,z} c_y c_z p_s(y-z) ds.           (38)
+The integral is absolutely convergent after the finite sum is taken. It is positive for nonzero c. Fixed finite collections of contrasts at the same center have the joint Gaussian limit given by polarization. They are asymptotically independent of the leading Brownian motion of (30) at that center.
+
+In particular for a fixed nonzero offset y the average over m=floor(N R) packets satisfies
+    sqrt(R) (Jbar_x-Jbar_(x+y)) -> Normal(0, 4 integral_0^infinity [p_s(0)-p_s(y)] ds).
+Thus the logarithm in (35) belongs to a shared fluctuation. Its cancellation leaves a strictly positive variance on the smaller scale. The coefficient uses the full local dynamics, including small s.
+
+Proof, energy and variance. Write P_c=sum_y c_y P_(x_L+y), H_c=sum_y c_y H_(x_L+y). The Fourier factor of P_c apart from translation is c_hat(xi)=sum_y c_y exp(-i xi.y). Since it vanishes at zero, |c_hat|<=C_c sqrt(S). Throughout this proof constants can depend on c. By DG-255 and the weighted off-diagonal recursion of DG-263,
+    ||H_c||_F^2 <= C log(2+R),       E_delta(H_c)<=C.                          (39)
+Indeed the full sector norm of the resolvent on D is <=C/(d+S) and its weighted off-diagonal norm is <=C sqrt(S)/(d+S), by summing the estimates on T^n D. For the first bound sum S/(d+S)^2 divided by N. For the second sum S^2/(d+S)^2 divided by N.
+
+The unitarity identity underlying (27) gives
+    N E_V Tr((Delta_V H_c)^2)=2 Tr(H_c P_c)-2 d Tr(H_c^2) -> sigma_c^2.
+The last trace term vanishes by (39). In the discounted sum for Tr(H_c P_c) the term Tr(P_c T^n P_c) is bounded in absolute value by
+    (C/N) sum_k S_k exp(-c' n S_k/N) <= C (1+n/N)^(-2).
+Use the fixed-lag limit of DG-254 on point sources and dominated convergence for the step functions with mesh 1/N. This proves the formula and integrability. Positivity follows directly from (3),(6). The left side dominates N times the Frobenius loss ||H_c||_F^2-||T H_c||_F^2, hence a constant times the axial diagonal energy. In DG-261 the inverse diagonal multiplier 1/a' satisfies |a'|<=C(d+S). The axial symbol is comparable to S. Therefore this energy is at least
+    (c'/N) sum_k |c_hat(2 pi k/L)|^2 S_k/(d+S_k)^2.
+A nonzero trigonometric polynomial is bounded away from zero on some open patch off the origin, giving a strictly positive lower limit.
+
+Proof, local approximation. For any epsilon>0 and all sufficiently large L, H_c can be approximated by a deterministic Hermitian test B supported in a fixed box about x_L with bounded entries, with E_delta(H_c-B)<epsilon. To see this first discard terms n>=m0=ceil(N T0) in the discounted sum, with T0 large and fixed. In the proof of (39) the sector estimates on the discarded tail acquire a factor exp(-c' T0 S). Its energy is at most
+    (C/N) sum_{k!=0} exp(-c' T0 S_k) <= C/T0.
+In the retained terms expand T^n=(I+N(T-I)/N)^n and truncate at degree j0. The operator N(T-I) has bounded propagation and uniformly bounded operator norm in the weighted Frobenius space by the row and column estimate of DG-259. The norm error on P_c is bounded by C sum_{j>j0} (C(T0+1))^j/j!. The retained time weights have sum <=T0+1. The full weighted norm controls the energy and the polynomial has fixed range from the starting support. Increase j0 to finish. The approximants may vary with L.
+
+Proof, brackets. For the martingale in (32) with H_c, multiply the conditional variance by N. The replacement of H_c by B costs O(sqrt(epsilon)+epsilon) in L^1 uniformly in time by (39), DG-259 and Cauchy–Schwarz. The same error bound holds for the corresponding deterministic N times mean squared Frobenius increment. For B, only a bounded list of anchors can matter. With probability O(1/N^2) two slots hit the enlarged box, since the anchors are independent. With a single hit only that slot acts on B. The centering correction after multiplying by N costs O(1/N) in L^1 by (23). Hence the scaled conditional variance equals
+    sum_e E_theta (xi_t^* (U_e^* B U_e-B) xi_t)^2 + O_{L^1}(1/N),
+where the sum is over the bounded edge list. At positive scaled times the mean of this polynomial agrees up to o(1) with the corresponding sum of squared Frobenius norms by zero trace and DG-252. The latter sum equals N E_V Tr((Delta_V B)^2)+O(1/N).
+
+For w,w' in [0,1] with w<w' and tau0+b0 w>0, the two packet indices t0+floor(N R w), t0+floor(N R w') are separated by a gap divided by N tending to infinity. DG-265 makes the covariance of the two local polynomials tend to zero. Their coefficients and degrees are bounded for the fixed approximation, and (23) dominates the squared moments. Dominated convergence in one and two time variables proves convergence of the integrated bracket at every u to the deterministic trace expression times u, up to vanishing error for B. Send epsilon to zero and use the trace limit above. The accumulated brackets are increasing with continuous limiting function sigma_c^2 u, hence convergence is uniform in probability by a finite mesh.
+
+For the joint bracket with (30), replace H_c by B with the same normalized error by Cauchy–Schwarz. For fixed B its increment is zero unless the packet hits its support, of probability O(1/N). The absolute entry sum of Delta_V H_x is uniformly bounded by (28) for the error H_x-A_x and the local gradient maximum of DG-261 for A_x. Thus the unnormalized expected absolute product of the two centered increments is O_B(1/N) by (23), including the conditional-mean products by the same bounds. After multiplication by N/sqrt(log R) this vanishes. The joint bracket is therefore zero in the limit.
+
+Proof, convergence and centering. By (39) the fourth moments of the martingale increments are O(1/N). Their sum divided by R^2 tends to zero. The boundary and final terms of (32) cost O(sqrt(log(2+R))) in L^4 by (24),(39), negligible compared with sqrt(R). Use the martingale functional central limit theorem and the subinterval proof of DG-262. With R'=m/N>=1 the fourth moment for the centered sum divided by N is now <=C R'^2, since log^2(2+R')<=C R'^2 and the energy stays bounded. Shorter intervals use (23). This proves tightness and moment convergence through order two.
+
+For tau0>0, (34) makes the sum of biases divided by N sqrt(R) tend to zero uniformly. When tau0=0 and b0>0 use the minimum of a constant from (23) and the bound (34). Split at s=N^(1/3). The integral up to O(N) in local time, or its sum with mesh 1/N, is O(N^(1/3)) by integrating sqrt(N)(1+s)^(-3/2) after the split and including the second term of (34). This is o(sqrt(R)). The constant one cancels exactly by the zero sum. This proves (38).
+
+87. UPDATED B-TIER REGISTER
+
+BX36 — DG-254–257. Local stationary evolution, exponential amplitude bound, inverse-time intensity tail, uniform heat kernel, stationary covariance and sharp pair dependence. Uses BX28–29, BX32 and BX35. The exact finite stationary comparisons specify Haar input.
+BX37 — DG-258–259. All-time fixed-site moments and centered quadratic bounds for bounded deterministic starts. Uses BX28 and BX32.
+BX38 — DG-260–261. Discounted pixel resolvent, energy identity and approximation by a diagonal Green function with its first off-diagonal correction. Uses BX28–29, BX36–37.
+BX39 — DG-262–263. Functional central limit theorem for pixel averages, logarithmic spatial correlations and deterministic flat-sign centering. Uses BX35–38.
+BX40 — DG-264. Joint fluctuations of fixed smooth Fourier modes, including the flat-start Ornstein–Uhlenbeck law. Uses BX29, BX33, BX35, BX37 and the symmetric-sector estimate of DG-263.
+BX41 — DG-265–266. Separated observations, fixed zero-sum spatial contrasts, their positive residual variance and joint independence from the leading fluctuation in the limit. Uses BX32, BX35–39.
+
+The window in (30) and (38) contains about N R packets, 1<<R<=N. It either starts at a positive limiting diffusive time or covers a positive fraction of a diffusive time. The results require no randomness in the fixed flat signs. They describe the ideal independent packet law in exact arithmetic with all four ratios one. No conjectural input was added. No estimate of finite-size accuracy at L=1080, production seed law, binary64 run or Lean verification follows from these limits. The active list in Section 8 remains WX01, WX02, WX03 and WX05. The separate compiler specification is unchanged.
 
 Remaining WX endpoints: 4
