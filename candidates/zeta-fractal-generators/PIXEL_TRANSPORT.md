@@ -120,3 +120,7 @@ From the repository root in an updated Windows checkout:
 Defaults: depth 9, tick 128, bend numerator 256. The launcher builds a standalone C17 executable using the established compiler selection and creates a fresh output directory under build. A failure stops the batch and leaves diagnostics and any partial files. The existing SVG-only launcher and active explorer remain unchanged in behavior. No live window or scheduler is launched by this command.
 
 Evidence status: exact on-paper permutation and isometry derivations, independently evaluated integer fixtures, prepared native C source and test paths. No Windows native compilation, execution, BMP readback, HIP parity or 2.50 ms synchronized frame test has been observed. No provider-pin adoption, Lean work, runner freeze or production-catalogue integration.
+
+## 8. Prepared native HIP transport
+
+[HIP_TRANSPORT.md](HIP_TRANSPORT.md) derives an exact adjacent-shear fusion (four lookups in general, three in the first quadrant) and documents the standalone AMD HIP source, full inverse-index and RGB565 parity benchmark, and 2.50 ms transport-only admission gate. Native execution is pending; the active explorer is unchanged.
