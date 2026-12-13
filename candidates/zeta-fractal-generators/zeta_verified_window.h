@@ -191,7 +191,14 @@ static void zwin_paint(HWND hwnd,Zwin *w) {
     (void)InvalidateRect(hwnd,NULL,FALSE);
     PAINTSTRUCT ps;
     HDC dc=BeginPaint(hwnd,&ps);
-    if(!dc) {w->ui_error=1;(void)SetEvent(w->stop);return;}
+    if(!dc) {
+        w->ui_error=1;w->painted_valid=0;
+        fputs("PREVIEW_BEGIN_PAINT_FAILED\n",stderr);
+        (void)EndPaint(hwnd,&ps);
+        (void)SetEvent(w->stop);
+        (void)PostMessageW(hwnd,WM_CLOSE,0,0);
+        return;
+    }
     RECT client;
     int ok=GetClientRect(hwnd,&client)!=0;
     ZwinStatus status=zwin_status(w);
