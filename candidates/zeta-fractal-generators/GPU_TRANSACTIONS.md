@@ -53,3 +53,7 @@ From an updated BRAINWASHMASCHINE Windows checkout:
 This builds the existing native HIP harness with the opt-in transaction mode, using the established compiler selection and AMD HIP 7 / COMGR 3 DLLs. It launches only the headless transaction work check and retains compilation and execution logs in a fresh build directory. The success marker is GPU_TRANSACTION_WORK_CHECK_PASS, conditional on a successful zero exit and matching native log. Missing dependencies, actual runtime errors, mismatches outside the intentional fault case and failed checks stop the process. No fallback or automatic retry.
 
 The remaining dependency is an actual native execution receipt. Full thirteen-geometry transport admission and frame timing remain separate pending checks. Interactive ownership, durable event records, GPU/UI frame publication, asynchronous fences and full-renderer timing still need independent implementation and validation. No provider pin, active catalogue, services, cache or frozen runner was changed.
+
+## 5. Immutable frame publication
+
+[PUBLICATION.md](PUBLICATION.md) specifies the three-bank Windows snapshot mailbox, revision-bound read/write leases and atomic publication of a verified frame descriptor. The separate native CPU two-owner regression and synchronous headless GPU publication mode are prepared. Native execution, actual concurrent GPU/UI integration and performance evidence remain pending.
