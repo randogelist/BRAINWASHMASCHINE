@@ -60,3 +60,7 @@ Exit 0 = full sampled headless publication parity and every deadline passed for 
 ## 5. Remaining obligations
 
 The cost-model optimum, debt preservation and exact schedule counts are derived. Source preparation does not establish native correctness, a measured threshold, performance, actual concurrent brush input handling or end-to-end interactive timing. All earlier native execution and thirteen-geometry admission requirements remain pending. The 400 FPS target remains unchanged. No provider pin, active catalogue, service, cache or frozen runner was modified.
+
+## 6. Optional indexed GPU repair policy
+
+[PACKED_BRUSH.md](PACKED_BRUSH.md) derives the aligned-pair record format and prepares a third policy using one record-list upload, two ordered repair/probe launches, and one verification readback per nonempty repair. The original two-policy command remains available. Native execution and actual latency comparisons are pending.
