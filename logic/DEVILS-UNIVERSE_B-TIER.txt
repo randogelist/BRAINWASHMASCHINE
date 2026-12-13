@@ -1,10 +1,10 @@
 DEVILS-UNIVERSE_B-TIER.txt
-Version 0.3 | 2026-12-13 | Mode B-Tier
+Version 0.4 | 2026-12-13 | Mode B-Tier
 Target: DEVILS-UNIVERSE — four-operator controllability algebra
 Repository: randogelist/BRAINWASHMASCHINE
 Branch: main
 Status: On-paper derivations for isolated legal instructions in exact arithmetic. The stochastic results have separate assumptions. No Lean or implementation verification.
-Current index: Section 8 lists open endpoints. Sections 32–39 give the orbit classification. Sections 40–47 give quantitative packet bounds and the latest register.
+Current index: Section 8 lists open endpoints. Sections 32–39 give the orbit classification. Sections 40–47 give quantitative packet bounds. Sections 48–55 give color mixing, the candidate parser period and the latest register.
 
 SCOPE
 
@@ -796,5 +796,204 @@ BX23 — DG-225. Worst-case one-edge color-return lower bound at small ratio. Us
 The overlap margins in DG-216 and the span and gap inequalities of DG-217 were checked by exact integer comparisons. Packet counts are derived upper bounds. No packet log was generated, no implementation was run, and no Lean certification is claimed. No new conjectural input or default parameter choice is assumed.
 
 Section 8 remains the active index. WX03 now has explicit paper bounds independent of any unknown Solovay–Kitaev constants. The remaining implementation and practical cost assessment depends on the selected parameter tuple and accuracy. WX05 retains general parameter arithmetic, compiler behavior, observed drift and target validation beyond the model in DG-224. WX01 and WX02 remain open.
+
+48. DG-226–227. COLOR AT A FINITE PACKET TIME
+
+Two distinct laws are used below. Model U is the ideal uniform specialization of Section 15. Each of the four directions independently selects a uniformly random anchor in the torus and an independent uniform strength in {0,...,65535}, independently in each packet. Model S in Section 54 uses the repository's SplitMix64 permutation and a stated candidate parsing order. The compiler text, Sections 6–8, allows choices about the source and extraction of words. No deployed parser or actual parameter tuple is inferred.
+
+Let L=1080, N=L^2, M=65536. Work with z=chi(t)-chi(0) and its law mu_t. Let U denote uniform measure on C_reach. Write d(t)=TV(mu_t,U), where TV is half the sum of absolute probability differences. Translation makes d independent of the fixed initial color. The red channel recovers chi, so its TV distance is the same. The following mixing estimates concern the color plane alone. At a finite time a discrete word law on a nontrivial continuous group has finite support and TV distance one from Haar there.
+
+DG-226. Condition on the complete list of sampled anchors, INCLUDING samples whose realized strength might be zero. Retain each sampled edge with its direction and weight a_j=min(16,v_2(A_j)), with a zero numerator assigned 16. Do not condition on the strengths. Conditional color is exactly uniform on the sum H_t of the sampled edge subgroups. Indeed the strength tuple is uniform on a finite product of cyclic groups and the increment is a homomorphic image, with equal-sized fibers.
+
+For r=1,...,16 let c_r(t) be the number of components, counting isolated vertices, in the sampled graph using only weights < r. Let c_r(*) denote the same number for all available edges. Then
+    log_2 |H_t| = sum_{r=1}^{16} (N-c_r(t)).
+To prove it, add sampled edges in order of increasing weight, keeping each edge that joins different components. Each omitted edge is a signed sum along a retained path of edges of no greater weight. Multiplying by its allowed flow thus gives an allowed path flow. The retained forest has injective incidence by leaf deletion. An edge of weight a contributes 16-a bits, once for each r>a, and the number of retained edges of weight <r is N-c_r(t). The formula follows, including weight 16.
+
+The first time all c_r(t)=c_r(*) is a strong stationary time for color. Indeed H_t lies in C_reach, and the orders now agree. Conditional on every anchor history that stops at that time, z is uniform on C_reach. This remains so after further packets. In the four-odd case this stopping rule is ordinary connectivity. On any sampled graph of unit weights the conditional law is uniform subject to a zero sum in each connected component, by the tree argument of Section 35.
+
+DG-227. For a frequency y in (Z/M)^N, understood modulo the annihilator in Section 11, define
+    b_j(y)=#{p : g_j(y_p-y_(p+d_j)) != 0 mod M}.
+The one-packet eigenvalue of its additive character in model U is
+    lambda_y = product_{j=1}^4 (1-b_j(y)/N).
+Averaging the strength gives the indicator of zero paired frequency on that edge. Averaging anchors and multiplying independent directions gives the formula. It follows that
+    chi_squared(mu_t || U) = sum_{y nontrivial modulo annihilator} lambda_y^(2t)
+by finite Fourier orthogonality. Equivalently this is E[|C_reach|/|H_(2t)|]-1, since the walk is symmetric and its return probability at 2t is E[1/|H_(2t)|].
+
+For the remainder of Sections 48–53 assume all four A_j are odd. All g_j are units. The annihilator consists of constants, and C_reach is the zero-total group. The largest nontrivial eigenvalue is exactly (1-2/N)^4. Split the directions into (H,D3) and (V,D4), each a unimodular square grid. In each grid a nonconstant assignment has at least four disagreeing edges. Take any nonempty proper level set. A mixed row and mixed column contribute at least two crossings apiece. If no row or no column is mixed the other direction has at least two full lines of crossings. Thus sum b_j>=8. The arithmetic-geometric mean bound gives the claimed maximum, attained by changing one site from a constant. The spectral gap alone does not give the sharp mixing time.
+
+49. DG-228. FINITE BOUND ON DISCONNECTED REGIONS
+
+Use the sampled graph of all four directions in model U. Denote its isolated vertex set by I. Set x=exp(-t/N). The probability of missing a prescribed set of b edges is at most x^b, since it equals product_j (1-b_j/N)^t with b_j the directional counts here. For 3x<1 define
+
+    R(t) = N [4 x^14 + (312/16) x^16 + (2240/20) x^18
+              + (17280/24) x^20 + (134568/28) x^22
+              + 2 (3x)^16 x^8 / (48 (1-9x^2))
+              + 2 (3x)^L / (3L (1-9x^2))].
+
+Except on an event of probability at most R(t), the sampled graph is a single component together with its isolated sites. We prove a stronger bound on the sum of the probabilities of possible individual non-square contours.
+
+For any cut with no sampled crossing, draw the crossing horizontal and vertical edges as edges of the dual square grid. Each dual vertex (one primal plaquette) has degree 0, 2 or 4. Each connected nonempty part of this drawing is an Eulerian contour. Its dual edges specify which axial edges must be absent. At a degree-2 vertex the coloring of the four primal corners up to complement forces one absent diagonal for a turn and two for a straight passage. Degree 4 forces neither. Different contours have disjoint dual vertex sets, so all charged absences are distinct. For a contour with l edges and n2 vertices of degree 2 the charge b is at least l+n2. A 4-cycle surrounds one primal site, forcing all eight of its incident edges absent.
+
+If every cut consists of 4-cycles only, the side of each cut is a subset of isolated sites or the complement of such a subset. Indeed the union of the enclosed singletons has exactly the same axial boundary, and the full axial graph is connected. Two components of size >=2 would give a contradictory cut. If all sites are isolated there is a cut around two axial neighbors with a 6-cycle. This proves the claimed graph structure when all larger contours are excluded.
+
+Here is the count of larger contours. The dual graph is bipartite for even L, so l is even. At length 6 the only possibility is a 1 by 2 rectangle, with charge 14 and 2N placements. At length 8 a nonsimple Euler circuit splits into two unit squares meeting at a single vertex, with 2N choices and charge 14. A simple 8-cycle has charge at least 16.
+
+For 10<=l<L the contour lifts to the plane, since a winding circuit needs at least L edges. Write v for its number of vertices. With r occupied rows and s occupied columns in the lift,
+    l=2v-n2 <= 2v-r-s,    rs>=v.
+The equality follows by summing degrees and the inequality counts edges row by row and column by column in the planar lift. Hence n2>=r+s. If n2<=6 and l>=10 then the number of degree-4 vertices is (l-n2)/2>=2. The rows and columns are contiguous by connectedness and every degree-4 vertex must be interior. A rectangle with r+s<=6 has at most one interior site, a contradiction. Thus n2>=8 by parity.
+
+A connected contour of length l<L is counted at least 2l times by rooted oriented nonbacktracking closed walks, by rotating and reversing an Euler tour of distinct edges. For l=8,10,12,14 the counts per root of such walks, allowing the final and first steps to reverse across the join, are 312, 2240, 17280, 134568. They can be reproduced by starting at the origin with no previous step, extending each position and last-step count to all four neighbors except the immediate reverse, and summing all last-step counts at the origin. For longer contours the walk count is bounded by 4N 3^(l-1). We overcount simple length 8 by allowing all those walks in its charge-16 term, after separately counting the nonsimple shapes. Sum the estimates from length 16 using b>=l+8 for l<L and from length L using b>=l for possible winding. Extending both geometric sums over even lengths to infinity gives exactly R(t).
+
+50. DG-229–230. REDUCTION TO A SINGLE COUNT
+
+DG-229. Let p=(1-2/N)^(4t) be the probability a site remains isolated. Compare I to a set J of independent Bernoulli(p) marks. Put
+    B = 1-2/(N-2),
+    p0 = B^(4t),
+    q = (1-1/(N-2))^t B^(3t),
+    w = (1-2/N-1/(N(N-2)))^t B^(3t),
+    E(t) = N p [(N-9)(p-p0)+8(p+q-2w)].
+Then TV(law(I),law(J)) <= E(t).
+
+Proof. In a fixed vertex order replace one indicator at a time by an independent mark, with the earlier indicators already independent. At vertex v, the TV cost for that indicator and the remaining suffix is exactly 2p times the TV distance between the suffix conditioned on v being isolated and its unconditional law. This follows by summing over the two slices of the indicator, whose signed differences are opposite.
+
+Couple the conditional history by redrawing, independently and uniformly among the N-2 permitted anchors, every choice incident to v. Leave all others unchanged. For a nonneighbor u its isolation can only be lost in this coupling, and the conditional isolation probability is p0. For a neighbor u there is one direction in which the two sites share one forbidden anchor. Its conditional isolation probability is q. The probability of isolation in both histories is w. In a direction where the two sets of forbidden anchors overlap in h elements, avoiding u before and after one draw has probability
+    1-2/N-(2-h)^2/(N(N-2)).
+This uses the 2-h opportunities to redraw and the 2-h forbidden choices after redraw. For h=0 it is B. Thus the disagreement probabilities are p-p0 and p+q-2w respectively. Bound suffix mismatch by their sum. Across all suffixes each unordered pair occurs once, giving E(t).
+
+DG-230. Write F(N,b) for the binomial distribution with N trials and success probability b. Define
+    b0=1/M,    b1=p+(1-p)/M,
+    D(t)=TV(F(N,b0),F(N,b1)),
+    A(t)=(M-1)/2 [p^N+((2+(M-2)p)/M)^N+(2/M)^N].
+The finite estimate is
+    |d(t)-D(t)| <= R(t)+E(t)+A(t),    3 exp(-t/N)<1.
+
+Proof. For a set S define K_S to be the uniform zero-total color increment conditioned on z_v=0 at all v in S. DG-226 and DG-228 show that replacing the actual distribution by the mixture of K_I costs at most R(t). Replacing I by J costs at most E(t) by contraction under a probabilistic map.
+
+Put Z=#{v:z_v=0}, the number of sites still showing their initial color. For S a proper subset, K_S has density M^|S| times the indicator of those prescribed zeros relative to U. For S equal to every vertex the multiplier is M^(N-1). Consequently the independent-mark mixture has density
+    L_p(Z) - (M-1) M^(N-1) p^N 1_{z=0},
+    L_p(k)=(1+(M-1)p)^k (1-p)^(N-k).
+The subtracted term contributes at most (M-1)p^N/2 to the TV comparison. Under U, the probability generating function of Z is
+    E_U[s^Z] = ((M-1+s)/M)^N + (M-1)((s-1)/M)^N.
+Indeed project the sum of N independent uniform entries onto total zero using the M characters. The trivial character gives the first term and the others give identical second terms. Against |L_p(k)-1|/2 the second polynomial contributes at most the other two terms of A(t), by taking absolute coefficients and replacing |L_p-1| by L_p+1. Under the first polynomial L_p is exactly the binomial likelihood ratio for b1 versus b0. This proves the bound.
+
+The test uses just Z while d(t) compares the entire plane. The same error bound holds for the distance of the two Z distributions because the independent-mark mixture's density is already a function of Z. Thus this count captures the full-plane TV distance to within twice the stated error. A color can return to its initial value even after it was touched. Isolation is the graph event used to prove the estimate, while Z is the directly observable count.
+
+51. DG-231. FINITE MIXING BRACKETS FOR 1080 BY 1080 AND 16-BIT COLOR
+
+Let t_mix(epsilon) be the first integer time d(t)<=epsilon, starting at any fixed color in its coset. Convolution contracts TV to stationarity, so a bound above epsilon at t_lo and below epsilon at t_hi gives t_lo < t_mix <= t_hi.
+
+    epsilon     t_lo       t_hi       h     lower at t_lo    upper at t_hi
+    0.50        1769929    1774318    20    0.5000014334      0.4999982382
+    0.25        1886233    1887799    19    0.2500000401      0.2499996240
+    0.10        2025947    2026593    18    0.1000001196      0.0999999794
+    0.05        2127862    2128219    18    0.0500002272      0.0499999022
+    0.01        2363881    2363977    17    0.0100000079      0.0099999438
+    0.001       2699963    2699980    17    0.0010000065      0.0009999937
+
+Reproduction of the inequalities. Compute DG-228–230 separately at both endpoints. For b=b0 and b=b1 start with P_b(0)=(1-b)^N and use
+    P_b(j+1)=P_b(j) b (N-j)/((1-b)(j+1)).
+Check P_b0(h)>P_b1(h) and P_b0(h+1)<P_b1(h+1) at both endpoints in each row. The likelihood ratio is increasing. Hence D(t) is the sum of P_b0(j)-P_b1(j) for j=0,...,h. Subtract or add the three errors. In R(t) use the upper bound
+    x <= (1+t/(N 2^40))^(-2^40)
+from log(1+y)<=y. R increases in x on this range. This reduces all checks to rational inequalities. The table used integer interval endpoints with denominator 10^60, flooring lower and ceiling upper results after products and divisions, with binary exponentiation. The last two columns are rounded outward. They are proof bounds under model U, with no simulation or timing assumption.
+
+52. DG-232. TWO LIMITING TOTAL-VARIATION PROFILES
+
+This section varies L through even integers tending to infinity, N=L^2. For the asymptotic family let M>=2 be an integer, possibly varying with N. In this family each direction uses an independent uniform increment modulo M on its uniformly sampled edge. For the original M=65536 this is exactly model U with all four weights odd. No change to the implementation is intended. Take integer parts of times, fix a real c and use natural logarithms. Denote the standard normal distribution function by Phi.
+
+    If M=o(N), set t=(N/16)(log(N(M-1))+c).
+    Then d(t) -> 2 Phi(exp(-c/2)/2)-1.
+
+    If N/M -> beta in [0,infinity), set t=(N/8)(log N+c).
+    Then d(t) -> TV(Poisson(beta),Poisson(beta+exp(-c))).
+
+In particular when M is much larger than N the last expression is 1-exp(-exp(-c)). These are distinct asymptotic regimes. The finite estimates in Section 51 do not require taking either limit.
+
+Proof for growing alphabets. In the second regime p is asymptotic to exp(-c)/N. In the first it is asymptotic to exp(-c/2)/sqrt(N(M-1)). In either regime x=exp(-t/N) tends to zero and t=O(N log N). From the displayed bounds R=O(N x^14), p-p0=O(p t/N^2) by the ratio of the two bases, q<=x^7 and p<=x^8. Hence
+    E=O(p^2 t + N x^15).
+These errors and A tend to zero in the second regime and in the first when M>N^(1/6). For example N x^14=O(N^(1/8)(M-1)^(-7/8)) in the first regime. The second regime now follows from the binomial limit for bounded means, with convergence in TV by pointwise probability convergence and a uniform tail bound.
+
+For the remaining first-regime case 2<=M<=N^(1/6), we prove a Fourier estimate that does not require rare nonsingleton components. Let F=d mu_t/dU and let L_p be as in DG-230. Set theta=exp(-c). We show
+    E_U[(F-L_p(Z))^2] -> 0.
+First, E_U[F^2]=sum_y lambda_y^(2t). Bound each eigenvalue power by exp(-(2t/N) sum_j b_j) and use Cauchy–Schwarz on the two unimodular grids of DG-227. Both factors are isomorphic and give
+    E_U[F^2] <= sum_{y modulo constants} z^(b(y)),
+    z=exp(-4t/N),   b(y)=# disagreeing edges on one square grid.
+Here z is a positive scalar and the exponent is the number b(y).
+
+For the last sum draw the nonzero edge differences as a flow on the dual square grid. Orient the dual edges by a common quarter turn from the primal orientations. Around a primal face the signed differences sum to zero, hence the dual flow has zero divergence. The differences determine y up to a constant. Dropping additional period constraints is an upper bound. Every nonempty connected support has minimum degree at least two. A support of m edges and v vertices admits at most M^(m-v+1) flows, since the values off a spanning tree determine its tree values by leaf elimination. Also v>=m/2. Four edges give a single square with M-1 possible nonzero cycle values and N choices of location. Five edges are impossible for L>5, because a 4-cycle has no chord and an additional edge would have a leaf. For m>=6 at most N 16^m connected supports occur, by doubling their edges and taking a walk of length 2m with four choices per step. Dropping disjointness of the connected components and bounding the resulting product by an exponential gives
+    E_U[F^2] <= exp(N(M-1)z^4 + N M sum_{m>=6} (16 sqrt(M) z)^m).
+The first term in the exponent tends to theta. The series term is O(N^(-1/2) M^(5/2))=o(1), since the ratio tends to zero and M<=N^(1/6).
+
+The generating function of DG-230 gives exactly
+    E_U[L_p(Z)^2] = (1+(M-1)p^2)^N + (M-1)(2p+(M-2)p^2)^N -> exp(theta).
+For the cross term, expand L_p as the product over vertices of one plus p times the sum of all nontrivial single-site characters. Every term has nonnegative mean under mu_t by DG-227. Retain only k sites with no pair adjacent in the four-direction graph. For fixed k their unordered count is asymptotic to N^k/k!, by excluding the O_k(N^(k-1)) tuples with a collision or adjacency. Each frequency choice gives exactly 2k disagreements per direction. Their contribution to E_U[F L_p] is
+    (1+o(1)) (N^k/k!) (M-1)^k p^k (1-2k/N)^(4t) -> theta^k/k!.
+Take a finite partial sum and then increase its degree. The lower limit of the cross term is at least exp(theta), proving the squared-error assertion. The law of Z under U differs from the ordinary binomial by at most (M-1)(2/M)^N/2 when M>2. For M=2 the parity constraint must be kept. The following argument treats it explicitly.
+
+Under U, any N-1 coordinates are independent uniform entries. Thus Z is a sum of N-1 independent indicators of mean 1/M plus one bounded term. In the first regime the variance scale sigma^2=N(M-1)/M^2 diverges. It follows by the bounded-variable central limit theorem that (Z-N/M)/sigma tends to the standard normal, including M=2. The same limit holds under the ordinary b0 binomial. Under either reference count law,
+    log L_p(Z) = Z log(1+(M-1)p) + (N-Z) log(1-p)
+               = sqrt(theta) (Z-N/M)/sigma - theta/2 + o_P(1).
+Indeed (M-1)p -> 0, N(M-1)p^2 -> theta, the random quadratic fluctuation is O_P(sigma M^2 p^2)=o_P(1), and the cubic remainder is O_P(N M^2 p^3)=o_P(1). The second moments of L_p are bounded by the expression above, giving uniform integrability. The limiting half absolute moment of L_p-1 is 2 Phi(sqrt(theta)/2)-1, by integrating the normal likelihood ratio on either side of sqrt(theta)/2. This proves the first regime via the squared-error estimate for small M and via the binomial formula of DG-230 for larger M.
+
+53. DG-233. CONNECTIVITY AND SEPARATION
+
+Let sep(t)=1-min_z mu_t(z)/U(z) on the zero-total group, and let K be the number of sampled components. At t=(N/8)(log N+c), for every M>=2 in the family of Section 52,
+    P(K=1) -> exp(-exp(-c)),
+    sep(t) -> 1-exp(-exp(-c)).
+In particular, fixed-alphabet TV mixing and full connectivity occur on different leading time scales.
+
+Proof. At this time R and E tend to zero by Section 52, independently of M. Thus |I| converges in TV to Poisson(exp(-c)) by DG-229. DG-228 gives the connectivity limit. Connected anchor histories supply uniform color, so sep(t)<=P(K>1).
+
+For the other inequality use the event A that every color difference is nonzero. Its stationary probability is positive for even N. If I is nonempty the conditional probability is zero. Otherwise for component sizes n_i>=2 the ratio P(A | graph)/U(A) is
+    product_i [1+(-1)^n_i (M-1)^(1-n_i)] / [1+(M-1)^(1-N)]
+by projecting each component sum onto zero as in DG-230. It equals one when K=1 and is at most 2^K when K>=2. There are 2^(K-1)-1 nontrivial cuts modulo complement having no sampled crossings. When I is empty none has a square contour. Each such cut is determined up to complement by its family of larger contours, since the axial graph is connected. The absence bound x^b multiplies over disjoint contours by additivity of their charges. Dropping the disjointness constraint after this bound and summing nonempty families gives
+    E[1_{I empty} (2^(K-1)-1)] <= exp(R)-1.
+For K>=2 we have 2^K <= 4(2^(K-1)-1). Hence mu_t(A)/U(A) <= P(K=1)+4(exp(R)-1). The minimum likelihood ratio is no larger than this event ratio. This proves the separation limit.
+
+54. DG-234–235. EXACT SINGLE-STREAM SPLITMIX64 PARSER PERIOD
+
+Model S. Use the exact raw transition in logic/qft_seed.h and the following explicit candidate for the field mapping left open by the compiler text. Consume one stream in repeating field order X,Y,S for each instruction. For X or Y, reject and retry a word >=T=1080 floor(2^64/1080), otherwise return its residue modulo 1080. For S always accept the next word and return its low 16 bits. Group four consecutive instructions in order into a packet. There are no intervening consumers. Any initialization burn-in is allowed. This result is conditional on this order. It does not apply to the separate streams described as an option in Section 28.
+
+DG-234. Write R0=2^64 and index the raw cycle by r=0,...,R0-1 so that the word at r is F(r gamma mod R0). Here F is the SplitMix64 finalizer and the constants from the repository source are
+    gamma = 0x9e3779b97f4a7c15,  c1 = 0xbf58476d1ce4e5b9,  c2 = 0x94d049bb133111eb.
+F applies, in order, XOR with right shift 30, multiplication by c1, XOR with right shift 27, multiplication by c2, XOR with right shift 31, all on unsigned 64-bit words. The state update before output only shifts the origin of r.
+
+An exact calculation needs just 376 exceptional positions, since R0-T=376 and F permutes the raw words. The inverse multipliers of gamma, c1, c2 modulo R0 respectively are
+    0xf1de83e19937733d, 0x96de1b173f119089, 0x319642b2d24d8ec3.
+For k in {30,27,31} let J_k(y)=y XOR (y>>k) XOR (y>>(2k)), the inverse XOR shift by cancellation. For each y=T,...,R0-1 compute
+    r = gamma^(-1) J_30(c1^(-1) J_27(c2^(-1) J_31(y))) mod R0,
+reducing after each multiplication. Sort ascending. The first and last positions are 9073867573310663 and 18313242644596522200. The 376 positions are distinct and each maps back to an exceptional word.
+
+Use phases 0,1,2 for the next field X,Y,S. Start at raw position zero with phase a and cursor b=0. At each sorted index r, set a=(a+r-b) mod 3. Count that exceptional position by its current phase. If a=2, consume the strength and change a to 0. Otherwise record r as rejected and leave a unchanged. Set b=r+1. Finally advance a by R0-b modulo 3. The complete finite count is
+
+    Initial phase     exceptional X   exceptional Y   exceptional S   rejections   end phase
+          0                 141             115             120            256           0
+          1                 142             115             119            257           0
+          2                 136             119             121            255           0
+
+Thus every starting seed eventually follows the same instruction cycle up to shift. From phase 0 each full lap has exactly (R0-256)/3=6148914691236517120 instructions. This is divisible by four, giving the packet period
+    P=(2^64-256)/12=1537228672809129280.
+
+This period is primitive even for the emitted packets. The following finite check rules out every possible proper divisor. Factor P=2^6 × 5 × 17 × 29 × 43 × 113 × 127 × 15790321 (the last factor can be checked by trial division through 3973). The first emitted X at r=0 is zero. For each listed prime l, locate the field with accepted-word index 12(P/l), zero-based, in the phase-0 lap. Start r at that index and increase it by one at each sorted rejected position <= the current r. The recovered X=F(r gamma mod R0) mod 1080 has the following values.
+
+    l           2    5   17   29   43   113   127   15790321
+    skipped   125   49   15   13   10     2     2          0
+    X         832  177  357  162    8   201   219         26
+
+All differ from zero. If a proper period divided P, a period P/l would exist for some prime l dividing P. A packet period forces the corresponding shift by four times as many instructions on the periodic instruction stream. The checks therefore exclude such a period for every packet alignment, even if position zero occurs in a different slot. The computation uses only exact modular arithmetic and the exceptional-word list.
+
+DG-235. Since P mod 1080=280 and P mod 65536=21824, exact marginal balance in any one fixed packet slot is impossible over the eventual period. The raw full-cycle claims in DG-194–197 remain valid for their stated extraction. Interleaving with rejections changes which words reach each field.
+
+For a fixed initial color, one repeated packet cycle translates the color plane by a fixed vector of exponent dividing M. Thus the eventual color period divides MP. When all four multipliers are odd its empirical TV distance from uniform on the color coset is at least
+    1 - MP/M^(N-1).
+For any deterministic parser driven only by a 64-bit seed, the law of color at a fixed time from a fixed initial color is supported on at most 2^64 planes, so the corresponding lower bound is 1-2^64/M^(N-1). Both inequalities use the event consisting of the support. A uniform legal packet has (NM)^4 possible values. The analogous single-packet seed-law bound against the independent uniform law is 1-2^64/(NM)^4=1-N^(-4). These are global distribution tests. They give no lower bound on visible defects in a small projection. Section 17 explains why the exact complex product need not repeat.
+
+55. UPDATED B-TIER REGISTER
+
+BX24 — DG-226–227. Conditional uniformity, stopping time and finite Fourier spectrum for uniform independent packets. Uses Sections 9, 11 and 35.
+BX25 — DG-228–231. Finite total-variation bounds and numerical mixing brackets on the four-odd torus. Uses BX24 and the independence in model U.
+BX26 — DG-232–233. Gaussian and Poisson limiting profiles for total variation, and the later connectivity and separation profile in the fixed-alphabet case. Uses BX24–25 and the explicit sequence of ideal models in Section 52.
+BX27 — DG-234–235. Primitive period for the specified single-stream parser, marginal imbalance and finite-support obstructions. Uses the repository raw generator and the candidate parsing contract in Section 54.
+
+These are on-paper results with finite arithmetic checks. No native implementation, Lean verification, parameter change or parser selection is claimed. The models have different source laws. WX02 remains open for the actual stream layout, its specified field mapping and empirical quality at the intended finite horizon. WX01, WX03 and WX05 retain the scope in Sections 8 and 47.
 
 Remaining WX endpoints: 4
