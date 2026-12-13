@@ -305,14 +305,16 @@ int main(int argc,char **argv) {
     if((argc==2 || argc==3) && strcmp(argv[1],"--sparse-edit")==0)
         return run_sparse_edit(argc==3?argv[2]:NULL);
     if((argc==2 || argc==3) && strcmp(argv[1],"--brush")==0)
-        return run_brush_hip(argc==3?argv[2]:NULL);
+        return run_brush_hip(argc==3?argv[2]:NULL,0);
+    if((argc==2 || argc==3) && strcmp(argv[1],"--brush-packed")==0)
+        return run_brush_hip(argc==3?argv[2]:NULL,1);
     const char *batch_dir=NULL,*single_path=NULL;
     if(argc==3 && strcmp(argv[1],"--batch")==0 && argv[2][0])
         batch_dir=argv[2];
     else if(argc==2 && argv[1][0] && strcmp(argv[1],"--batch")!=0)
         single_path=argv[1];
     else if(argc!=1) {
-        fputs("Usage: pixel_hip_bench [reference-baseline.bmp | --batch export-directory | --fast-view [reference-baseline.bmp] | --sparse-edit [reference-baseline.bmp] | --brush [reference-baseline.bmp] | --transactions | --publication]\n",stderr);
+        fputs("Usage: pixel_hip_bench [reference-baseline.bmp | --batch export-directory | --fast-view [reference-baseline.bmp] | --sparse-edit [reference-baseline.bmp] | --brush [reference-baseline.bmp] | --brush-packed [reference-baseline.bmp] | --transactions | --publication]\n",stderr);
         return 2;
     }
     const unsigned ticks[]={0,1,128,255,256,257,511,512,768,769,1023,1024};
