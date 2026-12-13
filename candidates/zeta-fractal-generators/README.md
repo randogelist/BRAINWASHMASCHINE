@@ -208,4 +208,4 @@ Suggested first five structurally distinct review candidates: 01 baseline, 09 Fo
 
 ## Standalone native reference
 
-See [REFERENCE.md](REFERENCE.md) for the five-candidate C17 reference batch, its fixed-point arithmetic and analytical error bounds, the Windows launcher, and the unexecuted admission checks. This is a prepared source-only renderer, not an active CPU/HIP operator or performance result.
+See [REFERENCE.md](REFERENCE.md) for the thirteen-geometry C17 reference batch, its fixed-point arithmetic and analytical error bounds, the Windows launcher, and the unexecuted admission checks. This is a prepared source-only renderer, not an active CPU/HIP operator or performance result.
