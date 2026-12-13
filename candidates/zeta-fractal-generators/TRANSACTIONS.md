@@ -62,3 +62,7 @@ The launcher uses the existing native GCC selection, creates a fresh work direct
 ## 5. Evidence boundary
 
 The coordinate law, protected-mask preservation, session-local token discipline under serialized ownership and changed-run optimality have on-paper derivations. The CPU reference and tests are source-only. Outstanding obligations include native CPU compilation and regressions, the earlier thirteen-geometry HIP admission run, actual device slot revision/fence handling, interactive renderer integration and synchronized full-frame timing. No provider pin, active catalogue, native worker assignment, cache or frozen runner was changed. No hash or polling was performed.
+
+## 6. Prepared GPU transaction work check
+
+[GPU_TRANSACTIONS.md](GPU_TRANSACTIONS.md) extends this reference with separately verified device-slot shadows, exact stale-spare repair, source and frame verification gates, and a synchronous headless HIP fault-injection test. Native execution and UI integration remain pending.
