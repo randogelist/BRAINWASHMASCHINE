@@ -265,6 +265,10 @@ static void zwin_paint(HWND hwnd,Zwin *w) {
     RECT client;
     int ok=GetClientRect(hwnd,&client)!=0;
     ZwinStatus status=zwin_status(w);
+    if(w->last_saved!=status.saves)
+        w->notice="Checkpoint saved and read back in this session's output directory.";
+    if(status.state==ZWIN_FAILED)
+        w->notice="Worker stopped; inspect the session diagnostics.";
     ZpubRead read={0};
     w->painted_valid=0;
     if(ok) {
