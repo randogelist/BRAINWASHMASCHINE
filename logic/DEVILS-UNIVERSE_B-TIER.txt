@@ -370,4 +370,42 @@ DG-188 — Asymptotic packet synthesis upper bound: derived.
 
 BX08 — DG-186–DG-188 universal constructive packet-count upper bound: B-Tier closed on paper under the DG-170 hypotheses and the standard Solovay–Kitaev theorem. WX03 remains open for practical constants, implementation, and useful finite-accuracy packet budgets.
 
+26. BINARY64 LOCAL AND GLOBAL ERROR BOUNDS
+
+Assume IEEE-754 binary64, round-to-nearest, unit roundoff u=2^-53, normal intermediate results, no overflow, and the standard floating-point model. Let stored coefficients be c_hat=c+delta_c and r_hat=r+delta_r.
+
+The coefficient perturbation matrix has operator norm at most
+    |delta_c|+|delta_r|.
+
+Each output real component uses two multiplications and one addition/subtraction. With gamma_3=3u/(1-3u), componentwise arithmetic error is bounded by gamma_3 times the sum of the two absolute products. Since c^2+r^2=1, Cauchy–Schwarz over the four real output components gives a pair-vector arithmetic error at most sqrt(2)*gamma_3 times the input pair norm.
+
+Thus a conservative local relative perturbation bound is
+    eta_j=|delta_c,j|+|delta_r,j|+sqrt(2)*gamma_3.
+
+Let eta=max_j eta_j. For T packets, there are 4T pair operations. The recursive perturbation estimate gives
+    ||Psi_hat(T)-Psi_exact(T)||_2
+      <= ((1+eta)^(4T)-1)*||Psi_0||_2
+      <= (exp(4T*eta)-1)*||Psi_0||_2.
+
+A sufficient horizon for relative state error at most epsilon_num is
+    T <= log(1+epsilon_num)/(4*eta).
+
+A forward run of T packets followed by its exact reverse packet history uses 8T pair operations, giving
+    ||Psi_hat_roundtrip-Psi_0||_2/||Psi_0||_2
+      <= exp(8T*eta)-1.
+
+The exact complex model preserves norm; the binary64 implementation only satisfies these conditional bounds. The modular color plane remains exactly reversible if all modular arithmetic is performed without overflow and with the specified reduction.
+
+Runtime diagnostics should record norm drift and inverse-roundtrip error. Automatic renormalization is not part of the specified evolution and must not be used to hide drift.
+
+DG-189 — Coefficient perturbation bound: derived.
+DG-190 — Local binary64 pair-operation error bound: derived under the stated floating-point model.
+DG-191 — Global state-error accumulation bound: derived.
+DG-192 — Sufficient numerical runtime horizon: derived.
+DG-193 — Forward/inverse roundtrip error bound: derived.
+
+27. UPDATED B-TIER CLOSURE CLASSIFICATION
+
+BX09 — DG-189–DG-193 conditional binary64 error-propagation bounds: B-Tier closed on paper under the stated IEEE-754 model and no-overflow/no-exception assumptions. WX05 remains open for implementation-specific coefficient errors, subnormal handling, compiler contraction/FMA behavior, measured long-run drift, and validation on the target CPU.
+
 Remaining WX endpoints: 5
