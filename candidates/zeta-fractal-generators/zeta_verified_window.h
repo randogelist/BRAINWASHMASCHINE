@@ -8,7 +8,7 @@
 #include "zeta_stroke.h"
 
 enum { ZWIN_INIT, ZWIN_READY, ZWIN_BUSY, ZWIN_FAILED, ZWIN_STOPPED };
-enum { ZWIN_VIEW, ZWIN_EDIT, ZWIN_UNDO, ZWIN_REDO };
+enum { ZWIN_VIEW, ZWIN_EDIT, ZWIN_UNDO, ZWIN_REDO, ZWIN_SAVE };
 typedef struct {
     uint64_t base;
     unsigned tick;
@@ -20,13 +20,14 @@ typedef struct {
     int state,initialized,can_undo,can_redo;
     ZpubMeta meta;
     double verified_ms;
+    uint64_t saves;
 } ZwinStatus;
 typedef struct {
     SRWLOCK gate;
     HANDLE stop,request;
-    const char *path;
+    const char *path,*save_dir;
     Zpub pub;
-    int brush_mode;
+    int brush_mode,restore_mode;
     Zbh *brush;
     uint16_t *display[ZPUB_SLOTS];
     ZwinStatus status;
@@ -39,7 +40,7 @@ typedef struct {
     int radius;
     int painted_valid,playing,ui_error;
     int last_status;
-    uint64_t last_status_revision;
+    uint64_t last_status_revision,last_saved;
     const char *notice;
 } Zwin;
 
@@ -58,7 +59,13 @@ static void zwin_set_state(Zwin *w,int state) {
 static void zwin_ready(Zwin *w,const ZtxState *tx,int can_undo,int can_redo,double elapsed) {
     AcquireSRWLockExclusive(&w->gate);
     w->status=(ZwinStatus){ZWIN_READY,1,can_undo,can_redo,
-        {tx->revision,tx->active.tick,tx->active.bend},elapsed};
+        {tx->revision,tx->active.tick,tx->active.bend},elapsed,w->status.saves};
+    ReleaseSRWLockExclusive(&w->gate);
+}
+/* Save does not advance the image revision or alter undo/redo counts. */
+static void zwin_saved(Zwin *w,uint64_t serial) {
+    AcquireSRWLockExclusive(&w->gate);
+    w->status.saves=serial;w->status.state=ZWIN_READY;
     ReleaseSRWLockExclusive(&w->gate);
 }
 static int zwin_stopped(const Zwin *w) {
@@ -179,7 +186,8 @@ static int zwin_send(Zwin *w,unsigned tick,int bend,int kind,size_t index) {
        bend>=-256 && bend<=256 &&
        (kind==ZWIN_VIEW || (kind==ZWIN_EDIT && index<ZPT_COUNT) ||
         (kind==ZWIN_UNDO && w->status.can_undo) ||
-        (kind==ZWIN_REDO && w->brush_mode && w->status.can_redo))) {
+        (kind==ZWIN_REDO && w->brush_mode && w->status.can_redo) ||
+        (kind==ZWIN_SAVE && w->brush_mode && w->save_dir))) {
         w->command=(ZwinCommand){.base=w->painted.revision,.tick=tick,.bend=bend,
             .kind=kind,.index=index};
         w->status.state=ZWIN_BUSY;
@@ -187,7 +195,7 @@ static int zwin_send(Zwin *w,unsigned tick,int bend,int kind,size_t index) {
         else {w->status.state=ZWIN_FAILED;w->ui_error=1;}
     }
     ReleaseSRWLockExclusive(&w->gate);
-    if(accepted) w->notice="";
+    if(accepted) w->notice=kind==ZWIN_SAVE?"Saving verified checkpoint.":"";
     else w->notice="Request not accepted; wait for the verified frame or use a valid control.";
     if(w->ui_error) (void)SetEvent(w->stop);
     return accepted;
@@ -293,11 +301,11 @@ static void zwin_paint(HWND hwnd,Zwin *w) {
             status.state==ZWIN_STOPPED?"stopped":"initializing";
         if(w->painted_valid && w->brush_mode)
             (void)snprintf(line,sizeof(line),
-                "Packed brush | %s | rev %llu | tick %u | bend %d | radius %d | undo %d / redo %d | verify %.2f ms\n"
-                "Arrows: time/bend  Space: play  Home: neutral  Drag: blue brush  1/2/3: radius 2/4/8  U/R: undo/redo\n%s",
+                "Packed brush | %s | rev %llu | tick %u | bend %d | radius %d | undo %d / redo %d | saved %llu\n"
+                "Arrows: time/bend  Space: play  Drag: blue brush  1/2/3: radius 2/4/8  U/R: undo/redo  S: save\n%s",
                 name,(unsigned long long)w->painted.revision,w->painted.tick,
                 w->painted.bend,w->radius,status.can_undo,status.can_redo,
-                status.verified_ms,w->notice?w->notice:"");
+                (unsigned long long)status.saves,w->notice?w->notice:"");
         else if(w->painted_valid)
             (void)snprintf(line,sizeof(line),
                 "Verified-step preview | %s | rev %llu | tick %u | bend %d | %s | last verify %.2f ms\n"
@@ -314,6 +322,7 @@ static void zwin_paint(HWND hwnd,Zwin *w) {
         (void)DrawTextA(dc,line,-1,&caption,DT_LEFT|DT_WORDBREAK|DT_NOPREFIX);
     }
     w->last_status=status.state;w->last_status_revision=status.meta.revision;
+    w->last_saved=status.saves;
     (void)EndPaint(hwnd,&ps);
     if(!ok) {
         w->ui_error=1;w->painted_valid=0;
@@ -345,7 +354,10 @@ static LRESULT CALLBACK zwin_proc(HWND hwnd,UINT message,WPARAM wp,LPARAM lp) {
         if(wp==1) {
             ZwinStatus status=zwin_status(w);
             if(status.state==ZWIN_FAILED || status.state==ZWIN_STOPPED) w->playing=0;
-            if(w->last_status!=status.state || w->last_status_revision!=status.meta.revision)
+            if(w->last_saved!=status.saves)
+                w->notice="Checkpoint saved and read back in this session's output directory.";
+            if(w->last_status!=status.state || w->last_status_revision!=status.meta.revision ||
+               w->last_saved!=status.saves)
                 (void)InvalidateRect(hwnd,NULL,FALSE);
             if(w->playing && (!w->stroke || !w->stroke->started) &&
                status.state==ZWIN_READY && w->painted_valid &&
@@ -382,6 +394,7 @@ static LRESULT CALLBACK zwin_proc(HWND hwnd,UINT message,WPARAM wp,LPARAM lp) {
         else if(wp==VK_HOME) tick=0;
         else if(wp=='U') kind=ZWIN_UNDO;
         else if(wp=='R' && w->brush_mode) kind=ZWIN_REDO;
+        else if(wp=='S' && w->brush_mode) kind=ZWIN_SAVE;
         else break;
         w->playing=0;
         (void)zwin_send(w,tick,bend,kind,0);
@@ -452,14 +465,14 @@ static LRESULT CALLBACK zwin_proc(HWND hwnd,UINT message,WPARAM wp,LPARAM lp) {
     }
     return DefWindowProcW(hwnd,message,wp,lp);
 }
-static int run_zeta_preview(const char *path,int brush_mode) {
+static int run_zeta_preview(const char *path,int brush_mode,const char *save_dir,int restore_mode) {
     Zwin w={0};
     HANDLE worker=NULL;
     HWND hwnd=NULL;
     int rc=1;
     DWORD worker_rc=1;
     w.path=path;w.status.state=ZWIN_INIT;w.last_status=-1;
-    w.brush_mode=brush_mode;w.radius=4;
+    w.brush_mode=brush_mode;w.radius=4;w.save_dir=save_dir;w.restore_mode=restore_mode;
     InitializeSRWLock(&w.gate);
     w.stop=CreateEventW(NULL,TRUE,FALSE,NULL);
     w.request=CreateEventW(NULL,FALSE,FALSE,NULL);
