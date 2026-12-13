@@ -1,10 +1,10 @@
 DEVILS-UNIVERSE_B-TIER.txt
-Version 0.12 | 2026-12-13 | Mode B-Tier
+Version 0.13 | 2026-12-13 | Mode B-Tier
 Target: DEVILS-UNIVERSE — four-operator controllability algebra
 Repository: randogelist/BRAINWASHMASCHINE
 Branch: main
 Status: On-paper derivations for isolated legal instructions in exact arithmetic. The stochastic results have separate assumptions. No Lean or implementation verification.
-Current index: Section 8 lists open endpoints. Sections 32–39 give the orbit classification. Sections 40–47 give quantitative packet bounds. Sections 48–55 give color mixing and a candidate parser period. Sections 56–64 give the complex second moment and the four-mode test. Sections 65–73 give the path limit, fixed state moments and local intensity laws. Sections 74–87 give time dependence, fluctuations of pixel averages and smooth modes, and spatial contrasts. Sections 88–96 give the exact covariance operator, the Brownian sheet and the Gaussian free field. Sections 97–106 give the full time-window kernel, the single-time classification and the continuum crossover. Sections 107–120 cover all fixed active masks, one-direction scaling, ratio recovery and binary64 error bounds. Sections 121–131 give forward synthesis and packet budgets. Sections 132–141 give fixed angle tables, streaming concentration, replay bounds and current status.
+Current index: Section 8 lists open endpoints. Sections 32–39 give the orbit classification. Sections 40–47 give quantitative packet bounds. Sections 48–55 give color mixing and a candidate parser period. Sections 56–64 give the complex second moment and the four-mode test. Sections 65–73 give the path limit, fixed state moments and local intensity laws. Sections 74–87 give time dependence, fluctuations of pixel averages and smooth modes, and spatial contrasts. Sections 88–96 give the exact covariance operator, the Brownian sheet and the Gaussian free field. Sections 97–106 give the full time-window kernel, the single-time classification and the continuum crossover. Sections 107–120 cover all fixed active masks, one-direction scaling, ratio recovery and binary64 error bounds. Sections 121–131 give forward synthesis and packet budgets. Sections 132–141 give fixed angle tables, streaming concentration and replay bounds. Sections 142–151 give direct packet access, sharp sign information thresholds, refined data and current status.
 
 SCOPE
 
@@ -3479,5 +3479,1280 @@ BX69 — DG-314. Packet selector, storage accounting and mass-weighted determini
 These are on-paper constructions, with finite integer checks of the short lookup data and the refined grid. The two schedules assume unit H,V and one unit diagonal and permit deliberately chosen controls. They leave the original color rendering unchanged after concentration. The precision example is given by an algorithm and interval certificates. Only the short schedule has its complete lookup data tabulated here. No execution of a native packet evaluator, target CPU benchmark, RNG experiment, conjectural input, Lean verification or change to the compiler specification is claimed.
 
 Section 8 remains the active index. WX01 needs the actual configured tuple. WX02 needs the production generator, field extraction and statistical assessment. WX03 now has a streaming selector and explicit resource bounds for signed-flat concentration at the worked unit settings. Actual implementation and practical assessment for the selected tuple remain open. WX05 still needs validation against production arithmetic and measured drift and reversal error.
+
+142. DG-315. A FIXED-LENGTH REFINED SELECTOR FOR THE SIGNED FLAT FIELD
+
+CORRECTION: The refined concentration problem uses a finite set of nominal angles. Direct integer witnesses for those angles replace the general interpolation stage. By reserving the same number of slots for the alternatives at each step we can also eliminate sign optimization, stored tile decisions and variable offsets. The whole clock, including all reserved edge locations, is fixed before reading any signs.
+
+Keep the hypotheses of DG-307. Use unit H,V and one unit diagonal. The remaining direction is idle. Any target can be used and its phase is free. Initial signs are arbitrary. The constructed word restores the initial color chi and exact reference labels k. No claim about a production parameter tuple is required.
+
+Section 150 gives the full integer table for this version, including both diagonal lifts and all 1080 axial alternatives. Keep m=65535, M=65536 and N=1080^2. Write f(s)=2 atan(s/m). A row j,b,n,s_1,...,s_n has nominal angle b pi/2+epsilon_j modulo 2 pi, with epsilon_0=pi/2 and epsilon_j=atan(1/sqrt(j)) for j>=1. It has total strength bM. The sum of the odd strengths is divisible by four. Thus every row individually restores both records by DG-207. Active strengths are applied on the same edge in their listed order. Reserve trailing zero strengths as needed.
+
+Use the following choices. An entry b/n means lift b with n actual strengths. The last column counts reserved slots. For an axial row the two options specify the sign of the surviving real coordinate relative to that of the fresh coordinate in the axial gauge.
+    stage                    same        opposite      slots
+    j=1, sigma=+1             3/6          5/7            8
+    j=1, sigma=-1             4/7          6/8            8
+    j=2,3                     3/6          5/7            7
+    j=4,5                     3/6          5/6            6
+    j=6,...,539               3/6          1/6            6
+The two alternatives of j=1,sigma=+1 use the same clock as the other sign of sigma. At j=539 always take b=3. On the three central joins take the same-sign option of j=1 and reserve seven slots per join. The sign rules of DG-307–308 apply. In particular the lift b=1 has negative cosine. Use j=0,b=6 on every diagonal pair. The extra b=8 row gives the opposite diagonal sign for independent use.
+
+Construction of the witnesses. The finite table is the certificate, so the following search procedure may be varied without affecting any bound. Put F=m^3/4 and D(s)=F(2s/m-f(s)). Fixing the sum bM turns an angle search at a chosen lift into a search for
+    sum D(s_i) near F[2 bM/m-b pi/2-epsilon_j].
+One useful split for b=1 is one large strength M-t and five further strengths of total t. For each small subtotal r, sort triples i<=k<=r-i-k by their deficit sums and by the parity of the count congruent to 2 modulo four. Search the complementary pair q,t-r-q by a monotone scan up to half its total. The parity of the number of entries congruent to 2 modulo four must be zero over the entire word by DG-311. This gives an inexpensive filter.
+
+For the late b=3 option take three high strengths m-d_i and three low strengths a_i, where sum a_i=t and sum d_i=t-3. Set
+    H(d)=F[pi/2-f(m-d)-d/m].
+The search now matches two triple lists by
+    sum H(d_i)+sum D(a_i) near F[(t+3)/m-epsilon_j].
+For fixed t, a narrow interval of values from one list can be matched against the reflected interval from the other. Enumerate ordered triples by their first entry, bisecting the admissible interval of the second using convexity of the deficits. In the high triple count d_i congruent to 1 modulo four for the parity test. For early angles one can fix a few prefix entries and use two triple lists with complementary strength totals for the rest. Approximate arithmetic was used to locate candidates. The following exact checks establish the result without relying on search accuracy, exhaustiveness or a distribution of hits.
+
+143. DG-316. EXACT ROW CERTIFICATES AND ONE-EDGE DIAGONAL OPTIMALITY
+
+For each row start with (X,Y)=(1,0) and D=1. For each listed s replace simultaneously
+    (X,Y) by (mX-sY,sX+mY),    D by D(m^2+s^2).
+Form C+iS=(-i)^b (X+iY)^2. Then (C,S)/D is the phase after removing b pi/2. Check 0<=s<=m, the row length and both sum conditions of DG-315. Check C^2+S^2=D^2, S>0 and also C>0 when j>0. With K=10^6 define r_jb as the least nonnegative integer r satisfying
+    U=(K m^3)^2,    Z=U(j S^2+C^2)-r^2(j+1)D^2,
+    Z<=0   or   Z^2<=4j U^2 C^2 S^2.                                        (114)
+For j=0 the test simplifies to K m^3 |C|<=rD. For j>0 the test follows by squaring the nonnegative comparison with 2 U sqrt(j) C S. Thus r_jb=ceil(K m^3 |sin(e_jb)|) for the signed angular error e_jb. The quadrant tests give |e_jb|<pi/2. The scores below prove |e_jb|<4/m^3. Powers and comparisons in (114) are integer operations. For example, 2048 bits suffice for the direct test for these rows, since n<=13 gives D<2^429 and r<=4000000.
+
+Reproduction checks for Section 150:
+    rows 1082, including two diagonal rows, total strengths 6511
+    maximum r_jb = 3803285 at j=476,b=1
+    maximum for b=3 on axial rows = 3525979 at j=14
+    j=0 in order b=6,8                       37714,289356
+    j=1 in order b=3,5,4,6                   438573,832944,215640,531113.
+Let R_j be the maximum score over the alternatives at j, using only b=3 at j=539. Then
+    W=sum_(j=1)^539 (j+1) R_j^2 = 137739822821231488.
+Use R_c=438573 at the central joins and R_D=37714 at every rotated leaf. The sum before the common denominator in (109) is
+    W + 540 R_c^2 + 135 R_D^2 = 137843881827131608.
+Indeed each j has total weight (j+1)/540 in each of the two chain stages, while the central weight is two and the diagonal leaf weight is one half. By (109) the exact leakage is at most
+    exp(380/m^3)(1+10^(-9)) [W+540 R_c^2+135 R_D^2]/(270 K^2 m^6)
+    < 6.445 times 10^(-27).                                                    (115)
+The sign and magnitude induction of DG-307 therefore applies with ample margin.
+
+The two diagonal rows have minimum possible lengths on one isolated unit edge with zero final color change at tolerance (111). For a word of at most n strengths pad with zeros and set its total to bM by color return. Either b=0 and the word is zero, or 1<=b<n for n<=13. By the chord bound for f on [0,m] and Jensen's inequality,
+    b pi/2 + b pi/(2m) <= sum f(s_i) <= 2n atan(bM/(nm)).
+The lower endpoint is above the b-th quarter-turn by more than the tolerance. For n=11 and b=1,...,10 the upper endpoint minus b pi/2 is below 1.5611. No later quarter-turn is reached. For n=12 this excess is below 1.703 for all b=1,...,11. Only the next quarter-turn could be reached. For pi/2 modulo 2 pi this would require b=4 or b=8, whose excesses are below 1.439 and 1.546. To check these bounds replace pi in the subtracted term by 3.14159 and use the degree-33 alternating upper sum for atan at bM/(nm). The twelve- and thirteen-strength witnesses therefore attain the respective minima for 3 pi/2 and pi/2 modulo 2 pi. This argument does not impose an isolated-edge lower bound on circuits using other edges.
+
+144. DG-317. AN INPUT-INDEPENDENT CLOCK AND DIRECT ADDRESSING
+
+Use the target translation and optional horizontal reflection of DG-304. We describe the normalized D3 geometry with target (539,540). Let NW,NE,SW,SE denote the four 540 squares with smaller y in the northern half. The four roots are the inner corners. Use two successive groups of quadrants, (NW,NE) then (SE,SW). In each group process the first quadrant by rows and the second by columns. Traverse each chain from its outer end toward its root side. Order the chains themselves from the outer side toward the root, so the output of chain number i is the i-th input of the root chain, counting from zero. The matched work uses separate H and V slots. Convert endpoints back to physical coordinates before selecting each positive-offset anchor.
+
+A 540-site chain uses the following zero-based slot starts B(j) and exclusive end:
+    B(1)=0, B(2)=8, B(3)=15, B(j)=22+6(j-4) for 4<=j<=539,
+    B(540)=3238.
+Inside each group use 270 two-chain sweeps. At sweep s=0,...,269 take chains 2s and 2s+1 in each quadrant. Each stream uses 6476 first-stage slots. In the first tile of a sweep, emit step 1 on the first chain and then step 1 on the second. In tile i=1,...,269 emit steps 2i,2i+1 on the first chain, then the same two steps on the second. The first tile costs 16 slots, the next 28, all remaining ones 24. Their starts are 0,16 and 44+24(i-2) for i>=2. This orders the aligned tiles from the outer end regardless of the sign of the coordinate increment.
+
+Immediately after each sweep use the two axial directions for a segment of the root chains, switching H and V roles between the two quadrants. At s=0 emit root step 1. For s>=1 emit root steps 2s and 2s+1. Their inputs are ready because the preceding sweeps have completed all leaves through chain 2s+1. The desired sign after the last step of that segment may refer to the next fresh sign. DG-318 below obtains it from the original signs without needing that next numerical survivor. The three types of root segment cost 8,14 and 12 slots for s=0,1 and s>=2. Thus the sweep starts within either group, including the root segments already completed, are
+    F(0)=0,   F(1)=6484,   F(s)=6488 s-2 for 2<=s<=270.
+Each group has Q=F(270)=1,751,758 packets. After both groups the three serial central joins are NW into SW, NE into SE, then SE into SW. The first two have disjoint supports. SW is the prescribed target.
+
+Prepare the paired diagonal tiles in exactly this group, sweep and tile order. Within each pair take the row-first quadrant's diagonal first, then the column-first one. Each tile uses its unique odd-relative-parity diagonal from DG-304. Each pair costs 24 slots. Give the diagonal stream a 32-packet head start. Immediately before the first tile's axial work the preparation surplus over its 24-slot deadline is eight. The 16 slots of that tile spend this surplus, the next 28 restore four, and the 24-slot tiles maintain the four. The root segment before each new sweep adds at least eight. Hence every diagonal operation precedes the first axial use of its sites, including at the group boundary. Early preparation uses only untouched future sites. This proves disjointness of concurrent operations and the exact packet count
+    P=32+2Q+21=3,503,569 packets,   19P=66,567,811 bytes.                       (116)
+Use idle slots with strength zero and coordinates (0,0), including trailing padding. There are 24 axial rows containing an internal zero. Keep its position and encode it by this same idle convention. There is no claim that (116) is a globally shortest word.
+
+For direct packet access use 0<=t<P. When t<3,499,200 the diagonal pair number is floor(t/24), the quadrant within that pair is floor((t mod 24)/12), and the strength index is t mod 12. Divide the pair number successively into group, sweep and tile in mixed radices 2,270,270. For the axial part subtract 32. Negative values mean idle. For 0<=t-32<2Q use the quotient and remainder by Q. Within a group distinguish the first two sweeps by 6484 and 12974, and otherwise use floor((remainder+2)/6488). Subtract F(s). Offsets below 6476 select the first-stage tile and chain by the formulas above. The remaining offsets select the root steps of that sweep. After both groups divide the final offset by seven for the central join and use the remainder as its strength index. These formulas use a bounded number of integer operations. In particular they handle every boundary without a prefix sum or a scan of earlier lengths.
+
+145. DG-318. SIX SIGN READS, REVERSE ACCESS AND THE SHORT SCHEDULE
+
+For the 12-slot diagonal word the real sign on each rotated site in the axial gauge is its partner's original sign. Indeed the real factor is minus the sine of the angle and the sine is negative. Elsewhere it is the original sign. Denote this fixed permutation of the input signs by tau. It permutes only sites of odd relative parity.
+
+In any chain let r_0,...,r_539 denote its fresh nominal signs. At j=1 compute sigma=eta_1 r_0 r_1. Choose the same-sign lift if r_1=eta_2 r_2, the opposite one otherwise. At j=2,...,538 choose the same-sign lift just when r_j=eta_(j+1) r_(j+1). At j=539 take b=3. Thus every chain output has sign r_539. A first-stage chain reads r_i directly from tau. A root-chain fresh sign is the last site's tau in its contributing first-stage chain. Therefore the root-chain output is its quadrant root's tau. Each central merge keeps the sign of its fresh site. By induction the real sign at the target is its original sign since its relative parity is even.
+
+Each axial word reads at most three original signs. A diagonal word reads none. Any packet, including its exact 19-byte serialization, can consequently be generated with at most six sign reads, a fixed table and the address arithmetic of DG-317. The table as listed has 13,022 bytes of unsigned 16-bit strength payload. Omitting the unused alternative diagonal and the unused b=1 entry at j=539 gives 12,984 bytes. The input signs need 145,800 bytes. No tile decision array, full state, cumulative length table or packet history is needed at the source. Payload counts omit alignment and fixed scalar metadata. The existing worker arithmetic is unchanged.
+
+Enumerating t=P-1,...,0 emits the original packets in reverse order with O(1) extra cursor storage. For actual reversal apply the adjoint in reverse slot order within each packet, subtract the oriented color increments, and invert the odd-label shifts and swaps in the reference arithmetic. Binary64 reversal negates the same rounded sine coefficient. Just running positive-strength gates in reversed time order would generally fail to invert the action. In the unit setting a distinct forward-only inverse is also available via DG-297, with its own length.
+
+The short schedule of (110) also allows reverse streaming. Fix the same geometry, the two-chain traversal and the tie rules of DG-310. Use the original stage barrier of DG-310. Set all unconstrained root-chain signs and the first constrained one to +1 before propagating the late equalities. Keep the one chosen complement bit per quadrant and the selected tile bits. These suffice to recover every first-stage last lift. The root patterns can be generated in either direction by the same sign recurrence. A reverse scan starts with the last constrained sign, obtained by a preliminary forward scan. Within each first-stage stream count 540 sweeps of 1078 words. For a zero-based word index l within one sweep, l=0,1 gives chain l and step 1. For l>=2 write v=l-2, i=1+floor(v/4). Take chain floor((v mod 4)/2) and step 2i+(v mod 2). Each second-stage stream has two successive chains of 539 words. The lengths depend only on the local signs, the tile choices and the last-sign convention. Store each stream's total length per stage and take the larger as the stage length. Recover trailing idle slots by subtraction. Traverse the words and the positions in each word backwards, retaining the exact unused slots. The diagonal cursor uses eight slots per pair with four for each side and the original eight-packet preload. Thus the short history can be regenerated in O(N+P_short) work from 145800+36450+1=182,251 variable bytes plus tables and counters. Optional unsigned 24-bit offsets for the 539 internal sweep boundaries per stream take 3234 more bytes and reduce arbitrary access to a binary search and at most 1078 local length queries per stream.
+
+146. DG-319. THE PACKET STREAM ENCODES EXACTLY N-1 SIGN BITS
+
+Fix the geometry, target, directions, word table and idle convention of (116). Work first in the permuted sign coordinates tau. Join consecutive input sites in each first-stage chain. Join consecutive last sites of these chains along each root chain. Finally add the three central joins. These edges form a spanning tree: the first chains are disjoint paths, the root chains connect them within each quadrant and the three joins connect the four quadrants without a cycle. Equivalently there are 2164 chains of 539 edges and three final edges, giving N-1=1,166,399 edges. For an edge e=(u,v) put
+    z_e=tau_u tau_v in {+1,-1}.
+The map from signs modulo a common sign to the N-1 edge products is bijective. Given arbitrary edge products, choose one root sign, propagate products down the tree and undo the fixed permutation. Changing the root sign negates every recovered input.
+
+The selector reads each edge bit exactly once at the level of word choices.
+  * In a chain the first row choice uses sigma=eta_1 r_0 r_1 and the test r_1 r_2=eta_2. Together these distinguish its four possible lifts.
+  * Each j=2,...,538 uses just the test r_j r_(j+1)=eta_(j+1). The last step has no free choice.
+  * Each central join uses just the product on that edge because the preceding survivors have the sign of their respective fresh sites.
+This accounting uses the literal last-site signs on the root paths by DG-318. There are 2164 four-choice blocks, 2164 times 537 two-choice chain blocks and three two-choice joins. In particular every combination of these choices occurs. The diagonal preparation and the last steps of the chains are fixed.
+
+Each choice can be read from its first strength. For j=1 the four first strengths in order b=3,5,4,6 are 41066,46810,65534,49152. For each j=2,...,538 the two first strengths differ, as checked directly in Section 150. It follows that the map
+    input signs modulo global reversal  <->  edge products  <->  selected streams
+is bijective. There are precisely 2^(N-1) different streams. The full wire payload can be replaced, for this fixed selector, by exactly N-1 bits plus the shared table and geometry. A packed array occupies 145,800 bytes with one unused bit. Reading the one or two addressed edge bits per variable word suffices, with no tree traversal for packet emission. The tree traversal is needed only to reconstruct the original signs. For independent uniform initial signs the edge bits are themselves mutually independent fair bits. The entire stream then has exactly N-1 bits of Shannon entropy. The separate packet strengths are generally dependent.
+
+The intermediate color record gives a second decoder. Observe the first packet of each variable block and read the modular red-channel difference at its known physical anchor before and after the packet. It equals that block's first strength since g=1 and all other active supports in that packet are disjoint. In fact the value before that block equals the initial color at the anchor: all preceding blocks touching it have finished and restored color. Thus 2164 times 538+3=1,164,235 addressed red samples with their initial baselines determine every edge product. Two such samples may lie in one frame. The final red plane alone is exactly the initial one. This distinction concerns internal packet-time observations, without any assumption that a renderer records those frames.
+
+Coding distance. Compare the reserved strength vectors for each pair of alternatives, including all padding and internal zero positions. For j=1,...,538 there are 543 unordered comparisons, six for j=1 and one for each remaining j. The counts at Hamming distances 6,7,8 are 535,5,3 respectively. The central pair of choices has distance seven. Any two different streams therefore differ in at least six complete packet positions, even when changes in two directions overlap in time. Equality occurs by changing just one edge product for an ordinary j=4 block, keeping all other edge products unchanged. Thus the packet Hamming distance is exactly six. With known timing, nearest allowed block selection corrects any two packet substitutions, or any five located erasures, or a combination with twice the substitutions plus erasures less than six. Each variable block sees at most the global error count and all other fields are prescribed. This statement does not cover insertions or deletions that lose timing.
+
+147. DG-320. SHARP INFORMATION THRESHOLDS FOR ARBITRARY FINITE WORDS
+
+The N-1 bit count has a matching lower bound independent of the design of (116). More generally, let C(L) be the smallest number of distinct finite legal control words sufficient to focus every normalized signed flat input at one fixed site with leakage <=L, choosing the word after seeing the signs. Phase is free. Take the unit H,V,diagonal setting as before. Requiring exact restoration of both records gives the same values below. Lower bounds allow all legal finite words, even without record constraints. Then
+    leakage range                  C(L)           minimum fixed control bits
+    0<L<=1/N                       2^(N-1)         N-1
+    1/N<L<=2/N                     2^(N-2)         N-2
+    2/N<L<=3/N                     2^(N-3)         N-3
+    3/N<L<=16/(5N)                 2^(N-4)         N-4.                         (117)
+The bits here specify a word in a shared codebook. They exclude fixed descriptions of the codebook and target. Formula (116) is an explicit realization in the first band whenever L is at least the bound in (115). Existence for arbitrarily small positive L uses the general synthesis theorem. At L=0 a single signed flat input already cannot be concentrated perfectly by a finite word, by DG-207.
+
+Proof of the lower bounds. A single word is a unitary with a unit vector u representing its target row. Success on a unit input x means |<u,x>|^2>=1-L. Two flat sign classes have projective Hamming distance h, the smaller of the numbers of disagreeing and agreeing signs. Choose representatives x,y with inner product 1-2h/N. The top eigenvalue of xx^*+yy^* is 2-2h/N by its two-dimensional Gram matrix. Therefore simultaneous success implies L>=h/N. In every range of (117), equality for distinct classes is impossible for finite words. Indeed h<=3 in any equality case and u would have to be proportional to x+y, the unique top eigendirection. This has N-h>1 equal nonzero magnitudes with entries identical up to sign and all other entries zero. By DG-207 the entire matrix of every finite word reduces modulo four over the odd-denominator Gaussian rationals to a monomial matrix with one fourth-root entry in each row and column. Equal entries up to sign on a support of size greater than one cannot reduce to such a row. Thus for distinct classes served together,
+    h < N L.
+For arbitrary continuous unitaries the weak inequality is all that this argument gives without the modular obstruction.
+
+Orient all representatives within distance at most three of one served class. Ordinary pairwise Hamming distances are now at most six, hence equal their projective distances since N>12. In the first range a word serves at most one class. In the second, distances are at most one and a binary cube has no triangle of distance one. The list size is at most two.
+
+For the third and fourth ranges split the list by parity of Hamming weight. In either range distinct members of one parity are at distance two. For k such members the Gram matrix has diagonal one and all off-diagonals 1-4/N. The mean squared projection onto u is at most its largest eigenvalue divided by k, namely 1-4(k-1)/(kN). Thus
+    L >= 4(k-1)/(kN).                                                           (118)
+In the third range all distances are at most two. Cross-parity distances must then be one. A parity split with at least two members on one side and three on the other is impossible because two vertices at distance two have only two common distance-one neighbors. If five classes are served, at least four have the same parity. Five of one parity contradict (118). Four can occur at L<=3/N only with equality in (118). With a fifth member of the opposite parity, the four are distinct one-site flips of that fifth member. Equality forces u proportional to their sum, whose entries up to sign have two groups of sizes four and N-4, with magnitudes in the ratio 1:2. Either group reduces to zero or has multiple nonzero entries, again impossible for a monomial row. Hence the list size is at most four.
+
+In the fourth range nine classes would give five of the same parity. By (118) this requires equality at L=16/(5N), and u is proportional to the sum of those five. Each coordinate of this sum up to the common normalization is an odd integer in {+/-1,+/-3,+/-5}. Thus all coordinates are odd-unit multiples of one another in the modulo-four ring. A single nonzero residue would force every residue nonzero. This too contradicts the monomial property, giving the bound eight. Dividing the 2^(N-1) projective classes by these four list bounds proves all necessary word counts.
+
+Proof of attainability. For d=0,1,2,3 ignore d fixed coordinates and group the other signs modulo global reversal. There are 2^(N-d-1) groups. A unit target row equal to the normalized retained signs, with zeros on the ignored sites, gives squared projection (N-d)/N for every input of that group. Complete the row to a special unitary by extending an orthonormal basis and adjusting a different row's phase. Whenever L>d/N, approximate this operator within any positive tolerance less than
+    sqrt(1-d/N)-sqrt(1-L).
+DG-219–221 give the finite continuous decomposition and DG-298–299 supply arbitrarily accurate positive words fixing both records on every reference input. The reverse triangle inequality gives simultaneous success on the whole group. This proves (117). Only the first band currently has the concrete fast selector of Section 150 at its stated tolerance. The upper-bound argument for other tolerances does not give the same packet budget.
+
+148. DG-321. A DISTRIBUTION-FREE CONTROL BOUND UNDER INDEPENDENCE
+
+For independent uniform input signs, let a random control word be independent of those signs. Its own law can be arbitrary. At a fixed target, conditioning on the word and using the list bounds gives
+    Pr(leakage<=L) <= 2^(d+1-N)
+in band d=0,1,2,3 of (117). For at most T observation times and up to N possible target sites, the bound is min(1, T N 2^(d+1-N)) when the entire selected history is independent of the input. Prefixes need not be mutually independent. A fixed-site test omits the factor N.
+
+More generally suppose the dependence of the choice on the signs goes through at most b bits, with any additional randomness independent of the signs. Conditional on that randomness there are at most 2^b possible words. A union bound at a fixed site and time gives success probability at most min(1,2^(b+d+1-N)). This proves a quantitative separation between controlled synthesis and sign-independent evolution. A generator using one seed for both initialization and subsequent packets need not satisfy the independence hypothesis. The proof supplies no unconditional statistical assessment for such a generator.
+
+149. DG-322. SUBTREE ERROR BOUNDS FOR FIXED BINARY64 REPLAY
+
+Use DG-224's binary64 contract, correctly rounded coefficients from the exact rational fractions, explicit products and sums, gradual underflow and zero slots skipped. Put u=2^(-53). The following calculation bounds the final error of the forward replay and then gives a separate reversal estimate. It uses the specified words and does not rely on independence of arithmetic errors.
+
+For one unit gate the two coefficient errors are each <=u/2 since the exact magnitudes are <=1. The perturbation of the complex pair matrix has norm at most u/sqrt(2), by its two real coefficient errors in quadrature. The product roundings contribute at most u(sqrt(2)+u) times the pair norm: the two groups of component products are each a scaled signed permutation of the input components, and the rounded absolute coefficients sum to at most sqrt(2)+u. The final sum roundings contribute at most u times the pre-rounding output norm. This is at most u[1+u/sqrt(2)+u(sqrt(2)+u)] times the input norm, plus the propagated subnormal terms. The combined relative coefficient is <3.122u, and an additional 10^(-320) in pair norm covers all subnormal terms per gate by DG-224. This proof also applies to signed coefficients of a combined rotation.
+
+For a merge of h original sites write L_h=sqrt(h/N). Let x bound the magnitude of the surviving complex coordinate error in units u L_h. Let X bound the squared Euclidean error over the entire subtree in units u^2 L_h^2. Use the true trajectory of the selected words as the reference. The exact active pair norm is at most L_h by disjointness of the contributing groups. As long as the child x values are below 100000, the entering stored norm is at most (1+100000u)L_h. A word of n<=12 nonzero rotations therefore adds at most k=3.13 n in units u L_h. Indeed successive accumulation uses a factor at most (1+3.122u)^12, and 12 times 10^(-320)/(u L_h) is negligible even at L_h=1/1080. The displayed slack 3.13-3.122 dominates these terms. The induction below verifies the size condition. At each leaf after diagonal preparation take (x,X)=(55,3025). The initial error per site is at most one unit and 1+sqrt(2) times 12 times 3.13 is below 55 after allowing for the input gate rounding as above. Individual bounds suffice even for the two correlated leaves of a diagonal pair.
+
+For two children with bounds (x,X),(y,Y), at step j put p=j/(j+1), q=1/(j+1). With D_3(z)=ceil(1000 z)/1000 the following recursion suffices:
+    H=ceil(sqrt(p x^2+q y^2)),
+    x_new=D_3(p x+q y+ceil(sqrt(j)) |x-y|/[m(j+1)]+k),
+    X_new=ceil(p X+q Y+k(2H+k)).                                               (119)
+For the survivor, the absolute real coefficients of the complex error inputs after applying the gauge and scaling are the nonnegative alpha,beta of DG-307. Taking the larger sign of the perturbation term gives the first update. For the whole subtree the exact pair word preserves the incoming squared error. Its inner product with the new rounding error uses only the incoming active pair, whose normalized error is at most H. The previous departed coordinates are untouched. This gives the second update without charging the full accumulated error at every step.
+
+For each of the two chain stages freeze the fresh child at the stage's starting bounds, start the running pivot there as well, and apply (119) for j=1,...,539. Then do two self-merges at j=1. Take k=25.04 at chain step 1, 21.91 at steps 2 and 3, 18.78 thereafter, and 21.91 at each central level. Integer check values (1000 x,X) after each stage:
+    first chains        5135908       34996254
+    root chains        10216816      121583256
+    first central      10238726      122031445
+    last central       10260636      122480599.
+The maximum 1000 x is 10260636. The recurrence can be checked using integer ceilings, with H obtained by the least integer whose square reaches the rational argument. Hence
+    terminal vector error <=u sqrt(122480599)<1.229 times 10^(-12),
+    normalized stored leakage <1.714 times 10^(-24)                             (120)
+by (115) and the projection bound of DG-305, using the unrounded vector bound.
+
+For packetwise forward and reverse replay use the mass-weighted argument of DG-314. Move the root segments after the first-stage chains in the calculation, since they already follow all operations on their inputs and commute with later work in other chains. The depth and mass-sum bounds are
+    D=12+2 times 3238+14=6502,
+    R=12+2(6 times 361+4)+14=4366.
+The inverse layers have the same exact active pair norms in reverse order by pair unitarity. With eta,beta from DG-295 the discrepancy from the stored input after the roundtrip is at most
+    u + [u+2 eta R+2D beta]/(1-2D eta) < 3.721 times 10^(-12).                 (121)
+The original short and refined words of DG-314 have respective roundtrip bounds 2.552 times 10^(-12) and 9.971 times 10^(-12) by the same method. These are analytical estimates under the contract.
+
+Optional terminal reference calculation. A whole same-edge word has rational phase given by the integer product in DG-316 before the factor (-i)^b. Round each of those two exact coefficients once to binary64 and use one pair evaluation for that entire word. This computes the same exact terminal matrix before rounding. Its intermediate states and floating-point error differ from packet replay. No change to the compiler's recorded slotwise semantics is implied. In (119) use k=3.13 everywhere and initialize (x,X)=(6,36). The four successive pairs (1000 x,X) are (852967,967673), (1699934,3368706), (1703064,3379358), (1706194,3390035). This gives terminal vector error <2.045 times 10^(-13) and normalized stored leakage <8.11 times 10^(-26) using the unrounded bound. This optional estimate presumes correct rounding of the full rational coefficients, which may require multiword division.
+
+150. COMPLETE REFINED TABLE FOR DG-315–322
+
+The decimal columns are j, b, n and n strengths in execution order. For j=0 the two rows are the opposite diagonal choices, with b=6 used by (116). For j=1 use the two sigma rows of DG-315. For each following j the first entry gives the same-sign lift and the second gives the opposite-sign lift. Use the reserved slot counts of DG-315 even when a listed strength is zero. The two central rounds use only the same-sign choices of j=1.
+
+REFINED_BEGIN
+0 6 12 32518 33018 27432 38104 18714 46822 32624 32912 27224 38312 18796 46740
+0 8 13 39776 40884 34828 45832 22472 58188 40194 40466 34674 45986 22512 58148 40328
+1 3 6 41066 41420 41705 23995 24182 24240
+1 5 7 46810 53638 54053 54083 39387 39633 40076
+1 4 7 65534 41100 41302 41795 24002 24138 24273
+1 6 8 49152 49152 59001 59141 59393 38789 39180 39408
+2 3 6 48974 49205 49606 15995 16333 16495
+2 5 7 46810 62290 62637 62733 30772 31063 31375
+3 3 6 52088 52194 52710 12887 13216 13513
+3 5 7 65534 60214 60299 61142 26628 26634 27229
+4 3 6 53996 54056 54347 11137 11204 11868
+4 5 6 59269 59528 59674 49514 49571 50124
+5 3 6 55148 55241 55683 9967 9985 10584
+5 5 6 63098 63374 63709 45611 45865 46023
+6 3 6 55782 56215 56778 8869 9477 9487
+6 1 6 18019 18098 18630 3390 3562 3837
+7 3 6 56689 56957 57233 8045 8815 8869
+7 1 6 21487 21735 21773 63 95 383
+8 3 6 57374 57390 57807 7508 8032 8497
+8 1 6 31590 13962 19783 34 34 133
+9 3 6 57695 57879 58397 7201 7603 7833
+9 1 6 34926 10254 20166 22 50 118
+10 3 6 57979 58568 58608 6892 7157 7404
+10 1 6 38050 10291 17045 22 37 91
+11 3 6 58364 58810 58998 6508 6647 7281
+11 1 6 40127 9824 15419 0 47 119
+12 3 6 63845 58858 53642 1740 6027 12496
+12 1 6 41079 5628 18335 8 111 375
+13 3 6 64364 57925 54927 2600 4648 12144
+13 1 6 42527 5332 17271 68 75 263
+14 3 6 64447 57675 55873 2120 4945 11548
+14 1 6 43734 4700 16410 32 306 354
+15 3 6 62053 61998 54618 1995 4746 11198
+15 1 6 44754 4368 15704 149 206 355
+16 3 6 63011 61094 55179 335 6883 10106
+16 1 6 45874 6361 13019 11 90 181
+17 3 6 64391 58504 56944 249 6749 9771
+17 1 6 46302 3716 15357 6 40 115
+18 3 6 62906 61502 55944 1838 4262 10156
+18 1 6 47136 4393 13839 42 56 70
+19 3 6 64311 59117 57380 2569 3263 9968
+19 1 6 47773 4324 13269 1 4 165
+20 3 6 64072 59990 57172 2173 3550 9651
+20 1 6 48326 3435 13032 121 200 422
+21 3 6 63288 61494 56846 1641 4004 9335
+21 1 6 48839 3543 12657 113 161 223
+22 3 6 63934 60560 57499 1369 4184 9062
+22 1 6 49310 3503 12314 87 151 171
+23 3 6 63356 61641 57335 2386 2878 9012
+23 1 6 49745 3069 12013 129 213 367
+24 3 6 63623 61355 57672 2107 3060 8791
+24 1 6 50151 3334 11638 46 57 310
+25 3 6 64213 60205 58529 1363 3775 8523
+25 1 6 50667 6760 7845 26 106 132
+26 3 6 64252 60160 58814 2087 2830 8465
+26 1 6 50868 2990 11158 27 208 285
+27 3 6 63068 62406 58015 1057 3972 8090
+27 1 6 51198 3406 10799 4 37 92
+28 3 6 64113 60825 58799 2251 2499 8121
+28 1 6 51581 4769 8930 19 75 162
+29 3 6 64332 59879 59760 2277 2331 8029
+29 1 6 51791 2708 10360 33 264 380
+30 3 6 63710 61798 58685 1851 2707 7857
+30 1 6 52058 2546 10202 59 226 445
+31 3 6 64033 61296 59075 1866 2622 7716
+31 1 6 52314 2544 9980 61 199 438
+32 3 6 63196 62588 58824 2144 2227 7629
+32 1 6 52553 2383 9836 140 222 402
+33 3 6 63713 62043 59040 1873 2480 7459
+33 1 6 52819 3599 8764 89 116 149
+34 3 6 63396 62519 59064 1945 2284 7400
+34 1 6 52999 2379 9479 47 262 370
+35 3 6 64318 60685 60150 2036 2163 7256
+35 1 6 53199 2110 9461 0 304 462
+36 3 6 63240 62837 59243 2040 2086 7162
+36 1 6 53400 2276 9217 100 160 383
+37 3 6 64237 61099 60146 1885 2198 7043
+37 1 6 53593 2819 8915 29 86 94
+38 3 6 64329 60842 60462 1603 2452 6920
+38 1 6 53764 2386 8998 17 88 283
+39 3 6 63736 62382 59662 1069 2979 6780
+39 1 6 53944 2260 8688 166 216 262
+40 3 6 64293 61145 60483 1751 2117 6819
+40 1 6 54106 2309 8616 83 166 256
+41 3 6 63827 62379 59851 339 3910 6302
+41 1 6 54260 2150 8598 18 136 374
+42 3 6 64156 61797 60235 1799 2021 6600
+42 1 6 54322 516 10326 0 9 363
+43 3 6 64232 61666 60416 1741 2038 6515
+43 1 6 54553 1902 8497 41 54 489
+44 3 6 64253 61627 60556 1524 2193 6455
+44 1 6 54700 1900 8220 84 177 455
+45 3 6 63578 62914 60062 1670 2035 6349
+45 1 6 54838 2213 8017 9 206 253
+46 3 6 64171 61964 60532 578 3193 6170
+46 1 6 54962 2105 8099 68 84 218
+47 3 6 63846 62624 60307 1570 1980 6281
+47 1 6 55094 1811 7842 18 249 522
+48 3 6 63833 62688 60363 1208 2366 6150
+48 1 6 55213 1865 7816 31 39 572
+49 3 6 64086 62293 60608 646 2991 5984
+49 1 6 55328 2019 7788 43 89 269
+50 3 6 63745 62934 60407 546 3171 5805
+50 1 6 55445 2394 7562 25 33 77
+51 3 6 63416 63344 60423 1413 2062 5950
+51 1 6 55549 1497 7719 3 3 765
+52 3 6 63900 62759 60618 1600 1766 5965
+52 1 6 55659 1647 7523 87 119 501
+53 3 6 64292 61961 61115 1489 1827 5924
+53 1 6 55759 1428 7557 204 233 355
+54 3 6 64340 61880 61237 477 3093 5581
+54 1 6 55857 1644 7541 20 123 351
+55 3 6 64364 61621 61558 1287 1998 5780
+55 1 6 55954 1437 7483 182 182 298
+56 3 6 64359 61722 61546 1601 1640 5740
+56 1 6 56048 1313 7428 12 159 576
+57 3 6 63642 63261 60806 1599 1615 5685
+57 1 6 56144 1767 7190 36 166 233
+58 3 6 64284 62180 61324 534 2772 5514
+58 1 6 56240 1889 6852 49 175 331
+59 3 6 63800 63131 60934 1353 1768 5622
+59 1 6 56317 1536 7167 95 137 284
+60 3 6 64100 62728 61112 1328 1796 5544
+60 1 6 56410 2121 6727 22 40 216
+61 3 6 63543 63503 60967 1223 1857 5515
+61 1 6 56472 1298 7454 16 83 213
+62 3 6 63981 62998 61106 1275 1816 5432
+62 1 6 56569 1919 6736 40 121 151
+63 3 6 64235 62533 61387 636 2489 5328
+63 1 6 56645 1423 6782 159 177 350
+64 3 6 63629 63482 61112 1342 1651 5392
+64 1 6 56725 1918 6519 38 69 267
+65 3 6 64389 62075 61825 1412 1559 5348
+65 1 6 56792 1564 6782 66 111 221
+66 3 6 64390 62117 61847 1266 1685 5303
+66 1 6 56863 1672 6773 1 68 159
+67 3 6 64086 62980 61352 645 2407 5138
+67 1 6 56939 1378 6501 32 48 638
+68 3 6 64409 62192 61879 1460 1530 5138
+68 1 6 57010 1664 6334 102 146 280
+69 3 6 63929 63266 61346 1261 1669 5137
+69 1 6 57070 1112 6630 129 163 432
+70 3 6 63958 63262 61380 796 2163 5049
+70 1 6 57135 992 6616 225 254 314
+71 3 6 64225 62826 61607 1174 1664 5112
+71 1 6 57200 1408 6522 2 99 305
+72 3 6 64203 62915 61597 1244 1613 5036
+72 1 6 57264 1472 6419 71 139 171
+73 3 6 64402 62454 61914 1363 1481 4994
+73 1 6 57333 1875 5970 79 134 145
+74 3 6 64412 62294 62119 728 2130 4925
+74 1 6 57387 1460 6259 15 32 383
+75 3 6 64306 62807 61765 1244 1562 4924
+75 1 6 57447 1747 6137 30 53 122
+76 3 6 64217 62987 61726 693 2050 4935
+76 1 6 57503 1478 6190 39 151 175
+77 3 6 64377 62699 61906 1250 1599 4777
+77 1 6 57563 1414 5965 61 103 430
+78 3 6 64256 62944 61832 882 1810 4884
+78 1 6 57622 1871 5673 41 142 187
+79 3 6 64348 62866 61867 929 1910 4688
+79 1 6 57674 1744 5762 36 55 265
+80 3 6 63929 63531 61669 1123 1526 4830
+80 1 6 57722 1449 6017 18 157 173
+81 3 6 64048 63405 61724 351 2524 4556
+81 1 6 57771 1196 6145 80 168 176
+82 3 6 64369 62831 62023 1153 1484 4748
+82 1 6 57832 1753 5511 0 95 345
+83 3 6 63819 63717 61733 979 1679 4681
+83 1 6 57879 1521 5672 79 172 213
+84 3 6 64380 62901 62033 1119 1608 4567
+84 1 6 57926 1272 5768 122 138 310
+85 3 6 64183 63266 61909 1155 1422 4673
+85 1 6 57978 1588 5477 20 51 422
+86 3 6 64001 63578 61822 1295 1328 4584
+86 1 6 58019 1207 5836 143 151 180
+87 3 6 64013 63568 61863 1299 1320 4545
+87 1 6 58073 1595 5309 151 191 217
+88 3 6 63836 63805 61844 1179 1413 4531
+88 1 6 58115 1662 5497 3 25 234
+89 3 6 64123 63461 61942 869 1666 4547
+89 1 6 58163 1472 5262 178 212 249
+90 3 6 63991 63628 61948 1205 1293 4543
+90 1 6 58201 1274 5623 45 63 330
+91 3 6 64412 62890 62304 1206 1225 4571
+91 1 6 58247 1426 5405 104 110 244
+92 3 6 63938 63746 61961 1200 1271 4492
+92 1 6 58288 1425 5466 75 122 160
+93 3 6 64489 62716 62479 725 1920 4279
+93 1 6 58329 1245 5491 22 31 418
+94 3 6 64395 63033 62293 1198 1199 4490
+94 1 6 58371 1530 5379 18 59 179
+95 3 6 64372 63042 62345 824 1567 4458
+95 1 6 58414 1694 5148 56 73 151
+96 3 6 64313 63331 62151 929 1642 4242
+96 1 6 58445 951 5726 106 125 183
+97 3 6 64305 63352 62174 1227 1286 4264
+97 1 6 58491 1350 5236 73 122 264
+98 3 6 64054 63742 62070 625 1930 4187
+98 1 6 58531 1717 5057 21 89 121
+99 3 6 63946 63830 62125 891 1448 4368
+99 1 6 58570 1565 4949 137 137 178
+100 3 6 64323 63350 62263 1181 1290 4201
+100 1 6 58599 852 5532 48 120 385
+101 3 6 64389 63288 62292 854 1639 4146
+101 1 6 58639 1122 5275 67 198 235
+102 3 6 64281 63411 62311 1070 1249 4286
+102 1 6 58672 811 5463 57 152 381
+103 3 6 64486 62811 62739 970 1395 4207
+103 1 6 58712 1288 5109 5 169 253
+104 3 6 64503 62956 62609 1003 1425 4112
+104 1 6 58742 908 5444 134 150 158
+105 3 6 64269 63524 62307 899 1505 4104
+105 1 6 58781 1511 5069 24 47 104
+106 3 6 64240 63615 62276 1123 1293 4061
+106 1 6 58819 1645 4698 28 46 300
+107 3 6 63960 63915 62287 869 1369 4208
+107 1 6 58847 919 5153 116 216 285
+108 3 6 64373 63408 62412 1068 1359 3988
+108 1 6 58877 841 5339 93 177 209
+109 3 6 64469 62937 62817 629 1578 4178
+109 1 6 58912 1080 5130 54 81 279
+110 3 6 64470 63100 62682 870 1298 4188
+110 1 6 58950 1819 4542 0 4 221
+111 3 6 64404 63350 62528 1065 1235 4026
+111 1 6 58975 1001 5129 9 115 307
+112 3 6 64187 63763 62360 681 1624 3993
+112 1 6 59013 1763 4461 80 88 131
+113 3 6 64182 63786 62371 1140 1205 3924
+113 1 6 59041 1350 4727 61 66 291
+114 3 6 64324 63562 62481 998 1235 4008
+114 1 6 59070 1410 4805 13 89 149
+115 3 6 64539 63037 62819 1121 1207 3885
+115 1 6 59099 1322 4859 17 101 138
+116 3 6 64454 63345 62623 982 1253 3951
+116 1 6 59131 1595 4587 40 64 119
+117 3 6 64213 63807 62429 1038 1278 3843
+117 1 6 59155 1059 5029 5 80 208
+118 3 6 64507 63196 62773 684 1583 3865
+118 1 6 59182 689 5145 11 235 274
+119 3 6 64500 63258 62744 971 1230 3905
+119 1 6 59215 1335 4721 9 69 187
+120 3 6 64284 63721 62523 264 2096 3720
+120 1 6 59243 1098 4707 46 71 371
+121 3 6 64348 63616 62590 1052 1152 3850
+121 1 6 59267 882 4990 10 134 253
+122 3 6 64413 63434 62732 983 1026 4020
+122 1 6 59299 1365 4531 20 93 228
+123 3 6 64103 63939 62562 778 1261 3965
+123 1 6 59328 1412 4288 8 173 327
+124 3 6 64527 63141 62961 849 1279 3851
+124 1 6 59351 1357 4616 18 40 154
+125 3 6 64474 63495 62684 1046 1209 3700
+125 1 6 59372 830 5056 27 34 217
+126 3 6 64517 63104 63056 586 1398 3947
+126 1 6 59407 1783 4111 8 95 132
+127 3 6 64337 63762 62602 951 1295 3661
+127 1 6 59428 1271 4616 29 93 99
+128 3 6 64273 63798 62653 527 1450 3907
+128 1 6 59456 1407 4312 32 68 261
+129 3 6 64542 63135 63071 533 1566 3761
+129 1 6 59480 1386 4388 0 118 164
+130 3 6 64447 63484 62840 793 1193 3851
+130 1 6 59503 957 4556 72 187 261
+131 3 6 64510 63335 62948 558 1365 3892
+131 1 6 59521 485 5082 114 123 211
+132 3 6 64242 63864 62710 947 989 3856
+132 1 6 59548 833 4825 11 152 167
+133 3 6 64238 63931 62669 882 1176 3712
+133 1 6 59570 619 4958 111 139 139
+134 3 6 64504 63487 62869 370 1756 3622
+134 1 6 59601 1584 4179 6 10 156
+135 3 6 64510 63287 63085 790 1090 3846
+135 1 6 59627 1929 3741 27 89 123
+136 3 6 64307 63898 62698 205 2065 3435
+136 1 6 59649 1817 3871 48 68 83
+137 3 6 64501 63599 62824 740 1356 3588
+137 1 6 59671 1334 4012 102 144 273
+138 3 6 64285 63891 62769 114 1871 3678
+138 1 6 59685 694 4864 11 68 214
+139 3 6 64452 63610 62904 805 1062 3775
+139 1 6 59711 832 4504 89 152 248
+140 3 6 64530 63362 63095 677 1233 3711
+140 1 6 59735 1245 4252 48 50 206
+141 3 6 64568 63431 63008 830 1222 3549
+141 1 6 59753 787 4626 16 50 304
+142 3 6 64356 63797 62874 868 931 3782
+142 1 6 59779 1236 4119 24 43 335
+143 3 6 64553 63404 63090 942 967 3652
+143 1 6 59803 1469 3716 146 154 248
+144 3 6 64491 63668 62908 754 1342 3445
+144 1 6 59824 1518 3683 0 226 285
+145 3 6 64420 63840 62826 388 1798 3336
+145 1 6 59836 414 4703 126 165 292
+146 3 6 64290 63950 62865 814 958 3731
+146 1 6 59856 551 4736 28 85 280
+147 3 6 64435 63760 62929 859 948 3677
+147 1 6 59885 1484 3712 24 131 300
+148 3 6 64611 63424 63108 765 1250 3450
+148 1 6 59899 961 4459 44 60 113
+149 3 6 64371 63930 62861 953 1054 3439
+149 1 6 59925 1886 3584 10 56 75
+150 3 6 64473 63693 63014 839 890 3699
+150 1 6 59946 1928 3333 0 150 179
+151 3 6 64490 63738 62971 920 1068 3421
+151 1 6 59965 1746 3446 76 139 164
+152 3 6 64553 63531 63133 743 1114 3534
+152 1 6 59977 839 4445 19 114 142
+153 3 6 64285 64061 62889 943 1013 3417
+153 1 6 60000 1307 3965 8 62 194
+154 3 6 64557 63613 63083 507 1542 3306
+154 1 6 60012 463 4709 4 165 183
+155 3 6 64339 64038 62893 807 1173 3358
+155 1 6 60036 818 4159 72 102 349
+156 3 6 64424 63872 62992 185 1860 3275
+156 1 6 60058 1545 3623 40 122 148
+157 3 6 64556 63569 63180 388 1468 3447
+157 1 6 60069 495 4542 11 65 354
+158 3 6 64377 63914 63031 742 962 3582
+158 1 6 60091 1036 4108 52 109 140
+159 3 6 64635 63385 63319 772 1212 3285
+159 1 6 60114 1775 3254 41 50 302
+160 3 6 64432 63932 62992 995 996 3261
+160 1 6 60131 1499 3441 55 157 253
+161 3 6 64650 63456 63266 701 1283 3252
+161 1 6 60142 972 4340 9 30 43
+162 3 6 64417 63971 63001 805 1171 3243
+162 1 6 60165 1594 3562 35 42 138
+163 3 6 64581 63623 63201 584 1271 3348
+163 1 6 60182 1242 3644 48 73 347
+164 3 6 64605 63444 63372 806 943 3438
+164 1 6 60201 1359 3305 148 208 315
+165 3 6 64533 63701 63203 822 855 3494
+165 1 6 60211 574 4292 65 104 290
+166 3 6 64636 63444 63373 855 1024 3276
+166 1 6 60232 1310 3723 68 85 118
+167 3 6 64618 63462 63389 779 1080 3280
+167 1 6 60248 1124 3819 68 136 141
+168 3 6 64555 63707 63222 830 859 3435
+168 1 6 60268 1790 3109 0 147 222
+169 3 6 64636 63615 63248 886 925 3298
+169 1 6 60276 516 4389 23 138 194
+170 3 6 64603 63464 63448 692 1020 3381
+170 1 6 60297 1099 3787 4 101 248
+171 3 6 64668 63482 63380 919 1021 3138
+171 1 6 60317 2292 2698 28 59 142
+172 3 6 64575 63716 63254 625 1112 3326
+172 1 6 60332 1548 3200 64 107 285
+173 3 6 64569 63763 63228 877 904 3267
+173 1 6 60349 2004 2739 40 109 295
+174 3 6 64399 64109 63067 622 1397 3014
+174 1 6 60364 1858 2936 2 2 374
+175 3 6 64621 63697 63271 835 954 3230
+175 1 6 60380 2261 2552 75 131 137
+176 3 6 64258 64258 63088 880 963 3161
+176 1 6 60394 1887 3070 28 76 81
+177 3 6 64332 64214 63072 770 1107 3113
+177 1 6 60408 1313 3421 0 33 361
+178 3 6 64471 64025 63136 837 904 3235
+178 1 6 60425 2103 2765 0 91 152
+179 3 6 64702 63475 63469 804 1070 3088
+179 1 6 60439 1644 3146 37 76 194
+180 3 6 64352 64240 63068 811 1085 3052
+180 1 6 60453 1510 3318 35 60 160
+181 3 6 64322 64266 63086 850 1006 3078
+181 1 6 60467 1292 3461 55 84 177
+182 3 6 64691 63573 63424 936 946 3038
+182 1 6 60478 800 3997 22 119 120
+183 3 6 64597 63713 63392 728 911 3267
+183 1 6 60499 2197 2428 9 188 215
+184 3 6 64434 64127 63154 745 987 3161
+184 1 6 60512 1913 2937 0 55 119
+185 3 6 64322 64256 63151 882 936 3061
+185 1 6 60526 1684 3048 27 105 146
+186 3 6 64675 63657 63410 546 1291 3029
+186 1 6 60541 1729 2803 72 128 263
+187 3 6 64557 63978 63220 799 968 3086
+187 1 6 60554 1562 3062 20 124 214
+188 3 6 64464 64057 63247 652 867 3321
+188 1 6 60564 837 3790 6 104 235
+189 3 6 64350 64285 63146 507 1320 3000
+189 1 6 60582 2418 2472 0 7 57
+190 3 6 64674 63710 63410 810 919 3085
+190 1 6 60589 439 4086 75 146 201
+191 3 6 64596 63914 63297 743 992 3066
+191 1 6 60609 1903 2818 0 46 160
+192 3 6 64544 63984 63292 764 938 3086
+192 1 6 60623 2005 2585 13 127 183
+193 3 6 64714 63568 63550 44 1963 2769
+193 1 6 60636 2082 2606 28 28 156
+194 3 6 64462 64102 63281 494 1114 3155
+194 1 6 60645 1016 3691 25 55 104
+195 3 6 64696 63769 63392 676 1164 2911
+195 1 6 60661 1330 3149 34 123 239
+196 3 6 64419 64141 63310 697 851 3190
+196 1 6 60671 825 3695 17 116 212
+197 3 6 64491 64141 63250 616 1204 2906
+197 1 6 60683 634 3818 48 153 200
+198 3 6 64433 64207 63254 616 1098 3000
+198 1 6 60700 1658 2956 52 58 112
+199 3 6 64589 63866 63451 554 928 3220
+199 1 6 60711 901 3399 12 101 412
+200 3 6 64450 64220 63248 863 930 2897
+200 1 6 60724 1273 3276 11 11 241
+201 3 6 64651 63813 63466 838 846 2994
+201 1 6 60735 1110 3541 8 52 90
+202 3 6 64492 64104 63345 26 1458 3183
+202 1 6 60743 447 4152 5 17 172
+203 3 6 64670 63849 63434 687 1008 2960
+203 1 6 60760 1092 3474 12 38 160
+204 3 6 64339 64304 63322 549 1016 3078
+204 1 6 60773 935 3340 18 58 412
+205 3 6 64578 64097 63301 837 938 2857
+205 1 6 60783 600 3689 81 112 271
+206 3 6 64561 64091 63336 643 1169 2808
+206 1 6 60797 1257 3311 14 15 142
+207 3 6 64713 63722 63564 411 1378 2820
+207 1 6 60807 684 3664 101 120 160
+208 3 6 64481 64215 63314 19 1786 2793
+208 1 6 60820 739 3472 67 181 257
+209 3 6 64734 63710 63577 792 899 2896
+209 1 6 60834 1231 2987 25 162 297
+210 3 6 64609 64025 63398 631 910 3035
+210 1 6 60847 2133 2194 45 118 199
+211 3 6 64511 64215 63317 801 823 2941
+211 1 6 60858 2189 2349 15 34 91
+212 3 6 64682 63962 63410 862 876 2816
+212 1 6 60863 434 3957 30 89 163
+213 3 6 64657 63718 63690 643 721 3179
+213 1 6 60874 320 4004 18 70 250
+214 3 6 64710 63848 63518 829 903 2800
+214 1 6 60893 2075 2088 89 168 223
+215 3 6 64626 63841 63620 627 780 3114
+215 1 6 60904 2057 2192 31 46 306
+216 3 6 64636 64081 63380 730 1014 2767
+216 1 6 60914 1467 2836 25 34 260
+217 3 6 64480 64285 63343 773 988 2739
+217 1 6 60926 1782 2443 32 68 285
+218 3 6 64746 63726 63646 393 1306 2791
+218 1 6 60936 1535 2820 56 61 128
+219 3 6 64479 64267 63383 658 1007 2814
+219 1 6 60944 837 3497 8 125 125
+220 3 6 64498 64235 63406 728 789 2952
+220 1 6 60953 427 3783 20 172 181
+221 3 6 64473 64324 63352 664 996 2799
+221 1 6 60968 1200 2998 76 142 152
+222 3 6 64675 63981 63504 623 1192 2633
+222 1 6 60974 580 3836 0 72 74
+223 3 6 64605 64119 63446 847 874 2717
+223 1 6 60986 675 3631 3 46 195
+224 3 6 64526 64231 63423 653 1006 2769
+224 1 6 60999 847 3194 1 21 474
+225 3 6 64689 63764 63737 595 923 2900
+225 1 6 61011 1382 2773 30 127 213
+226 3 6 64615 64124 63461 782 964 2662
+226 1 6 61022 1690 2487 5 137 195
+227 3 6 64752 63897 63560 845 847 2707
+227 1 6 61032 1307 2703 0 107 387
+228 3 6 64703 63935 63581 683 851 2855
+228 1 6 61040 936 3259 48 53 200
+229 3 6 64681 63926 63622 535 949 2895
+229 1 6 61049 551 3483 60 136 257
+230 3 6 64545 64209 63485 737 825 2807
+230 1 6 61062 1286 2839 30 118 201
+231 3 6 64634 64049 63565 577 802 2981
+231 1 6 61068 368 3663 65 107 265
+232 3 6 64712 63790 63756 62 1627 2661
+232 1 6 61083 1746 2390 81 102 134
+233 3 6 64491 64276 63500 481 852 3008
+233 1 6 61089 444 3483 73 92 355
+234 3 6 64623 64091 63563 245 1349 2737
+234 1 6 61096 372 3901 55 55 57
+235 3 6 64750 63789 63747 684 942 2696
+235 1 6 61112 1285 2707 30 176 226
+236 3 6 64759 63860 63676 547 1079 2687
+236 1 6 61123 1533 2187 88 92 513
+237 3 6 64774 63875 63655 761 862 2681
+237 1 6 61131 1339 2787 3 75 201
+238 3 6 64732 63792 63790 802 805 2687
+238 1 6 61135 361 3861 13 73 93
+239 3 6 64654 64121 63548 575 1078 2632
+239 1 6 61151 1320 2534 20 110 401
+240 3 6 64733 63836 63763 502 1068 2706
+240 1 6 61161 1893 2045 5 101 331
+241 3 6 64486 64298 63557 623 711 2933
+241 1 6 61170 1810 2278 37 102 139
+242 3 6 64654 64049 63647 436 998 2824
+242 1 6 61176 790 3342 21 80 127
+243 3 6 64647 63861 63851 508 745 2996
+243 1 6 61186 789 3207 53 147 154
+244 3 6 64768 63929 63670 431 1162 2648
+244 1 6 61193 383 3603 1 144 212
+245 3 6 64606 64232 63538 424 1060 2748
+245 1 6 61207 1885 2226 43 50 125
+246 3 6 64692 64095 63598 662 928 2633
+246 1 6 61216 1379 2504 17 86 334
+247 3 6 64503 64353 63538 583 970 2661
+247 1 6 61223 939 3102 31 66 175
+248 3 6 64750 63966 63686 638 892 2676
+248 1 6 61231 512 3317 88 96 292
+249 3 6 64720 63976 63715 710 798 2689
+249 1 6 61243 1652 2393 80 82 86
+250 3 6 64477 64367 63575 613 625 2951
+250 1 6 61252 1745 2301 37 60 141
+251 3 6 64769 63852 63807 736 920 2524
+251 1 6 61260 1214 2745 62 75 180
+252 3 6 64556 64367 63513 678 926 2568
+252 1 6 61270 1892 2026 90 118 140
+253 3 6 64750 63863 63831 414 907 2843
+253 1 6 61278 1442 2542 31 102 141
+254 3 6 64481 64415 63557 647 848 2660
+254 1 6 61287 1466 2425 2 129 227
+255 3 6 64544 64384 63533 382 1239 2526
+255 1 6 61289 187 3855 26 38 141
+256 3 6 64627 64293 63549 769 785 2585
+256 1 6 61304 1245 2548 9 135 295
+257 3 6 64617 64332 63528 389 1249 2493
+257 1 6 61312 1242 2699 38 41 204
+258 3 6 64802 63952 63731 754 797 2572
+258 1 6 61321 1172 2556 68 99 320
+259 3 6 64716 64116 63662 551 1146 2417
+259 1 6 61327 625 3195 51 67 271
+260 3 6 64755 63959 63788 664 927 2515
+260 1 6 61337 926 2810 51 155 257
+261 3 6 64619 64287 63604 493 1156 2449
+261 1 6 61342 470 3500 16 35 173
+262 3 6 64714 64068 63735 588 637 2866
+262 1 6 61350 395 3544 0 70 177
+263 3 6 64655 64301 63569 654 910 2519
+263 1 6 61355 100 4000 5 13 63
+264 3 6 64690 64044 63799 552 602 2921
+264 1 6 61371 1587 2335 47 82 114
+265 3 6 64678 64194 63669 654 759 2654
+265 1 6 61378 1188 2794 4 82 90
+266 3 6 64555 64415 63579 786 863 2410
+266 1 6 61388 1399 2081 60 114 494
+267 3 6 64637 64339 63580 739 761 2552
+267 1 6 61395 1222 2532 70 128 189
+268 3 6 64742 64076 63746 580 827 2637
+268 1 6 61403 1595 2404 11 36 87
+269 3 6 64747 64079 63746 746 811 2479
+269 1 6 61407 338 3467 53 129 142
+270 3 6 64825 63904 63850 454 1176 2399
+270 1 6 61417 703 3059 55 117 185
+271 3 6 64700 63980 63907 524 664 2833
+271 1 6 61426 1016 2757 23 146 168
+272 3 6 64704 63969 63921 401 665 2948
+272 1 6 61436 1262 1877 190 356 415
+273 3 6 64585 64278 63739 363 818 2825
+273 1 6 61441 902 2910 2 23 258
+274 3 6 64769 64087 63753 475 1012 2512
+274 1 6 61451 1775 1814 5 217 274
+275 3 6 64623 64291 63702 498 619 2875
+275 1 6 61458 1387 2349 39 57 246
+276 3 6 64560 64453 63611 728 891 2365
+276 1 6 61463 561 3153 83 137 139
+277 3 6 64725 64136 63770 512 790 2675
+277 1 6 61470 516 3269 40 111 130
+278 3 6 64759 64126 63753 507 858 2605
+278 1 6 61481 1252 2303 109 171 220
+279 3 6 64626 64339 63681 509 1022 2431
+279 1 6 61486 642 3074 47 81 206
+280 3 6 64636 64338 63679 536 961 2458
+280 1 6 61495 1289 2615 25 33 79
+281 3 6 64780 63972 63908 255 1224 2469
+281 1 6 61501 400 3055 93 147 340
+282 3 6 64814 64034 63819 440 1249 2252
+282 1 6 61511 1679 2004 101 112 129
+283 3 6 64645 64176 63853 436 579 2919
+283 1 6 61515 700 3196 25 50 50
+284 3 6 64626 64398 63657 322 1242 2363
+284 1 6 61525 1343 2424 45 96 103
+285 3 6 64784 64060 63844 346 1116 2458
+285 1 6 61533 1794 1859 72 98 180
+286 3 6 64777 64045 63873 449 946 2518
+286 1 6 61540 1244 2264 67 141 280
+287 3 6 64680 64312 63710 670 810 2426
+287 1 6 61544 404 3199 57 75 257
+288 3 6 64733 64234 63742 294 1398 2207
+288 1 6 61554 1212 2395 12 34 329
+289 3 6 64763 64244 63708 643 813 2437
+289 1 6 61560 1030 2766 6 12 162
+290 3 6 64803 64049 63870 426 926 2534
+290 1 6 61569 1635 1835 69 95 333
+291 3 6 64802 64036 63891 606 792 2481
+291 1 6 61576 1729 1774 7 120 330
+292 3 6 64800 63971 63965 669 783 2420
+292 1 6 61582 998 2510 94 160 192
+293 3 6 64694 64388 63660 737 775 2354
+293 1 6 61588 839 2803 5 45 256
+294 3 6 64783 64214 63752 670 892 2297
+294 1 6 61597 1618 1795 64 116 346
+295 3 6 64663 64378 63715 443 1115 2294
+295 1 6 61601 358 3017 45 205 310
+296 3 6 64837 64058 63867 726 733 2387
+296 1 6 61609 860 2712 34 107 214
+297 3 6 64683 64326 63760 542 809 2488
+297 1 6 61617 1803 1963 18 34 101
+298 3 6 64707 64382 63686 702 793 2338
+298 1 6 61622 728 2877 8 31 270
+299 3 6 64692 64060 64030 389 582 2855
+299 1 6 61629 814 2808 7 118 160
+300 3 6 64767 64247 63774 679 683 2458
+300 1 6 61637 1099 2384 112 122 182
+301 3 6 64747 64240 63808 662 770 2381
+301 1 6 61643 941 2628 31 72 221
+302 3 6 64795 64225 63781 668 859 2280
+302 1 6 61651 1272 2052 19 107 435
+303 3 6 64774 64132 63902 369 1104 2327
+303 1 6 61655 524 2979 24 77 277
+304 3 6 64777 64241 63796 413 1201 2180
+304 1 6 61661 469 3107 28 72 199
+305 3 6 64546 64438 63836 398 540 2850
+305 1 6 61669 753 2752 60 89 213
+306 3 6 64715 64290 63821 514 592 2676
+306 1 6 61677 1373 2129 7 85 265
+307 3 6 64689 64390 63754 549 1047 2179
+307 1 6 61683 1175 2383 54 59 182
+308 3 6 64803 64133 63903 497 931 2341
+308 1 6 61689 496 2602 4 258 487
+309 3 6 64640 64301 63904 458 470 2835
+309 1 6 61695 949 2693 34 63 102
+310 3 6 64698 64311 63842 409 704 2644
+310 1 6 61703 1693 1787 11 57 285
+311 3 6 64563 64537 63757 581 631 2539
+311 1 6 61709 1123 2242 21 142 299
+312 3 6 64580 64444 63839 416 509 2820
+312 1 6 61714 712 2729 4 35 342
+313 3 6 64835 64167 63867 595 785 2359
+313 1 6 61721 1072 2476 43 70 154
+314 3 6 64727 64401 63747 548 856 2329
+314 1 6 61728 1298 2133 15 56 306
+315 3 6 64703 64441 63737 692 715 2320
+315 1 6 61733 655 2672 104 142 230
+316 3 6 64688 64443 63756 618 701 2402
+316 1 6 61739 709 2724 36 153 175
+317 3 6 64845 64190 63858 688 787 2240
+317 1 6 61747 1617 1734 18 160 260
+318 3 6 64774 64314 63811 511 875 2323
+318 1 6 61750 255 3054 105 175 197
+319 3 6 64793 64293 63819 610 866 2227
+319 1 6 61759 1701 1821 1 91 163
+320 3 6 64754 64349 63808 651 806 2240
+320 1 6 61765 1347 2080 30 152 162
+321 3 6 64632 64512 63773 440 1072 2179
+321 1 6 61771 1159 2168 76 153 209
+322 3 6 64752 64295 63876 561 837 2287
+322 1 6 61777 1354 2111 42 121 131
+323 3 6 64612 64583 63733 552 923 2205
+323 1 6 61781 583 2876 5 47 244
+324 3 6 64868 64069 63997 679 788 2207
+324 1 6 61789 922 2210 71 144 400
+325 3 6 64819 64180 63941 580 822 2266
+325 1 6 61795 1098 2147 21 133 342
+326 3 6 64823 64074 64049 549 914 2199
+326 1 6 61801 1647 1841 14 102 131
+327 3 6 64783 64313 63855 440 888 2329
+327 1 6 61807 1610 1798 69 79 173
+328 3 6 64856 64076 64025 640 859 2152
+328 1 6 61812 1087 2404 32 72 129
+329 3 6 64607 64477 63878 419 469 2758
+329 1 6 61819 1559 1619 102 198 239
+330 3 6 64686 64503 63779 609 913 2118
+330 1 6 61823 744 2648 5 101 215
+331 3 6 64851 64090 64033 531 1069 2034
+331 1 6 61830 1168 2149 46 91 252
+332 3 6 64863 64104 64012 568 812 2249
+332 1 6 61834 727 2792 33 60 90
+333 3 6 64701 64459 63825 532 1012 2079
+333 1 6 61841 966 2378 7 70 274
+334 3 6 64716 64458 63816 550 818 2250
+334 1 6 61846 914 2612 8 8 148
+335 3 6 64639 64495 63862 497 805 2310
+335 1 6 61853 1198 2061 58 127 239
+336 3 6 64727 64325 63949 483 537 2587
+336 1 6 61859 1597 1614 12 130 324
+337 3 6 64603 64588 63815 404 769 2429
+337 1 6 61862 267 2892 133 186 196
+338 3 6 64854 64146 64012 529 927 2140
+338 1 6 61870 1644 1722 6 10 284
+339 3 6 64788 64375 63854 605 778 2208
+339 1 6 61875 1220 2237 38 56 110
+340 3 6 64839 64140 64044 725 744 2116
+340 1 6 61881 1310 1997 53 133 162
+341 3 6 64660 64458 63910 491 592 2497
+341 1 6 61886 719 2347 26 191 367
+342 3 6 64832 64235 63966 512 741 2322
+342 1 6 61892 1048 2087 87 191 231
+343 3 6 64740 64494 63804 376 1086 2108
+343 1 6 61897 1212 2245 11 31 140
+344 3 6 64699 64392 63953 353 752 2459
+344 1 6 61901 557 2789 23 65 201
+345 3 6 64611 64551 63887 529 611 2419
+345 1 6 61908 1251 2175 35 39 128
+346 3 6 64767 64431 63856 617 792 2145
+346 1 6 61914 1576 1668 56 146 176
+347 3 6 64814 64271 63974 452 668 2429
+347 1 6 61918 614 2554 91 165 194
+348 3 6 64871 64283 63910 503 938 2103
+348 1 6 61924 747 2320 89 228 228
+349 3 6 64651 64496 63923 295 915 2328
+349 1 6 61929 422 2454 235 248 248
+350 3 6 64747 64371 63957 601 601 2331
+350 1 6 61935 1271 2047 12 120 151
+351 3 6 64834 64158 64088 480 783 2265
+351 1 6 61939 335 2637 113 227 285
+352 3 6 64745 64426 63914 550 726 2247
+352 1 6 61945 878 2362 54 55 242
+353 3 6 64686 64421 63983 470 485 2563
+353 1 6 61949 524 2768 13 29 253
+354 3 6 64721 64458 63916 535 664 2314
+354 1 6 61955 870 2514 37 80 80
+355 3 6 64787 64417 63896 446 1032 2030
+355 1 6 61961 831 2224 102 192 226
+356 3 6 64749 64438 63918 504 764 2235
+356 1 6 61966 1113 2238 1 75 143
+357 3 6 64635 64609 63866 282 1203 2013
+357 1 6 61970 416 2689 8 143 310
+358 3 6 64791 64425 63899 731 805 1957
+358 1 6 61973 185 3190 10 65 113
+359 3 6 64805 64357 63958 582 809 2097
+359 1 6 61981 539 2442 61 114 399
+360 3 6 64722 64481 63922 673 679 2131
+360 1 6 61987 1634 1686 56 76 97
+361 3 6 64746 64465 63918 409 629 2441
+361 1 6 61992 1165 1991 32 98 258
+362 3 6 64713 64571 63850 625 730 2119
+362 1 6 61997 998 2055 39 189 258
+363 3 6 64606 64534 63999 352 433 2684
+363 1 6 62002 1235 1990 17 129 163
+364 3 6 64806 64410 63928 659 709 2096
+364 1 6 62006 606 2497 5 169 253
+365 3 6 64791 64349 64009 445 727 2287
+365 1 6 62011 645 2485 0 148 247
+366 3 6 64815 64182 64157 580 584 2290
+366 1 6 62017 1120 1984 38 147 230
+367 3 6 64778 64505 63875 524 868 2058
+367 1 6 62021 668 2443 23 176 205
+368 3 6 64884 64255 64024 689 694 2062
+368 1 6 62023 268 3195 9 16 25
+369 3 6 64878 64226 64064 508 948 1984
+369 1 6 62032 1502 1608 46 172 176
+370 3 6 64814 64460 63898 434 880 2122
+370 1 6 62034 531 2920 5 6 40
+371 3 6 64842 64190 64145 473 543 2415
+371 1 6 62041 976 2223 56 67 173
+372 3 6 64688 64596 63898 662 776 1988
+372 1 6 62046 1309 2051 6 60 64
+373 3 6 64808 64434 63944 191 969 2262
+373 1 6 62051 1018 2051 5 161 250
+374 3 6 64895 64189 64107 612 688 2117
+374 1 6 62056 1488 1723 63 93 113
+375 3 6 64724 64531 63941 572 768 2072
+375 1 6 62060 843 2320 11 47 255
+376 3 6 64657 64580 63963 467 468 2473
+376 1 6 62066 1338 1448 156 204 324
+377 3 6 64716 64566 63923 670 685 2048
+377 1 6 62070 1003 2073 10 185 195
+378 3 6 64803 64441 63965 513 573 2313
+378 1 6 62075 801 1958 25 150 527
+379 3 6 64851 64364 63999 552 815 2027
+379 1 6 62079 878 2271 98 103 107
+380 3 6 64700 64637 63881 272 1089 2029
+380 1 6 62085 1135 1379 17 372 548
+381 3 6 64891 64310 64022 568 944 1873
+381 1 6 62088 567 2421 47 144 269
+382 3 6 64755 64578 63894 624 689 2068
+382 1 6 62093 670 2279 30 143 321
+383 3 6 64859 64375 63998 635 811 1930
+383 1 6 62097 636 2503 48 121 131
+384 3 6 64729 64562 63945 455 634 2283
+384 1 6 62103 1289 1737 73 157 177
+385 3 6 64751 64455 64035 489 567 2311
+385 1 6 62107 857 2175 33 103 261
+386 3 6 64928 64185 64132 551 854 1958
+386 1 6 62111 747 2407 0 52 219
+387 3 6 64890 64264 64096 447 1246 1665
+387 1 6 62116 957 2204 11 30 218
+388 3 6 64744 64448 64062 436 478 2440
+388 1 6 62121 934 1987 1 146 347
+389 3 6 64930 64187 64141 233 1170 1947
+389 1 6 62124 557 2608 22 26 199
+390 3 6 64744 64371 64148 320 556 2469
+390 1 6 62129 299 2452 100 259 297
+391 3 6 64801 64465 64001 425 794 2122
+391 1 6 62133 305 2604 60 181 253
+392 3 6 64876 64258 64137 480 558 2299
+392 1 6 62138 473 2425 87 158 255
+393 3 6 64707 64606 63963 467 1050 1815
+393 1 6 62142 530 2567 27 103 167
+394 3 6 64864 64401 64015 416 1139 1773
+394 1 6 62148 1348 1707 43 141 149
+395 3 6 64663 64655 63966 513 634 2177
+395 1 6 62153 1219 1228 196 267 473
+396 3 6 64894 64299 64095 437 690 2193
+396 1 6 62155 361 2636 2 134 248
+397 3 6 64680 64652 63961 577 979 1759
+397 1 6 62161 1515 1704 14 58 84
+398 3 6 64833 64329 64135 513 565 2233
+398 1 6 62165 746 2165 39 130 291
+399 3 6 64921 64213 64167 632 760 1915
+399 1 6 62170 1375 1578 56 149 208
+400 3 6 64930 64225 64150 485 877 1941
+400 1 6 62174 896 1980 93 139 254
+401 3 6 64924 64283 64102 613 654 2032
+401 1 6 62178 969 2114 32 116 127
+402 3 6 64686 64682 63945 171 1043 2081
+402 1 6 62182 878 2253 5 17 201
+403 3 6 64906 64265 64147 714 850 1726
+403 1 6 62187 1001 1880 56 139 273
+404 3 6 64731 64610 63981 678 744 1864
+404 1 6 62191 943 2029 12 16 345
+405 3 6 64822 64390 64114 340 730 2212
+405 1 6 62195 787 2168 4 121 261
+406 3 6 64910 64229 64191 647 673 1958
+406 1 6 62198 534 2622 46 64 72
+407 3 6 64876 64432 64026 538 949 1787
+407 1 6 62204 1365 1672 79 106 110
+408 3 6 64822 64537 63979 346 1259 1665
+408 1 6 62206 278 2741 13 81 217
+409 3 6 64926 64239 64177 494 836 1936
+409 1 6 62212 811 2073 59 69 312
+410 3 6 64881 64263 64202 484 560 2218
+410 1 6 62216 645 2165 20 161 329
+411 3 6 64754 64593 64003 358 817 2083
+411 1 6 62221 1275 1460 73 163 344
+412 3 6 64892 64292 64170 303 821 2130
+412 1 6 62224 943 2244 13 21 91
+413 3 6 64897 64376 64085 592 701 1957
+413 1 6 62229 970 1791 9 134 403
+414 3 6 64804 64566 63992 397 1022 1827
+414 1 6 62233 948 1863 115 161 216
+415 3 6 64790 64594 63982 603 858 1781
+415 1 6 62237 1401 1721 22 33 122
+416 3 6 64875 64369 64126 470 707 2061
+416 1 6 62240 423 2427 63 116 267
+417 3 6 64786 64549 64039 205 1082 1947
+417 1 6 62244 646 2436 62 65 83
+418 3 6 64709 64663 64006 434 968 1828
+418 1 6 62249 833 2019 39 47 349
+419 3 6 64745 64580 64057 523 663 2040
+419 1 6 62252 563 2463 35 92 131
+420 3 6 64853 64422 64111 466 913 1843
+420 1 6 62255 308 2771 4 69 129
+421 3 6 64868 64474 64047 460 666 2093
+421 1 6 62261 812 2040 81 95 247
+422 3 6 64944 64272 64177 557 707 1951
+422 1 6 62265 781 2035 5 199 251
+423 3 6 64896 64440 64061 634 742 1835
+423 1 6 62268 421 2451 6 28 362
+424 3 6 64919 64345 64137 519 878 1810
+424 1 6 62273 1079 1928 6 18 232
+425 3 6 64858 64438 64109 391 900 1912
+425 1 6 62277 1457 1706 13 26 57
+426 3 6 64734 64584 64091 488 646 2065
+426 1 6 62280 659 2377 57 59 104
+427 3 6 64936 64312 64164 563 613 2020
+427 1 6 62284 532 2352 53 148 167
+428 3 6 64912 64412 64092 475 901 1816
+428 1 6 62289 1439 1508 58 100 142
+429 3 6 64927 64334 64159 562 891 1735
+429 1 6 62292 639 2260 6 118 221
+430 3 6 64871 64321 64232 576 588 2020
+430 1 6 62295 359 2575 19 29 259
+431 3 6 64831 64557 64039 328 820 2033
+431 1 6 62300 733 2134 58 76 235
+432 3 6 64877 64503 64051 405 1072 1700
+432 1 6 62303 375 2478 33 173 174
+433 3 6 64832 64523 64080 429 898 1846
+433 1 6 62308 986 1924 19 29 270
+434 3 6 64745 64648 64045 439 500 2231
+434 1 6 62310 297 2677 1 85 166
+435 3 6 64927 64368 64147 540 719 1907
+435 1 6 62316 1295 1524 9 68 324
+436 3 6 64944 64261 64241 419 1215 1528
+436 1 6 62320 1291 1306 20 214 385
+437 3 6 64884 64541 64024 438 911 1810
+437 1 6 62323 728 2064 112 112 197
+438 3 6 64915 64345 64193 269 887 1999
+438 1 6 62327 909 1910 99 110 181
+439 3 6 64877 64401 64179 524 659 1968
+439 1 6 62331 1421 1490 41 59 194
+440 3 6 64881 64518 64061 255 1010 1883
+440 1 6 62335 1225 1390 49 242 295
+441 3 6 64933 64337 64194 590 727 1827
+441 1 6 62338 651 2054 45 89 359
+442 3 6 64770 64712 63985 552 779 1810
+442 1 6 62342 405 1919 266 270 334
+443 3 6 64856 64520 64095 412 725 2000
+443 1 6 62345 520 2244 30 63 334
+444 3 6 64703 64591 64181 254 562 2317
+444 1 6 62350 1123 1233 50 342 438
+445 3 6 64876 64540 64062 577 698 1855
+445 1 6 62353 1073 1845 17 23 225
+446 3 6 64804 64629 64049 745 768 1613
+446 1 6 62357 1301 1477 50 138 213
+447 3 6 64905 64413 64167 412 584 2127
+447 1 6 62360 422 2101 78 272 303
+448 3 6 64952 64314 64223 602 908 1609
+448 1 6 62364 966 1841 28 115 222
+449 3 6 64744 64715 64033 334 852 1930
+449 1 6 62366 237 2575 46 131 181
+450 3 6 64787 64620 64089 526 668 1918
+450 1 6 62370 364 2446 13 88 255
+451 3 6 64869 64592 64038 452 955 1702
+451 1 6 62375 1417 1480 14 28 222
+452 3 6 64750 64690 64063 656 709 1740
+452 1 6 62378 714 2104 76 96 168
+453 3 6 64750 64704 64052 547 585 1970
+453 1 6 62382 737 1874 45 61 437
+454 3 6 64775 64673 64062 756 760 1582
+454 1 6 62385 419 2183 75 219 255
+455 3 6 64802 64669 64042 662 686 1747
+455 1 6 62388 425 2398 88 95 142
+456 3 6 64761 64677 64079 701 797 1593
+456 1 6 62392 716 2201 65 73 89
+457 3 6 64755 64647 64118 414 561 2113
+457 1 6 62396 536 1986 34 75 509
+458 3 6 64967 64425 64131 595 757 1733
+458 1 6 62399 574 2229 73 122 139
+459 3 6 64873 64371 64283 421 538 2122
+459 1 6 62403 504 2001 17 212 399
+460 3 6 64839 64641 64050 515 909 1654
+460 1 6 62407 1249 1462 78 122 218
+461 3 6 64941 64311 64282 690 889 1495
+461 1 6 62410 586 1978 36 94 432
+462 3 6 64814 64643 64080 561 800 1710
+462 1 6 62414 1178 1457 55 153 279
+463 3 6 64850 64636 64054 284 1234 1550
+463 1 6 62417 668 1928 3 84 436
+464 3 6 64784 64660 64100 548 911 1605
+464 1 6 62420 423 2167 79 220 227
+465 3 6 64787 64678 64082 617 691 1753
+465 1 6 62424 1424 1575 12 13 88
+466 3 6 64760 64674 64116 246 675 2137
+466 1 6 62428 1143 1191 139 308 327
+467 3 6 64734 64731 64089 586 1131 1337
+467 1 6 62431 1275 1545 13 88 184
+468 3 6 64799 64681 64077 675 814 1562
+468 1 6 62434 544 2002 82 166 308
+469 3 6 64774 64713 64073 393 881 1774
+469 1 6 62438 1197 1383 17 27 474
+470 3 6 64798 64696 64069 500 619 1926
+470 1 6 62441 817 1836 15 63 364
+471 3 6 64904 64508 64155 766 766 1509
+471 1 6 62444 629 2062 20 146 235
+472 3 6 64831 64529 64210 404 472 2162
+472 1 6 62447 489 2230 41 159 170
+473 3 6 64941 64331 64301 507 519 2009
+473 1 6 62451 599 1907 34 226 319
+474 3 6 64899 64584 64093 612 617 1803
+474 1 6 62455 989 1268 125 268 431
+475 3 6 64806 64654 64120 697 728 1603
+475 1 6 62457 758 2210 27 28 56
+476 3 6 64935 64386 64262 239 1067 1719
+476 1 6 62461 850 1855 58 80 232
+477 3 6 64923 64469 64194 444 728 1850
+477 1 6 62465 1068 1127 244 309 323
+478 3 6 64867 64366 64356 270 404 2345
+478 1 6 62467 584 2185 0 8 292
+479 3 6 64920 64521 64151 514 542 1960
+479 1 6 62470 413 2308 16 71 258
+480 3 6 64770 64673 64153 533 681 1798
+480 1 6 62474 605 1971 43 170 273
+481 3 6 64938 64422 64239 649 707 1653
+481 1 6 62477 388 2111 88 153 319
+482 3 6 64825 64630 64147 516 612 1878
+482 1 6 62481 1194 1470 11 129 251
+483 3 6 64900 64577 64128 555 827 1621
+483 1 6 62484 865 1783 5 23 376
+484 3 6 64866 64605 64137 513 590 1897
+484 1 6 62487 611 1958 62 67 351
+485 3 6 64919 64520 64172 486 574 1937
+485 1 6 62490 798 2050 23 46 129
+486 3 6 64979 64449 64186 454 796 1744
+486 1 6 62493 556 2171 28 108 180
+487 3 6 64986 64389 64242 455 627 1909
+487 1 6 62496 531 2256 39 61 153
+488 3 6 64928 64458 64235 513 960 1514
+488 1 6 62499 434 2334 76 92 101
+489 3 6 64959 64380 64285 668 823 1493
+489 1 6 62501 228 2716 0 15 76
+490 3 6 64935 64409 64283 604 612 1765
+490 1 6 62505 309 2461 27 39 195
+491 3 6 64807 64707 64116 645 816 1517
+491 1 6 62510 1195 1239 143 222 227
+492 3 6 64767 64755 64111 474 1007 1494
+492 1 6 62513 1306 1318 20 48 331
+493 3 6 64944 64487 64205 448 938 1586
+493 1 6 62516 661 1696 0 36 627
+494 3 6 64924 64539 64176 640 689 1640
+494 1 6 62519 1224 1636 25 26 106
+495 3 6 64900 64558 64184 346 838 1782
+495 1 6 62522 1082 1785 0 44 103
+496 3 6 64843 64667 64135 611 630 1722
+496 1 6 62525 609 1943 10 23 426
+497 3 6 64785 64759 64104 522 952 1486
+497 1 6 62527 391 2430 26 73 89
+498 3 6 64915 64556 64180 350 918 1689
+498 1 6 62531 772 2030 6 61 136
+499 3 6 64923 64565 64166 452 948 1554
+499 1 6 62534 418 2096 52 56 380
+500 3 6 64864 64626 64167 358 801 1792
+500 1 6 62537 657 2118 46 75 103
+501 3 6 64968 64425 64267 616 667 1665
+501 1 6 62541 1092 1394 119 130 260
+502 3 6 64899 64617 64147 586 925 1434
+502 1 6 62543 580 2177 46 72 118
+503 3 6 64958 64377 64331 506 682 1754
+503 1 6 62546 394 2205 52 128 211
+504 3 6 64782 64758 64129 647 838 1454
+504 1 6 62548 222 2579 4 90 93
+505 3 6 64905 64423 64344 261 707 1968
+505 1 6 62553 1148 1518 4 34 279
+506 3 6 64858 64656 64161 703 786 1444
+506 1 6 62556 1251 1470 0 65 194
+507 3 6 64947 64426 64305 489 895 1546
+507 1 6 62558 250 2245 127 144 212
+508 3 6 64973 64472 64235 366 610 1952
+508 1 6 62562 1242 1484 8 28 212
+509 3 6 64927 64474 64282 366 393 2166
+509 1 6 62564 318 2240 66 111 237
+510 3 6 64954 64399 64333 330 535 2057
+510 1 6 62568 1190 1494 21 128 135
+511 3 6 65011 64359 64319 503 833 1583
+511 1 6 62571 1189 1468 21 52 235
+512 3 6 64843 64721 64128 423 1037 1456
+512 1 6 62574 1019 1526 57 70 290
+513 3 6 64892 64570 64233 299 722 1892
+513 1 6 62576 434 2184 18 96 228
+514 3 6 64961 64491 64246 606 850 1454
+514 1 6 62579 538 2156 44 49 170
+515 3 6 64927 64561 64213 688 892 1327
+515 1 6 62582 458 2132 33 103 228
+516 3 6 64871 64715 64117 488 692 1725
+516 1 6 62585 511 2097 24 132 187
+517 3 6 64994 64429 64283 381 722 1799
+517 1 6 62589 1069 1115 115 170 478
+518 3 6 64948 64588 64173 597 791 1511
+518 1 6 62591 591 2010 86 123 135
+519 3 6 64816 64723 64173 544 581 1771
+519 1 6 62594 343 1971 154 155 319
+520 3 6 64959 64431 64325 573 635 1685
+520 1 6 62597 636 1892 2 18 391
+521 3 6 64870 64625 64223 565 706 1619
+521 1 6 62600 674 1824 45 175 218
+522 3 6 64879 64713 64128 459 808 1621
+522 1 6 62603 637 1750 117 214 215
+523 3 6 64924 64600 64199 521 598 1766
+523 1 6 62604 229 2578 24 26 75
+524 3 6 64925 64597 64204 323 1067 1492
+524 1 6 62609 1187 1316 2 116 306
+525 3 6 64989 64376 64364 622 947 1310
+525 1 6 62612 1111 1173 8 194 438
+526 3 6 65032 64366 64333 464 714 1699
+526 1 6 62615 993 1007 216 249 456
+527 3 6 64934 64628 64172 478 817 1579
+527 1 6 62617 688 1907 40 136 148
+528 3 6 65011 64390 64336 520 1006 1345
+528 1 6 62619 371 2309 9 86 142
+529 3 6 64957 64542 64241 661 1021 1186
+529 1 6 62623 820 1653 30 90 320
+530 3 6 64876 64716 64150 354 744 1768
+530 1 6 62626 1162 1331 25 155 237
+531 3 6 64789 64788 64168 479 613 1771
+531 1 6 62629 1055 1098 46 88 620
+532 3 6 64860 64706 64182 596 723 1541
+532 1 6 62631 534 1955 91 122 203
+533 3 6 64924 64519 64308 461 718 1678
+533 1 6 62633 396 2316 18 62 111
+534 3 6 64874 64690 64189 447 534 1874
+534 1 6 62637 678 1666 111 115 329
+535 3 6 64808 64755 64193 544 548 1760
+535 1 6 62640 1190 1229 32 151 294
+536 3 6 64954 64466 64339 469 755 1625
+536 1 6 62642 470 2013 53 135 223
+537 3 6 64973 64534 64254 391 619 1837
+537 1 6 62645 514 1873 43 55 406
+538 3 6 65020 64400 64344 476 1169 1199
+538 1 6 62647 356 2246 30 60 197
+539 3 6 64910 64638 64219 693 835 1313
+539 1 6 62651 991 1379 21 207 287
+REFINED_END
+
+151. UPDATED B-TIER REGISTER
+
+BX70 — DG-315–316. Full signed-flat word table, exact angular and weighted residual certificates and optimal lengths for the two isolated diagonal rotations. Uses BX16, BX19, BX65 and the tolerance in BX67.
+BX71 — DG-317–318. Input-independent addressing, interleaved timing, local sign rules, direct inverse traversal and short-schedule regeneration. Uses BX63, BX65–66, BX69–70.
+BX72 — DG-319. Tree product bijection, exact stream entropy for independent uniform input signs, red-channel reconstruction and distance six. Uses Sections 1 and 9, BX70–71 and the table in Section 150.
+BX73 — DG-320. Exact minimum codebook sizes in four leakage bands with finite-word endpoint obstructions. Uses BX16, BX20, BX60 and the unit-direction assumptions for attainability. The general lower bounds require only the legal finite gate model.
+BX74 — DG-321. List and probability bounds for input-independent control and b-bit dependence. Uses BX73 and the explicitly stated sign distribution and independence conditions.
+BX75 — DG-322. Terminal subtree error, full slotwise reversal and a separate combined-rotation reference estimate. Uses BX22, BX58, BX65, BX69–71.
+
+Integer checks covered the 1082 rows, independent phase residual intervals, first-strength distinctions, Hamming counts and the recurrence in (119). Counting the paired-tile deadlines in (116) gives 145800 tile pairs, minimum timing surplus zero and N-1 axial merges. These are checks of the finite data and on-paper schedule. No native packet execution, performance test, production RNG validation or Lean verification is claimed. No conjectural input, production parameter setting or compiler specification change has been added.
+
+Section 8 remains the active index. WX01 needs the configured tuple. WX02 needs the production generator, its extraction rule and statistical assessment. The independence hypotheses of DG-321 require separate justification for any application. WX03 now includes a directly addressable selector with optimal input bit count at the worked unit settings, without a global packet optimality claim. Implementation and practical cost assessment for the selected tuple remain open. WX05 needs comparison with the actual production arithmetic and measurements of drift and reversal.
 
 Remaining WX endpoints: 4
