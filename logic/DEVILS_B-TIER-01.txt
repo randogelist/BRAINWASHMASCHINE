@@ -1,0 +1,425 @@
+DEVILS_B-TIER-01.txt
+Version 0.1 | 2026-12-13 | Mode B-Tier | Compiler instruction specification
+Target: four-operator, RNG-packet-driven, 1080 x 1080 complex lattice with one reversible Z/65536 color-phase plane and RGB16 rendering.
+Repository: randogelist/BRAINWASHMASCHINE
+Branch: main
+Status: on-paper specification; not compiled, benchmarked, or implementation-verified.
+
+SCOPE AND STATUS
+
+This file is the first reduced compiler-facing specification for DEVILS. It supersedes the earlier exploratory five-generator/full-grid-step sketches as the current implementation candidate. The selected execution model is sparse: each time packet contains four spatially addressed pair operations, one assigned to each operator worker. One packet is one discrete time interval.
+
+The mathematical reference model uses rational parameters and exact algebraic identities. The proposed native C implementation uses C11 scalar arithmetic and double precision for the complex state, with explicit numerical-error tests. A double-precision execution is not exact rational arithmetic and is not bit-exactly unitary.
+
+No Lean verification, C compilation, runtime benchmark, RNG statistical certification, or global-mixing theorem is claimed by this file.
+
+The project has two distinct outputs:
+(1) internal complex state Psi in C^(1080*1080);
+(2) internal modular color phase chi in (Z/65536Z)^(1080*1080).
+The RGB16 image is a deterministic rendering of chi. It is not the state used for subsequent evolution.
+
+1. FIXED DIMENSIONS AND INDEXING
+
+WIDTH = 1080
+HEIGHT = 1080
+PIXELS = WIDTH * HEIGHT = 1,166,400
+COLOR_MODULUS = 65,536
+OPERATORS = 4
+
+Coordinates are (x,y), with 0 <= x,y < 1080.
+Row-major pixel index:
+    index(x,y) = y*1080 + x
+
+Periodic coordinate reduction:
+    wrap(z) = z mod 1080, chosen in {0,...,1079}.
+
+Use checked index arithmetic or prove that intermediate integer ranges are safe.
+
+2. GLOBAL STATE
+
+Complex state:
+    Psi[p] = re[p] + i*im[p], p in [0, PIXELS).
+
+Color phase:
+    chi[p] in {0,...,65535}, p in [0, PIXELS).
+
+Use an explicit two-double structure for complex values:
+    typedef struct { double re, im; } Complex;
+
+Do not require complex.h or a mathematical library.
+
+Reference initial state:
+    Psi[p] = (+1/1080, 0) or (-1/1080, 0),
+    with sign selected by the initial RNG bits.
+In exact rational arithmetic, sum_p |Psi[p]|^2 = 1.
+The binary64 initialization approximates 1/1080; measure its initial norm error rather than claiming exact machine equality.
+
+The initial color phase may be zero at every pixel unless a run configuration specifies another recorded initial phase.
+
+3. FOUR LOCAL OPERATORS
+
+Each operator acts on one selected pair of pixels. It does not sweep the entire image.
+
+For instruction anchor (X,Y), define the first endpoint p=(X,Y). The second endpoint q is determined by the operator offset:
+
+    O1 horizontal:     (dx,dy) = (+1, 0)
+    O2 vertical:       (dx,dy) = ( 0,+1)
+    O3 main diagonal:  (dx,dy) = (+1,+1)
+    O4 anti-diagonal:  (dx,dy) = (-1,+1)
+
+The second endpoint is:
+    q = (wrap(X+dx), wrap(Y+dy)).
+
+The support of an instruction is the two-element set {p,q}. The four offsets and operator identities are immutable during a run.
+
+4. FOUR RATIONAL PARAMETERS AND STRENGTH
+
+The four fixed operator parameters are:
+    theta_j = A_j/Q_j, j=1,...,4,
+
+with integer constraints:
+    0 <= A_j <= Q_j,
+    Q_j > 0,
+    gcd(A_j,Q_j)=1 unless A_j=0, in which case store 0/1,
+    Q_j odd.
+
+The odd-denominator condition is required for the chosen modular color lift in Section 8. It is not required for the pair-unitarity identity by itself.
+
+Each packet instruction supplies:
+    S_j in {0,...,65535}.
+
+Define the effective rational rotation parameter:
+    t_j = A_j*S_j / (Q_j*65535).
+
+Thus 0 <= t_j <= 1, and S_j=0 gives the identity operation.
+
+Define rational coefficients:
+    c_j = (1-t_j^2)/(1+t_j^2),
+    r_j = 2*t_j/(1+t_j^2).
+
+Then c_j^2+r_j^2=1 exactly over Q.
+
+5. PAIR ROTATION: FORWARD, ADJOINT, AND PROOF
+
+For the selected complex pair (u,v), define:
+    u' = c*u - i*r*v
+    v' = c*v - i*r*u.
+
+Equivalently:
+    [u']   [ c  -i*r ] [u]
+    [v'] = [-i*r  c ] [v].
+
+The matrix U(t) satisfies:
+    U(t)^* U(t) = I
+because c^2+r^2=1 and the off-diagonal terms cancel.
+
+The exact inverse and adjoint are:
+    U(t)^* = U(t)^(-1) = U(-t).
+
+The inverse packet must reverse the order of its four operator instructions and apply each pair rotation with -t_j.
+
+For C implementation, with u=(ur,ui), v=(vr,vi):
+    u'.re = c*ur + r*vi
+    u'.im = c*ui - r*vr
+    v'.re = c*vr + r*ui
+    v'.im = c*vi - r*ur
+
+Read both old values before writing either new value.
+
+The rational identity is exact. The binary64 implementation incurs rounding error; it must not be described as exactly unitary or exactly reversible at machine level.
+
+6. RNG TIME PACKET
+
+Core 0 owns the RNG seed/state and generates every packet. Workers do not generate randomness.
+
+One packet contains four instructions:
+    P_n = (I_1,I_2,I_3,I_4)
+    I_j = (X_j,Y_j,S_j).
+
+Field widths per instruction:
+    X: 11 bits
+    Y: 11 bits
+    S: 16 bits
+    total: 38 bits.
+
+Four instructions:
+    4*38 = 152 bits = 19 bytes.
+
+Wire encoding:
+- exactly 19 bytes;
+- instructions ordered O1,O2,O3,O4;
+- within each instruction, X then Y then S;
+- fields packed consecutively, least-significant bit first;
+- no padding bits;
+- bit offset of instruction j (zero-based) is 38*j;
+- X occupies offsets 0..10 within its instruction;
+- Y occupies offsets 11..21;
+- S occupies offsets 22..37.
+
+The in-memory C structure may be larger (for example four 6-byte logical records or four 8-byte aligned records). Do not confuse in-memory layout with the 19-byte wire format.
+
+Coordinates must be uniform on {0,...,1079} under the specified ideal-uniform PRNG-word model. Do not use x % 1080 directly, because it introduces modulo bias. Use rejection sampling or an explicitly specified unbiased bounded-integer method.
+
+Suggested reproducible baseline PRNG: SplitMix64 with a recorded 64-bit initial seed and fixed algorithm version. This is a deterministic pseudorandom generator, not a cryptographic RNG and not a proof of IID randomness. If nondeterministic entropy is later required, its operating-system source is a separate platform adapter and is outside the bare-C reference.
+
+One packet is one discrete time interval. Packet frequency is a runtime setting, not a fifth mathematical parameter.
+
+7. PACKET EXECUTION ORDER
+
+Canonical order:
+    O1 -> O2 -> O3 -> O4.
+
+For each instruction:
+1. Decode and validate X,Y,S.
+2. Calculate p and q using the operator's fixed offset.
+3. Read the current Psi[p], Psi[q].
+4. Calculate t_j,c_j,r_j from the fixed rational parameter and S_j.
+5. Apply the pair rotation.
+6. Apply the corresponding modular color update from Section 8.
+7. Make the updated pair visible to the next instruction.
+
+A later instruction must observe the state resulting from all earlier instructions in the same packet.
+
+The serial implementation is the reference semantics.
+
+8. MODULAR COLOR STATE AND REVERSIBILITY
+
+The internal color state is one 16-bit phase per pixel:
+    chi[p] in Z/65536Z.
+
+For theta_j=A_j/Q_j with Q_j odd, calculate:
+    g_j = A_j * inverse_mod(Q_j,65536) mod 65536.
+
+The modular inverse exists because Q_j is odd.
+
+For instruction strength S_j, define:
+    delta_j = g_j*S_j mod 65536.
+
+For the selected endpoints p,q:
+    chi'[p] = chi[p] + delta_j mod 65536
+    chi'[q] = chi[q] - delta_j mod 65536.
+
+This is a deliberately simple packet-coupled modular color law. It uses the same four rational operator parameters and the same packet strengths. It is not yet a state-dependent encoding of complex energy or phase transfer.
+
+The update preserves the sum of all color phases modulo 65536.
+
+Given the packet and parameters, the inverse is:
+    chi[p] = chi'[p] - delta_j mod 65536
+    chi[q] = chi'[q] + delta_j mod 65536.
+
+The full coupled state (Psi,chi) is reversible given the packet history: reverse O4,O3,O2,O1, reconstructing the complex pre-state before undoing the corresponding color increment.
+
+9. RGB16 RENDERING
+
+Render the internal phase chi[p] as three 16-bit channels:
+    R = chi[p]
+    G = (chi[p] + 21845) mod 65536
+    B = (chi[p] + 43690) mod 65536.
+
+The output has:
+    1080 * 1080 pixels,
+    3 channels per pixel,
+    16 bits per channel (48-bit RGB pixel).
+
+This is a modular phase-coded RGB mapping, not a perceptually calibrated color space. It is deterministic and the red channel alone recovers chi exactly.
+
+Do not overwrite chi with rendered RGB values.
+
+10. WORKER ARCHITECTURE
+
+Logical execution roles:
+    Core 0: RNG, seed, packet generator, decoder, conflict scheduler, commit coordinator.
+    Worker 1: O1 horizontal.
+    Worker 2: O2 vertical.
+    Worker 3: O3 main diagonal.
+    Worker 4: O4 anti-diagonal.
+
+The four workers receive only their assigned instruction and access to the required current state values. They never generate random numbers or modify the fixed parameters.
+
+Start with a serial implementation. The four-core worker implementation is an optimization and must be checked against the serial reference.
+
+11. L1-CACHE TARGET
+
+Each operator descriptor is exactly 64 bytes and 64-byte aligned. Four descriptors occupy 256 bytes total.
+
+A descriptor stores:
+- rational numerator A_j;
+- rational denominator Q_j;
+- signed coordinate offsets dx,dy;
+- operator identifier and flags;
+- version and reserved bytes.
+
+Target no more than 4 KiB of active operator-specific data per worker, including descriptor, coefficients, packet instruction, two complex inputs/outputs, two color phases, and scratch.
+
+This is a working-set target, not a guarantee of physical cache residency. L1 size, associativity, cache-line size, instruction cache and competing data depend on the target CPU. Do not claim that arbitrary image-state accesses hit L1.
+
+Use one shared pair-rotation arithmetic kernel. Do not allocate operator matrices.
+
+12. CONFLICT DETECTION AND PARALLEL EXECUTION
+
+For instruction j, support S_j={p_j,q_j}.
+
+Two instructions conflict if their supports intersect:
+    conflict(i,j) iff S_i intersect S_j is nonempty.
+
+Construct a four-vertex conflict graph for each packet. Orient each conflict according to canonical order O1<O2<O3<O4.
+
+Only operations with disjoint supports may execute concurrently. Conflicting operations must preserve canonical order and later operations must see earlier results.
+
+A valid parallel schedule must produce the same result as serial execution under the same arithmetic and operation order.
+
+Because each packet contains only four pair operations, scheduling overhead may exceed arithmetic cost. Keep serial mode as the default until benchmarks establish a parallel benefit.
+
+Use private result buffers or a packet-local register map. Never allow concurrent writes to the same complex pixel or color phase.
+
+A packet commit must be atomic at the logical level. On failure, restore all touched old values or discard uncommitted results.
+
+13. MEMORY ACCOUNTING
+
+Exact element counts:
+    pixels = 1,166,400.
+
+One complex-double field:
+    1,166,400 * 16 = 18,662,400 bytes
+    = 18.6624 MB decimal
+    approximately 17.80 MiB.
+
+Two complex-double buffers:
+    37,324,800 bytes
+    = 37.3248 MB decimal
+    approximately 35.60 MiB.
+
+One uint16 color phase plane:
+    1,166,400 * 2 = 2,332,800 bytes
+    = 2.3328 MB decimal
+    approximately 2.22 MiB.
+
+One RGB16 output:
+    1,166,400 * 3 * 2 = 6,998,400 bytes
+    = 6.9984 MB decimal
+    approximately 6.67 MiB.
+
+Two complex buffers + one color plane + one RGB16 output:
+    46,656,000 bytes
+    = 46.656 MB decimal
+    approximately 44.49 MiB.
+
+A single-buffer implementation can use less memory, but must retain sufficient old pair values for safe updates and rollback.
+
+14. REFERENCE AND PRODUCTION MODES
+
+Reference mode:
+- exact rational definitions on paper;
+- use exact integer numerator/denominator arithmetic for coefficient verification where practical;
+- establish identities independently of floating-point execution.
+
+Production mode:
+- C11;
+- explicit scalar complex arithmetic;
+- binary64 state initially;
+- no complex.h;
+- no math library calls;
+- no dense matrices;
+- record norm drift and inverse-roundtrip error.
+
+A later fixed-point implementation is a separate target. Do not silently replace the double implementation with fixed-point arithmetic or claim fixed-point unitarity without a proof and error contract.
+
+15. TEST REQUIREMENTS
+
+Implement tests in this order:
+
+T01. Coordinate bounds and periodic wrapping.
+T02. Packet 152-bit packing/unpacking round trip.
+T03. Strength-zero instruction is identity.
+T04. Rational coefficient identity c^2+r^2=1.
+T05. Pair norm preservation in exact algebra and measured binary64 tolerance.
+T06. Pair inverse followed by forward operation.
+T07. Modular inverse of every permitted odd denominator.
+T08. Color update/inverse round trip.
+T09. Packet inverse in reverse instruction order.
+T10. Serial packet determinism for a fixed seed.
+T11. Conflict detection for all four supports.
+T12. Parallel-versus-serial equivalence for disjoint operations.
+T13. Rollback after simulated worker failure.
+T14. Full-state norm drift over long runs.
+T15. RGB16 dimensions, channel order and little-endian serialization.
+T16. Bounds/overflow tests for every integer intermediate.
+
+No test is considered passed until executed and its result recorded.
+
+16. COMPILER IMPLEMENTATION ORDER
+
+Stage 1: constants, types, coordinate arithmetic.
+Stage 2: rational parameter validation and coefficient generation.
+Stage 3: pair rotation and inverse.
+Stage 4: four operator descriptors and serial packet executor.
+Stage 5: SplitMix64 and unbiased coordinate generation.
+Stage 6: exact 19-byte packet encoding/decoding.
+Stage 7: modular color update and inverse.
+Stage 8: RGB16 output serialization.
+Stage 9: numerical and deterministic tests.
+Stage 10: conflict graph and transactional scheduler.
+Stage 11: worker implementation.
+Stage 12: benchmark serial and worker execution on the target CPU.
+
+17. EXPLICITLY OPEN WX ENDPOINTS
+
+WX01 — RNG specification and statistical validation:
+Complete the exact packet-generation contract, bounded-coordinate sampler analysis, reproducibility tests, and statistical assessment. SplitMix64 determinism alone does not establish IID randomness.
+
+WX02 — State-dependent modular color coupling:
+Determine whether color increments should remain packet/parameter-only or depend on exact quantized energy/coherence transfers. Any selected coupling must have a proved inverse.
+
+WX03 — Production numerical error:
+Derive long-run binary64 norm and inverse-roundtrip error bounds. Specify any later fixed-point format and its error contract.
+
+WX04 — Worker equivalence and transaction correctness:
+Complete the race-free shared-state protocol, rollback proof, conflict scheduler proof, and serial/parallel equivalence tests.
+
+WX05 — Four-operator algebra:
+Compute the actual Lie algebra, invariant subspaces and commutant for the four selected local pair generators and the global periodic system. Do not reuse the earlier unverified seven-dimensional five-generator claim.
+
+WX06 — Dynamical mixing:
+Establish whether the random packet products are ergodic/mixing for any admissible parameter choices. Graph connectivity alone is not sufficient.
+
+WX07 — Spatial coverage and graph connectivity:
+Derive and validate finite-packet coverage/connectivity bounds for the exact four-direction packet model, including zero-strength instructions and repeated edges.
+
+WX08 — Multiscale and fractal behavior:
+Establish whether any parameter/RNG regime produces stable nontrivial multiscale concentration, influence statistics or a justified fractal scaling law.
+
+18. B-TIER-CLOSED IDENTITIES (ON PAPER)
+
+BX01 — Pair unitarity:
+For c=(1-t^2)/(1+t^2), r=2t/(1+t^2), direct expansion gives c^2+r^2=1. Therefore U(t)^*U(t)=I.
+
+BX02 — Pair adjoint:
+U(t)^*=U(-t), by conjugate transposition of the explicit 2x2 matrix.
+
+BX03 — Packet inverse:
+For W=O4 O3 O2 O1, W^*=O1^* O2^* O3^* O4^*. Hence W^*W=I in the exact reference model.
+
+BX04 — Modular reversibility:
+Translation x -> x+delta in Z/65536Z has inverse x -> x-delta. The endpoint-pair color update is therefore bijective.
+
+BX05 — Odd-denominator modular inverse:
+Every odd Q is coprime to 65536=2^16, so Q has a unique multiplicative inverse modulo 65536.
+
+BX06 — Packet bit count:
+Four records of 11+11+16=38 bits require exactly 152 bits, i.e. 19 bytes.
+
+BX07 — State memory:
+A complex-double pixel occupies 16 bytes; a uint16 phase occupies 2 bytes; an RGB16 pixel occupies 6 bytes. The totals in Section 13 follow by multiplication.
+
+BX08 — Disjoint-operation commutation:
+Two pair operators with disjoint supports act on separate coordinates and commute. Therefore their execution order can be exchanged without changing the exact mathematical state.
+
+19. PUBLICATION AND VERIFICATION STATUS
+
+This file records the current B-Tier specification and its open endpoints. Publication does not imply C compilation, runtime testing, Lean verification, statistical certification, or completion of any WX endpoint.
+
+No renderer, existing source file, build script, or frozen branch is modified by this specification.
+
+End of DEVILS_B-TIER-01.txt.
+
+Remaining WX endpoints: 8
