@@ -1,6 +1,6 @@
 # Exact canonical history checkpoint
 
-Revision: zeta-checkpoint-v1. Scope: a standalone C17 byte codec, bounded stream I/O and native CPU regression for the reversible brush model. The current interactive preview does not save or load sessions yet. No Windows native build, execution, durable filesystem publication, device restore, or performance result has been observed.
+Revision: zeta-checkpoint-v1. Scope: a standalone C17 byte codec, bounded stream I/O and native CPU regression for the reversible brush model. The subsequent optional Windows save/restore integration is described in [CHECKPOINT_FILES.md](CHECKPOINT_FILES.md); execution remains pending. No Windows native build, execution, durable filesystem publication, device restore, or performance result has been observed.
 
 ## 1. Sufficient checkpoint state
 
@@ -79,3 +79,7 @@ The launcher creates a fresh work directory, builds the standalone native C17 re
 ## 5. Evidence boundary
 
 The XOR reconstruction and packed-record size bound are derived. The codec, stream helpers and native regression are source-prepared and statically inspected only. Durable save/load, actual device/mailbox restore, native compilation and execution, interactive validation and the previously required full thirteen-geometry parity/400 FPS checks remain pending. The 5-byte record and versioned binary layout are new implementation choices. No active catalogue, provider pin, service, cache, saved user state or frozen runner was changed.
+
+## 6. Guarded native save and fresh-session restore
+
+[CHECKPOINT_FILES.md](CHECKPOINT_FILES.md) specifies exclusive create-new file publication, flush and exact readback, no replacement of existing checkpoints, revision-bound explicit saves and full fresh-session device restoration. The Windows filesystem regression and opt-in preview integration are prepared; actual native results remain pending.
