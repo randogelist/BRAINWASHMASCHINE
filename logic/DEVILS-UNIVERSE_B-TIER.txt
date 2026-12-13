@@ -309,4 +309,40 @@ DG-181 — Information-theoretic worst-case packet-count lower bound: derived.
 
 BX06 — DG-181 packet-count lower bound: B-Tier closed on paper, conditional on the finite packet alphabet and standard local metric-entropy estimate for SU(N). WX03 remains open because matching upper bounds and practical synthesis complexity are not established.
 
+22. CONSTRUCTIVE SYNTHESIS VIA CONTINUED FRACTIONS AND SOLOVAY–KITAEV
+
+Fix an active edge e in direction j with strength-one angle
+    theta_j=2*atan(A_j/(65535*Q_j)),
+and alpha_j=theta_j/(2*pi). Under 0<A_j<=Q_j, alpha_j is irrational by the rational-tangent theorem.
+
+Let p_n/q_n be continued-fraction convergents of alpha_j. Then
+    ||q_n*alpha_j||_(R/Z) < 1/q_(n+1).
+Since the edge generator has eigenvalues exp(+/- i theta_j),
+    ||G_e^(q_n)-I||_op <= 2*pi/q_(n+1).
+Therefore
+    ||G_e^(q_n-1)-G_e^(-1)||_op <= 2*pi/q_(n+1).
+This gives a constructive physical approximation to a formal inverse using q_n-1 repetitions of the legal forward strength-one packet.
+
+For fixed N, the finite inverse-closed generating set consisting of all active strength-one edge gates and their formal inverses generates a dense subgroup of SU(N), by DG-170. The Solovay–Kitaev theorem therefore supplies a constructive word W_SK approximating any target V in SU(N) to error epsilon/2, with
+    L_SK <= C_N*(log(2/epsilon))^c,
+where c may be taken as the standard Solovay–Kitaev exponent (approximately 3.97) and C_N depends on the dimension and generating set.
+
+If W_SK contains L inverse symbols, approximate each inverse to error delta=epsilon/(2L) using the continued-fraction construction above. The telescoping product inequality gives total replacement error at most epsilon/2. The resulting physical packet word uses only permitted forward strength-one instructions and satisfies
+    ||W_physical - V||_op < epsilon.
+
+If q_j(delta) denotes the first selected convergent denominator for direction j and Q(delta)=max_j q_j(delta), a coarse physical packet-count upper bound is
+    L_physical(epsilon) <= L_SK(epsilon/2)*Q(epsilon/(2*L_SK)).
+This bound is constructive and finite for every epsilon>0, but its numerical usefulness depends on the actual configured A_j,Q_j continued fractions and the very large Solovay–Kitaev constants.
+
+DG-182 — Continued-fraction physical inverse approximation: derived.
+DG-183 — Solovay–Kitaev formal word upper bound: derived under the finite dense generating-set hypotheses.
+DG-184 — Replacement of formal inverses by legal forward packets: derived.
+DG-185 — Parameter-dependent finite packet-count upper bound: derived.
+
+23. UPDATED B-TIER CLOSURE CLASSIFICATION
+
+BX07 — DG-182–DG-185 constructive finite synthesis existence and parameter-dependent upper bound: B-Tier closed on paper under the nonzero active-direction hypotheses and the standard Solovay–Kitaev theorem. This does not provide a useful numerical bound for the configured system.
+
+WX03 remains open for practical quantitative synthesis, evaluated continued-fraction costs, and useful upper bounds.
+
 Remaining WX endpoints: 5
