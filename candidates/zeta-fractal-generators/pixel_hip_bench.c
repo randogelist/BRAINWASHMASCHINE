@@ -191,74 +191,158 @@ static int now(LARGE_INTEGER *t) {
     if(QueryPerformanceCounter(t)) return 1;
     fputs("Performance counter unavailable\n",stderr);return 0;
 }
+/* Cache the ORIGINAL CPU index relation, not the GPU result.
+ * This relation is independent of every baseline pixel value.
+ */
+static int check_indices(Gpu *g,const Setting *settings,uint32_t *cpu_indices) {
+    for(unsigned j=0;j<CASES;++j) {
+        ZptMap m;Setting s=settings[j];
+        if(!zpt_prepare(&m,s.tick,s.bend) || !submit(g,s,1)) return 0;
+        const uint32_t *indices=(const uint32_t *)g->staging;
+        uint32_t *ref=cpu_indices+(size_t)j*ZPT_COUNT;
+        for(size_t i=0;i<ZPT_COUNT;++i) {
+            size_t k=zpt_index(zpt_inverse(&m,zpt_point(i)));
+            if(k>=ZPT_COUNT || indices[i]!=k ||
+                !zpt_equal(zpt_forward(&m,zpt_point(k)),zpt_point(i))) {
+                fprintf(stderr,"INDEX_MISMATCH tick=%u bend=%d index=%zu got=%u expected=%zu\n",
+                    s.tick,s.bend,i,(unsigned)indices[i],k);
+                return 0;
+            }
+            ref[i]=(uint32_t)k;
+        }
+    }
+    printf("INDEX_PARITY_PASS\tcases=%u\tpositions=%u\n",
+        (unsigned)CASES,(unsigned)(CASES*ZPT_COUNT));
+    return 1;
+}
+typedef struct { unsigned misses,total; double worst,sum; } Stats;
+static int join_path(char *out,size_t cap,const char *dir,unsigned id,int transported) {
+    int n;
+    if(transported)
+        n=snprintf(out,cap,"%s\\zeta-%02u-t0128-b+256.bmp",dir,id);
+    else n=snprintf(out,cap,"%s\\zeta-%02u-base.bmp",dir,id);
+    if(n<0 || (size_t)n>=cap) {fputs("Baseline path too long\n",stderr);return 0;}
+    return 1;
+}
+/* Read the separately exported CPU transport at the anchor setting and
+ * compare against the original CPU inverse relation independently rebuilt
+ * for this work check. This validates every stored transported word too.
+ */
+static int verify_export(const char *dir,unsigned id,const Setting *settings,
+        const uint16_t *expected,uint16_t *scratch) {
+    char path[4096];
+    for(unsigned j=0;j<CASES;++j) {
+        if(settings[j].tick!=128 || settings[j].bend!=256) continue;
+        if(!join_path(path,sizeof(path),dir,id,1) || !read_reference_bmp(path,scratch)) return 0;
+        if(!compare_frame(scratch,expected+(size_t)j*ZPT_COUNT,settings[j])) {
+            fprintf(stderr,"EXPORTED_BMP_MISMATCH\tcandidate=%02u\n",id);return 0;
+        }
+        printf("EXPORTED_BMP_PARITY_PASS\tcandidate=%02u\twords=%u\n",id,ZPT_COUNT);
+        return 1;
+    }
+    fputs("Missing export anchor setting\n",stderr);return 0;
+}
+static int run_source(Gpu *g,const Setting *settings,const uint32_t *cpu_indices,
+        const uint16_t *src,uint16_t *out,uint16_t *expected,
+        unsigned id,const char *batch_dir,Stats *all) {
+    /* Only the input image changes; index equivalence has already passed.
+     * Each new input is explicitly uploaded once before its own sweep.
+     */
+    if(!checked(hipMemcpy(g->dsource,src,frame_bytes,HOST_TO_DEVICE),
+            "baseline upload")) return 0;
+    for(unsigned j=0;j<CASES;++j) {
+        const uint32_t *ind=cpu_indices+(size_t)j*ZPT_COUNT;
+        uint16_t *ref=expected+(size_t)j*ZPT_COUNT;
+        for(size_t i=0;i<ZPT_COUNT;++i) ref[i]=src[ind[i]];
+    }
+    if(batch_dir && !verify_export(batch_dir,id,settings,expected,out)) return 0;
+    for(unsigned j=0;j<CASES;++j) {
+        Setting s=settings[j];
+        if(!submit(g,s,0) || !compare_frame((const uint16_t *)g->staging,
+                expected+(size_t)j*ZPT_COUNT,s)) return 0;
+    }
+    printf("SOURCE_WARM_PARITY_PASS\tcandidate=%02u\tframes=%u\n",id,(unsigned)CASES);
+    Stats st={0};
+    for(unsigned r=0;r<REPEATS;++r) {
+        for(unsigned j=0;j<CASES;++j) {
+            Setting s=settings[j];LARGE_INTEGER a,b;
+            if(!now(&a) || !submit(g,s,0)) return 0;
+            memcpy(out,g->staging,frame_bytes);
+            if(!now(&b) || b.QuadPart<a.QuadPart) return 0;
+            double ms=(double)(b.QuadPart-a.QuadPart)*ms_per_tick;
+            unsigned miss=ms>2.50;
+            st.misses+=miss;++st.total;st.sum+=ms;if(ms>st.worst) st.worst=ms;
+            printf("%02u\t%u\t%d\t%u\t%.6f\t%u\n",id,s.tick,s.bend,r,ms,miss);
+            if(!compare_frame(out,expected+(size_t)j*ZPT_COUNT,s)) return 0;
+        }
+    }
+    printf("SOURCE_PARITY_PASS\tcandidate=%02u\tframes=%u\n",id,st.total);
+    printf("SOURCE_BUDGET\tcandidate=%02u\tframes=%u\tmisses=%u\tmean_ms=%.6f\tmax_ms=%.6f\n",
+        id,st.total,st.misses,st.sum/st.total,st.worst);
+    all->misses+=st.misses;all->total+=st.total;all->sum+=st.sum;
+    if(st.worst>all->worst) all->worst=st.worst;
+    return 1;
+}
 int main(int argc,char **argv) {
-    if(argc>2) {fputs("Usage: pixel_hip_bench [reference-baseline.bmp]\n",stderr);return 2;}
+    const char *batch_dir=NULL,*single_path=NULL;
+    if(argc==3 && strcmp(argv[1],"--batch")==0 && argv[2][0])
+        batch_dir=argv[2];
+    else if(argc==2 && argv[1][0] && strcmp(argv[1],"--batch")!=0)
+        single_path=argv[1];
+    else if(argc!=1) {
+        fputs("Usage: pixel_hip_bench [reference-baseline.bmp | --batch export-directory]\n",stderr);
+        return 2;
+    }
     const unsigned ticks[]={0,1,128,255,256,257,511,512,768,769,1023,1024};
     const int bends[]={-256,0,256};
+    const unsigned ids[]={1,2,3,4,5,6,8,9,10,11,12,13,14};
     Setting settings[CASES];
     unsigned c=0;
     for(unsigned j=0;j<sizeof(ticks)/sizeof(ticks[0]);++j)
         for(unsigned b=0;b<sizeof(bends)/sizeof(bends[0]);++b)
             settings[c++]=(Setting){ticks[j],bends[b]};
     if(c!=CASES) return 1;
-    int rc=1;Gpu g={0};
+    int rc=1;Gpu g={0};Stats all={0};
     uint16_t *src=malloc(frame_bytes),*out=malloc(frame_bytes);
     uint16_t *expected=malloc(CASES*frame_bytes);
+    uint32_t *cpu_indices=malloc(CASES*index_bytes);
     LARGE_INTEGER hz;
-    if(!src || !out || !expected || !QueryPerformanceFrequency(&hz) || hz.QuadPart<=0) {
+    if(!src || !out || !expected || !cpu_indices ||
+        !QueryPerformanceFrequency(&hz) || hz.QuadPart<=0) {
         fputs("Host allocation or timer failed\n",stderr);goto done;
     }
     ms_per_tick=1000.0/(double)hz.QuadPart;
-    if(argc==2) {
-        if(!read_reference_bmp(argv[1],src)) goto done;
-        printf("BASELINE\t%s\n",argv[1]);
+    if(!open_gpu(&g) || !check_indices(&g,settings,cpu_indices)) goto done;
+    puts("candidate\ttick\tbend\trepeat\tsynchronized_ms\tdeadline_miss");
+    if(batch_dir) {
+        for(unsigned j=0;j<sizeof(ids)/sizeof(ids[0]);++j) {
+            char path[4096];unsigned id=ids[j];
+            if(!join_path(path,sizeof(path),batch_dir,id,0) || !read_reference_bmp(path,src))
+                goto done;
+            printf("BASELINE\tcandidate=%02u\t%s\n",id,path);
+            if(!run_source(&g,settings,cpu_indices,src,out,expected,id,batch_dir,&all)) goto done;
+        }
     } else {
-        for(size_t i=0;i<ZPT_COUNT;++i) src[i]=(uint16_t)(i*40503u+17u*(i/ZPT_SIDE));
-        puts("BASELINE\tpatterned RGB565 field");
-    }
-    if(!open_gpu(&g) || !checked(hipMemcpy(g.dsource,src,frame_bytes,HOST_TO_DEVICE),
-            "baseline upload")) goto done;
-
-    /* Independent original CPU inverse; every destination index is unique.
-     * This tests location equality even when multiple pixels share a color.
-     */
-    for(unsigned j=0;j<CASES;++j) {
-        ZptMap m;Setting s=settings[j];
-        if(!zpt_prepare(&m,s.tick,s.bend) || !submit(&g,s,1)) goto done;
-        const uint32_t *indices=(const uint32_t *)g.staging;
-        uint16_t *ref=expected+(size_t)j*ZPT_COUNT;
-        for(size_t i=0;i<ZPT_COUNT;++i) {
-            size_t k=zpt_index(zpt_inverse(&m,zpt_point(i)));
-            if(indices[i]!=k || !zpt_equal(zpt_forward(&m,zpt_point(k)),zpt_point(i))) {
-                fprintf(stderr,"INDEX_MISMATCH tick=%u bend=%d index=%zu got=%u expected=%zu\n",
-                    s.tick,s.bend,i,(unsigned)indices[i],k);goto done;
-            }
-            ref[i]=src[k];
+        if(single_path) {
+            if(!read_reference_bmp(single_path,src)) goto done;
+            printf("BASELINE\t%s\n",single_path);
+        } else {
+            for(size_t i=0;i<ZPT_COUNT;++i) src[i]=(uint16_t)(i*40503u+17u*(i/ZPT_SIDE));
+            puts("BASELINE\tpatterned RGB565 field");
         }
-        if(!submit(&g,s,0) || !compare_frame((const uint16_t *)g.staging,ref,s)) goto done;
+        if(!run_source(&g,settings,cpu_indices,src,out,expected,0,NULL,&all)) goto done;
     }
-    printf("INDEX_PARITY_PASS\tcases=%u\tpositions=%u\n",(unsigned)CASES,(unsigned)(CASES*ZPT_COUNT));
-    puts("tick\tbend\trepeat\tsynchronized_ms\tdeadline_miss");
-    unsigned misses=0,total=0;double worst=0,sum=0;
-    for(unsigned r=0;r<REPEATS;++r) {
-        for(unsigned j=0;j<CASES;++j) {
-            Setting s=settings[j];LARGE_INTEGER a,b;
-            if(!now(&a) || !submit(&g,s,0)) goto done;
-            memcpy(out,g.staging,frame_bytes);
-            if(!now(&b) || b.QuadPart<a.QuadPart) goto done;
-            double ms=(double)(b.QuadPart-a.QuadPart)*ms_per_tick;
-            unsigned miss=ms>2.50;
-            misses+=miss;++total;sum+=ms;if(ms>worst) worst=ms;
-            printf("%u\t%d\t%u\t%.6f\t%u\n",s.tick,s.bend,r,ms,miss);
-            if(!compare_frame(out,expected+(size_t)j*ZPT_COUNT,s)) goto done;
-        }
+    unsigned count=batch_dir?(unsigned)(sizeof(ids)/sizeof(ids[0])):1u;
+    if(all.total!=count*CASES*REPEATS) {
+        fputs("Incomplete sweep\n",stderr);goto done;
     }
-    printf("RGB565_PARITY_PASS\tframes=%u\n",total);
+    printf("RGB565_PARITY_PASS\tbaselines=%u\tframes=%u\twords=%llu\n",
+        count,all.total,(unsigned long long)all.total*ZPT_COUNT);
     printf("TRANSPORT_BUDGET\tframes=%u\tmisses=%u\tmean_ms=%.6f\tmax_ms=%.6f\n",
-        total,misses,sum/total,worst);
-    if(misses) {puts("TRANSPORT_BUDGET_MISSED");rc=3;}
+        all.total,all.misses,all.sum/all.total,all.worst);
+    if(all.misses) {puts("TRANSPORT_BUDGET_MISSED");rc=3;}
     else {puts("TRANSPORT_BUDGET_PASS (transport only)");rc=0;}
 done:
-    close_gpu(&g);free(expected);free(out);free(src);
+    close_gpu(&g);free(cpu_indices);free(expected);free(out);free(src);
     return rc;
 }
