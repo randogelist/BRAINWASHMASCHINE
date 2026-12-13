@@ -1,0 +1,527 @@
+ZETA_3D_FROZEN_COMPATIBILITY_B-TIER.txt
+Revision: 01 | Companion to ZETA_3D_RENDERER_B-TIER.txt, revision 15 (BX01-BX38)
+Mode: B_TIER | Working publication branch: main
+Scope: 3D lift compatible with the frozen native zeta-generator renderer.
+No CX. The original depth-nine opaque RGB565 reference remains intact.
+The new primary compatibility path is depth-preserving additive film at the
+frozen runner's existing selected depth, sample lattice and RGB888 output ABI.
+Frozen branches are read-only source references; no frozen ref is changed.
+No native execution, Lean execution, CI submission or 400 FPS admission.
+
+ACTIVE COMPATIBILITY ENDPOINT INDEX
+BX39  BX  BX01,BX02 + frozen generator source   address-preserving 3D lift
+BX40  BX  BX39 + frozen clock/camera             anchored camera, basis reuse
+BX41  BX  BX39,BX40 + frozen film               additive projection identity
+BX42  BX  BX41                                  exact splat-target tile partition
+BX43  BX  BX39-BX42                             depth-16 ideal arithmetic envelope
+BX44  BX  BX41,BX43                             optional bounded depth moments
+WX03  WX  BX39-BX44                             certified finite scalar profile
+                                               for nonneutral 3D projection,
+                                               sample count and rounding parity
+BX39-BX44 are on-paper results under the explicit mathematical/numerical-
+reference contracts below, not kernel checks. WX03 is a mathematical finite-
+representation obligation; separate native compilation, GPU synchronization,
+CPU/GPU parity tests and completed-frame measurements are also pending.
+The original revision 15 index remains 38 BX / 0 WX in its original scope.
+Active compatibility extension: 6 BX / 1 WX. No A-Tierability-ready signal
+for the enlarged target.
+
+==========================================================================
+1. IMMUTABLE FROZEN SOURCE INSPECTION
+==========================================================================
+Repository: randogelist/BRAINWASHMASCHINE.
+Confirmed branches and exact source revisions:
+freeze_01 3b59dc0026cb4533fb6bae6309552cbd0429c42d
+freeze_02 d0e49cd242fffd14c52230822b5d9896b4758310
+freeze_04 0852a2791ead0200f5e6329080af8f6737fccd8e
+freeze_05 ec3634a32093e14788ebdf19ba61102448e9a36a
+No freeze_03 was returned by the one-shot branch listing.
+
+freeze_01: visual/bench_hip.c and visual/bench_qft.hip implement the
+per-pixel critical-dual complex-time path. render_gpu_live_timed consumes
+QftVisualSettings and emits a top-down 32-bit RGB word field. Its
+visual/live_preview.c has the fixed preview-size GDI presentation.
+freeze_02: adds base_fractal dispatch to the evaluator and maps, model-specific
+views, and native fullscreen viewport handling; the RGB32 host contract
+remains. These earlier freezes do not contain the later ZgTable generator
+film pipeline. They are interface precedents, not a basis for claiming the
+new 3D generator can execute in those earlier binaries.
+freeze_04: the complete depth-16, 13-family zeta generator runner.
+freeze_05: adds the video-channel package. Comparison of both Git trees
+found no changed files under logic/ or visual/ between these two freezes;
+the renderer/math adapter therefore targets their shared source. No stream
+service or video encoder changes are required by the 3D geometry itself.
+
+Relevant freeze_04 source paths (same core at freeze_05):
+  logic/qft_generators.h  ZgTable, ZgEdge, zg_prepare, zg_tune_header,
+                         zg_count, zg_radial, zg_wreath_position, zg_edge
+  logic/zg_phase.h       zeta defect preparation, checked binary64 values
+  logic/zg_parameters.h  model-specific control bounds and zg_evolve
+  visual/zg_film.h       ZgCamera, zg_camera, zg_raster, zg_resolve, zg_color
+  visual/zeta_film.h     ZetaFilm, zf_put, zf_splat
+  visual/zg_device.h     zg_edges, zg_distribute, zg_basis, zg_reuse, zg_shade
+  visual/bench_hip.c     lines 1061-1112 (parameter and camera anchor),
+                         1332-1370 (film clear / basis / draws / resolve)
+  visual/bench_hip.h     QftVisualSettings and render_gpu_live(_timed)
+  visual/bench_qft.hip   display_rgb (lines 77-83)
+  visual/live_preview.c  lines 606-620 (top-down 32-bit DIB presentation)
+  visual/test_generators.c lines 61-81 (independent CPU rendering path)
+  visual/test_zg_depth.c depth-16 replay, parity and timing checks
+  AGENTS.md              native C/HIP, fixed depth/precision/sample pattern,
+                         512 windowed, native square up to 1080 fullscreen,
+                         preserve control meanings; 2.50 ms completed frame.
+
+Source inspection identifies a fundamental distinction:
+The frozen Zg renderer is an additive two-channel integer film, not an
+opaque nearest-depth renderer. A nearest-chord maximum would suppress
+legitimate overlapping splat contributions and change the film and bloom.
+The earlier BX07-BX38 opaque derivations remain valid for their own raster;
+they are NOT a compatibility implementation for zg_raster/zg_color.
+The former depth-nine primitive capacities, 14-bit chord IDs, 640272
+candidate cap and RGB565 frame ABI do not transfer to the depth-16 runner.
+
+Historical evidence (not a new run): the file
+visual/benchmarks/zeta-generators/zg-deep-check.txt at freeze_04 reports
+0 RGB errors / 65936832 pixels, and 453 missed deadlines / 936 sampled
+frames at 2.50 ms. This is one retained benchmark log, not a claim that it
+is the only or final benchmark of the branch. It does not certify 400 FPS
+for the new 3D route.
+
+==========================================================================
+2. BX39 -- ADDRESS-PRESERVING SPATIAL LIFT
+==========================================================================
+Keep the complete original planar generator evaluation, including all
+parameter settings and the native operation order. Do not substitute the
+simpler depth-nine signed-angle tree for the actual 13 generator families.
+
+Write d in [1,16] for the selected frozen depth, q for the four physical
+generator parameters after the existing zg_evolve, and Z_e^0,Z_e^1 for
+the complex endpoints returned by the original zg_edge (or the equivalent
+zg_basis/zg_reuse representation). For j=1,...,d define
+  eta_j = 4^j (zeta(2j+1)-1),   1/2 < eta_j <= 1  by BX01,
+  L_j = tuned length[j-1] = ratio^(j-1),
+  a_j = kappa L_j eta_j.
+Use neutral/base defect[j] for eta_j, not the model-mutated defect array
+in the Mobius or commutator tuned header. In C, the normalized coefficient
+is ldexp(base->defect[j],2*j), not subtraction of two rounded zeta values.
+The mathematical definition uses the exact zeta defect; a concrete
+rounding contract for the binary64 implementation is part of WX03.
+
+Branch families: the root has height zero. Node address 1 represents
+the empty prefix; appending bit b gives node 2n+b, sign sigma=2b-1.
+For the length-j prefix,
+  H(n) = H(floor(n/2)) + (2*(n mod 2)-1) a_j.
+If an edge in the frozen zg_edge has child address n, its lift is
+  X_e^0=(Re Z_e^0, Im Z_e^0, H(floor(n/2))),
+  X_e^1=(Re Z_e^1, Im Z_e^1, H(n)).
+Its original endpoint IDs, level and sign are retained. The XY projection
+is exactly the corresponding frozen geometry, not only the neutral tree.
+This applies to tree, graded, Mobius, Hankel, spiral, prime, commutator,
+crystal, Euler and resonance. For concentric copies multiply both heights
+by |layer[m]| (a chosen spatial similarity), keeping the frozen XY layer
+transform untouched. In particular root/sector rotations need no new
+per-root height computation.
+
+Bernoulli remains an equal-mass point distribution, not a collection of
+line segments. For word i of length d choose n=2^d+i and use H(n) for
+both endpoints. The height is a chosen auxiliary coordinate from the
+tuned length table; the original first-weight extent and mass footprint
+are not altered by this definition.
+
+Wreath remains its original closed sampled periodic curve. At sample angle
+phi=2*pi*i/zg_samples(d), define c_j+i s_j=exp(i 6*2^(j-1)*phi).
+Let w_j=exp(i (j-1)*phase), with identity if the wave is not shifted.
+The frozen radial term is Re((c_j+i s_j)w_j) times amplitude[j-1].
+Choose its quadrature height
+  H_i = (kappa/2) sum_{j=1}^d amplitude[j-1] Im((c_j+i s_j)w_j).
+The factor 1/2 agrees with amplitude[j-1]=2 eta_j L_j shape.
+The existing double-angle recurrence supplies the sine quadrature as well
+as cosine; the old radial computation and all sample indices stay fixed.
+The lift has period 2*pi/6 in height, closes at the original cyclic
+endpoint, and is shared by the same six sectors as the existing radial
+basis. Use the existing camera count, including all 49152*128 samples
+at depth 16; do not lower geometric depth to make the new mode faster.
+
+Projection proof: pi_xy(x,y,z)=(x,y) erases only the new coordinate.
+For straight edges interpolation commutes with pi_xy, and the same is
+true of the zero-length Bernoulli primitives. Thus the original planar
+geometry, primitive multiplicity, sign and level are preserved.
+The ordinary tree is genuinely noncoplanar for kappa !=0, since its six
+noncollinear roots lie in z=0 while a first-level child has nonzero height.
+The statement does not assert noncoplanarity of every degenerate parameter
+choice or every other generator.
+
+==========================================================================
+3. BX40 -- FROZEN PARAMETER CLOCK, ANCHORED CAMERA AND BASIS REUSE
+==========================================================================
+Do not reinterpret phase, linear_gain, quadratic_gain or dual_gain as
+spatial camera controls. In the nonlegacy frozen generator path these
+are phase, ratio, shape, extent. The time-loop samples u,v are the
+existing time_re_offset,time_im_offset, and q=zg_evolve(id,center,u,v)
+retains its four bounded excursions. The camera anchor is built from the
+slider-defined center, depth, kind and view BEFORE q is applied. In
+particular, detail-view origin must not follow the animated prefix.
+Keep all old legacy_zg replay dispatch paths unchanged.
+
+For the opt-in spatial mode only, add separate lift strength kappa and
+camera pitch theta; preserve all original parameters. Let
+  X+iY = camera.rotation * (Z-camera.origin).
+At orthographic pitch theta, choose
+  u_cam=X,
+  v_cam=Y cos(theta)-H sin(theta),
+  z_cam=Y sin(theta)+H cos(theta).
+With k=min(width,height)/(2 camera.radius), project using the exact frozen
+screen convention:
+  x=(width-1)/2+k u_cam, y=(height-1)/2-k v_cam.
+Keep the camera scale fixed at the original anchored setting. Do not
+auto-fit or rescale the camera on each clock sample.
+
+At theta=0 the projected coordinates agree with the old planar geometry
+even when kappa is nonzero. For bitwise legacy compatibility, the proposed
+neutral orthographic route with depth cues disabled dispatches the ORIGINAL
+zg_edges/zg_reuse/zg_shade path. This is stronger and safer than trying to
+prove that a newly reassociated floating-point formula has identical bits.
+Old settings/marks select the unchanged old route. Native regression
+execution of that dispatch is still required.
+
+Optional separate perspective mode, not the neutral replay contract:
+  P=D-z_cam>0,
+  x=(width-1)/2+k D u_cam/P, y=(height-1)/2-k D v_cam/P.
+The bounded ideal profile in BX43 permits D=128. Along a straight spatial
+chord, projected position is a line segment. If lambda is the frozen
+screen-linear midpoint parameter and s is spatial parameter, then
+  lambda=s P_1/((1-s)P_0+s P_1),
+  s=lambda P_0/((1-lambda)P_1+lambda P_0).
+This follows by writing the homogeneous screen point as the weighted
+average of the projected endpoint coordinates and solving the first
+formula. Thus optional depth cues can use the correct spatial parameter
+without changing the original screen sample sequence. Native finite
+evaluation of perspective remains part of WX03.
+
+Efficient depth-16 address reuse:
+For 0<=l<=8 prepare H_0(l,w)=sum of the first l signed coefficients,
+and H_8(l,w)=sum of the next l signed coefficients, for 0<=w<2^l.
+Each table has sum_{l=0}^8 2^l=511 entries. Prepare each by the same
+two-child recurrence. For a prefix of length j<=8 use H_0(j,w);
+for j>8 write its bits as first eight bits u and final j-8 bits v:
+  H(n)=H_0(8,u)+H_8(j-8,v).
+This is an exact algebraic factorization (partition of the finite sum).
+The two small height tables have 1022 entries, or 8176 bytes using
+binary64 storage. The new height evaluation may define this grouping
+as its finite evaluation order; it is not asserted bit-identical to
+arbitrary sequential floating-point summation. The same table serves
+all roots, including the Mobius reused basis and concentric layers.
+
+For depth-16 wreath, the existing zg_basis stores ArchiveZ(radial,0)
+for one sector, and zg_reuse reads only basis[i].x for the radius.
+Its otherwise unused y scalar can store the quadrature height.
+There are 1048576 sector samples at depth 16; this avoids allocating
+an additional 8388608-byte binary64 height array. The implementation
+must preserve the existing radial recurrence, sample/copy mapping and
+sixfold geometry. This is a proposed source-level reuse, not a claim
+that the frozen kernel already computes height.
+
+==========================================================================
+4. BX41 -- COMPATIBLE ADDITIVE FILM, NOT AN OPAQUE DEPTH BUFFER
+==========================================================================
+Let the projected endpoints have screen coordinates (x,y),(x+dx,y+dy),
+and retain the frozen primitive kind, sign, level and camera ink.
+For line primitives, preserve zg_raster's exact selected sample pattern:
+  l=max(|dx|,|dy|), n=floor(1.65*l)+1,
+  lambda_j=(j+1/2)/n, j=0,...,n-1,
+  E= strength*sqrt(dx^2+dy^2)/n.
+The actual scalar numerical reference uses the original inv=1./n and
+lambda=(j+.5)*inv expressions, and all old early-rejection, endpoint-dot,
+root-dot and per-level attenuation rules. Retain the original FP32
+multiplication order and per-tap threshold/rounding of zf_splat/zf_put,
+not an algebraically reassociated replacement.
+
+In the ideal mathematical model a sample at (x,y) deposits four bilinear
+taps with a=floor(x), b=floor(y), u=x-a, v=y-b:
+  W*(1-u)(1-v), W*u(1-v), W*(1-u)v, W*u*v
+at (a,b),(a+1,b),(a,b+1),(a+1,b+1), rounded per tap by the old
+nonnegative half-up integer rule, clipped to valid output pixels.
+In the scalar numerical model use the actual float u,v, weight and
+original tap arithmetic. Denote the resulting deterministic integer
+contribution to pixel p, sign c by a_{e,j,c}(p).
+
+For Bernoulli use the original 5x5 separable stencil [1,4,6,4,1] in
+each coordinate, multiplied by frozen ink*132, with each center then
+bilinearly splatted. Repeated equal-mass points remain separate
+contributions; never deduplicate them merely because coordinates agree.
+
+Define the film as
+  F_c(p) = sum_{all emitted taps of sign c at p} a_{e,j,c}(p).
+All contributions are nonnegative integers. With no overflow, a permutation
+of edge/lane/tile processing order gives identical sums by associativity
+and commutativity of integer addition. For the deep wreath use the
+original raw fine accumulator with 4096-scaled weights, then resolve ONCE
+after the complete sum:
+  F_c(p) = (Raw_c(p)+2048) >> 12.
+Do not round partial tile/batch films before combining them.
+
+Use the original zg_color on the full resolved two-channel film (neighbor
+bloom samples extend to six pixels from p, with the original border guard).
+Then use the original display_rgb, hue/exposure and top-down 0x00RRGGBB
+word format in visual/bench_hip.h / live_preview.c. No RGB565 conversion
+is required for compatibility. Optional downstream RGB565 packing is
+  ((R>>3)<<11) | ((G>>2)<<5) | (B>>3),
+and the earlier reversible screen-word transport can follow that conversion
+as an explicitly different output mode. It is not lossless RGB888
+conversion or a substitute for the frozen live ABI.
+
+Thus the adjusted 3D rendering identity is
+  RGB32 = DisplayRGB o ZgColor o Resolve o AdditiveSplat
+            o Project3D o Lift o ZgEdge o ZgEvolve(center,u,v).
+Keep BX07-BX38 as an optional opaque visibility renderer only. An occluded
+farther splat still contributes in this additive model, so depth-max
+occlusion rejection is not sound for the primary frozen-style film.
+
+==========================================================================
+5. BX42 -- TILE BY SPLAT TARGET, NOT BY CHORD COVERAGE
+==========================================================================
+The prior exact closed-cell rasterization tiles cannot simply be reused:
+bilinear splats deposit to neighboring pixel indices, Bernoulli has an
+additional stencil, and post-film bloom reads neighboring cells.
+
+Let tile T own pixel indices x in [a,b], y in [c,d] (inclusive integer
+bounds, including ragged border tiles). A bilinear tap from sample (X,Y)
+can write to T only if
+  X in [a-1,b+1], Y in [c-1,d+1].
+This follows directly from the possible target indices floor(X) and
+floor(X)+1, and similarly for Y. The closed rectangle is conservative;
+some samples exactly at the outer boundary contribute nothing to T.
+
+For a straight projected segment in the ideal arithmetic model, intersect
+its screen-linear parameter interval with this expanded rectangle to
+obtain [l_T,u_T], possibly empty. The frozen midpoint indices in the
+interval are exactly
+  j_min=max(0,ceil(n*l_T-1/2)),
+  j_max=min(n-1,floor(n*u_T-1/2)).
+No new sample lattice is introduced. In particular n is computed from
+the complete original projected chord before tile clipping; recomputing
+n on each tile fragment would change the original sample locations and
+rounded film.
+
+For a native scalar reference, even the exact-real formula can disagree
+at rounding boundaries. Instead use the SAME actual scalar sample
+expressions X(j)=x+((j+.5)*inv)*dx, Y(j)=y+((j+.5)*inv)*dy as the draw
+loop. For a fixed finite inv>0 and fixed dx, IEEE round-to-nearest
+multiplication/addition is monotone in j (nonincreasing for dx<0);
+the same holds if a single consistent fused multiply-add is used.
+The sample indices satisfying one expanded-axis condition form a
+contiguous interval, obtainable by two binary searches (inclusive
+lower and upper predicates). Intersect both axis intervals. For a
+constant coordinate accept all or none for that axis. Use the same
+native expression and contraction mode in search and actual emission.
+No claim of CPU/HIP equivalence for different rounding modes is made.
+
+For each admitted sample, generate the original four separately rounded
+taps and accumulate only those whose integer destination belongs to
+the current tile. Endpoint and root dots follow the same target rule
+and are emitted once per owned target, not once per lane or tile record.
+Bernoulli uses the original 25 shifted centers; its conservative expanded
+rectangle is [a-3,b+3] x [c-3,d+3]. Enumerate the complete original
+footprint for each relevant tile and filter by destination ownership.
+
+Proof: each actual tap has one unique destination tile, and its sample
+lies in that tile's expanded bounds; hence that tile emits it. No other
+tile owns that destination. Tile candidate filtering removes only taps
+outside the tile and zero-weight/rejected taps under the original
+scalar rule. Thus the multiset of nonzero integer contributions to every
+pixel and sign is exactly the original multiset. The film identity follows
+from BX41. Resolve the fine film and run the complete original neighbor
+shader after all tiles finish. This permits tile ownership, local
+integer sums or grouped partial sums without requiring depth sorting.
+It does not prove a wall-time advantage over the existing atomic adds.
+
+Independent finite scalar model (not native C/HIP execution): 24 scenes,
+960 line/point primitives, 17795 direct midpoint samples, 8375 admitted
+tile midpoint visits, 19200 primitive/tile bound queries, 51504 channel
+word equality comparisons, zero mismatches. It used a 37x29 grid with
+8x8 tiles, deterministic mixed signed slopes, integer-boundary cases,
+constant axes, four binary32-like per-tap operations and point stencils.
+These synthetic counts do not measure the frozen full-resolution runner.
+
+==========================================================================
+6. BX43 -- DEPTH-16 IDEAL RANGE AND ACCUMULATOR ENVELOPE
+==========================================================================
+Selected compatibility profile: 1<=d<=16, 1<=width,height<=1080,
+nonlegacy zg_valid center and evolved parameters, |kappa|<=3/2,
+orthographic or the optional perspective D=128, original camera radius.
+No change to the user's requested depth, and no truncation of the wreath.
+Other fullscreen resolutions and legacy replay use their own old contracts.
+
+Primitive counts from zg_count at depth 16:
+  six-root branch family (normal view): 6*(2^17-2)=786420
+  concentric: 36*(2^17-2)=4718520
+  commutator: 2^17-2=131070
+  Bernoulli: 2^16=65536
+  wreath: 49152*128=6291456.
+Mobius detail/paper view may use the frozen single-root rule. A zero-based
+primitive ID for all these cases fits 23 bits, not the old 14-bit chord ID.
+
+World bounds in ideal arithmetic, using frozen parameter limits:
+- Most branch families have radius <=1.8, ratio <=.84; sum of lengths
+  <=1/(1-.84)=6.25. Crystal multiplies by at most max(1/.56,1.9)=1.9.
+  Concentric layer magnitudes are <=1; Euler product weights are <=L_j.
+- Mobius uses a real |a|<=.5*1.25*1/4<1. The map (z+a)/(1+a z)
+  preserves the disk, followed by contraction <=.715 and unit rotation.
+- Commutator affine translations have first |delta_1|*extent<=1.45/4,
+  later <=4^(-j)*2^(j-1) by BX01; contraction <=.93 does not enlarge
+  their sum. The bound is below 1.
+- Bernoulli norm <=1.9+.84/(1-.84)=7.15.
+- Wreath norm <=2.1+4/(1-.84)=27.1, since shape<=2 and eta<=1.
+Thus all frozen ideal XY endpoints have norm <28. The old anchored origin
+is also inside that bound (including fixed detail-view origins). Relative
+XY norm is <56. For branch heights |H|<=1.5/(1-.93)<22, including
+concentric copies; for wreath |H|<=1.5*2/(1-.84)=18.75.
+Consequently the camera-space Euclidean norm is
+  < sqrt(56^2+22^2) < 64.
+Orthographic projection has no near-plane singularity. For perspective
+D=128, denominator D-z_cam>64 and perspective magnification <2.
+The nonlegacy frozen camera radius is at least .013, so k<=540/.013.
+The ideal per-edge midpoint count is below 2^24 for orthographic and
+2^25 for perspective: use l<=128*k or l<=256*k, respectively,
+and n<=1.65*l+1. These deliberately coarse bounds control integer
+conversion and sample-index representation, NOT the practical work
+or frame-time budget. WX03 still needs the actual finite-operation proof.
+
+Additive film bound in ideal exact sample arithmetic:
+For a nonzero projected line let l=max(|dx|,|dy|) and n=floor(1.65*l)+1.
+On its dominant axis, a given target pixel can receive nonzero bilinear
+midpoint taps only in an interval of length <=2. If l<2, n<=4. If l>=2,
+the interval contains at most five midpoint indices, since
+  2n/l <= 3.3+2/l <=4.3.
+The nonzero midpoint weight is <=S sqrt(2)/1.65 < .86 S, where S is
+the frozen level strength (zero-length line has zero midpoint energy).
+Endpoint dot weights and root dots are added separately.
+Every rounded tap of weight W is <=ceil(W)+1.
+
+For branches define a_j^+ = [1,.56,.31,.175,.098,.055,.031,.0175] at
+index max(0,j-9). For non-Hankel S_j=ceil(power*a_j^+)+1;
+for Hankel S_j=ceil(1370/2^floor(3(j-1)/4))+1. This is a conservative
+upward strength bound for unit camera ink under the ideal arithmetic.
+With r roots (r=36 for concentric, r=1 for commutator, otherwise <=6),
+the combined film mass at a fixed pixel is bounded by
+  sum_{j=1}^d r*2^j [
+      5*(ceil(.86 S_j)+1) + ceil(b_j S_j)+1
+        + 1_{j=1}*(ceil(2.4 S_j)+1)],
+where b_j=4 for j<=3 and b_j=1.4 otherwise. This also upper-bounds
+the smaller Mobius/commutator endpoint attenuation; every emitted
+contribution belongs to only one sign. For the frozen powers 1120
+(ordinary), 470 (concentric), 1550 (commutator), 1370 (Hankel),
+the integer bounds at d=16 are respectively 275113548, 740991456,
+62505080, 23061576. Each is <2^32, and the sums for smaller d are
+sub-sums under the same conservative dot bounds.
+
+For Bernoulli, the stencil coefficients sum to 256, one pixel gets at
+most one tap per shifted center; with ink<=1 the conservative bound
+  65536*(132*256+25)=2216230912 <2^32
+holds. Keep multiplicity and per-tap rounding.
+
+For wreath depth d<=9 use ordinary ink<=1 and 49152 chords. For d>9
+let b_d be [1,.72,.52,.37,.27,.19,.14,.10][d-9].
+The frozen center-anchored gain obeys ink<=b_d+.24*(1-b_d).
+Put S=ceil(445*ink_upper)+1. For the fine path,
+  Raw_left(p)+Raw_right(p)
+   <=5*zg_samples(d)*(ceil(4096*.86*S)+1).
+Evaluating the eight prescribed depths gives its largest value at d=16:
+  Raw_total <= 15735088742400 <2^44,
+  rounded single-channel resolve <=3841574400 <2^32.
+The ordinary d<=9 bound is 94617600 <2^32. Resolve each channel only
+once after all sums. The ideal additive film therefore admits the same
+32-bit resolved channels and 64-bit fine path as the frozen renderer.
+These conservative exact-real bounds do NOT close the separate native
+IEEE-rounding and compiler-equivalence endpoint WX03.
+
+Memory payload at 1080^2:
+  normal two-channel film (2 uint32/pixel) = 9331200 bytes;
+  deep-wreath raw fine film (2 uint64/pixel) = 18662400 bytes;
+  existing resolved RGB32 output = 4665600 bytes.
+A deep wreath retains normal and raw films where the original pipeline
+requires both. Geometry/table/cache, staging and other native resources
+are excluded. No earlier RGB565 winner-plane memory bound is imported.
+
+==========================================================================
+7. BX44 -- OPTIONAL DEPTH CUES WITHOUT DISABLING ADDITIVE BLOOM
+==========================================================================
+A genuine 3D view may need a depth cue, but replacing the additive film
+with nearest-depth selection is incompatible. For each nonnegative
+integer tap weight a, let q in [0,65535] encode its camera depth using
+the chosen bounded view range (orthographic spatial interpolation or the
+perspective inverse parameter from BX40). Define an auxiliary moment
+  M(p)=sum over BOTH signs and all taps at p of a*q,
+  A(p)=sum over BOTH signs and all taps at p of a.
+Use raw fine weights in both sums for deep wreath, before its resolve.
+At A=0 define the depth cue as empty; otherwise
+  mean_q(p)=floor((M(p)+floor(A(p)/2))/A(p)).
+This is integer nearest-half-up of the weighted mean code: for odd A
+the half boundary is not an integer numerator, and for even A the half
+ties round up. It is a mean depth of deposited ink, NOT nearest depth.
+
+From BX43, A<2^44 for all ideal cases, and 0<=q<2^16 gives
+  M<2^60, M+floor(A/2)<2^61.
+One extra uint64 moment plane, 9331200 bytes at 1080^2, suffices; A
+can be formed from the two existing raw film channels with uint64
+addition. Merge moments and film in the same integer sum operation.
+Never round a batch mean before merging; the pair (A,M) is the
+additive sufficient statistic. The resulting mean code is independent
+of processing order and stays in [0,65535].
+
+Use the old zg_color/display_rgb as the base output. Any new depth-tint
+or fog rule is an explicit opt-in display choice; disable it through
+the unchanged legacy branch for exact old pixels. No depth moment
+quantization changes primitive coverage, old channel sums or bloom.
+The concrete 16-bit depth code rounding contract remains within WX03.
+The optional opaque BX07-BX38 raster can be retained as a distinct
+3D surface/line view, but needs its own depth-16 capacities and palette
+if extended; it is not the primary compatibility target.
+
+==========================================================================
+8. IMPLEMENTATION JUNCTION / OPEN ENDPOINT
+==========================================================================
+Recommended source order for a future non-frozen working branch:
+  (a) Extend the pure logic generator adapter with the auxiliary height
+      tables and wreath quadrature; leave existing zg_edge semantics.
+  (b) Add a separate spatial projection descriptor, preserving
+      QftVisualSettings's frozen controls and center camera anchoring.
+      Legacy marks use the untouched old renderer.
+  (c) Factor the projection-to-splat boundary out of zg_raster or add
+      a separate projected-endpoint routine using the identical sample
+      loop, weights, dots, stencil and fine resolve.
+  (d) First implement the existing edge-distribution / basis-reuse
+      route with additive film. Tile-owned contribution reduction is
+      an optional optimization, not a new depth-max renderer.
+  (e) Preserve the existing RGB32 shade/readback, native preview buffer
+      ownership, replay and Netcup video downstream boundary.
+
+WX03: choose and complete the finite scalar arithmetic contract for
+the nonneutral spatial adapter: certified preparation/rounding of heights
+and camera parameters, actual binary64 projected coordinate/sample
+count/floor safety, identical scalar sample expression and FP32 per-tap
+rounding across CPU and HIP (or an explicit narrow filter/exact fallback
+that defines the new mode's reference). Include the moment-code rounding
+if that option is selected. The ideal bounds and monotonic sample
+enumeration prove the mathematical model, not native cross-compiler
+parity at all boundary/tie cases. Do not claim a new fixed-width
+implementation pass or use the old depth-nine 768-bit bound as a proof
+of the new binary64 compatibility path.
+
+Separate native admission after the arithmetic contract:
+  unchanged legacy 2D RGB32 parity at depth 9 AND 16, all 13 families,
+  existing centers and control loops; nonneutral 3D CPU/HIP parity at
+  the selected depths, exact same frozen sample pattern and weights,
+  matching replay, visibility of the protected controls, full 1080^2
+  synchronized completed-frame timing, and deadline misses reported.
+The historical 2.50 ms gate is not reduced or waived, and the 3D mode
+does not inherit the frozen renderer's execution evidence.
+
+No new conjectures, no source changes to frozen refs, no native code
+execution or Lean verification. The selected height law, 8+8 prefix
+factorization, optional camera pitch/perspective and additive depth
+moment are proposed implementation choices. The source inspection and
+mathematical compatibility derivation are complete in their stated
+scopes; the new finite arithmetic endpoint remains open.
+
+Remaining WX endpoints: 1
