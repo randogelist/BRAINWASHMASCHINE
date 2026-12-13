@@ -1,10 +1,10 @@
 DEVILS-UNIVERSE_B-TIER.txt
-Version 0.11 | 2026-12-13 | Mode B-Tier
+Version 0.12 | 2026-12-13 | Mode B-Tier
 Target: DEVILS-UNIVERSE — four-operator controllability algebra
 Repository: randogelist/BRAINWASHMASCHINE
 Branch: main
 Status: On-paper derivations for isolated legal instructions in exact arithmetic. The stochastic results have separate assumptions. No Lean or implementation verification.
-Current index: Section 8 lists open endpoints. Sections 32–39 give the orbit classification. Sections 40–47 give quantitative packet bounds. Sections 48–55 give color mixing and a candidate parser period. Sections 56–64 give the complex second moment and the four-mode test. Sections 65–73 give the path limit, fixed state moments and local intensity laws. Sections 74–87 give time dependence, fluctuations of pixel averages and smooth modes, and spatial contrasts. Sections 88–96 give the exact covariance operator, the Brownian sheet and the Gaussian free field. Sections 97–106 give the full time-window kernel, the single-time classification and the continuum crossover. Sections 107–120 cover all fixed active masks, one-direction scaling, ratio recovery and binary64 error bounds. Sections 121–131 give forward synthesis, packet budgets and current status.
+Current index: Section 8 lists open endpoints. Sections 32–39 give the orbit classification. Sections 40–47 give quantitative packet bounds. Sections 48–55 give color mixing and a candidate parser period. Sections 56–64 give the complex second moment and the four-mode test. Sections 65–73 give the path limit, fixed state moments and local intensity laws. Sections 74–87 give time dependence, fluctuations of pixel averages and smooth modes, and spatial contrasts. Sections 88–96 give the exact covariance operator, the Brownian sheet and the Gaussian free field. Sections 97–106 give the full time-window kernel, the single-time classification and the continuum crossover. Sections 107–120 cover all fixed active masks, one-direction scaling, ratio recovery and binary64 error bounds. Sections 121–131 give forward synthesis and packet budgets. Sections 132–141 give fixed angle tables, streaming concentration, replay bounds and current status.
 
 SCOPE
 
@@ -2678,5 +2678,806 @@ BX64 — DG-306. Equal-sum and equal-K triple construction and its high-precisio
 These are on-paper bounds for deliberately selected controls. The arithmetic certificates concern the grids and counts. They do not constitute a target CPU execution or Lean verification. No conjectural hypothesis or change to the compiler specification has been introduced.
 
 Section 8 remains the active index. WX01 needs the actual configured tuple. WX02 needs the production generator, its field extraction and mixing assessment. WX03 has new theoretical upper bounds and a matching weak-ratio order for the stated task. Implementation, selection costs, storage and practical cost assessment for the chosen tuple remain open. WX05 needs validation against the production arithmetic and measured error on the target. A random stream producing any particular control word is a separate problem.
+
+132. DG-307. FIXED TABLES IN PLACE OF ADAPTIVE REAL ELIMINATION
+
+CORRECTION: For the signed flat input of DG-304 one can make every control decision from the initial signs, subtree sizes and integer tables. The selector needs no evolving complex state. We give an error proof for this change and a finite construction of the tables. The directions used are H,V and one diagonal at unit ratio. The fourth slot is idle. These are examples for WX03, with no inference of the configured tuple.
+
+Keep the four quadrants, the gauge, the aligned diagonal pairs and the tree of DG-304. Join the four central roots in two balanced rounds, first in two parallel pairs, then on the pair of survivors, choosing the survivors to finish at the target. The count will still charge all three joins serially. Let m=65535, M=m+1, N=1080^2. A sign in the following algorithm is the sign of the real coordinate in the axial gauge. It is distinct from the exact modulo-four label k.
+
+A subtree of size h has nominal survivor magnitude sqrt(h/N). At a merge of two children let p and q be their sizes divided by their sum. In a chain of 540 sites the departing group contains j sites or j equal subgroups, and the fresh group contains one. Thus p=j/(j+1), q=1/(j+1), j=1,...,539. Both central rounds use j=1. The nominal zeroing angle in the notation of DG-305 satisfies
+    cos(t) sign(x) sqrt(j) + eta sin(t) sign(y) = 0.
+Equivalently the angle modulo pi is
+    pi/2 + sigma epsilon_j,    epsilon_j=atan(1/sqrt(j)),
+    sigma=eta sign(x) sign(y),    eta in {-1,1}.
+Here x is departing and y is fresh. Obtain eta from the gauge by applying the physical generator, taking the sign of the off-diagonal entry in the departing row. In the gauge D^* with D=diag(i^lambda), eta=+1 if lambda at the departing site is zero and -1 otherwise. The physical anchor is determined by the allowed positive offset even when the chain travels backwards.
+
+Let e denote the signed error from the prescribed lift of this nominal angle. In the following schedules |e|<=delta<=1/m. Divide each child's signed survivor by its own signed nominal value. If the two resulting ratios are a,b, the corresponding ratio at their parent is
+    alpha a + beta b,
+    alpha=p cos(e) +/- sqrt(p q) sin(e),    beta=q cos(e) -/+ sqrt(p q) sin(e).
+This follows by expanding the survivor row of the two-dimensional rotation and using the nominal zeroing equation. Both coefficients are positive since tan(delta)<1/sqrt(539), and their sum is cos(e). The leaves start at ratio one, except on the rotated half where their ratios are cos(e_D) for the diagonal angle errors. Thus every ratio is in (0,1] and all predicted signs are correct. In particular the survivor sign equals sign(y) times the nominal sign of cos(t).
+
+Write d=1-ratio at a node. Then d_parent=1-cos(e)+alpha d_left+beta d_right. Iterating this identity expresses the root deficit as a weighted sum of the local deficits, including the leaf deficits. Each path weight is at most its nominal weight times exp(95 delta). To see this, relative to p the heavy-child weight grows by at most exp(delta/sqrt(j)), and relative to q the fresh-child weight by at most exp(delta sqrt(j)). A path entering fresh at step k of one chain incurs exponent at most
+    delta [sqrt(k)+sum_(j=k+1)^539 1/sqrt(j)] <= 2 delta sqrt(539)
+by integration. A path ascending only through heavy children satisfies the same bound. There are at most two chains and two balanced central joins, and 4 sqrt(539)+2<95.
+
+Since the squared target magnitude dominates its squared real part, leakage is at most twice the root deficit. If h_v is the number of original sites at an axial merge v, and each rotated leaf has its own assigned diagonal error, this proves
+    leakage <= exp(95 delta) [sum_v (h_v/N) e_v^2
+                               + sum_rotated_leaves e_D^2/N].                 (109)
+One may replace the axial squares e_v^2 on the right by (1+10^(-9)) sin(e_v)^2 using 2/(1+cos(e_v))<=1+10^(-9). The sum of the axial weights is
+    2 sum_(j=1)^539 (j+1)/540 + 2 = 543-1/270.
+The formula includes the effects of inherited magnitude errors. It avoids assuming that the actual pivots remain exactly equal to the nominal ones.
+
+133. DG-308. SIGN RULES AND EARLY WORDS
+
+For each chain choose the sign of the survivor at steps 1,...,538 to equal eta_next sign(y_next). Hence sigma=+1 at every step after the first. When the sign at the last step is free take the shorter lift. The root chains can start with either sign pattern. The next two central merges and the final one have no prescribed survivor signs.
+
+In the table b specifies the target angle b pi/2+epsilon_j and n the number of coarse strengths. The two alternatives in a row are (b,n) for survivor sign equal to sign(y), then opposite to sign(y).
+    steps                         same       opposite
+    j=1, sigma=+1                (3,6)       (5,7)
+    j=1, sigma=-1                (4,7)       (6,8)
+    j=2,3                        (3,5)       (5,7)
+    j=4                          (3,5)       (5,6)
+    j=5                          (3,4)       (5,6)
+    j=6,7                        (3,4)       (1,4)
+    j=8,...,11                   (3,4)       (1,3)
+    j=12,...,539                 (3,4)       (1,2)
+In the second row b is even because pi/2-epsilon_1=epsilon_1. The cosine sign in each row gives the indicated survivor sign. For the three central merges take the first column, at most seven slots each.
+
+For the short schedule use the even redistribution of DG-216 with total bM on the first eleven steps. The initial angles are at most b pi/2+4b/m. Strict lower bounds for the final offsets, in the indicated (n,b) order, are
+    (7,4) .982    (8,6) .867    (6,3) .849    (7,5) .826    (5,3) .689
+    (6,5) .479    (4,3) .433    (4,1) .388    (3,1) .358    (2,1) .283.
+They follow by using x=2 floor(b M/(2n))/m and evaluating
+    2n sum_(l=0)^63 (-1)^l x^(2l+1)/(2l+1)-11b/7.
+For j=1,2,4,5,6,8,12 the respective offsets are below .786,.616,.464,.421,.3877,.340,.282. Every offset is above .042. These inequalities can also be checked by comparing tan to 1/sqrt(j) with the alternating sine and cosine bounds on [0,1]. Thus the nearest bracketing choice has angle error <=1/m. The late words will use a finer search at the same slot counts. All strengths in a word use the same edge.
+
+Exact selection convention. For a word s_1,...,s_n use the integer phase
+    C+iS=(-i)^b product_l (m+i s_l)^2,    D=product_l (m^2+s_l^2).
+The offset direction is (C,S)/D and the target direction is (sqrt(j),1)/sqrt(j+1). On these first-quadrant arcs the comparison is the sign of j S^2-C^2. Choose the closer of two bracketing words by maximizing (C sqrt(j)+S)/D. After cross multiplication the sign of A+B sqrt(j) is obtained by checking the signs first, then comparing A^2 with j B^2 if necessary. Resolve an exact tie by the earlier word. Arcs extending outside that quadrant are compared by the signs of the coordinates first. Thus the table has no floating-point comparison with an unknown margin.
+
+134. DG-309. LATE PAIR SEARCH AND INTEGER ERROR CERTIFICATE
+
+For the short schedule prepare each diagonal pair by (m,1) or (m,m,m,3). These lengths are two and four. The respective errors from pi/2 and 3 pi/2 are at most 2/m and 6/m. Both options fix chi and k, and the two real signs on the diagonal pair flip together when the choice changes.
+
+For j=12,...,539 choose the following coarse words. Here the last pair can contain odd strengths.
+    b=1   T=M,                             (q,T-q)
+    b=3   v=m-1-2p, T=3M-2v, p=0,...,4,   (v,v,q,T-q).
+For each permitted prefix vary the integer q from T-m to T/2. The pair total is divisible by four. The prefix is even entrywise and the total word strength is bM, so both records return. Concavity makes the angle increasing on this half interval. Its gap is <=1/m since the derivative range of f is 1/m. All these arcs bracket every specified late target. The endpoint and gap tests below suffice even without estimating their widths by series.
+
+The following reproducible integer calculation scores the two lifts separately. Write H=2^48, K=100000 and J_j=floor(sqrt(j H^2)), found by integer square root. For each j and each of the six prefix choices use C,S,D of DG-308.
+  1. Set l=T-m and h=T/2. Check C,S positive at both ends and j S_l^2<C_l^2, j S_h^2>=C_h^2. The arc is in the first quadrant after subtracting b pi/2. Indeed the angle at the low endpoint exceeds b pi/2 (for b=3 the small strength is 5+4p and the two deficits from f(m) are each at most 2(1+2p)/m, while f(5+4p)>1.9(5+4p)/m). The high endpoint offset is <1 by f(s)<=2s/m for the last pair, using f(v)<=pi/2.
+  2. While h-l>1, take q=floor((l+h)/2). Replace h by q when j S_q^2>=C_q^2 and l by q otherwise.
+  3. For both final candidates compute the integer score
+       ceil(K m max(|S J_j-C H|,|S(J_j+1)-C H|)/(D J_(j+1))).
+     Keep the smallest score per lift, breaking ties by p then q in increasing order. Denote the scores for b=1 and 3 by a_j and b_j respectively.
+
+The score divided by K m bounds |sin(e)| since sqrt(j) lies in the indicated interval and J_(j+1)/H is a lower bound on sqrt(j+1). The retained angles satisfy |e|<1/m as well by the adjacent gap bound. Integer check values:
+    max a_j = 46303,        max b_j = 23517,
+    sum_(j=12)^539 (j+1) a_j^2 = 112158535059536 = A,
+    sum_(j=12)^539 (j+1) b_j^2 =   5235097973595 = B,
+    sum_(j=12)^539 (j+1) max(a_j,b_j)^2 = 112967235867168.
+At j=539 the selected q for b=1 is 2888. For b=3 the selected p,q are 0,2886. Counting both endpoint checks, all bisection probes and recomputing both scores gives 60,192 phase evaluations. These finite arithmetic checks concern the table, not a compiled implementation.
+
+135. DG-310. DETERMINISTIC SELECTION WITH TWO SIMULTANEOUS BOUNDS
+
+CORRECTION: Match the horizontal and vertical work by elapsed packets, without waiting for the other direction at the end of every word. In stage one use all row-first quadrants for the H stream and all column-first quadrants for the V stream. Their sites are disjoint and their diagonal tile choices are disjoint. In stage two the directions on those quadrants are exchanged. Synchronize only between stages and before joining the central roots.
+
+Within one first-stage stream give every diagonal tile a bit for its two options. Every fresh sign of odd relative parity is a specified fixed sign times the sign of its tile bit, because the diagonal swaps its two inputs in the real column. An even-parity sign is fixed. Adjacent sites in a chain have opposite parities.
+
+At j=1 the axial length in DG-308 is
+    6 + indicator(sigma<0) + indicator(sign(y_1) differs from eta_2 sign(y_2)).
+Each indicator depends on exactly one tile bit. For j=2,...,538 the length depends on whether sign(y_j) equals eta_(j+1) sign(y_(j+1)), again a single bit. Thus the sum of lengths is affine in the bits, even when one bit occurs in several terms. Use length two for the last step provisionally. At the fractional point with every bit 1/2 the first-stage length per chain is
+    7 + 2 times 6 + 5.5 + 5 + 2 times 4 + 4 times 3.5 + 527 times 3 + 2
+    = 1634.5.
+There are 1080 chains in each stream. The mean here is simply an average over the two choices for each term. No independence hypothesis on the input is needed.
+
+For the short schedule introduce a second affine quantity Z in each stream. On each diagonal pair charge 2 times 4 K^2 or 2 times 36 K^2 according to its chosen preparation. For first-stage j=12,...,538 charge (j+1) times the squared score for the selected lift. This integer quantity will be divided by N K^2 for (109). The last step is excluded because its sign will be selected later.
+
+Here is a one-pass rounding rule. For bit i let c_i and z_i be the changes in length and Z from 0 to 1. These coefficients are obtained by inspecting only the two flipped sites and their immediate neighbors, splitting the two indicators at j=1. If c_i=0 take the cheaper Z choice. Otherwise, by exchanging the two option names for each bit where needed, take c_i>0. Keep at most one pending fractional variable x_i and bring in x_j=1/2. Move along the segment in [0,1]^2 that preserves c_i x_i+c_j x_j, to whichever endpoint does not increase z_i x_i+z_j x_j. At least one variable is now integral. Commit it to the bit array and retain the other only if fractional. Ties can be settled by the smaller x_i. At the end round a single remaining fractional variable down, reducing length. Previously committed values never change. This proves total length <=1080 times 1634.5 in each stream with the provisional last step.
+
+For integer implementation keep the contribution w_i=2 c_i x_i, an integer between 0 and 2 c_i. With W=w_i+c_j the feasible range of the new w_i is
+    max(0,W-2 c_j) <= w_i <= min(2 c_i,W).
+Choose its lower endpoint for z_i c_j>=z_j c_i, its upper endpoint otherwise. Recover w_j=W-w_i. A tile affects at most four adjacent late comparisons, plus at most four early unit indicators, so |c_i|<=12. Also
+    |z_i| <= (72+4 times 540 times .464^2) K^2 < 5.4 times 10^12.
+Hence signed 64-bit products suffice for this decision. Only the final rounding can increase Z relative to the fractional point. Its total normalized cost over both streams is less than .001 since 2 times 5.4 times 10^12/(N K^2)<.001.
+
+Set first-stage output signs so that on each second-stage chain all j=12,...,538 use the b=3 word. This is possible because the only requirements are sign(y_j)=eta_(j+1) sign(y_(j+1)) on consecutive fresh sites. Propagate signs from the first constrained one and take arbitrary initial signs on unconstrained sites. Negating the entire pattern gives a second solution. Pick whichever of these two solutions differs less often from the provisional outputs of the 540 first-stage chains in that quadrant. At most 270 final lifts per quadrant change from b=1 to b=3. The cost increases by <=1080 packets per stream over the two quadrants. A sign change here affects no prior choice. Use b=1 at the free last step of each second-stage chain. Each such chain costs at most
+    8+2 times 7+2 times 6+2 times 4+4 times 4+527 times 4+2 = 2168.
+There are two second-stage chains per stream.
+
+The two first-stage streams can be supplied by the same diagonal direction. Traverse two rows or two columns together as in DG-304. Reserve eight consecutive diagonal slots per tile index, four for each stream. The first pair is prepared in eight preload packets. Thereafter each stream spends at least twelve axial slots on its first tile in a sweep and at least eight on every later tile, counting reserved slots. Thus neither stream reaches tile i before the first 8i diagonal slots are available, indexing tiles from 1. This schedule may run ahead of axial demand. Each diagonal pair is used before either of its sites enters axial work. Shorter diagonal words are padded by identities. Counterpart streams may be at different tile indices without any shared site.
+
+The packet bound and exact leakage bound for this short selector are
+    packets <=1080(1634.5+1)+2 times 2168+3 times 7+8 = 1,770,705,
+    leakage <24.6/m^2 < 5.728 times 10^(-9).                                   (110)
+For the second bound, before the path and sine factors in (109), the coefficient of 1/m^2 is at most
+    10 + (A+B)/(1080 K^2) + .464^2 + .001
+       + B/(540 K^2) + .464^2 + 2 + 77/270 < 24.557.
+Indeed the mean diagonal charge is (4+36)/4. Each first-stage j has 2160 merges, each with weight (j+1)/N. Use the half-sum of the two scores squared, extending the nonnegative sum through j=539, and charge the actual last step separately at .464^2. The .001 is the joint rounding cost. The second-stage weighted sum uses the b=3 score with weight (j+1)/540, again charging the free last step separately. The two central layers cost at most two. The first eleven steps over both stages cost 2 sum_(j=1)^11(j+1)/540=77/270. Multiplication by exp(95/m)(1+10^(-9)) gives a coefficient below 24.6. Both records are restored by each completed word.
+
+136. DG-311. A RECORD-PRESERVING PRECISION GRID
+
+A single extra bit in the recurrence of DG-300 can impose the exact label constraint. This also allows the color constraint to be imposed locally by a complementary strength total. Continue to use v(s), u0=4/m^3, B=16384 and the one-sided bound
+    0 <= d(s)-v(s)/B < 2/B
+from DG-300. Here B denotes the scale in that recurrence, not the score sum of DG-309.
+
+For a list of fine strengths keep the parity h of the number congruent to 2 modulo four. If the total t is divisible by four then the sum of the odd strengths is congruent to -2h modulo four. The number of odd strengths is even, so h=0 is exactly the condition for trivial label action. The actual strengths need not all be even.
+
+Use gap parameter G=6. At k=3 separate the sorted triples of DG-300 by h, merging and choosing one widest interval per bit as there. At step k>3 append s=t-r to each nonempty child at total r, changing the bit by XOR with indicator(s mod 4=2). Merge separately at each output bit and keep the first widest interval on ties, sorting by lower then upper endpoint. Use every total from zero through the following caps for k=3,...,11:
+    36,64,110,200,350,700,1450,2300,3000.
+At k=12 compute only the two totals 2400 and 3200. The numbers of raw candidate intervals including repetitions, over both bits at each step, are
+    1708,3349,10049,32011,100201,367851,1540701,4568951,8512301,10800.
+The sum is 15,147,922. The retained endpoint checks at k=12 are
+    t     h     lower            upper
+    2400  0     4530369377467    23861339673956
+    2400  1     4629249146874    23861339428195
+    3200  0    13743841448825    59438907951856
+    3200  1    13884423862770    59312242050267.
+These values were reproduced using two integer evaluations of the rational floors and two interval scans. A width between integer endpoints multiplied by u0/B is the span of the nominal fine angles. For bit zero the widths are respectively 19330970296489 and 45695066503031. Even after subtracting 24 they exceed B m^2/4=17591649177600 and B m^2/2=35183298355200. Hence the corresponding spans between actual witnesses exceed 1/m and 2/m radians.
+
+Exact retrieval. For any fixed total t the word with integer sum z has true angle
+    2t/m - (u0/B)(z+rho),    0<=rho<24.
+Retain or recover a witness for each interval endpoint. Start with a coarse translation that brackets the desired angle between the high and low true endpoint witnesses. Within the chosen interval consider the merged chain of child intervals ordered by lower endpoint, dropping those which do not extend the running upper endpoint. Use consistent endpoint witnesses, taking the first occurrence of each outer extreme. The chain starts at the lower integer endpoint and finishes at the upper. Follow each child's two witnesses in order, from lower to upper integer value, with the remaining strengths fixed. This list of true angles starts above the target and ends below it. An exact hit is sufficient. Otherwise find a downward crossing. A crossing inside a child is handled by recursion, ending with the triple singletons. A crossing between consecutive children has downward gap at most
+    u0 (G+24/B),
+because the next lower endpoint is at most the preceding upper plus B G, and the uncertainty rho lies in a one-sided interval of length 24. The same proof applies to crossings between singletons. This argument works even if the true witness angles do not follow the nominal ordering locally. The nearer of the crossing witnesses therefore gives
+    delta_f = (12+48/16384)/m^3 < 4.265 times 10^(-14).                         (111)
+For the specified tables use the exact phase comparison of DG-308. All fine angles lie between 0 and 6400/m. For comparisons in a translated interval the choice of lift is consequently unambiguous. The denominators of an n-strength phase are <2^(33n), and the absolute numerators are at most the denominator. Comparing two dots against the same target after cross multiplication needs integer parts of size <2^(66n+1). For n<=25 and j<=539 the final signed-square comparison fits in 3328 bits. This bound also covers the much smaller late-score tests in DG-309. It concerns table preparation only.
+
+137. DG-312. TWENTY-FIVE SLOTS FOR A FULL TURN AND THE SHORTER TARGETED WORDS
+
+For a general prescribed unit-edge rotation take t=3200 in DG-311. For b=5,6,7 use n=12 coarse slots, and for b=8 use n=13. Their total is bM-t. Use the all-even initial vector
+    b-1 copies of m-1,   M+2(b-1)-t,   remaining entries zero.
+Redistribute in steps of two as in DG-216. Each change in coarse angle is between zero and 2/m. Add the interval of the twelve fine strengths of bit zero. Its actual endpoint span exceeds 2/m so all successive translations overlap. The total strength is bM and both records are unchanged.
+
+The initial combined angle for either fine endpoint is at most
+    b pi/2 + (t+2b-1)/m < b pi/2 + .050.
+Indeed f'(s)>=1/m and the fine angle is at most 2t/m. For a balanced coarse endpoint define x=2 floor((bM-t)/(2n))/m. A lower bound on its combined angle minus b pi/2 is
+    2n atan(x)+2 atan(t/m)-b pi/2.                                            (112)
+The fine lower bound follows by concavity and f(0)=0. For the four cases above (112) exceeds 1.632,1.718,1.698,1.797 respectively, by the 64-term lower sums of DG-308 and pi<22/7. The consecutive intervals therefore overlap, including the periodic join. Selection of a translate and DG-311 prove the full-turn assertion with <=25 strengths and error (111). General real targets retain the exact target-comparison convention of DG-215.
+
+For the fixed concentration geometry, only the following narrower ranges are needed.
+
+  * Diagonal preparation. Use b=6 and b=8 with n=12 and t=3200, targeting b pi/2+pi/2. These give the two opposite real signs. In the b=8 case (112) exceeds 1.575 using pi<3.141593, enough for pi/2. Both words take 24 slots.
+  * Early axial steps j=1,...,11. Use the same (n,b) as DG-308, now with total bM-3200 for the coarse part and 12 fine strengths. In the order of the first nine (n,b) pairs of DG-308, (112) exceeds
+       1.006, .902, .868, .859, .715, .519, .468, .393, .368.
+    The same lower sums with 22/7 certify these inequalities. The starting bound .050 is below all early offsets. This gives both desired signs at cost n+12.
+  * Late axial steps j=12,...,539. Use t=2400. For b=1 take two coarse entries of sum U=M-t. For b=3 prefix two entries m-1 and take two more of sum U=M+4-t. Increase the smaller entry of the pair from 0 to U/2 by ones. Its sum is divisible by four and it fixes the labels. The prefix is even and the combined coarse-plus-fine sum is bM. The angle gaps are at most 1/m, bridged by the t=2400 interval. The initial offsets are at most 2405/m<.037. At the balanced endpoint the offsets are at least
+       (b-1) f(m-1)+2 f(U/2)+f(t)-b pi/2 > .296
+    where for the near-one argument in f(m-1) one may use f(m-1)>=pi/2-2/m. The other terms use the same alternating bounds. Thus the late offsets in (.042,.282) are covered at cost 14 or 16.
+
+For the special unitary of DG-303, replacing the five middle rotations per edge by the 25-slot option also gives
+    packets <= r N^2/k + 135(N-1),    error <=2N delta_r + 80 delta_f.
+The term 135 consists of 125 middle, four sign and six color slots per path edge. At r=9 and k=4 this is 3,061,257,623,865 packets with error below 1.9892 times 10^(-6). The precision constant in (111) is slightly larger than 12/m^3. The count comparison uses the displayed error limits.
+
+138. DG-313. REFINED STREAM WITHOUT A FINAL CORRECTION PASS
+
+Apply DG-312 with the same sign rules as in DG-308. The late pair search of DG-309 and its score optimization are unnecessary for this version. Each axial step adds exactly 12 slots to the corresponding entry in DG-308. Each diagonal choice has the same length. In stage one each tile bit can therefore be set independently to the less costly axial choice, adding up all length terms depending on that bit. Ties may choose the first option. The all-half mean again bounds the minimum. Keep the free b=1 final step on every chain and accept the resulting second-stage signs. All second-stage lengths can be bounded by their maxima. The counts per stream are
+    first stage  <=1080(1634.5+12 times 539)=1080 times 8102.5,
+    second stage <=2(2168+12 times 539)=2 times 8636.
+Each central join costs at most 19 slots.
+
+Each pair of corresponding tiles across the streams needs 48 diagonal slots. Preload 60 packets of the diagonal stream once, continuing immediately into the following tile pair when the first is ready. The first tile of each two-chain sweep spends at least 36 axial slots and every subsequent tile at least 56. To check every prefix, before tile i in either stream the available diagonal time is at least 60 plus the sum of the preceding axial minima. Subtract 48i. The initial surplus 12 falls by 12 after the first tile of a sweep and rises by 8 per later tile. There are 270 tiles per sweep, so this never becomes negative. Prepare all diagonal pairs in this order, including across quadrant boundaries. Every site is prepared before use.
+
+Every complete word individually fixes chi and k. No tree cleanup is needed. The resulting refined budget is
+    packets <=1080 times 8102.5+2 times 8636+3 times 19+60 = 8,768,089,
+    leakage <= exp(95 delta_f) (543.5-1/270) delta_f^2 < 9.885 times 10^(-25).  (113)
+The bound comes from (109) with one diagonal preparation on half the sites. The small improvement over (107) comes from the actual tree weights and the witness error bound, even though this selector does not track the evolving real vector.
+
+139. DG-314. STREAMING SELECTOR, PAYLOADS AND REPLAY
+
+The following is a finite selector for the two schedules. The tables are common to all flat sign patterns and all target sites for the indicated unit directions. The integer checks constructing them are separate from the per-input selection cost.
+
+Table generation.
+  1. Use the two j=1 rows and two choices for each subsequent j. For each early redistribution fix any deterministic order, for example balanced entries in ascending order, and select the first surplus and first deficit at every transfer. Stop or bisect at a crossing. Use the recorded fixed integer comparisons and tie rules. Store the resulting strengths in execution order.
+  2. In the short table retain q for b=1 and p,q for b=3 from DG-309, with one byte for p and two per q. Reconstruct all other late strengths by subtraction. The 24 early entries use 117 strengths. Thus the axial payload is 2 times 117+528 times 5=2874 bytes. The diagonal recipes use constants. For the selection pass the two scores per late index fit in two unsigned 16-bit fields, adding 2112 bytes. They are not needed for packet emission.
+  3. For the refined table DG-311 needs at most 16,442 bit-indexed states across the stated caps, including both final totals. Storing both endpoints and one list of at most twelve strengths per endpoint costs at most 64 bytes of payload per state (two 64-bit integers and 24 unsigned 16-bit strengths). This is at most 1,052,288 bytes plus the working sort arrays, integer floor and phase scratch. Reconstruct merged children for lookup from the previous stage's retained states. There are at most 3001 such child totals per bit at any noninitial state. Each final word can be prepared once. The total strength payload is
+       2 [117+24 times 12+528 times (14+16)+2 times 24] = 32,586 bytes.
+     This includes both diagonal words and all central joins reuse the first rows. No interval tables are required while emitting the refined stream.
+
+Per-input selection and emission.
+  1. Translate and, for D4, reflect as in DG-304. Use integer site indices in the normalized coordinates. Convert both endpoints back before choosing a legal positive-offset anchor. Supply the actual N sign bits. For an even relative parity site read its own sign. For an odd one read its diagonal partner and apply the sign prescribed by the diagonal word in the gauge (minus for the pi/2 lift, plus for the 3 pi/2 lift). This is a constant-size lookup even if its word has not yet been emitted.
+  2. Enumerate each tile's changes in cost by examining the two odd sites it controls. Each term of DG-310 depends on just one bit, so evaluate each affected term with that bit zero and one. For the short schedule also accumulate the local score change, then apply the integer two-variable rule. For the refined schedule choose the smaller cost. Complete both disjoint streams' bit arrays.
+  3. Compute the provisional final signs at the 2160 chain ends by negating each last fresh sign. For the short schedule assign the two candidate root-chain patterns of DG-310, choose the lower mismatch count per quadrant and prescribe the corresponding first-stage last words. For the refined schedule keep the provisional signs. Use these signs as the fresh data in the second stage.
+  4. Maintain a word cursor for each axial stream and one for the diagonal preparation. Run the preload and then advance the active cursors one slot per packet. Inside a two-chain sweep, process both chains through a tile before advancing to the next tile. Within each chain the current index, the first two signs and the one-step lookahead suffice to choose the table row. In the first tile each chain performs step 1. In each following tile it performs its next two steps. At the end of a stage wait only for the other axial stream to finish. Join the four outputs in the specified balanced order. Unused slots have zero strength and valid coordinates. Serialize in the compiler's O1,O2,O3,O4 order. Because all nonidle concurrent supports are disjoint, the packet order realizes the analyzed words.
+
+After table preparation selection costs O(N) integer work with a bounded number of local lookups per site. Emission costs O(P) for P packets. Input signs need 145,800 packed bytes, tile decisions 36,450 and one stored bit per first-stage output 270. The three streams need only fixed additional cursor storage. All byte counts are payloads and exclude alignment, tables where stated, and the evaluator's state. The packed wire volumes for (110) and (113) are at most
+    19 times 1,770,705 = 33,643,395 bytes,
+    19 times 8,768,089 = 166,593,691 bytes.
+Neither history must be resident for forward emission. A later reversal still needs the history or a way to regenerate it in reverse order. The selector belongs at the packet source. The arithmetic workers need no lookup tables. This construction imposes no change on the RNG parser, production modes, packet widths or renderer.
+
+Fixed-word binary64 replay. Assume DG-224's unit coefficient generation, scalar operation order and zero-slot convention throughout. The maximum disjoint gate depths are
+    short     4+(2168+2)+2168+2 times 7 = 4356,
+    refined  24+2 times 8636+2 times 19 = 17334.
+Here the possible extra two slots on the short first-stage final step are included. For a stage with uneven chain lengths we use the maximum at each step across all chains with identity padding. These maxima are exactly the bounds used to obtain 2168 and 8636. The simultaneous central joins cost only one layer of words before the final join. The diagonal layers can be moved to the front in the error analysis since each diagonal pair precedes the first operation touching either of its endpoints.
+
+One can use less than the full depth in the numerator of DG-295. Let P_l project onto the union of active sites in a disjoint layer and let x_l be the exact input to that layer. The discrepancy satisfies
+    E_(l+1) <= (1+eta) E_l + eta ||P_l x_l|| + beta
+by applying the pair error to the stored inputs on just those sites, then the triangle inequality. The exact pair mass at axial step j is at most (j+1)/540 over either whole stage considered separately. Each active pair descends from disjoint groups of at most j+1 elementary inputs in stage one or 540(j+1) in stage two. Their full complex masses are bounded by those group sizes divided by N. Diagonal preparation preserves the original individual masses here because the two starting entries are real and of equal absolute value. Partial words on a pair preserve its joint exact mass.
+
+Since sum_(j=1)^539 sqrt((j+1)/540)<361 by the integral bound, the sums of ||P_l x_l|| are at most
+    short     4+2(4 times 361+4 times 11)+14 = 2994,
+    refined  24+2(16 times 361+4 times 11)+38 = 11702.
+Indeed the first eleven steps need at most four extra slots per step beyond the late maximum. Writing D for depth and R for this last sum bound, iteration gives
+    E <= [2^(-53)+eta R+D beta]/(1-D eta),   eta=4.26 times 10^(-16), beta<10^(-319).
+This yields E<1.276 times 10^(-12) and E<4.986 times 10^(-12), respectively. Applying the normalized projection bound of DG-305 with the unrounded right sides of (110),(113) gives stored leakage below 5.728 times 10^(-9) and 3.576 times 10^(-23), respectively. The binary64 estimates concern the internal complex field. The modular color plane returns exactly, hence the final RGB16 image equals the initial image. Label restoration is a statement about the rational reference trajectory.
+
+140. SHORT SELECTOR DATA FOR DG-308–310
+
+The following decimal rows give the full short table. There is no packing or endian convention within the text. Column spaces separate integers. Early rows include n explicit strengths. Late rows store q1 for b=1 and p,q3 for b=3 in the formulas of DG-309. The last two columns give a_j and b_j. These data can be used instead of regenerating the short table. The refined schedule uses its own construction in DG-311–313.
+
+EARLY_BEGIN
+1 3 6 32768 32768 47846 32768 32768 17690
+1 5 7 46810 46810 46812 46812 59172 46812 34452
+1 4 7 37448 37448 37448 63974 37450 37450 10926
+1 6 8 49152 49152 49152 49152 51008 65534 49152 30914
+2 3 5 39320 39322 55392 39322 23252
+2 5 7 46810 46810 46812 59446 65534 46812 15456
+3 3 5 39320 39322 63500 39322 15144
+3 5 7 46810 46810 47818 65534 65534 46812 8362
+4 3 5 39320 43424 65534 39322 9008
+4 5 6 54612 54612 54614 54614 63076 46152
+5 3 4 49152 49152 56436 41868
+5 5 6 54612 54612 54614 60836 65534 37472
+6 3 4 49152 49152 62162 36142
+6 1 4 19050 16384 16384 13718
+7 3 4 49152 49152 65360 32944
+7 1 4 28126 16384 16384 4642
+8 3 4 49152 52552 65534 29370
+8 1 3 30800 21846 12890
+9 3 4 49152 54958 65534 26964
+9 1 3 34294 21846 9396
+10 3 4 49152 56744 65534 25178
+10 1 3 36694 21846 6996
+11 3 4 49152 58154 65534 23768
+11 1 3 38534 21846 5156
+EARLY_END
+
+LATE_BEGIN
+12 29710 2 29640 3170 1171
+13 26079 0 26064 3184 1746
+14 24011 0 24000 10463 11088
+15 22486 0 22477 5099 10706
+16 21267 1 21256 17898 595
+17 20252 4 20233 11523 20209
+18 19382 1 19373 10052 7119
+19 18624 1 18615 20639 2857
+20 17952 2 17942 23791 3671
+21 17352 4 17338 449 3546
+22 16810 4 16797 299 9901
+23 16317 0 16312 5364 3773
+24 15866 0 15861 1094 367
+25 15451 0 15446 7912 3213
+26 15067 4 15056 4680 3454
+27 14711 4 14700 18128 5958
+28 14379 0 14374 24896 10800
+29 14068 2 14061 6195 5434
+30 13777 2 13770 10813 9901
+31 13503 2 13496 5025 7630
+32 13245 2 13238 23085 567
+33 13001 2 12994 27265 6733
+34 12769 3 12762 34971 6403
+35 12550 1 12545 13225 5794
+36 12342 0 12338 20870 12734
+37 12143 4 12135 15071 3013
+38 11954 1 11949 8118 1560
+39 11773 4 11765 5347 8920
+40 11600 4 11592 9874 23517
+41 11435 0 11431 36674 11777
+42 11276 0 11272 22114 5682
+43 11123 4 11116 19932 14914
+44 10977 0 10973 18199 15015
+45 10836 0 10832 13134 22621
+46 10700 4 10693 9201 2570
+47 10569 2 10564 24602 3654
+48 10443 3 10437 10455 3209
+49 10321 1 10317 23797 952
+50 10204 0 10200 32747 14275
+51 10090 4 10083 20169 985
+52 9980 4 9973 33283 6237
+53 9873 2 9868 8333 5341
+54 9770 4 9763 38857 602
+55 9669 0 9666 21096 2427
+56 9572 1 9568 362 4819
+57 9478 3 9472 35207 148
+58 9386 2 9381 13781 5744
+59 9297 2 9292 26661 4135
+60 9210 1 9206 2602 1713
+61 9126 2 9121 31605 3330
+62 9043 2 9039 40510 9990
+63 8964 2 8959 38631 4931
+64 8886 2 8881 31866 4440
+65 8810 2 8805 27764 11076
+66 8736 2 8731 33025 8278
+67 8663 2 8659 28458 10332
+68 8593 4 8587 14181 3256
+69 8524 0 8521 1597 8431
+70 8457 1 8453 21805 505
+71 8391 3 8386 3074 1510
+72 8327 1 8323 14846 10536
+73 8264 0 8261 3084 36
+74 8203 1 8199 30927 2625
+75 8143 4 8137 37529 2030
+76 8084 3 8079 20526 9900
+77 8026 2 8022 16441 2939
+78 7970 3 7965 14316 816
+79 7915 1 7911 32217 2835
+80 7861 1 7857 40465 4154
+81 7808 1 7804 42134 4588
+82 7756 1 7752 40176 1420
+83 7705 1 7701 37426 2516
+84 7655 1 7651 36610 4492
+85 7606 1 7602 40348 1890
+86 7557 1 7554 34026 7813
+87 7510 4 7505 13825 1215
+88 7464 0 7461 18215 10072
+89 7418 4 7413 21176 10351
+90 7374 3 7369 41099 2600
+91 7330 3 7325 35992 4220
+92 7286 1 7283 34788 1448
+93 7244 2 7240 2266 1799
+94 7202 1 7199 22722 11784
+95 7161 1 7158 22100 11563
+96 7121 2 7117 5888 1826
+97 7081 1 7078 23370 8651
+98 7042 1 7039 22105 9116
+99 7004 2 7000 11274 101
+100 6966 4 6961 8274 18032
+101 6929 4 6924 7145 4290
+102 6892 1 6889 27775 379
+103 6856 1 6853 25054 2366
+104 6821 2 6817 16665 99
+105 6786 0 6783 11702 5778
+106 6751 1 6748 38910 13629
+107 6718 4 6713 40137 19172
+108 6684 3 6680 11408 10705
+109 6651 3 6647 18229 2696
+110 6619 0 6616 20810 1061
+111 6587 0 6584 19356 827
+112 6555 1 6552 21736 432
+113 6524 3 6520 14047 2311
+114 6494 4 6489 43434 12399
+115 6463 1 6460 23769 4324
+116 6433 4 6429 39511 14563
+117 6404 3 6400 2860 9197
+118 6375 3 6371 838 10181
+119 6346 1 6343 32756 15670
+120 6318 3 6314 9889 910
+121 6290 1 6287 19518 3559
+122 6263 0 6260 27169 2620
+123 6236 4 6231 42726 155
+124 6209 0 6206 27747 2474
+125 6182 1 6179 17190 3399
+126 6156 3 6152 3100 102
+127 6130 1 6127 17740 4991
+128 6105 0 6102 27959 1297
+129 6079 4 6075 42502 3425
+130 6055 2 6051 37157 1728
+131 6030 3 6026 1652 373
+132 6006 0 6003 28805 824
+133 5982 0 5979 30436 2136
+134 5958 3 5954 6997 3164
+135 5934 2 5931 41072 5498
+136 5911 4 5907 24376 7624
+137 5888 4 5884 31357 325
+138 5866 0 5863 27457 2383
+139 5843 4 5839 25615 3527
+140 5821 1 5818 12009 5421
+141 5799 4 5795 20409 6887
+142 5778 0 5775 38811 7808
+143 5756 1 5753 12458 7161
+144 5735 3 5731 4698 7020
+145 5714 1 5711 1363 5828
+146 5693 4 5689 22129 725
+147 5673 0 5670 24038 8350
+148 5652 2 5649 38748 353
+149 5632 2 5629 31158 7416
+150 5612 2 5609 42373 4328
+151 5593 3 5589 17564 848
+152 5573 2 5570 30336 6681
+153 5554 1 5551 6427 5124
+154 5535 1 5532 90 839
+155 5516 4 5512 11056 4403
+156 5497 2 5494 39060 4044
+157 5479 1 5476 6065 5890
+158 5461 0 5458 34743 425
+159 5442 2 5439 42762 9192
+160 5425 0 5422 43746 8110
+161 5407 3 5403 24552 1312
+162 5389 4 5385 10131 39
+163 5372 3 5368 30064 5599
+164 5354 2 5351 34879 3618
+165 5337 2 5334 24429 6386
+166 5320 2 5317 28513 1857
+167 5304 0 5301 43361 6148
+168 5287 1 5284 10869 6924
+169 5270 2 5267 35545 6485
+170 5254 4 5250 5295 731
+171 5238 1 5235 11494 6589
+172 5222 1 5219 15006 9789
+173 5206 1 5203 5427 104
+174 5190 2 5187 17064 9906
+175 5175 0 5172 38269 619
+176 5159 4 5155 9483 8854
+177 5144 3 5140 20997 11420
+178 5129 0 5126 39318 165
+179 5113 0 5111 45044 5967
+180 5099 0 5096 40131 262
+181 5084 3 5080 22941 11562
+182 5069 4 5065 5775 8866
+183 5055 0 5052 44946 4509
+184 5040 4 5036 6338 10626
+185 5026 1 5023 22169 13130
+186 5012 0 5009 39799 1193
+187 4997 0 4995 44239 5521
+188 4984 0 4981 42985 1634
+189 4970 3 4966 28814 9644
+190 4956 4 4952 4309 3443
+191 4942 2 4939 30399 9889
+192 4929 1 4926 15894 4971
+193 4915 0 4913 38810 10068
+194 4902 2 4899 12209 7264
+195 4889 4 4885 4743 5767
+196 4876 1 4873 12163 212
+197 4863 4 4859 10168 1412
+198 4850 4 4846 1129 13241
+199 4837 2 4834 21612 3824
+200 4825 0 4822 40120 3272
+201 4812 1 4809 1618 11573
+202 4800 3 4796 45597 1263
+203 4787 2 4784 10500 5995
+204 4775 4 4771 16148 955
+205 4763 0 4760 34292 9892
+206 4751 0 4748 44036 302
+207 4739 3 4735 45475 963
+208 4727 0 4724 38707 5937
+209 4715 4 4711 23826 6174
+210 4703 1 4700 926 14370
+211 4691 3 4688 29905 13608
+212 4680 4 4676 23021 3935
+213 4668 2 4665 23373 9954
+214 4657 1 4654 14213 1969
+215 4646 0 4643 44267 1408
+216 4634 2 4631 24809 12267
+217 4623 2 4620 9585 2674
+218 4612 2 4609 1642 10334
+219 4601 2 4598 900 10793
+220 4590 2 4587 7279 4131
+221 4579 2 4576 20702 9577
+222 4568 3 4565 41092 1554
+223 4558 4 4554 23470 605
+224 4547 2 4544 10609 307
+225 4537 0 4534 40456 6604
+226 4526 2 4523 7019 2744
+227 4516 4 4512 30836 5049
+228 4505 3 4502 29750 7758
+229 4495 2 4492 4827 4139
+230 4485 1 4482 13744 5742
+231 4475 4 4471 26027 1434
+232 4465 4 4461 32088 4222
+233 4455 4 4451 31993 3719
+234 4445 4 4441 25805 2878
+235 4435 1 4432 13586 6858
+236 4425 2 4422 4603 2567
+237 4415 3 4412 28698 5914
+238 4406 4 4402 33513 3244
+239 4396 2 4393 2200 4226
+240 4386 0 4384 43643 404
+241 4377 2 4374 1455 7393
+242 4368 0 4365 40973 8222
+243 4358 2 4355 17282 11831
+244 4349 1 4346 11229 10859
+245 4340 4 4336 34325 1372
+246 4330 0 4328 40247 2401
+247 4321 3 4318 27837 3756
+248 4312 3 4309 20683 10621
+249 4303 3 4300 18734 12281
+250 4294 3 4291 21939 8788
+251 4285 3 4282 30249 189
+252 4276 0 4274 43614 1537
+253 4268 4 4264 30448 5428
+254 4259 2 4256 7134 10054
+255 4250 3 4247 21093 8223
+256 4242 4 4238 38302 1372
+257 4233 2 4230 407 2662
+258 4224 0 4222 42265 735
+259 4216 2 4213 2874 4695
+260 4208 4 4204 43359 5051
+261 4199 2 4196 13337 11950
+262 4191 1 4188 17957 7142
+263 4183 4 4179 44726 5405
+264 4174 3 4171 25610 1273
+265 4166 2 4163 7782 7236
+266 4158 2 4155 5646 5988
+267 4150 1 4147 14712 11166
+268 4142 1 4139 19456 6573
+269 4134 1 4131 19918 6264
+270 4126 1 4123 16135 10198
+271 4118 2 4115 8147 7470
+272 4110 2 4107 4012 4892
+273 4102 3 4099 20301 4281
+274 4094 0 4092 40686 521
+275 4087 1 4084 27669 597
+276 4079 2 4076 783 2452
+277 4071 0 4069 33223 6701
+278 4064 1 4061 23228 4281
+279 4056 3 4053 17070 6045
+280 4049 1 4046 31622 3830
+281 4041 3 4038 16397 6239
+282 4034 1 4031 24670 3407
+283 4026 0 4024 30939 8514
+284 4019 2 4016 2633 562
+285 4012 1 4009 32511 4019
+286 4004 0 4002 34233 4990
+287 3997 3 3994 11660 9573
+288 3990 2 3987 7315 3384
+289 3983 1 3980 22719 6323
+290 3976 1 3973 34585 5411
+291 3969 4 3965 42941 5024
+292 3961 4 3958 45231 431
+293 3954 4 3951 43821 712
+294 3947 4 3944 45834 1570
+295 3941 4 3937 41847 7246
+296 3934 1 3931 33085 3119
+297 3927 1 3924 20985 9115
+298 3920 2 3917 5572 134
+299 3913 3 3910 13127 5433
+300 3906 0 3904 35084 3117
+301 3900 1 3897 32897 2288
+302 3893 2 3890 4514 1876
+303 3886 3 3883 27050 9349
+304 3880 1 3877 31441 455
+305 3873 3 3870 6396 10893
+306 3867 4 3863 45898 6171
+307 3860 2 3857 1890 5336
+308 3853 4 3850 45177 4508
+309 3847 2 3844 2002 9555
+310 3841 1 3838 38191 6471
+311 3834 3 3831 17876 1827
+312 3828 2 3825 16407 8373
+313 3821 4 3818 45549 6103
+314 3815 3 3812 17085 1638
+315 3809 2 3806 8511 4
+316 3803 1 3800 31260 1177
+317 3796 4 3793 42191 3698
+318 3790 3 3787 25083 10429
+319 3784 3 3781 10758 3707
+320 3778 2 3775 808 8490
+321 3772 2 3769 9632 184
+322 3766 2 3763 15737 6137
+323 3760 2 3757 19144 9392
+324 3754 2 3751 19871 9969
+325 3748 2 3745 17941 7887
+326 3742 2 3739 13372 3166
+327 3736 2 3733 6183 4175
+328 3730 3 3727 3605 9148
+329 3724 3 3721 15974 3411
+330 3718 4 3715 30903 4616
+331 3713 1 3710 45163 11037
+332 3707 1 3704 25179 9061
+333 3701 2 3698 2689 8551
+334 3695 3 3692 22289 10644
+335 3690 1 3687 43848 9291
+336 3684 2 3681 13962 2295
+337 3678 3 3675 18358 7251
+338 3673 1 3670 40522 5646
+339 3667 2 3664 3400 8697
+340 3661 0 3659 36106 450
+341 3656 2 3653 15674 3301
+342 3650 4 3647 28533 4396
+343 3645 2 3642 18600 5951
+344 3639 4 3636 30241 2269
+345 3634 2 3631 12311 616
+346 3628 0 3626 41100 5785
+347 3623 3 3620 3064 6305
+348 3618 1 3615 32743 3164
+349 3612 4 3609 27398 4086
+350 3607 2 3604 3987 9620
+351 3602 1 3599 33187 3019
+352 3596 0 3594 33544 1442
+353 3591 3 3588 8674 316
+354 3586 2 3583 14059 75
+355 3581 1 3578 34668 1931
+356 3575 0 3573 40637 5869
+357 3570 4 3567 24241 5647
+358 3565 3 3562 9925 2388
+359 3560 3 3557 2325 9705
+360 3555 2 3552 12523 2390
+361 3550 2 3547 20683 5645
+362 3545 1 3542 26818 10453
+363 3540 1 3537 30943 6422
+364 3535 1 3532 33070 4388
+365 3530 1 3527 33214 4338
+366 3525 1 3522 31386 6258
+367 3520 1 3517 27601 10136
+368 3515 2 3512 21872 5956
+369 3510 2 3507 14211 1832
+370 3505 3 3502 4631 10276
+371 3500 3 3497 6857 1369
+372 3495 4 3492 20238 6803
+373 3490 0 3488 35500 1608
+374 3486 1 3483 41347 2976
+375 3481 2 3478 22368 5600
+376 3476 3 3473 1544 6276
+377 3471 4 3468 21115 5016
+378 3466 1 3464 45594 9697
+379 3462 2 3459 22143 4898
+380 3457 3 3454 5935 1802
+381 3452 0 3450 35799 2298
+382 3448 2 3445 26614 9018
+383 3443 3 3440 6781 3088
+384 3438 0 3436 41927 8569
+385 3434 2 3431 15264 2683
+386 3429 4 3426 23347 1193
+387 3425 1 3422 30420 9088
+388 3420 3 3417 11609 8640
+389 3416 1 3413 38777 899
+390 3411 3 3408 6630 3943
+391 3407 1 3404 40418 576
+392 3402 3 3399 8323 5919
+393 3398 1 3395 35428 4582
+394 3393 4 3390 16607 6570
+395 3389 2 3386 23888 4816
+396 3384 0 3382 31400 1405
+397 3380 3 3377 5879 7592
+398 3376 1 3373 41568 1150
+399 3371 4 3368 18521 3824
+400 3367 2 3364 14012 5611
+401 3363 1 3360 44984 4324
+402 3358 4 3355 19818 2035
+403 3354 3 3351 8055 8950
+404 3350 1 3347 34394 6508
+405 3345 0 3343 35036 2632
+406 3341 4 3338 11740 9470
+407 3337 2 3334 10052 10320
+408 3333 2 3330 30348 9877
+409 3328 1 3326 45122 7867
+410 3324 0 3322 27798 4392
+411 3320 4 3317 11942 8474
+412 3316 3 3313 2455 2158
+413 3312 2 3309 15399 5598
+414 3308 2 3305 26900 5805
+415 3304 1 3301 36968 4788
+416 3300 1 3297 45609 3780
+417 3295 0 3293 41510 9618
+418 3291 0 3289 35703 3852
+419 3287 0 3285 31297 514
+420 3283 0 3281 28284 3487
+421 3279 0 3277 26656 5074
+422 3275 0 3273 26404 5285
+423 3271 0 3269 27521 4127
+424 3267 0 3265 29999 1609
+425 3263 0 3261 33830 2264
+426 3259 0 3257 39006 7481
+427 3255 1 3253 45519 6256
+428 3252 1 3249 41064 1656
+429 3248 2 3245 31906 9314
+430 3244 2 3241 21432 1260
+431 3240 3 3237 9652 6973
+432 3236 3 3233 3430 6234
+433 3232 4 3229 17803 710
+434 3228 0 3226 33462 2254
+435 3225 1 3222 44079 861
+436 3221 2 3218 25879 2614
+437 3217 3 3214 6414 3015
+438 3213 4 3210 14308 2070
+439 3209 0 3207 36279 5265
+440 3206 1 3203 35021 8550
+441 3202 3 3199 10578 6710
+442 3198 4 3195 15095 718
+443 3194 1 3192 41990 8772
+444 3191 2 3188 24443 432
+445 3187 3 3184 4870 9208
+446 3183 0 3181 35385 4635
+447 3180 2 3177 27468 3184
+448 3176 4 3173 5425 9559
+449 3172 0 3170 39501 8863
+450 3169 2 3166 19832 4727
+451 3165 4 3162 16584 2015
+452 3162 1 3159 40435 3949
+453 3158 3 3155 1706 3539
+454 3154 0 3152 38175 7721
+455 3151 2 3148 15418 9589
+456 3147 0 3145 26741 3643
+457 3144 2 3141 24600 580
+458 3140 4 3137 19811 6183
+459 3137 2 3134 29303 3949
+460 3133 4 3130 17337 3973
+461 3130 2 3127 29573 4045
+462 3126 4 3123 19272 6172
+463 3123 2 3120 25457 245
+464 3119 0 3117 25570 4529
+465 3116 2 3113 17002 8875
+466 3112 0 3110 36185 6158
+467 3109 3 3106 4253 2524
+468 3106 1 3103 43633 1785
+469 3102 4 3099 12747 550
+470 3099 2 3096 24533 1766
+471 3095 0 3093 33951 4097
+472 3092 3 3089 1249 6058
+473 3089 2 3086 35420 8874
+474 3085 0 3083 26175 3578
+475 3082 3 3079 5949 1670
+476 3079 1 3076 37059 8857
+477 3075 0 3073 27600 2052
+478 3072 3 3069 1495 6436
+479 3069 2 3066 29592 2549
+480 3065 0 3063 38083 8534
+481 3062 4 3059 11972 1279
+482 3059 3 3056 13157 4822
+483 3056 1 3053 37309 9030
+484 3052 0 3050 34315 4898
+485 3049 4 3046 12109 1903
+486 3046 3 3043 9136 395
+487 3043 2 3040 29422 1735
+488 3039 1 3037 46072 2123
+489 3036 0 3034 27693 1563
+490 3033 4 3030 10256 652
+491 3030 3 3027 6243 2998
+492 3027 2 3024 21807 6278
+493 3024 2 3021 36441 8283
+494 3020 1 3018 44712 3169
+495 3017 0 3015 31928 2865
+496 3014 0 3012 20059 8975
+497 3011 4 3008 9100 322
+498 3008 3 3005 952 8974
+499 3005 3 3002 10102 83
+500 3002 3 2999 18354 8241
+501 2999 2 2996 25713 3066
+502 2996 2 2993 32183 3331
+503 2993 2 2990 37768 8842
+504 2990 1 2987 42473 5080
+505 2987 1 2984 46303 1305
+506 2983 1 2981 45672 1598
+507 2980 1 2978 43588 3633
+508 2977 1 2975 42366 4805
+509 2974 1 2972 42004 5118
+510 2971 1 2969 42497 4576
+511 2968 1 2966 43840 3183
+512 2965 1 2963 46031 943
+513 2963 1 2960 45908 2141
+514 2960 1 2957 42042 6062
+515 2957 2 2954 37341 7524
+516 2954 2 2951 31809 1918
+517 2951 2 2948 25450 4516
+518 2948 3 2945 18269 6475
+519 2945 3 2942 10268 1620
+520 2942 4 2939 1452 7642
+521 2939 4 2936 8177 2099
+522 2936 0 2934 18612 9632
+523 2933 0 2931 29850 1638
+524 2930 1 2928 41889 4507
+525 2928 1 2925 40313 8378
+526 2925 2 2922 26691 3918
+527 2922 3 2919 12280 323
+528 2919 4 2916 2917 2412
+529 2916 0 2914 18895 9146
+530 2913 0 2911 35651 7641
+531 2911 1 2908 41888 7116
+532 2908 2 2905 23592 7437
+533 2905 3 2902 4529 8602
+534 2902 4 2899 15299 10607
+535 2899 0 2897 35886 8017
+536 2897 2 2894 37865 6565
+537 2894 3 2891 15773 2301
+538 2891 4 2888 7070 2790
+539 2888 0 2886 30659 2901
+LATE_END
+
+For a direct check use the columns j b n s_1 ... s_n and j q1 p q3 a_j b_j respectively. Verify each word has the prescribed sum bM, an even number of odd entries and odd-entry sum divisible by four. Compute the phase C,S,D of DG-308, with C,S>0. For an early word take (R,W)=(1,1) and for a late choice take (R,W)=(its score,100000). An independent residual check, requiring no square root, is
+    Y=(W m)^2 (j S^2+C^2) - R^2 (j+1) D^2,
+    Y<=0  or  Y^2 <= 4 j (W m)^4 C^2 S^2.
+This is exactly the sine-error test |sin(e)|<=R/(W m). Together with the first-quadrant check it verifies the advertised residuals. The search argument already gives |e|<=1/m. The direct integer check covers all 1080 listed axial words including both lifts.
+
+141. UPDATED B-TIER REGISTER
+
+BX65 — DG-307–308. Selection from nominal sizes and signs, propagation of the signed survivor deficit and early lift tables. Uses BX19, BX21, BX63.
+BX66 — DG-309–310. Integer angle scores, affine rounding of tile choices, independent axial streams and the short budget. Uses BX16, BX63, BX65 and the explicit table of Section 140.
+BX67 — DG-311–312. Parity-constrained interval recurrence, true witness selection, a 25-slot full-turn bound and target-specific neutral words. Uses BX16, BX19, BX61–62 and BX65.
+BX68 — DG-313. Refined independent streams with no record cleanup. Uses BX63, BX65–67.
+BX69 — DG-314. Packet selector, storage accounting and mass-weighted deterministic binary64 replay bounds. Uses BX22, BX58, BX65–68 and the packet format of the separate compiler specification.
+
+These are on-paper constructions, with finite integer checks of the short lookup data and the refined grid. The two schedules assume unit H,V and one unit diagonal and permit deliberately chosen controls. They leave the original color rendering unchanged after concentration. The precision example is given by an algorithm and interval certificates. Only the short schedule has its complete lookup data tabulated here. No execution of a native packet evaluator, target CPU benchmark, RNG experiment, conjectural input, Lean verification or change to the compiler specification is claimed.
+
+Section 8 remains the active index. WX01 needs the actual configured tuple. WX02 needs the production generator, field extraction and statistical assessment. WX03 now has a streaming selector and explicit resource bounds for signed-flat concentration at the worked unit settings. Actual implementation and practical assessment for the selected tuple remain open. WX05 still needs validation against production arithmetic and measured drift and reversal error.
 
 Remaining WX endpoints: 4
