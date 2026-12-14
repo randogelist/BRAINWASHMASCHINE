@@ -1,7 +1,7 @@
 MEROMORPHIC  /  One-parameter motion on a 1080 × 1080 × 16 modular space
 B-Tier  •  2026-12-14  •  randogelist/BRAINWASHMASCHINE  •  Meromorphic
 Cumulative source  logic/MEROMORPHIC_B-TIER.txt
-Revision 3  /  Intrinsic finite evolution, continuous time and the ζ window
+Revision 4  /  Meromorphic evolution with the same generator and clock
 
 Question
 How can one real parameter move an arbitrary meromorphic input through a
@@ -35,10 +35,19 @@ real linear flow on a subspace of R^G reproduces (5) at all real times
 after a local observation. The ζ specialization preserves its pole and
 gives (24)–(25) on the stated rectangle.
 
+The moving form of the theorem uses the same generator with a different
+fixed encoding and observation. Let θ=2πωt. Rotate the projective pair
+by (26) at the same time as the sample moves. This preserves meromorphicity
+and gives the exact finite identity (30) for the D06 class. Four entry
+phases suffice at a fixed point. With v* one infinite record determines
+the original function by (36). Equations (37)–(40) relate this action
+on ζ to the velocities of zeros and poles and their arithmetic content.
+
 How to read this file
 For a frame, use D01, D02 and BX05. For a finite scan, use (8)–(10).
 For an integer stack update use (15). For one particle see (17)–(18).
 For the differentiable operator use (19)–(22). For ζ see (23)–(25).
+For evolving f itself see (26)–(30). For the moving inverse see (31)–(36).
 For the structural R² ↔ T³ identity, combine (1), (7), (11) and (14).
 A stationary scan, a finite interleaved scan and v* are separate choices
 of constant velocity in the same equation (3). No choice varies a second
@@ -70,7 +79,19 @@ BX21    D07, BX14, BX20        Real orthogonal flow and its generator
 BX22    BX02, BX05, BX21       Exact local decoding at all real times
 BX23    D06, Euler–Maclaurin   Uniform rational approximation on the ζ window
 BX24    BX10–11, BX22–23       Threshold stability and disagreement density
-ROOT    BX01–BX24              MEROMORPHIC_TORUS_FLOW, by the indexed steps
+BX25    D01, BX04              Which spatial translations descend to the plane
+BX26    D02, D08               Meromorphic rotation group and Riccati equation
+BX27    BX03–04, BX09, BX26    Pointwise isometry and two-time trajectory
+BX28    BX19–22, BX26          Same finite generator, new encoding and decoder
+BX29    BX05, BX27             Ordered crossings with a shared clock
+BX30    BX29                   Uniform four-event inverse
+BX31    BX01, BX10–11, BX29–30 One-address uniqueness for the rotating function
+BX32    BX23–24, BX27–31       ζ stability and disagreement density in motion
+BX33    BX26                   Motion of a simple zero and pole
+BX34    BX33, Laurent series   Initial ζ pole trajectory and acceleration
+BX35    BX33, functional eq.   Trivial-zero velocities and odd ζ
+BX36    BX35, Euler product    Möbius residues from the velocity series
+ROOT    BX01–BX36              MEROMORPHIC_TORUS_FLOW, by the indexed steps
 
 STATUS AND DEPENDENCIES
 All BX entries have paper derivations below. No Lean check or performance
@@ -82,8 +103,9 @@ Eisenstein's criterion and trigonometric approximation on the torus. The
 orbit averaging argument is given in BX10. The basic ζ check uses
 its ordinary meromorphic continuation, its pole at 1 and its trivial zero
 at −2. BX23 also uses Euler–Maclaurin summation and Cauchy's estimate.
-The rational example is independent of the ζ facts. All observations
-refer to exact real arithmetic.
+BX34–36 use the standard Laurent expansion, functional equation and
+absolutely convergent Euler product of ζ. The rational example is
+independent of the ζ facts. All observations refer to exact real arithmetic.
 
 D01  Domain and fixed window
 T = R/Z in turns. Write π_n for reduction modulo Z^n. Let Ω ⊂ C be open
@@ -749,6 +771,292 @@ For this claim the comparison uses exact arithmetic, identical clocks and
 v*. It is an asymptotic density bound, with no assertion about a particular
 finite movie. Equation (22) realizes the surrogate by the finite operator.
 
+MEROMORPHIC MOTION  /  Evolving the function through the same clock
+
+BX25  Which translations descend to the plane?
+In (5) the analytic input is fixed. Can moving the argument p alone
+represent a new meromorphic function of the original plane variable?
+Already for f(z)=z, descent through P would require P(p+a) to agree
+on every fibre of P. Compare x with −x and y with −y separately.
+The shifted cosine difference in the first coordinate equals
+−2 sin(2πx) sin(2πa₁). The second has the same formula with y,a₂.
+Hence each a_j must be 0 or 1/2 mod 1. The induced map of K reflects
+the two coordinates independently about c. It is holomorphic on the
+interior precisely when the two signs agree, by Cauchy–Riemann.
+This leaves the identity and z ↦ 2c−z. Thus a continuous translation
+path starting at zero and descending for every input must be stationary.
+We retain spatial translation for sampling and evolve f itself as follows.
+
+D08  Rotation of projective values
+Use sphere-valued meromorphic functions on Ω, allowing the constant ∞
+in this section to make the action total on constants. In a homogeneous
+chart write f=[U:V], with U/V its affine value. Fix one velocity v=(u,ω).
+The angle in radians at time t is θ=2πωt. Define
+
+    M_θ = ((cos θ, sin θ), (−sin θ, cos θ)),
+    [U_θ:V_θ] = [cos θ U + sin θ V : −sin θ U + cos θ V],
+    f_θ = M_θ · f = (f cos θ + sin θ)/(cos θ − f sin θ).             (26)
+
+Here f_θ uses angle as its subscript. A dot below denotes differentiation
+in θ unless the independent variable t is shown. No second clock is used.
+
+BX26  A meromorphic group and its differential equation
+The matrix commutes with common scalar rescaling of the pair and has
+determinant 1. It cannot create a simultaneous zero. Local holomorphic
+pairs still glue and M_θ M_φ=M_{θ+φ}. A nonconstant input never becomes
+identically ∞. For a reduced rational pair the degree is unchanged since
+the inverse matrix recovers the original pair and preserves its degree
+bound. Keep the linear pair through the motion, without imposing a new
+monic denominator. At θ=π/2 one gets −1/f, and at π the pair changes
+sign with the same projective value. The constants i and −i are fixed.
+In the two affine charts differentiation gives
+
+    ∂_θ f_θ = 1+f_θ²,         ∂_θ (1/f_θ) = −1−(1/f_θ)².            (27)
+
+Thus a pole is a regular point of the evolution in its reciprocal chart.
+Differentiate in physical time by multiplying by 2πω.
+
+BX27  Spherical isometry and the actual trajectory
+By expanding D02, the value at a point after a rotation by 2πr is
+R_r N, where
+
+    R_r(X,Y,Z) = (X cos(4πr) − Z sin(4πr), Y,
+                   X sin(4πr) + Z cos(4πr)).
+
+These orthogonal matrices form a group. In particular two inputs evolved
+by the same clock keep their pointwise spherical distance. The spherical
+derivative in BX09 is unchanged because U'V−UV' is preserved by det M=1
+and |U|²+|V|² by unitarity. Zeros and poles can move while this local
+metric and all critical points with their multiplicities stay fixed.
+Indeed postcomposition by a Möbius map preserves local mapping degree.
+
+Let N_t(p)=R_{ωt} N_f(p) and H_t=H_{f_{2πωt}}. For times s,t the
+motion of the smooth state is
+
+    Ψ_{t,s} = H_t^{-1} ∘ τ_{t−s} ∘ H_s,                              (28)
+    Ψ_{t,s} Ψ_{s,r} = Ψ_{t,r},        Ψ_{t,s}^{−1} = Ψ_{s,t}.
+
+Here τ uses v as in D04. The identities follow by cancellation. This
+two-time law avoids treating a changing H_t as one fixed conjugacy.
+If σ denotes the lifted third coordinate, implicit differentiation gives
+
+    dp/dt = u,
+    dσ/dt = [ω + e(σ)·(∂_t N_t + DN_t u)/32]
+             / [1 − e'(σ)·N_t/32].
+
+The denominator satisfies (2). The observed label at (x,k) is now
+C_{f_{2πωt}}(p_x+tu,k/16+tω). When u=0 and ω≠0 the function
+itself still moves unless the input is fixed by the rotation.
+
+BX28  The same finite generator realizes the moving function
+For a reduced polynomial pair of D06 take the fixed unitary change
+
+    W₋=(U+iV)/√2,          W₊=(U−iV)/√2.
+
+Use W₋ in the former U slots and W₊ in the former V slots of (19).
+Keep the clock and the entire operator (20) unchanged.
+For the evolved real array take b_h and z=E(tω) as in BX22. Use the
+common exponent for each frequency rank in the new decoder
+
+    d₋ = z^(−3) b₂ + z^(−4) b₃,
+    d₊ = z^(−3) b₄ + z^(−4) b₅,
+    U_θ = (d₋+d₊)/√2,        V_θ = i(d₊−d₋)/√2.                      (29)
+
+In the W₋ slots of rank j the remaining multiplier is
+z^(2+j) z^(−3−j)=z^(−1). In the W₊ slots it is z^(4+j) z^(−3−j)=z.
+Both have the same spatial phase at each m. Summing the two ranks gives
+z^(−1) W₋(P(p_x+tu)) and z W₊(P(p_x+tu)). Substitution proves exactly
+(26) at the translated sample, including when a component vanishes.
+Apply D02 and BX05 with the clock z as before. Hence
+
+    Dec_rot(𝒰_v(t) Enc_rot(U,V))(x,k)
+       = C_{f_{2πωt}}(p_x+tu,k/16+tω)       for all real t.          (30)
+
+The real state has the same size, generator, group law and conserved
+norm as in BX21. There are no additional slots. The unitary basis change
+also preserves the sum of squared coefficient magnitudes before packing.
+The static and moving decoders have different meanings. The moving one
+retains a relative phase previously cancelled in (21). Simply multiplying
+the original evolution by a rotating two-by-two matrix in the original
+slots would generally fail the group law because the two frequencies differ.
+
+OBSERVATION WITH ONE SHARED CLOCK
+In BX06 and BX11 the value was stationary while its colour was read.
+For (30) the value rotates in synchrony with the very clock measuring it.
+The next argument establishes observability in this different situation.
+
+BX29  Exactly one passage through each colour
+At fixed p and starting layer k put N=R_{−k/16}N_f(p). At total clock
+phase r=k/16+tω the spherical value is R_r N. For each integer m set
+
+    F_m(r;N)=r−m/16+e_m·R_r N/32,
+    δ=π√2/8,       a=1−δ>0,       b=1+δ.
+
+Since ||dR_r/dr||=4π and ||e_m||=√2, the derivative of F_m lies in
+[a,b]. There is a unique lifted root r_m(N), with
+
+    |r_m−m/16|≤√2/32,         r_{m+16}=r_m+1.                       (31)
+
+At every r the BX05 boundaries evaluated on R_r N are ordered. Thus
+F_m(r;N)>F_{m+1}(r;N), proving r_m<r_{m+1}. Also F_m≥0 exactly when
+r≥r_m. The observed lift is m on [r_m,r_{m+1}). Each full forward clock
+turn at fixed p has precisely 16 transitions even while f changes.
+This statement concerns a stationary spatial point, not a simultaneous
+spatial traversal. When ω<0 the chronological order reverses.
+
+BX30  Four transition times recover the initial value
+Use m∈I={0,4,8,12} and lift each known entry phase near m/16 by (31).
+Each entry gives a linear equation for N once its phase is known
+
+    (R_{r_m}^T e_m)·N = 32(m/16−r_m).                               (32)
+
+Let D_N have those four row vectors. At the nominal phases m/16 the
+rows are (1,0,1), (0,1,−1), (−1,0,1), (0,−1,−1). The reference matrix
+D₀ therefore has Gram matrix diag(2,2,4). The y coordinate is invariant
+under R. Each row moves in norm by at most
+
+    4π |r_m−m/16| √(1+cos²(2πm/16)).
+
+Squaring and summing bounds ||D_N−D₀||_F² by 6δ²=3π²/16. Hence
+
+    ||D_N w||₂ ≥ c₀ ||w||₂,     c₀=√2−π√3/4 > 0.                    (33)
+
+Here positivity follows for example from π<22/7. Thus (32) has a unique
+solution, recovered by the left inverse (D_N^T D_N)^{-1} D_N^T. Apply
+R_{k/16} to undo the starting offset. The bound (33) holds uniformly for
+every spherical input including poles.
+
+BX31  A metric on the moving observations and one-pixel recovery
+At fixed p,k let N and N' denote two initial vectors with the same offset
+as in BX29. Write C_N(r) for the corresponding moving clock label.
+Let D_rot(N,N') be the one-turn mean of d₁₆(C_N(r),C_{N'}(r)).
+At each r the two lifts are within one of floor(16r) by BX05. Thus
+their difference has magnitude at most two. Counting thresholds and
+unfolding the residue classes as in BX11 now gives
+
+    D_rot(N,N') = Σ_{m=0}^{15} |r_m(N)−r_m(N')|.                    (34)
+
+At r=r_m(N) the absolute value of F_m(r;N') is
+|e_m·R_r(N'−N)|/32. The derivative bounds in BX29 bound the associated
+root difference below by that value divided by b and above by that value
+divided by a. For the lower bound retain the four indices of BX30,
+use the ℓ¹ to ℓ² inequality and (33). For the upper bound sum all 16
+terms using ||e_m||=√2. Therefore
+
+    c₀/(32b) ||N−N'||₂ ≤ D_rot(N,N') ≤ √2/(2a) ||N−N'||₂.           (35)
+
+For integer times at the same v* as BX10, the orbit of (p,r) is still
+equidistributed on T³. For fixed starting k the moving boundary graphs
+r=r_m(R_{−k/16}N_f(p)) mod 1 are continuous by strict monotonicity and
+the implicit function theorem. They have volume zero. Use the character
+argument of BX10, then the area transfer (1). The weighted time mean of
+the circular differences between the moving records equals
+
+    (1/area(K)) ∫_K D_rot(R_{−k/16} S_f(z), R_{−k/16} S_g(z)) dA(z). (36)
+
+By (35) and the orthogonality of R this vanishes exactly for equal
+inputs. In particular one known address, observed at integer times
+forever, still determines the original meromorphic function. The shared
+clock needs no rational independence between measurement and rotation.
+This is a uniqueness result. It does not assert that four successive
+changes along a spatially moving orbit come from the same spatial point.
+
+BX32  Uniform ζ control during rotation
+Apply (26) simultaneously to ζ and the BX23 surrogate. The spherical
+error of BX24 is unchanged at each time by BX27, so the instantaneous
+threshold margin 2^(−1086) still suffices. The common initial pole at 1
+normally moves. The estimate does not identify their moving poles exactly.
+
+For the moving histories use (35) without the spatial weight, by integrating
+over T² as in (36). Since √2/(2a)<2, the limiting fraction of different
+labels at each address for v* is less than 2^(−1081). The upper density
+of integer times with any difference in the full stack is less than
+2^(−1056) by finite union. These statements use exact arithmetic. The
+older (25) applies to the stationary input and its original decoder.
+
+ZEROS, POLES AND ARITHMETIC VELOCITIES
+All velocities below use radians θ. Multiply by 2πω for a derivative
+with respect to physical time t. The coordinate z belongs to the plane.
+
+BX33  Motion of a simple zero or pole
+Suppose z(θ) is a simple zero, and p(θ) a simple pole of f_θ. Local
+branches exist by the implicit function theorem applied to f_θ and to
+1/f_θ respectively. Differentiating the zero equations by (27) gives
+
+    dz/dθ = −1 / ∂_z f_θ(z(θ)),
+    dp/dθ = Res_{z=p(θ)} f_θ(z).                                     (37)
+
+Indeed the derivative of the reciprocal at a simple pole is the inverse
+residue. If the Laurent expansion there starts R/(z−p)+c₀+O(z−p),
+the coefficients of (z−p)^(−2) and (z−p)^(−1) in (27) give
+R p'=R² and R'=2Rc₀. No simple-branch velocity is asserted at a
+multiple zero or pole. The identity f_{θ+π/2}=−1/f_θ transports each
+zero to a pole at the same plane position with the same multiplicity.
+In particular its simple-zero velocity equals the residue a quarter
+turn later. For (z+2)/(z−1) the pole at 1 has velocity 3 and the zero
+at −2 has velocity 3, in agreement with direct substitution in (26).
+
+BX34  ζ has a pole with acceleration 2γ
+For the branch p through 1 of the rotated ζ, use its Laurent convention
+
+    ζ(1+w)=1/w+γ−γ₁ w+O(w²).
+
+The constants γ and γ₁ are Euler's constant and the first Stieltjes
+constant. Equation (37) gives p'(0)=1 and p''(0)=2γ. More precisely,
+the pole equation for small nonzero θ is ζ(p(θ))=cot θ. Set
+p(θ)=1+θ+Aθ²+Bθ³+O(θ⁴). Matching the constant and linear terms to
+cot θ=1/θ−θ/3+O(θ³) gives −A+γ=0 and A²−B−γ₁=−1/3. Hence
+
+    p(θ)=1+θ+γ θ²+(γ²−γ₁+1/3)θ³+O(θ⁴).                             (38)
+
+The exact rational surrogate shares these first terms, since T_d and F
+agree to the required order. This does not turn a finite truncation into
+an exact ζ representation away from the expansion point.
+
+BX35  Odd zeta values as velocities of trivial zeros
+For k≥1 let a_k(θ) be the simple zero of the rotated ζ passing through
+−2k at θ=0. Use the classical functional equation
+
+    ζ(s)=2^s π^(s−1) sin(πs/2) Γ(1−s) ζ(1−s).
+
+At −2k only the sine vanishes. Its derivative is (π/2)(−1)^k. Thus
+
+    ζ'(−2k) = (−1)^k (2k)! ζ(2k+1) / (2 (2π)^(2k)) ≠ 0.
+
+Equation (37) and the quarter-turn identity now give
+
+    a_k'(0) = Res_{s=−2k}(−1/ζ(s))
+            = (−1)^(k+1) 2 (2π)^(2k) / ((2k)! ζ(2k+1)).             (39)
+
+For k=1 this is 4π²/ζ(3). The root at −2 starts at the left edge of
+the test window and moves into its interior for small positive θ.
+For k>1 the initial points lie outside the test window. Equation (39)
+uses the meromorphic function on the plane. It does not claim that the
+finite test image displays all trivial zeros. In particular (39) is
+an identity, with no deduction of new irrationality results.
+
+BX36  An arithmetic function recovered from the velocities
+Normalize v_k=(−1)^(k+1)(2k)! a_k'(0)/(2(2π)^(2k)). From (39) this
+equals 1/ζ(2k+1). For |ξ|<1 form the generating function
+
+    G(ξ) = Σ_{k≥1} v_k ξ^(k−1)
+         = Σ_{n≥1} μ(n) / [n(n²−ξ)].                                (40)
+
+Here μ is the Möbius function. The reciprocal Euler product in Re s>1
+expands absolutely to Σ μ(n)n^(−s) by unique factorization. Inserting
+it into the first series gives a double sum bounded in absolute sum by
+ζ(3)/(1−|ξ|). Summation of the geometric series gives the right side.
+On a compact set avoiding the positive integer squares its tail is
+bounded termwise by 2/n³ once n²>2 sup|ξ|. It therefore continues the
+function meromorphically to the plane. At ξ=n² only the n-th term can
+have a pole, with residue −μ(n)/n. Consequently
+
+    μ(n) = −n Res_{ξ=n²} G(ξ).
+
+The poles are precisely the squares of squarefree positive integers.
+This last identity concerns the full analytic family of velocities.
+It uses no zero-distribution conjecture and no finite sampling claim.
+
 CHECKS  A window shared by a rational function and ζ
 Take c=1, A=3, B=16. With i=j=270 one has P=1. With i=540, j=270
 one has P=−2. Both (z+2)/(z−1) and ζ(z) have a pole at 1 and a zero at −2.
@@ -773,14 +1081,19 @@ allows a fixed spatial phase. BX14–18 identify precisely which information
 is retained by the lattice update and the single-particle observation.
 BX19–22 construct the real linear flow and prove its observation law.
 BX23–24 specialize that flow to a controlled approximation of ζ.
+BX25 separates spatial sampling from an action on f itself. BX26–28
+realize that action continuously and with the same finite generator.
+BX29–32 prove observability and stability for this moving input. BX33–36
+derive the meromorphic and arithmetic consequences of the action.
 This completes the paper argument for the root stated above.
 
 The 16 labels are a cyclic colour coordinate. The real clock is separate
 from the observation and is always known. Recoverability refers to this
 instrument and its time stamps. The permutation in (15) is restricted
 to lattice steps. The continuous operator in (20) acts on real arrays.
-The plotted field is f restricted through P. The time parameter changes
-where and how the function is read. It does not impose a PDE on f.
+Through BX24 the plotted field is fixed and only its observation moves.
+Starting at BX26 the field also follows the explicit equation (27).
+Both use one external time parameter. Neither assumes a spatial PDE.
 
 EVIDENCE AND SCOPE
 The target is the mathematical representation and observation theorem.
