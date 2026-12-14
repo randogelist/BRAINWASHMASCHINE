@@ -1,23 +1,39 @@
 MEROMORPHIC  /  One-parameter motion on a 1080 × 1080 × 16 modular space
 B-Tier  •  2026-12-14  •  randogelist/BRAINWASHMASCHINE  •  Meromorphic
 Cumulative source  logic/MEROMORPHIC_B-TIER.txt
-Revision 1  /  Smooth representative and timing decoder
+Revision 2  /  Finite reconstruction and single-pixel observation
 
 Question
 How can one real parameter move an arbitrary meromorphic input through a
 periodic scene while preserving the meaning of its zeros and poles?
 
 Use the third circle as a clock. A value of f moves the boundaries between
-the 16 colours. Each point visits the colours in cyclic order. The times of
-the changes carry the information. Even a pole has an ordinary timing pattern.
+the 16 colours. At fixed position each turn visits the colours in cyclic
+order. The times of the changes carry the information. Even a pole has
+an ordinary timing pattern.
 
 ROOT  MEROMORPHIC_TORUS_FLOW
 Fix all chart data in D01. For every meromorphic f on Ω the construction
-below gives an injective assignment f ↦ H_f of smooth diffeomorphisms of T³,
+below gives an injective map f ↦ H_f into the smooth diffeomorphisms of T³,
 a reversible one-parameter flow for each fixed velocity, and a 16-colour
 observation on the prescribed grid. Three transition times at a stationary
 spatial point recover its full projective value. No finite list of ordinary
 grid observations separates all such f.
+
+For M divisible by 16, an M-frame phase scan recovers every sampled unit
+vector to error ≤ 16√2/M. An interleaved spatial scan has the uniform
+window bound (10). For the single fixed velocity v* in BX10, the infinite
+integer-time colour record of ANY ONE known address determines f. Its
+weighted mean circular distance from a second record is exactly the plane
+integral (14). A bounded-degree rational case admits a fixed-grid inverse.
+A known spatial phase is optional and preserves these recovery guarantees.
+
+How to read this file
+For a frame, use D01, D02 and BX05. For a finite scan, use (8)–(10).
+For the structural R² ↔ T³ identity, combine (1), (7), (11) and (14).
+A stationary scan, a finite interleaved scan and v* are separate choices
+of constant velocity in the same equation (3). No choice varies a second
+control during the evolution.
 
 PROOF INDEX
 ID      Depends on             Result
@@ -27,15 +43,26 @@ BX03    BX02, D03              Smooth invertible change of clock
 BX04    BX03, D04              Single-parameter group and differentiated motion
 BX05    BX03, BX04, D05        Exact cyclic sampler, at most two comparisons
 BX06    BX02, BX05             Three-event inverse and finite ambiguity
+BX07    BX05                   One-turn vector inverse from cyclic labels
+BX08    BX07                   Finite, tie-aware reconstruction and error
+BX09    BX01, BX02, BX08       Subpixel scan by the Chinese remainder theorem
+BX10    BX02, BX07             Recovery from one infinite moving-pixel record
+BX11    BX01, BX05, BX07, BX10 Plane distance from cyclic colour differences
+BX12    BX01, BX06             Stationary rational uniqueness through degree 146,340
+BX13    BX03–BX11              Optional known spatial phase and palette coverage
+ROOT    BX01–BX13              MEROMORPHIC_TORUS_FLOW, by the indexed steps
 
 STATUS AND DEPENDENCIES
 All BX entries have paper derivations below. No Lean check or performance
 test is claimed. There are no conjectural inputs (CX) and no project axioms
 (AX) required. The argument uses real calculus, the inverse function theorem,
 standard meromorphic charts and the identity theorem on a connected domain.
-The use of ζ in the example needs only its ordinary meromorphic continuation,
-its pole at 1 and its trivial zero at −2. The rational example is independent
-of these facts. All observations refer to exact real arithmetic.
+The scan uses finite trigonometric sums, the Chinese remainder theorem,
+Eisenstein's criterion and trigonometric approximation on the torus. The
+orbit averaging argument is given in BX10. The example with ζ uses
+its ordinary meromorphic continuation, its pole at 1 and its trivial zero
+at −2. The rational example is independent of these facts. All observations
+refer to exact real arithmetic.
 
 D01  Domain and fixed window
 T = R/Z in turns. Write π_n for reduction modulo Z^n. Let Ω ⊂ C be open
@@ -187,6 +214,227 @@ More strongly, given finitely many distinct plane probes z_l, the functions
 0 and ∏_l (z−z_l) agree there. Even perfect timing on a fixed finite grid
 cannot determine a general meromorphic input everywhere.
 
+BX07  A signed reading of a single 4-bit observation
+Fix p. Suppress f,p in the notation. At a known phase r, recover J−q from
+(C−q) mod 16 by interpreting 15,0,1 as −1,0,+1. BX05 proves these are the
+only possibilities. Write L=diag(4,4,2). Form a vector from that one label
+
+    R(C,r) =  L e_{q+1}     if J−q = +1,
+             −L e_q         if J−q = −1,
+              0             otherwise.
+
+Both q=floor(16r) and the phase are known from the clock. R is 1-periodic.
+It records the signed boundary crossed relative to the unmodified clock.
+For an exact integral proof put
+
+    h_m(r) = 1_{r ≥ B_m} − 1_{r ≥ m/16},                  m ∈ Z.
+
+At a fixed r only finitely many terms survive. Comparing the two increasing
+threshold sequences shows that the surviving indices lie strictly above
+min(q,J) and at most max(q,J), with common sign sign(J−q). Thus
+
+    R(C,r) = Σ_{m∈Z} L e_m h_m(r).
+
+Each class m mod 16 repeats by integer translation. Integrating a class over
+one turn unfolds to the signed length m/16−B_m on the line. This also handles
+the boundary near r=0. Put E for the 16 by 3 matrix with rows e_m^T, 0≤m<16.
+Summing the first and second harmonics of the 16th roots of unity gives
+
+    E^T E = diag(8,8,16),          L E^T E = 32 I₃.
+
+Consequently the exact inverse using all phases is
+
+    ∫₀¹ R(C_f(p,r),r) dr = (1/32) L E^T E N_f(p) = N_f(p).           (7)
+
+Here C_f(p,r)=J_f(p,r) mod 16 denotes the observation at arbitrary (p,r).
+This integral proves an identity. The direct evaluator in BX05 only makes
+comparisons. No quadrature is required to generate a frame.
+
+BX08  Finite frames with an explicit error
+Let M=16h, h a positive integer. At a fixed p read r=n/M for 0≤n<M.
+Define the vector estimate in R³ by
+
+    N_hat(p) = (1/M) Σ_{n=0}^{M−1} R(C_f(p,n/M),n/M) + (0,0,16/M).
+                                                                         (8)
+The correction is forced by the convention that a boundary starts a bin.
+Indeed, for each residue m the discrete signed length in (7) is
+
+    [ceil(Mm/16)−ceil(M B_m)]/M = m/16−ceil(M B_m)/M.
+
+To see this, count the integers in the half-open interval between M B_m
+and Mm/16 with its orientation. Unfolding translates by M accounts for
+the circular wrap. Its error relative to m/16−B_m belongs to (−1/M,0].
+Centering each length by adding 1/(2M) gives error at most 1/(2M), ties
+included. Summing these corrections gives L Σ e_m /(2M) = (0,0,16/M).
+With ε the 16 centered errors, (8) therefore has error L E^T ε. Since
+
+    L E^T E L = diag(128,128,64),       ||ε||₂ ≤ 2/M,
+
+    ||N_hat(p) − N_f(p)||₂ ≤ 16√2/M = √2/h.                         (9)
+
+The estimate need not be a unit vector. The bound is in ambient Euclidean
+distance for sphere coordinates, with no division by 1−Z near a pole.
+
+The same scan allows simultaneous spatial motion. Set v=(a/D,b/D,1/M)
+with integer a,b. At time n the pixel (i−na,j−nb) modulo D observes the
+original point (i/D,j/D). This is an exact reindexing at integer times.
+With k=0 use M frames. With all 16 layers use only n=0,...,h−1, since
+r=(hk+n)/M runs once through the same M phases. For example, 256 ordinary
+frames or 16 complete stacks give a uniform error at most √2/16 at every
+grid point. The two versions use the same total number of labels.
+
+BX09  A finite scan over the whole rectangle
+A single constant velocity can also visit subpixel offsets. Take positive
+integers a,b,M pairwise coprime, M=16h, and use only k=0. Choose
+
+    v = (1/(Da), 1/(Db), 1/M),       n=0,...,abM−1.
+
+Every grid point (I/(Da),J/(Db)) sees each of the M phases once. Indeed
+the data needed for phase l/M obey
+
+    n ≡ I mod a,     n ≡ J mod b,     n ≡ l mod M.
+
+The Chinese remainder theorem determines one n modulo abM. Choose
+i = (I−n)/a mod D and j = (J−n)/b mod D. These are valid original pixels.
+This is a fixed 1080-square frame with time-dependent offsets.
+
+For a concrete error on K define
+
+    κ = max_K 2|U' V − U V'|/(|U|²+|V|²),
+
+where U,V denote the local holomorphic pair of D02.
+Under a holomorphic rescaling numerator and denominator acquire the same
+factor |λ|². The quantity is continuous and finite on K. For finite w,
+differentiating (2 Re w,2 Im w,|w|²−1)/(1+|w|²) gives squared differential
+length 4|dw|²/(1+|w|²)². Substitute w=U/V and extend by the reciprocal
+chart. Hence ||DS_f||≤κ and the segment estimate on the convex K applies.
+
+For any z∈K take a lift P(p)=z and its nearest refined grid point in each
+circle coordinate. Coordinate errors are at most 1/(2Da), 1/(2Db).
+The cosine derivative bound and (9) give the uniform estimate
+
+    ||N_hat(nearest p)−S_f(z)||₂
+       ≤ 16√2/M + (πκ/D) √((A/a)²+(B/b)²).                         (10)
+
+A known numerical bound for κ is needed to choose a certified spatial
+resolution in advance. The existence result uses only compactness. One
+explicit refining family is M=2^m, a=3^m, b=5^m for m≥4. Each scan has
+one scalar time parameter. There is no uniform rate across arbitrary f
+independent of its spatial variation.
+
+BX10  One fixed trajectory, one pixel, whole-field recovery
+Choose α = 2^(1/4) and fix for the entire run
+
+    v* = (α/D, α²/D, α³/64).
+    (p_n,r_n) = (p₀,r₀) + n v* mod 1,      n = 0,1,2,...
+    c_n(f) = C_f(p_n,r_n).
+
+The starting address is arbitrary and known. The same choice works for all
+inputs. The polynomial x⁴−2 is irreducible by Eisenstein at 2, so 1 and
+the three velocities are rationally independent. For a nonzero integer
+frequency l in Z³, the character average along the orbit is a geometric
+sum divided by its length T. Its modulus is bounded by
+
+    2 / (T |1−exp(2πi l·v*)|) → 0.
+
+Constants have average one. Trigonometric polynomial approximation gives
+the spatial mean for every continuous test, and upper and lower continuous
+approximations give the same conclusion for bounded Riemann-integrable
+tests. In particular, the finitely many graphs r=B_m(p) mod 1 and the
+unmodified boundaries r=m/16 have zero three-dimensional volume by slicing
+at fixed p. Hence the jumps of the observations do not prevent averaging.
+
+For any continuous scalar test ψ on T², (7) now gives the recovery formula
+
+    lim_{T→∞} (1/T) Σ_{n<T} ψ(p_n) R(c_n(f),r_n)
+       = ∫_{T²} ψ(p) N_f(p) dp.                                    (11)
+
+For an explicit pointwise inverse at p choose a continuous nonnegative ψ
+supported within distance δ of p, normalized to integral one, for example
+a normalized cone max(0,δ−dist(p,·)). Apply (11) first, then let δ↓0.
+The error of this spatial average is bounded by the maximum oscillation of
+N_f on that ball, which tends to zero by continuity. BX02 recovers f on K
+and gives uniqueness on Ω. One infinite stream of 4-bit labels therefore
+determines the input under the specified clock. Exact phases and indices
+are known. The proof gives no finite universal decoding time for v*.
+
+BX11  What distance does the movie measure?
+For two inputs use the same trajectory and write
+
+    d₁₆(c,d) = min_{j∈Z} |c−d+16j|,      Δ(p) = N_f(p)−N_g(p).
+
+At fixed (p,r), both J_f and J_g are within 1 of floor(16r). Their
+difference has magnitude at most 2. Thus circular distance agrees with
+the absolute difference of those lifts. Counting the indices between them,
+
+    d₁₆(C_f,C_g) = Σ_{m∈Z} |1_{r≥B_m^f}−1_{r≥B_m^g}|.
+
+Integrate each residue class as in BX07. The two thresholds differ by
+−e_m·Δ(p)/32, so
+
+    ∫₀¹ d₁₆(C_f(p,r),C_g(p,r)) dr = F(Δ(p)),
+    F(d) = (1/32) Σ_{m=0}^{15} |e_m·d|.                             (12)
+
+The identity d = L E^T E d / 32 and ||L e_m||₂ = √20 give the lower
+bound below by the triangle inequality. For the upper bound apply Cauchy
+to the 16 terms and use ||E d||₂ ≤ 4||d||₂.
+
+    ||d||₂/√20 ≤ F(d) ≤ ||d||₂/2.                                  (13)
+
+Finally apply the orbit average in BX10 with the continuous weight W of
+BX01 and use (1). For any one starting address this proves
+
+    lim_{T→∞} (1/T) Σ_{n<T} W(p_n) d₁₆(c_n(f),c_n(g))
+       = (1/area(K)) ∫_K F(S_f(z)−S_g(z)) dA(z).                    (14)
+
+Thus the measured distance is equivalent, with explicit constants, to
+mean Euclidean distance between spherical representatives on the original
+plane window. It vanishes exactly for equal inputs. Indeed continuity and
+(13) first force equality throughout K, and BX02 then applies. This controls
+neither unbounded affine values at poles nor extrapolation outside K.
+Without W the right-hand side is instead ∫_{T²} F(Δ(p)) dp.
+
+BX12  Exact scope of a stationary grid for rational inputs
+There are 541 distinct cosines among the 1080 equally spaced angles, since
+cosines agree exactly for indices equal up to sign modulo 1080. The fixed
+grid therefore has 541² = 292,681 distinct plane points. If f and g are
+rational with coprime numerator and denominator of degrees at most d, the
+polynomial U_f V_g−U_g V_f for f=U_f/V_f and g=U_g/V_g has degree ≤ 2d.
+Equality of projective values makes it vanish at each sampled point,
+including common poles.
+For d ≤ 146,340 there are more points than its degree. It must vanish
+identically. Three exact entry times per grid point therefore suffice in
+this class. This statement concerns exact real timings as in (6). The
+finite 4-bit records of (8) carry the approximation guarantee (9).
+
+BX13  Optional spatial phase for a full palette
+For a single layer, a common clock r gives at most three adjacent colours
+in a frame, by BX05. This is useful for calibration. For display one may
+choose a known smooth χ:T²→T once, for example χ(x,y)=x. Keep the same
+time parameter and evaluate C_f(p,r+χ(p)). This is the same construction
+with H_f replaced by G_χ^{-1} ∘ H_f, where G_χ(p,r)=(p,r+χ(p)). The new
+inverse is H_f^{-1} ∘ G_χ. Equations (3) and (5) apply with this change.
+In (4) the numerator gains Dχ(p)u. A local lift of χ suffices because the
+derivatives of two such lifts agree. Subtract χ from a predicted clock
+event or add χ to an observed phase to use (6).
+
+For χ=x and fixed y,r the lifted value a_f((x,y),r+x) increases by exactly
+one between x=0 and x=1, with no monotonicity needed in between. Continuity
+therefore gives all 16 labels somewhere on the continuous row. For constant
+f the finite row also contains every colour, since by (2) each bin has
+width at least (1−π/16)/16 > 1/1080. For a rapidly varying input the finite
+row may miss a bin. Smoothness alone supplies no common spatial bandwidth.
+
+The one-pixel and distance formulas still hold when R uses the shifted phase.
+For fixed p, translating r preserves the uniform integral. The new boundaries
+are again graphs of continuous circle-valued functions over p. For the finite
+scan at fixed p let θ={Mχ(p)}, where braces denote fractional part. Each
+count in BX08 now uses ceil(M(m/16−χ)) and ceil(M(B_m−χ)). The rounding
+excess at the first endpoint is θ, independent of m since M/16 is integral.
+Hence the signed length error is in ((θ−1)/M, θ/M]. Center it by adding
+(1/2−θ)/M per threshold. In (8) use phase n/M+χ(p) and replace the final
+vector by (0,0,(16−32θ)/M). The same bounds (9) and (10) follow.
+
 CHECKS  A window shared by a rational function and ζ
 Take c=1, A=3, B=16. With i=j=270 one has P=1. With i=540, j=270
 one has P=−2. Both (z+2)/(z−1) and ζ(z) have a pole at 1 and a zero at −2.
@@ -201,6 +449,21 @@ Substitution in (6) returns the displayed vectors. The last two rows are
 separate constant-input tests. At the pole J=floor(16r+1/2), at the zero
 J=floor(16r−1/2). Their circular separation is exactly one at every phase.
 
+ASSEMBLY AND LIMITS
+The fixed window (BX01) and pole-safe values (BX02) give H_f (BX03).
+Conjugation supplies the smooth motion (BX04) and the threshold rule
+implements its observation (BX05). The exact and finite clocks (BX06–09)
+give the stated pointwise inverses and error bounds. BX10–11 establish
+the single-orbit claims. BX12 treats the rational specialization and BX13
+allows a fixed spatial phase.
+This completes the paper argument for the root stated above.
+
+The 16 labels are a cyclic colour coordinate. The real clock is separate
+from the observation and is always known. Recoverability refers to this
+instrument and its time stamps. No finite permutation of G is presumed.
+The plotted field is f restricted through P. The time parameter changes
+where and how the function is read. It does not impose a PDE on f.
+
 EVIDENCE AND SCOPE
 The target is the mathematical representation and observation theorem.
 A native renderer, a speed guarantee, certified floating-point evaluations
@@ -208,5 +471,5 @@ of arbitrary functions and continuation from noisy samples are outside
 this theorem. No such result is used. No submission or formal certification.
 Keep subsequent derivations in this same cumulative file on Meromorphic.
 
-Remaining WX endpoints: 0
 A-Tierability ready
+Remaining WX endpoints: 0
