@@ -1,7 +1,7 @@
 MEROMORPHIC  /  One-parameter motion on a 1080 × 1080 × 16 modular space
 B-Tier  •  2026-12-14  •  randogelist/BRAINWASHMASCHINE  •  Meromorphic
 Cumulative source  logic/MEROMORPHIC_B-TIER.txt
-Revision 2  /  Finite reconstruction and single-pixel observation
+Revision 3  /  Intrinsic finite evolution, continuous time and the ζ window
 
 Question
 How can one real parameter move an arbitrary meromorphic input through a
@@ -28,8 +28,17 @@ weighted mean circular distance from a second record is exactly the plane
 integral (14). A bounded-degree rational case admits a fixed-grid inverse.
 A known spatial phase is optional and preserves these recovery guarantees.
 
+The finite part of the same theorem specifies two ways to realize the
+motion. For any input and lattice-aligned steps, repeated shifts of the
+4-bit stack are exact. For rational functions of degree ≤1079, a fixed
+real linear flow on a subspace of R^G reproduces (5) at all real times
+after a local observation. The ζ specialization preserves its pole and
+gives (24)–(25) on the stated rectangle.
+
 How to read this file
 For a frame, use D01, D02 and BX05. For a finite scan, use (8)–(10).
+For an integer stack update use (15). For one particle see (17)–(18).
+For the differentiable operator use (19)–(22). For ζ see (23)–(25).
 For the structural R² ↔ T³ identity, combine (1), (7), (11) and (14).
 A stationary scan, a finite interleaved scan and v* are separate choices
 of constant velocity in the same equation (3). No choice varies a second
@@ -50,7 +59,18 @@ BX10    BX02, BX07             Recovery from one infinite moving-pixel record
 BX11    BX01, BX05, BX07, BX10 Plane distance from cyclic colour differences
 BX12    BX01, BX06             Stationary rational uniqueness through degree 146,340
 BX13    BX03–BX11              Optional known spatial phase and palette coverage
-ROOT    BX01–BX13              MEROMORPHIC_TORUS_FLOW, by the indexed steps
+BX14    D05, BX05, BX13        Stack transport and period of the address action
+BX15    BX05, BX14             Exact condition for an autonomous colour update
+BX16    BX15                   One-bit lift, reversibility and minimality
+BX17    BX03, BX05             Three coefficients for continuous clock motion
+BX18    BX06, BX14             Off-grid ambiguity and the real sign obstruction
+BX19    D01, D06               Spatial support and two frequencies per residue
+BX20    D06, BX19              Exact cyclic encoding of a polynomial pair
+BX21    D07, BX14, BX20        Real orthogonal flow and its generator
+BX22    BX02, BX05, BX21       Exact local decoding at all real times
+BX23    D06, Euler–Maclaurin   Uniform rational approximation on the ζ window
+BX24    BX10–11, BX22–23       Threshold stability and disagreement density
+ROOT    BX01–BX24              MEROMORPHIC_TORUS_FLOW, by the indexed steps
 
 STATUS AND DEPENDENCIES
 All BX entries have paper derivations below. No Lean check or performance
@@ -59,9 +79,10 @@ test is claimed. There are no conjectural inputs (CX) and no project axioms
 standard meromorphic charts and the identity theorem on a connected domain.
 The scan uses finite trigonometric sums, the Chinese remainder theorem,
 Eisenstein's criterion and trigonometric approximation on the torus. The
-orbit averaging argument is given in BX10. The example with ζ uses
+orbit averaging argument is given in BX10. The basic ζ check uses
 its ordinary meromorphic continuation, its pole at 1 and its trivial zero
-at −2. The rational example is independent of these facts. All observations
+at −2. BX23 also uses Euler–Maclaurin summation and Cauchy's estimate.
+The rational example is independent of the ζ facts. All observations
 refer to exact real arithmetic.
 
 D01  Domain and fixed window
@@ -435,6 +456,299 @@ Hence the signed length error is in ((θ−1)/M, θ/M]. Center it by adding
 (1/2−θ)/M per threshold. In (8) use phase n/M+χ(p) and replace the final
 vector by (0,0,(16−32θ)/M). The same bounds (9) and (10) follow.
 
+INTRINSIC TIME EVOLUTION  /  The finite grid
+Write x=(i,j), p_x=x/D and g=(x,k)∈G. Use the original clock (χ=0)
+unless specified. We distinguish an array of 4-bit labels, one labelled
+particle and a real array on the same addresses.
+
+BX14  Reversible evolution of the entire stack
+For an integer step a=(d₁,d₂,l)=(d,l) take v_a=(d₁/D,d₂/D,l/16).
+Initialize A₀(x,k)=C_f(p_x,k/16). For n∈Z define
+
+    (S_a A)(x,k)=A(x+d,k+l),          A_n=S_a^n A₀.                  (15)
+
+Each address wraps modulo its own axis. By (5), A_n(x,k)=C^f_ijk(n)
+at velocity v_a. This is a pullback, so the plus sign agrees with (5).
+It also works for BX13 if its phase is included when initializing A₀.
+There is no need to evaluate f again. The stack has 18,662,400 labels,
+or 9,331,200 bytes when packed two per byte.
+
+S_a permutes addresses, S_a S_b=S_{a+b} and S_a^{-1}=S_{−a}. Its order
+on all stacks is the least n>0 with n a=0 in G. Necessity follows by
+testing a single marked address. Thus
+
+    ord(S_a) = lcm(D/gcd(D,d₁), D/gcd(D,d₂), 16/gcd(16,l)) | 2160.
+
+A particular stack may repeat sooner. The step (1,1,1) attains 2160
+as an address permutation, with 8,640 disjoint cycles of length 2160.
+No constant translation visits all addresses on one orbit. The irrational
+motion in BX10 leaves this lattice.
+
+BX15  What a single particle loses
+At r=k/16, BX05 reduces to
+
+    ε_x(k) = 1_{e_k·N_f(p_x)<0},     c_x(k)=k−ε_x(k) mod 16.         (16)
+
+Indeed r<B_{k+1} and B_{k−1}<r. The test r<B_k is precisely the strict
+negative sign in (16). For f≡1 the phases 4 and 5 both emit 4 because
+cos(π/2)=0 and cos(5π/8)<0. One step l=1 sends them to phases 5 and 6
+which emit 4 and 5. Thus the current position and colour of an individual
+particle need not determine its next observation, even for known f.
+
+At each x the negative samples of X cos θ+Y sin θ+Z form one cyclic
+interval, possibly empty or full. For (X,Y)≠(0,0) this follows by
+shifting a cosine and taking a sublevel set on the circle. The constant
+case is immediate. Write m(x) for the unique index of the transition
+ε_x(m−1)=0, ε_x(m)=1, and m(x)=∅ if ε_x is constant. By (16) the only
+possible distinct phases with the same label are then m−1 and m.
+
+Let F(x,k)=(x,c_x(k)), T_a(g)=g+a. A map Q on F(G) satisfying QF=FT_a
+exists exactly when
+
+    m(x+d)=m(x)+l for every x,        ∅+l=∅.                         (17)
+
+A colliding pair must remain colliding after transport. Its translated
+phases remain distinct. Thus a nonempty m forces a nonempty successor
+with the stated index. Iterating around each finite spatial cycle also
+forces the empty cases to agree. Conversely (17) preserves every collision,
+so Q(F(g))=F(T_a g) is well-defined. Surjectivity of T_a makes Q onto,
+hence bijective on F(G).
+
+BX16  Minimum additional state for a labelled particle
+A single bit h=ε_x(k) recovers k=c+h mod 16. The exact update is
+
+    x'=x+d,    k'=c+h+l mod 16,
+    h'=ε_{x'}(k'),       c'=k'−h' mod 16.                            (18)
+
+On valid states this is a conjugate of T_a. Replacing a by −a is its
+inverse. When (17) fails, at least two internal states are necessary for
+some fixed visible pair (x,c), since otherwise Q would exist. Hence one
+binary memory bit is minimal there for an autonomous deterministic update
+with the visible pair retained and the fixed mask available. This lower
+bound does not apply when the layer index or clock is already supplied.
+
+BX17  Exact clock motion at stationary spatial samples
+For arbitrary real clock shifts and arbitrary meromorphic f, store the
+three numbers N_f(p_x) per spatial address. Equivalently store
+
+    D_x(k) = 32(k/16−b_f(p_x,k/16)) = X cos θ_k+Y sin θ_k+Z,
+    θ_k = 2πk/16.
+
+Only vertical harmonics 0, ±1 occur. In particular
+X=(D_x(0)−D_x(8))/2, Z=(D_x(0)+D_x(8))/2 and Y=D_x(4)−Z.
+The lift in D03 is used here. For a clock increment ρ, adding 2πρ
+to θ_k rotates the coefficient pair to
+
+    (X cos(2πρ)+Y sin(2πρ), −X sin(2πρ)+Y cos(2πρ)).
+
+This gives a continuous orthogonal group on the displacement samples
+by the orthogonality and equal lengths of the sampled sine and cosine.
+For the label, retain the original coefficients or undo this known
+rotation, then apply BX05 at r=k/16+ρ. At times when Du t is integral,
+read the translated spatial address first. Thus arbitrary clock movement
+needs no approximation at those spatial samples.
+
+BX18  Limits of interpolation
+No evolution acting only on initial grid values can produce every off-grid
+value for arbitrary meromorphic inputs. Let Z₀ be the set of distinct
+plane points on that grid. Choose z*∈K outside Z₀. The functions 0 and
+∏_{z∈Z₀}((w−z)/(z*−z)) agree on the grid and give 0 and 1 at z*.
+Their labels at r=0 there are 15 and 0. A translation reaching a lift
+of z* therefore distinguishes inputs with identical initial stacks, even
+if the full initial spherical values were stored.
+
+A separate obstruction applies to every continuous real linear group on
+real arrays commuting with all lattice shifts. The pattern (−1)^i spans
+the real joint eigenspace with shift eigenvalues (−1,1,1), as iteration
+of these signs determines the array from one entry. Such a group preserves
+this line and acts on it by a continuous nonzero real scalar starting at 1.
+It cannot reach the sign −1 required by a one-pixel horizontal translation.
+The other even axes give the same obstruction. Below we specify a subspace
+that avoids these isolated modes.
+
+REAL-VALUED STATES  /  Continuous time on the same addresses
+The input for this section is the analytic object, before taking colours.
+There is one real number per address. The 16 layers still form a cyclic
+axis. The internal state has more precision than a stack of 4-bit labels.
+
+D06  Exact rational input class
+Let f=U/V where U,V are coprime complex polynomials of degree at most
+D−1=1079 and V is monic. This fixes the common scalar. Use U=0,V=1 for
+zero. Write E(t)=exp(2πi t) in this section. For H∈{U,V} write
+
+    H(P(p)) = Σ_{m∈Λ} H_m E(m·p),
+    Λ = {m∈Z² : |m₁|+|m₂| ≤ D−1}.
+
+BX19  At most two spatial frequencies per grid residue
+P has frequencies 0, ±(1,0), ±(0,1). A product of j copies has frequencies
+of sum of absolute coordinates at most j, proving D06 by expansion.
+The coefficients can be formed by finite polynomial arithmetic before
+sampling. They need not be recovered from aliased plane values.
+
+For each residue modulo D take its representative b in [−540,539]².
+Let x=|b₁| and y=|b₂|. Every coordinate with magnitude <D in its residue
+has magnitude x or D−x in the first axis, and y or D−y in the second.
+At a half-period the two signs are distinct choices of equal magnitude.
+An alternative first coordinate can fit only if D−x+y<D, hence x>y.
+An alternative second coordinate requires y>x. Changing both has cost
+2D−x−y≥D. Thus there are at most two frequencies in Λ per residue.
+List them lexicographically with ranks j(m)=0 or 1. The bound is exact,
+for instance (1,0) and (1−D,0). At degree D the origin residue would
+already allow five frequencies, so this two-slot proof stops at D−1.
+
+BX20  Packing the analytic pair and the clock
+Assign h_U(m)=2+j(m), h_V(m)=4+j(m). Define the real array by sampling
+
+    B(p,r) = 2 Re [ E(r)
+               + Σ_{H∈{U,V}} Σ_{m∈Λ} H_m E(m·p+h_H(m)r) ],
+    B₀(x,k)=B(p_x,k/16).                                             (19)
+
+The normalized discrete Fourier coefficient at a residue (b,h) is the
+mean over all addresses of B₀(x,k) E(−b·p_x−hk/16). The geometric-sum
+identity on each cyclic factor selects precisely that residue. At (0,1)
+the coefficient is 1. At ([m],h_H(m)) it is H_m. BX19 separates all
+collisions. The conjugates are at the opposite residues, with vertical
+indices 11 through 15, disjoint from 1 through 5. All other coefficients
+vanish. In particular a spatial half-period is paired with a distinct
+vertical frequency. No real sign mode of BX18 is used.
+
+D07  Operator on the encoded subspace
+Allow arbitrary complex coefficients on the positive slots just specified,
+their complex conjugates on the opposite slots and zeros elsewhere. This
+is a real vector space of arrays. Let (m,h) denote the assigned integer
+frequency for each positive slot, including m=0,h=1 for the clock. Use
+(−m,−h) on its opposite slot. With normalized Fourier transform ℱ set
+
+    λ_{m,h}=m·u+hω,
+    L_v = ℱ^{-1} diag(2πi λ_{m,h}) ℱ,
+    𝒰_v(t) = exp(t L_v) = ℱ^{-1} diag(E(t λ_{m,h})) ℱ.               (20)
+
+Here L_v is the generator. The 3 by 3 decoder matrix L in BX07 is separate.
+For scale, |Λ|=1+4Σ_{j=1}^{1079} j=2,330,641 by counting points of each
+positive sum of absolute coordinates. The two polynomial slots per m and
+one clock give 4,661,283 complex coefficients, or 9,322,566 real coordinates
+in this linear space. Actual polynomial inputs obey further constraints.
+
+BX21  Smooth reversible evolution and its relation to the grid
+Opposite slots receive conjugate multipliers. Each multiplier has modulus
+one and multiplies under addition of times. Orthogonality of characters
+therefore gives 𝒰_v(t)^T=𝒰_v(−t), 𝒰_v(t+s)=𝒰_v(t)𝒰_v(s) and a real
+skew-symmetric generator L_v on this subspace. In particular
+
+    dB_t/dt = L_v B_t,     B_t=𝒰_v(t)B₀,      ||B_t||₂=||B₀||₂.
+
+Expanding (19) shows at every real t that
+B_t(x,k)=B(p_x+tu,k/16+tω). Whenever a=(Dtu₁,Dtu₂,16tω) is integral
+this is exactly S_a B₀. Thus the finite evolution interpolates the
+lattice action on the stated subspace. It commutes with every lattice
+translation. It uses assigned integer frequencies even when their usual
+centered residues would suggest the opposite direction. Taking a fresh
+principal frequency after each step would lose that information.
+
+BX22  Local observation of the evolved array
+At a fixed x take the 16-point vertical Fourier coefficients
+
+    b_h(x,t) = (1/16) Σ_{k=0}^{15} B_t(x,k) E(−hk/16).
+    z = b₁(x,t) = E(tω).
+
+Orthogonality in k and (19) give the following exact decoder
+
+    U_t(x) = z^{−2} b₂(x,t) + z^{−3} b₃(x,t) = U(P(p_x+tu)),
+    V_t(x) = z^{−4} b₄(x,t) + z^{−5} b₅(x,t) = V(P(p_x+tu)).         (21)
+
+Use D02 on this pair. Read BX05 at r=k/16+arg(z)/(2π) modulo one.
+Any argument representative gives the same answer. The argument is used
+only for the unit clock, never for a meromorphic value. Equivalently use
+the known tω. The pair cannot vanish simultaneously, including at a pole.
+Consequently, for the fixed local decoder Dec just given,
+
+    Dec(𝒰_v(t) B₀)(x,k) = C^f_ijk(t)       for every real t.           (22)
+
+The left side uses a finite real state, a generator independent of f,
+and no evaluation of f after initialization. For the unmodified clock,
+Dec also commutes with lattice shifts on these trajectories. A known
+spatial phase from BX13 can be added if the translated position is supplied.
+
+Example of the extra layers' role. Frequencies 1 and −1079 in the first
+axis agree at every x=i/1080. After a shift of half a pixel their ratio
+changes by E(1080/(2·1080))=−1. Separate vertical slots retain both.
+This is why a plain spatial interpolant can give a wrong intermediate
+frame even though its initial frame is exact. The degree bound in BX12
+concerns rational uniqueness from exact timing data. The degree bound
+here concerns an explicit linear realization with a local decoder.
+
+APPLICATION  /  Riemann ζ on the original test window
+
+BX23  A rational surrogate with the exact pole and a uniform bound
+Take c=1, A=3, B=16 as in the checks below. Put w=s−1,
+F(w)=w ζ(1+w) with F(0)=1, and let T_d be its Taylor polynomial at
+zero of degree at most d=1079. Use the coprime pair
+
+    U(s)=T_d(s−1),       V(s)=s−1,       f_d(s)=U(s)/V(s).
+
+F is entire by the ordinary continuation of ζ. T_d(0)=1 preserves the
+simple pole and residue. Here is a deliberately conservative coefficient
+estimate that does not require the values of any Stieltjes constants.
+
+Write (s)_j=s(s+1)…(s+j−1) and P_j(x)=B_j(x)/j! for the normalized
+Bernoulli polynomials. On [0,1], |P_j|≤1. Indeed P₀=1, P_j'=P_{j−1}
+and ∫₀¹ P_j=0 for j≥1. Each real P_j of positive degree thus has a
+zero on this interval, and integrating its derivative proves the bound
+inductively. Euler–Maclaurin at 1 with 33 corrections gives
+
+    ζ(s) = 1/(s−1) + 1/2 + Σ_{j=1}^{33} P_{2j}(0) (s)_{2j−1}
+           − (s)_{66} ∫₁^∞ P_{66}({x}) x^{−s−66} dx.                (23)
+
+For Re s>1 apply the finite summation formula to x^{−s} on [1,N]
+and let N→∞. The derivatives are (−1)^j (s)_j x^{−s−j}, giving the
+signs in (23). Absolute locally uniform convergence of the remainder
+for Re s>−65 extends the identity there by continuation.
+
+On |w|=64 one has Re s≥−63 and |s+j|≤130 for 0≤j≤65. The remainder
+integral has modulus at most ∫₁^∞ x^{−3} dx=1/2. Hence
+
+    max_{|w|=64}|F(w)| ≤ 33+64(33·130^65+130^66/2) < 2^540.
+
+For instance 130<256 and 33·130^65+130^66/2 < 34·256^66 suffice.
+Every point in K has |w|≤√265. Set q=√265/64<1/3. Cauchy's estimate
+on Taylor coefficients and a geometric sum after division by w yield
+
+    |ζ(s)−f_d(s)| ≤ (2^540/64) q^1079/(1−q) < 2^(−1083).            (24)
+
+The last inequality follows from 3^1079 > 2^1618 by grouping pairs
+of factors of 3. At w=0 the difference means its removable extension.
+The estimates concern exact Taylor coefficients. They do not measure
+the rounding error or conditioning of a floating-point implementation.
+
+BX24  From analytic error to a statement about actual colours
+For finite complex values a,b, expanding D02 gives the exact chord
+
+    ||S(a)−S(b)||₂ = 2|a−b| / √((1+|a|²)(1+|b|²)).
+
+At the common pole the sphere values agree. Thus (24) implies on all K
+
+    ||S_ζ−S_{f_d}||₂ < 2^(−1082),
+    |B_m^ζ−B_m^{f_d}| ≤ (√2/32) ||S_ζ−S_{f_d}||₂ < 2^(−1086) turns.
+
+At any time, if the clock is farther than 2^(−1086) turns from every
+surrogate boundary on the circle, the two labels agree. An arbitrarily
+small timing error can change a label at a boundary. A uniform assertion
+of identical labels for all times would require a separate argument.
+
+For velocity v* from BX10 the fraction of differing labels at a fixed
+address has a limit by the same graph discontinuity argument as BX10.
+Its indicator is bounded by the circular distance. The unweighted form
+of (12)–(14), (13) and (24) give
+
+    lim_{T→∞} (1/T) # {0≤n<T : c_n(ζ) ≠ c_n(f_d)} < 2^(−1083).      (25)
+
+The bound holds for every starting address. Taking the finite union over
+all 18,662,400 addresses bounds the upper density of integer times with
+ANY differing label in the entire stack by 18,662,400·2^(−1083) < 2^(−1058).
+For this claim the comparison uses exact arithmetic, identical clocks and
+v*. It is an asymptotic density bound, with no assertion about a particular
+finite movie. Equation (22) realizes the surrogate by the finite operator.
+
 CHECKS  A window shared by a rational function and ζ
 Take c=1, A=3, B=16. With i=j=270 one has P=1. With i=540, j=270
 one has P=−2. Both (z+2)/(z−1) and ζ(z) have a pole at 1 and a zero at −2.
@@ -455,12 +769,16 @@ Conjugation supplies the smooth motion (BX04) and the threshold rule
 implements its observation (BX05). The exact and finite clocks (BX06–09)
 give the stated pointwise inverses and error bounds. BX10–11 establish
 the single-orbit claims. BX12 treats the rational specialization and BX13
-allows a fixed spatial phase.
+allows a fixed spatial phase. BX14–18 identify precisely which information
+is retained by the lattice update and the single-particle observation.
+BX19–22 construct the real linear flow and prove its observation law.
+BX23–24 specialize that flow to a controlled approximation of ζ.
 This completes the paper argument for the root stated above.
 
 The 16 labels are a cyclic colour coordinate. The real clock is separate
 from the observation and is always known. Recoverability refers to this
-instrument and its time stamps. No finite permutation of G is presumed.
+instrument and its time stamps. The permutation in (15) is restricted
+to lattice steps. The continuous operator in (20) acts on real arrays.
 The plotted field is f restricted through P. The time parameter changes
 where and how the function is read. It does not impose a PDE on f.
 
