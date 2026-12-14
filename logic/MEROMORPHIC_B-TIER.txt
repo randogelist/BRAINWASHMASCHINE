@@ -3,6 +3,7 @@ B-Tier  •  2026-12-14  •  randogelist/BRAINWASHMASCHINE  •  Meromorphic
 Cumulative source  logic/MEROMORPHIC_B-TIER.txt
 Revision 4.1  /  Meromorphic evolution and worked examples for BX08, BX26, BX35
 Part U  /  Unitary transport and the quadratic observable, BX-U01–13
+Part IT  /  Intrinsic transport, rotation and selective return, BX-IT01–12
 
 Question
 How can one real parameter move an arbitrary meromorphic input through a
@@ -45,6 +46,8 @@ the original function by (36). Equations (37)–(40) relate this action
 on ζ to the velocities of zeros and poles and their arithmetic content.
 
 How to read this file
+For the autonomous spin law, its relation to the clock, the linearized
+return and the ζ tests see Part IT, BX-IT01–12.
 For the reversible complex walk and its two-dimensional readout see
 Part U, BX-U01–13. Its separate root uses the same projective samples.
 For a frame, use D01, D02 and BX05. For a finite scan, use (8)–(10).
@@ -1591,6 +1594,404 @@ under mixing. BX-U13 gives the phase criterion and an explicit mixer.
 These arguments establish the stated root on paper. The construction
 requires no conjectural input. There is no Lean verification, worker
 result, certification or benchmark attached to this part.
+
+PART IT  /  Intrinsic transport and selective rotation
+MEROMORPHIC_INTRINSIC_EVOLUTION  •  2026-12-14  •  Meromorphic
+
+A frame can determine its own velocity even when it cannot determine the
+vertical derivative of its source. We separate the exact analytical scan
+from a finite autonomous model initialized by that scan. The model stores
+three real coordinates per site. The 16 real readings below can be passed
+to the existing clock and sampled as colours.
+
+ROOT IT  /  Exact statement
+On the vertically folded grid, the projected transport and exchange law
+(IT.8) defines a complete smooth flow preserving the unit sphere at each
+site. Its linearization at a constant field has an exact common return
+time for full spectral exchange. Selective exchange gives the same return
+on the high vertical modes. For small transverse data the corresponding
+nonlinear return error is cubic over one period. The scan identity (IT.3)
+and the finite obstruction in BX-IT04 specify the extent of the link to f.
+
+Proof index for this companion theorem
+ID         Uses                       Result
+BX-IT01    D02, BX17, BX-U01            Isometry, cyclic action and clock readout
+BX-IT02    BX-IT01                    Spherical speed at regular points and poles
+BX-IT03    BX01, BX-IT02, D-IT01     Exact continuum translation and folds
+BX-IT04    BX12, BX18, BX-IT03       Derivative obstruction and rational inverse
+BX-IT05    BX-IT03, D-IT02           Differentiation on 541 distinct rows
+BX-IT06    BX-IT01, BX-IT05          Autonomous tangent flow and rank-two rotation
+BX-IT07    BX-IT05, BX-IT06          A condition for spectral consistency
+BX-IT08    BX-IT06, D-IT03           Coupled flow and exchange balances
+BX-IT09    BX-IT05, BX-IT08          Linearization and common period
+BX-IT10    BX-IT09                    Selective return and a low-mode obstruction
+BX-IT11    BX-IT08–10                 Cubic return and a nonlinear counterexample
+BX-IT12    BX-IT02, BX-IT08–11       A rotation rate supplied by the state
+
+The BX-IT statements have paper derivations. They use no AX or CX.
+Besides the earlier projective chart and root-of-unity identities, the
+arguments use polynomial interpolation, finite Fourier analysis, ordinary
+finite-dimensional ODE theory and, in BX-IT07, Cauchy's coefficient bound.
+The numerical checks after BX-IT12 are separate from the proof.
+
+BX-IT01  The 16 real amplitudes and the existing colour clock
+Use the quotient T³=R³/Z³ and addresses (i/1080,j/1080,k/16) from D05.
+The lattice has 18,662,400 addresses. The time parameter is real. At a
+site take the D02 value N=(X,Y,Z), u=X+ιY, h=Z. Here ι²=−1. Define
+
+    θ_k=2πk/16,    A_k=(E N)_k=h+√2 Re(u exp(−ιθ_k)),
+    ⟨A,B⟩₁₆=(1/16)Σ_k A_k B_k.                                      (IT.1)
+
+Here E denotes the rescaled matrix with rows (√2 cos θ_k,√2 sin θ_k,1).
+In the notation of BX-U01, A_k=√3 h_k. Part IT evolves the three real
+coordinates directly. The complex walk of Part U is a separate evolution.
+The columns have squared length 16 and are mutually orthogonal by the
+first two root-of-unity sums. Thus EᵀE=16I, with inverse Eᵀ/16 on its image.
+Equivalently
+
+    h=Σ_k A_k/16,     u=√2 Σ_k A_k exp(ιθ_k)/16.
+
+Consequently ‖A‖₁₆=1, |A_k|≤√3, and the admissible stacks are exactly the
+unit vectors supported on angular harmonics 0,±1. A zero gives the constant
+stack −1 and a pole gives +1. Multiplying an affine value by exp(2πι/16)
+acts by A_k ↦ A_{k−1}. The representation preserves the chord distance
+
+    ‖A(w)−A(z)‖₁₆² = |N(w)−N(z)|²
+                    = 4|w−z|²/((1+|w|²)(1+|z|²)).                  (IT.2)
+
+The second equality follows by expanding the dot product in D02, with
+limits at infinity. For the clock in BX17 its unscaled displacement is
+D_x(k)=h+(A_k−h)/√2. Hence B_m=m/16−D_x(m mod 16)/32 in BX05. This
+recovers its threshold rule pointwise. One 4-bit label alone cannot
+supply the three real inputs to this inverse. At moving sites the clock
+inverses requiring a fixed value during a turn retain that hypothesis.
+
+BX-IT02  Spherical velocity
+For a differentiable path s(t), divide (IT.2) at two times by the squared
+time difference and take a limit. For a finite value this gives
+
+    ‖dA/dt‖₁₆² = 4 |f'(s)|² |s'(t)|²/(1+|f(s)|²)².
+
+At a pole use g=1/f. Substitution leaves the quotient unchanged away
+from zeros and poles, and the reciprocal chart supplies its smooth limit.
+For ζ use [(s−1)ζ(s):s−1] with numerator value 1 at s=1. At unit vertical
+speed the squared speed is 4|ζ'(ρ)|² at a zero ρ and 4 at the pole, since
+(1/ζ)'(1)=1. This derivative concerns a moving argument. BX33–36 concern
+zeros and poles of the separate projective action (26).
+
+D-IT01  A vertical scan of an oblique window
+Write ι=√(−1) when a lattice index i is also present. In this section set
+
+    x=i/1080,   y=j/1080,   v=sin(2πy),
+    a(x)=1/2+(1+3ι)sin(2πx),     s_t(x,v)=a(x)+ι(3v+t).
+
+Use f meromorphic on a neighbourhood of the swept window for the times
+considered. For all real times one may take f meromorphic on ℂ.
+This choice changes the sampling window relative to D01. The torus
+quotient, spherical chart and clock readout are unchanged.
+
+BX-IT03  The continuum generator
+For fixed x the smooth sphere-valued scan depends on v,t through 3v+t.
+Whenever the indicated evaluations are in the domain,
+
+    A(x,v,t+τ)=A(x,v+τ/3,t),       ∂_t A=(1/3)∂_v A.                (IT.3)
+
+The same holds for N. The right side in the shift law uses the analytic
+extension of the scan if v+τ/3 lies outside [−1,1]. Away from the folds
+∂_t A=∂_y A/(6π cos(2πy)). At v=±1 the second chain rule gives
+∂_yy A=−4π²v ∂_v A. Thus ∂_t A=−∂_yy A/(12π²v) there. No singular
+denominator remains. This is a pullback along a smooth periodic map.
+An arbitrary f need not descend holomorphically to the torus.
+
+BX-IT04  What a finite frame can determine
+Let S be the distinct complex sample sites at some initial time. The
+entire functions 0 and H(s)=∏_{z∈S}(s−z) give identical stacks there.
+At z∈S the vertical derivatives are 0 and ιH'(z)≠0. BX-IT02 detects
+the difference. Even a nonlinear deterministic function of a single
+frame and the time cannot give the correct derivative for every input.
+
+There is an exact exception on a bounded rational class. In each column
+let the numerator and denominator degrees be bounded by p,q with
+p+q≤540. The affine change from s to v preserves these bounds. At the
+541 distinct nodes below write the measured projective data [a_r:b_r].
+Solve b_r P(v_r)−a_r Q(v_r)=0 for a nonzero polynomial pair of the given
+degrees. The promised coprime pair is a solution. Cross-multiplying any
+solution with it gives a polynomial of degree ≤540 vanishing at all 541
+nodes, also at poles. The polynomial is identically zero. Cancellation
+therefore recovers the original projective function. Evaluate its reduced
+pair at v+τ/3. Repeating this construction adds shifts and gives an exact
+reversible update on the promised class, including p=q=270. BX12 instead
+uses all sites at once. The oblique window here also has 541² distinct
+sites since its real part fixes sin(2πx) and then its imaginary part fixes v.
+
+D-IT02  State space and differentiation convention
+The unrestricted stack manifold is (S²)^(1080²), of real dimension
+2,332,800. For the following law require vertical reflection symmetry
+N_{i,j}=N_{i,(540−j) mod 1080}. The resulting domain is (S²)^(1080·541).
+The initial window also has horizontal reflection symmetry. That extra
+symmetry is preserved but unnecessary. The sites j=270+r mod 1080 give
+
+    v_r=cos(πr/540),        0≤r≤540.
+
+The two endpoints have multiplicity one and all other rows multiplicity
+two on unfolding. Use these weights for sums over the complete grid.
+If both axes are folded use the product weights. In what follows K is a
+degree cutoff, 1≤K≤540, and T_m(cos θ)=cos(mθ).
+
+BX-IT05  The Chebyshev differentiation operator
+Interpolate each real component by its unique polynomial of degree ≤540
+at the v_r. Discard its Chebyshev terms above K, differentiate with respect
+to v and evaluate at the same nodes. Denote this linear map by D_K.
+In particular D_K 1=0. For 1≤m≤K, D_K T_m=m U_{m−1}, since differentiating
+cos(mθ) gives m sin(mθ)/sin θ in the v coordinate, a polynomial of degree
+m−1 with limiting endpoint values. For m>K the image is zero.
+
+For K=540 the matrix is explicitly
+
+    w_r=(−1)^r times (1/2 at r=0,540 and 1 elsewhere),
+    D_{rℓ}=w_ℓ/[w_r(v_r−v_ℓ)]  for ℓ≠r,     D_{rr}=−Σ_{ℓ≠r}D_{rℓ}.   (IT.4)
+
+Indeed the nodal polynomial is proportional to (v²−1)U₅₃₉(v).
+Differentiate its trigonometric expression −sin θ sin(540θ) with respect
+to cos θ. Its derivative at interior nodes is 540(−1)^r and at endpoints
+twice this value. The reciprocal derivatives thus give the stated weights
+up to a common factor. Differentiating the cardinal Lagrange polynomials
+gives (IT.4), with the diagonal fixed by the derivative of the constant.
+
+BX-IT06  Intrinsic finite transport
+All projections are pointwise. In three coordinates and in 16 readings
+respectively define
+
+    C(N)=(I−NNᵀ)D_K N/3,
+    B=D_K A/3,            V=B−A ⟨A,B⟩₁₆.                             (IT.5)
+
+The two formulas intertwine under E since D_K acts on rows and E acts on
+channels. The inner product of V with A vanishes for unit A. The linear
+image of E is invariant and the squared length of every stack is constant.
+Hence the smooth vector field defines a unique global reversible ODE flow
+on the compact folded product of spheres. The flow solves a finite model.
+The obstruction in BX-IT04 still applies.
+
+The skew matrix Ω=(BAᵀ−ABᵀ)/16 has rank at most two and ΩA=V. Also
+ΩV=−‖V‖₁₆² A. Freezing Ω for a step τ therefore gives the rotation
+
+    A_new=cos(ντ) A + [sin(ντ)/ν] V,       ν=‖V‖₁₆.                  (IT.6)
+
+At ν=0 the bracket equals τ by continuity. This preserves the norm exactly
+in real arithmetic. It equals the exponential for the frozen generator.
+Generally Ω changes during an actual trajectory.
+
+BX-IT07  One-frame consistency and a source of instability
+For fixed x,t suppose the vector g(v)=N_f(s_t(x,v)) extends holomorphically
+componentwise through the closed Bernstein ellipse of parameter ρ>1, with
+Euclidean norm bounded there by M. This concerns complex continuation of
+the three real coordinate functions of v. The expression with complex
+conjugation in D02 must first be restricted to real v. Applying the Cauchy
+bound to g((z+z⁻¹)/2) on |z|=ρ gives Chebyshev coefficients ≤2Mρ^(−m) in
+norm for m≥1. On the nodes, T_m aliases to T_j, where j∈[0,540] is found
+by reduction modulo 1080 and reflection. In particular j≤m. The bound
+|T_m'|≤m² follows from |sin(mθ)|≤m|sin θ|. Every m≤K differentiates exactly.
+For m>K both the exact derivative and the retained alias are bounded by
+m² before multiplication by the coefficient. Since ∂_v g is tangent and
+orthogonal projection has norm one,
+
+    max_r |C(g)_r − ∂_t g(v_r)| ≤ (4M/3) Σ_{m>K} m² ρ^(−m).         (IT.7)
+
+This estimates the instantaneous velocity on exact data. Extrapolation
+can amplify errors. At a constant spin the linearized pure transport of
+a transverse T_m, m≤K, is exactly T_m(v+τ/3) by the finite Taylor formula.
+At v=1 for τ≥0 this equals cosh(m arcosh(1+τ/3)). For τ=0.01 the factors
+are approximately 1.72·10⁴ at m=128 and 6.95·10¹⁸ at m=540. The identity
+explains why short-time tests must report the truncation and time step.
+
+D-IT03  Exchange on the same modular grid
+Use horizontal modes e_p(x)=exp(2π ι p x), x=i/1080, with signed frequency
+p modulo 1080. Use vertical modes T_m(v), 0≤m≤540. These are the vertical
+cosines after the quarter-turn shift in D-IT02. They are an orthogonal
+basis of the folded subspace under the unfolded spatial mean. For integer
+0≤b<540 define ℓ_b(n)=max(n²−b²,0), using |p|≤540 horizontally. Set
+
+    L_b[e_p(x) T_m(v)]=−[ℓ_b(p)+ℓ_b(m)] e_p(x) T_m(v).
+
+L_b is real, self-adjoint and negative semidefinite. It kills constants.
+L₀ is the periodic Fourier Laplacian divided by (2π)². A nearest-neighbour
+Laplacian has different frequencies. The common period below uses the
+integer spectrum of the stated Fourier multiplier.
+
+BX-IT08  Projected transport coupled to rotation
+Fix κ∈R, K and b. Evolve from a sampled frame by
+
+    dN/dt = C(N) + κ N × L_b N.                                      (IT.8)
+
+Since the cross product is perpendicular to N, the compactness and
+uniqueness argument of BX-IT06 still holds. Writing [·] for the spatial
+mean and H_b=−[N·L_b N]/2, self-adjointness gives
+
+    d[N]/dt=[C(N)],        dH_b/dt=−[(L_b N)·C(N)].
+
+For the first identity each exchange component has mean zero because
+[N_a L_b N_c]=[N_c L_b N_a]. For the second, L_b N is perpendicular to
+N×L_b N. Exchange alone conserves the mean and H_b. The coupled model
+preserves the local lengths but need not conserve either global quantity.
+For κ≠0 the added term changes the scan. No preservation of a specified
+meromorphic continuation by this finite spin dynamics is assumed.
+
+BX-IT09  The full linearized return
+By rotation equivariance take the uniform spin to be (0,0,1). In a local
+chart put N=(Re ψ, Im ψ, w), w=√(1−|ψ|²). The linearization is
+
+    dψ/dt = G_b ψ,        G_b=D_K/3 + ι κ L_b.                         (IT.9)
+
+Indeed D_K and L_b annihilate the constant, the linear transport is already
+tangent, and crossing with (0,0,1) acts on the tangent plane by ι.
+For each fixed p, order the basis by increasing m. D_K is strictly upper
+triangular by BX-IT05. At b=0 the diagonal entries of G₀ are
+−ι κ(p²+m²), all distinct in this block for κ≠0. The block is therefore
+diagonalizable. Repeated eigenvalues across independent p blocks cause
+no coupling. For T=2π/|κ| every diagonal exponential is 1. Hence
+
+    exp(T G₀)=I.                                                      (IT.10)
+
+This identity concerns continuous time in a finite linearized system.
+It implies bounded propagation at fixed grid and fixed nonzero κ by
+continuity on [0,T] and periodicity. The diagonalization need not be
+unitary. Large amplification inside the period remains possible.
+
+BX-IT10  Selective return, with an explicit obstruction
+Let Q_{>b} retain vertical degrees m>b. In the split low/high basis the
+matrix has blocks [G_LL,G_LH] above [0,G_HH]. Every high diagonal entry
+−ι κ(ℓ_b(p)+m²−b²) is a distinct integer multiple of −ι κ within each
+horizontal block. Thus the exponential of G_HH at T is the identity.
+The high component evolves independently at first order, giving
+
+    Q_{>b} exp(T G_b)=Q_{>b}.                                         (IT.11)
+
+High modes may feed low ones. For b≥1, p=0, G_b T₁=1/3 and G_b 1=0.
+It follows that exp(tG_b)T₁=T₁+t/3. In particular full linear recurrence
+and a uniform bound for all times and all transverse data both fail for
+b=48. A small gain for one perturbation cannot remove this obstruction.
+
+BX-IT11  Nonlinear return error in the tangent coordinates
+Write F=D_K/3. Taking the transverse coordinates of (IT.8) exactly gives
+
+    dψ/dt=G_bψ+R(ψ),
+    R(ψ)=−ψ[Re(conj(ψ) Fψ)+w Fw]
+          +ι κ[(w−1)L_bψ−ψ L_bw].
+
+The brackets on this line group pointwise terms. At fixed grid take the
+supremum norm. Since w−1=O(‖ψ‖²), F1=L_b1=0 and the operators are bounded,
+‖R(ψ)‖≤c‖ψ‖³ in a neighbourhood of zero. For ε=‖ψ(0)‖, let
+B=max_{0≤t≤T} ‖exp(tG_b)‖. Variation of constants up to the first exit
+from ‖ψ‖≤2Bε gives
+
+    ‖ψ(t)−exp(tG_b)ψ(0)‖ ≤ T B c (2Bε)³.
+
+For sufficiently small ε the right side is strictly less than Bε and
+2Bε is inside the chart. Continuity excludes exit up to T. Equations
+(IT.10) and (IT.11) now imply, for fixed κ≠0,
+
+    ‖ψ(T)−ψ(0)‖ = O(ε³)                         when b=0,
+    ‖Q_{>b}(ψ(T)−ψ(0))‖ = O(ε³)                 when b>0.             (IT.12)
+
+Only transverse coordinates are asserted in the selective estimate. A
+low-mode drift can affect the longitudinal component at second order.
+
+An explicit solution shows why the exact return need not extend to the
+nonlinear system. Let 0<r<1, c=√(1−r²), b=0 and, at horizontal index i,
+take w=c, ψ_i(t)=r(−1)^i exp(−ι κ 540² c t), independent of y. Then F N=0,
+L₀ψ=−540²ψ and L₀w=0. Substitution proves (IT.8) exactly, including the
+longitudinal equation. At T it picks up the phase exp(−2π ι sgn(κ) 540² c).
+For r→0 the return distance is π 540² r³+O(r⁵). Thus a universal exact
+nonlinear recurrence at T is false even with both fold symmetries.
+
+BX-IT12  Rotation rate obtained from the present state
+At each site form q(N)=|C(N)|². For a fixed smooth real function a on a
+neighbourhood of [0,∞), set
+
+    dN/dt=C(N)+a(q(N)) N×L_b N.                                      (IT.13)
+
+The parameter t is the only external variable. The field is smooth and
+tangent on the same compact manifold, so its flow is complete. The rate
+can differ across sites. The mean-spin cancellation in BX-IT08 need not
+survive. The H_b balance survives by pointwise perpendicularity.
+
+Near a constant field q=O(‖ψ‖²), whence a(q)−a(0)=O(‖ψ‖²). Multiplication
+by N×L_b N=O(‖ψ‖) adds a cubic remainder. Thus BX-IT09–11 give the same
+linearized and cubic return estimates with κ=a(0) if a(0)≠0. If a(0)=0
+only the transport term remains at first order. The finite q estimates
+the squared speed in BX-IT02 on suitable exact scan data. Indeed (IT.7)
+with right side δ gives |q−|∂_t g|²|≤δ(2|∂_t g|+δ). After the field evolves
+by (IT.13), q measures its projected transport contribution. There is
+no general identification with the source derivative or the total speed.
+
+NUMERICAL EVIDENCE FOR INTRINSIC TRANSPORT  /  2026-12-14
+These are empirical checks in floating-point arithmetic. The statements
+above are independent of them. No native renderer or timing claim is made.
+
+A. Pure transport over the complete D-IT01 window
+Start at t₀=0, γ₁ or 16, where γ₁≈14.134725141734695 is the first positive
+critical-line zero height of ζ. Evaluate N for ζ directly at t₀ and
+t₀+0.01 on the 541² distinct sites, unfolding by the two reflections.
+For the reference, use the pole-removed pair of BX-IT02 and Euler–Maclaurin
+with N=28 and 12 Bernoulli corrections in extended precision. Specifically,
+for s^{overline d}=s(s+1)…(s+d−1), the numerator is approximated by
+
+    (s−1)[Σ_{n=1}^{27} n^(−s) + 28^(−s) (1/2 +
+       Σ_{j=1}^{12} B_{2j} s^{overline(2j−1)} 28^(1−2j)/(2j)!)]
+       + 28^(1−s).
+
+Use classical fourth-order Runge–Kutta on (IT.5), eight equal steps,
+in double precision. Use I−NNᵀ at each stage and normalize the three
+components after every complete step. Maximum chord distance from the
+reference over the grid, rounded to three significant digits, was
+
+       K          t₀=0           t₀=γ₁         t₀=16
+      64         1.81e−6         3.81e−9        9.28e−9
+      96         4.13e−9         3.42e−13       1.36e−12
+     112         1.93e−10        8.89e−14       1.12e−13
+     128         9.30e−12        3.48e−13       3.57e−13
+     540         ≈2              ≈2             ≈2
+
+The last row approached the diameter of the sphere in this computation.
+The displayed distances include reference, rounding and stepping errors.
+They give no universal optimal cutoff or long-time estimate.
+
+B. Exchange on one horizontally repeated column
+Use N(v) from ζ(1/2+ι(γ₁+3v)), identical in every column. This subspace
+is invariant since the right side commutes with horizontal translations.
+The comparison is one vertical slice, distinct from experiment A.
+Use K=128, Δt=0.01, and the same stage and normalization rules. Use
+40-digit ζ evaluations for the independent initial and final references
+before rounding the sphere coordinates to double precision. For each
+m=32,64,96,128 perturb the initial spin at row v to the normalization of
+
+    N + 10^(−10) T_m(v) (e₁−N₁N),         e₁=(1,0,0).
+
+Gain is final perturbed-to-unperturbed RMS chord distance divided by its
+initial value, using the same law for both trajectories. RMS gap is the
+unperturbed result's RMS distance from the directly translated ζ reference.
+Average over all 1080 rows using D-IT02. Values in the table are rounded.
+
+    Law (κ,b)       Gain 32   Gain 64   Gain 96   Gain 128    RMS gap
+    (0,0)             1.42     11.88    146.78    1637.56     4.32e−14
+    (0.5,0)           1.17      1.28      1.41       1.09     2.81e−2
+    (0.5,48)          1.43      2.12      1.57       1.11     7.23e−9
+
+The table uses 256 substeps for pure transport and 2048 for exchange.
+Runs with half those counts gave the same mode-128 gains to the shown
+precision. The two exchange tests used constant κ. No measurement of
+(IT.13) is implied. These four input directions do not measure worst-case
+gain. In particular the drift in BX-IT10 prevents a general all-time claim.
+
+ASSEMBLY  /  MEROMORPHIC_INTRINSIC_EVOLUTION
+BX-IT01–04 establish the representation, the exact continuum derivative,
+and the boundary of finite recovery. BX-IT05–07 construct and justify the
+finite transport. BX-IT08–11 prove the coupled flow and the two return
+statements. BX-IT12 extends them to the stated smooth rate law. This
+completes the companion theorem. Quantitative long-time accuracy for a
+specific ζ window, a choice of optimal rate law and preservation of an
+underlying meromorphic continuation by the spin ODE are outside its claims.
+The original clock and the exact action (26) keep their own hypotheses.
 
 A-Tierability ready
 Remaining WX endpoints: 0
