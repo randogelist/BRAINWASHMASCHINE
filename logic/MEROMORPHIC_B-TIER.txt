@@ -4,6 +4,7 @@ Cumulative source  logic/MEROMORPHIC_B-TIER.txt
 Revision 4.1  /  Meromorphic evolution and worked examples for BX08, BX26, BX35
 Part U  /  Unitary transport and the quadratic observable, BX-U01–13
 Part IT  /  Intrinsic transport, rotation and selective return, BX-IT01–12
+Part V  /  Anchored meromorphic evolution and its exact grid law, BX-V01–12
 
 Question
 How can one real parameter move an arbitrary meromorphic input through a
@@ -46,6 +47,8 @@ the original function by (36). Equations (37)–(40) relate this action
 on ζ to the velocities of zeros and poles and their arithmetic content.
 
 How to read this file
+For the single-anchor group see Part V, (V.12)–(V.15). For direct
+evaluation on the real layers see (V.17)–(V.19).
 For the autonomous spin law, its relation to the clock, the linearized
 return and the ζ tests see Part IT, BX-IT01–12.
 For the reversible complex walk and its two-dimensional readout see
@@ -1992,6 +1995,465 @@ completes the companion theorem. Quantitative long-time accuracy for a
 specific ζ window, a choice of optimal rate law and preservation of an
 underlying meromorphic continuation by the spin ODE are outside its claims.
 The original clock and the exact action (26) keep their own hypotheses.
+
+PART V  /  The anchored meromorphic group on 16 real layers
+MEROMORPHIC_VALUE_FLOW  •  2026-12-14  •  Meromorphic
+
+ROOT V  /  MEROMORPHIC_VALUE_FLOW
+BX-V01–12 evolve the values of f at fixed plane points. They leave the
+observation theorem above intact. The state at each spatial address
+consists of 16 real projections of one sphere point. Choose one sampled
+anchor, a holomorphic spatial coefficient vanishing there and a positive
+integer m. Equations (V.12)–(V.14) give an autonomous meromorphic group with
+U₁₆ = id. Its exact finite generator is (V.17). For m=2 a half turn exchanges
+zeros and poles. For m=16 each whole step shifts the real layers by one.
+A 4-bit observation can be read from the evolving state by BX-V12.
+
+PROOF INDEX  /  Part V
+ID        Depends on                 Result
+BX-V01    D-V01, BX01–02             Symmetric window, sphere charts and phase layers
+BX-V02    BX-V01, BX24               Exact frame inverse and chordal isometry
+BX-V03    BX26–27, BX-V01–02         Uniform Möbius motion and angular generator
+BX-V04    D-V02, BX-V01              Intrinsic transport and signed spherical area
+BX-V05    BX-V02–04                  Closed grid field, conservation and global flow
+BX-V06    BX-V03–05                  Driven return and transpose symmetry
+BX-V07    BX-V01                     Rigidity when spherical height is fixed
+BX-V08    D-V03, BX-V01, BX-V07      Anchored meromorphic evolution and solution
+BX-V09    BX-V03, BX-V08             Autonomous group, shift times and inversion
+BX-V10    BX-V02–03, BX-V08–09       Exact finite generator and intertwining
+BX-V11    BX33, BX35, BX-V08–09      Local motion of zeros and poles, ζ example
+BX-V12    BX02, BX05, BX18, BX-V10   Readout into the original clock and limits
+ROOT V    BX-V01–12                  MEROMORPHIC_VALUE_FLOW, assembled below
+
+D-V01  Windows, coordinates and state spaces
+This extension uses the same D=1080 and G as D05. Write ι²=−1 to avoid
+confusing the imaginary unit with the first pixel index. For a plane
+map s:T²→Ω write z_ij=s(i/D,j/D). One may take s=P from D01. For the
+symmetric example from the discussion use a,b>0 and
+
+    h₀(u) = a cos(2πu) + ι b sin(2πu),
+    s(x,y) = c + h₀(x) + h₀(y).                                       (V.1)
+
+Require its closed image to lie in Ω. This second chart has its own
+area density. The rectangular weights of BX01 apply to D01 only.
+Use meromorphic maps Ω→CP¹, including the constant map ∞ for closure
+under target Möbius transformations. The domain Ω is open and connected.
+Here and below in the extension δ=2π/16 is in radians per step,
+θ_k=kδ, and A,B,H denote sphere coordinates local to the extension.
+The symbol P_k below denotes a real projection, distinct from the map
+P in D01, the polynomial slots of D06 and the colour C in D05.
+
+BX-V01  A pole-safe phase representation
+The image of (V.1) is the filled ellipse with centre c and semiaxes
+2a,2b. After rescaling by a,b the offset is a sum of two unit vectors.
+Conversely a vector of length r≤2 and angle φ is the sum of those at
+angles φ±arccos(r/2). The chart folds and is invariant under x↔y.
+It carries a smooth periodic pullback by BX01. Holomorphicity will be
+required in the original complex variable z, independently of this
+real two-dimensional parametrization.
+
+At w=f(z) use the following orthogonal change of coordinates from D02.
+
+    n=(A,B,H)=(Z,−X,Y)
+      = (|w|²−1, −2 Re w, 2 Im w)/(1+|w|²),
+    Q=A+ιB,       |Q|²+H²=1,
+    w=(−B+ιH)/(1−A)     for A≠1.                                     (V.2)
+
+Use n=(1,0,0) at ∞ and n=(−1,0,0) at zero. Smoothness at a pole
+follows by using the pair (1,1/w) in D02. In the Cayley coordinate
+
+    g=(w−ι)/(w+ι),        w=ι(1+g)/(1−g),
+    Q=2g/(1+|g|²),        H=(1−|g|²)/(1+|g|²).                         (V.3)
+
+These follow by multiplying by the conjugate denominator. At g=∞ use
+Q=0,H=−1. At g=0 one has Q=0,H=1. In particular w=∞ corresponds to
+g=1 and w=0 to g=−1. The ambient grid manifold is (S²)^(D²), of real
+dimension 2D²=2,332,800. Equal plane probes carry equal states for
+an actual sampled input, so independent sites need not all be attainable.
+
+At a fixed site define
+    v_k=(√2 cos θ_k, √2 sin θ_k, 1)/√3,
+    P_k=v_k·n=(H+√2 Re(Q exp(−ιθ_k)))/√3.                            (V.4)
+
+This uses the frame of BX-U01 on the transformed vector (Z,−X,Y).
+Equivalently apply (IT.1) to (Z,−X,Y) and divide by √3. Part IT uses
+a different spatial law. The complex walk of Part U is also separate.
+Each v_k is a unit vector, hence |P_k|≤1. Allowing θ to range over
+the circle in place of θ_k gives a smooth function on T³ after the
+window pullback. Sampling it gives the array E_s(f) in R^G.
+
+BX-V02  Frame inverse and an exact distance law
+The first two nonconstant harmonics sum to zero over the 16th roots
+of unity. Thus the cosine and sine columns have squared length 8 and
+are orthogonal to one another and to the constant column. It follows
+that Σ_k v_k v_k^T=(16/3) I₃ and
+
+    n=(3/16) Σ_k P_k v_k,       Σ_k P_k²=16/3,
+    H=(√3/16) Σ_k P_k,          Q=(√6/16) Σ_k P_k exp(ιθ_k).          (V.5)
+
+For two sphere values, apply the same frame identity to their difference.
+Since (V.2) preserves Euclidean distances from D02, the chord formula
+of BX24 now yields
+
+    (3/64) Σ_k (P_k(w)−P_k(w'))²
+      = ||n(w)−n(w')||²/4
+      = |w−w'|² / ((1+|w|²)(1+|w'|²)).                               (V.6)
+
+At infinity take the continuous limit. Equal poles have distance zero.
+The factor 3/64 converts squared layer distance into squared chordal
+distance on CP¹ in the convention of (V.6). The full grid energy is
+D²·16/3=6,220,800. A full continuous window determines f by BX02.
+The finite inverse (V.5) recovers the projective values at its probes.
+
+BX-V03  Uniform rotation and exact angular differentiation
+Let R_α act by Q↦exp(ια)Q and H↦H in the coordinates (V.2).
+By (V.3) this multiplies g by exp(ια) and acts on w by
+
+    M_α(w)=(w cos(α/2)+sin(α/2))/(cos(α/2)−w sin(α/2)).              (V.7)
+
+The representing matrix has determinant one, so this is defined on CP¹.
+The angle α is a spherical angle. This M_α is exactly the projective
+action in (26) at θ=α/2, or BX27 at r=α/(4π). In particular the
+choice α=δt corresponds to ω=1/32 in D08. Here the sample location
+is fixed. The original observation clock can be specified separately.
+For α=δt, differentiation gives ẇ=(δ/2)(1+w²) in the finite chart.
+At t=0,4,8,12,16 the values are w, (w+1)/(1−w), −1/w, (w−1)/(1+w), w.
+In (V.4) rotation replaces θ_k by θ_k−α. Subtraction of the two adjacent
+samples gives the angular derivative with respect to α,
+
+    ∂_α P_k(R_α n) = [P_{k−1}(R_α n)−P_{k+1}(R_α n)]/(2 sin δ).      (V.8)
+
+Indeed the constant term cancels, and the difference of the two
+oscillatory terms is 2 sin δ times their derivative in α. Therefore
+a one-step increase of t gives exactly the layer k−1 modulo 16. The
+identity uses only modes 0,±1. It imposes no interpolation rule on the
+other 13 real dimensions of an arbitrary 16-vector. This restriction
+is consistent with the obstruction in BX18.
+
+INTRINSIC TRANSPORT  /  A flow of smooth sphere fields
+
+D-V02  Orientation and velocity
+Let n:T²→S² be smooth. Write e₃=(0,0,1), H=e₃·n and set
+
+    V_H=(H_y,−H_x),       σ[n]=n·(n_x×n_y).
+
+Here σ is the signed spherical area density. The sign of det Ds below
+uses the ordered coordinates (x,y) and (Re z,Im z). Physical time in
+this section is denoted by τ.
+
+BX-V04  Transport is a rotation with a state-dependent rate
+The mixed derivatives cancel in div V_H, and V_H·∇H=0. Both n_x,n_y
+are orthogonal to n by differentiating n·n=1. Hence n_x×n_y=σ[n] n.
+The vector triple product gives the identity
+
+    ∂_τ n = V_H·∇n = H_y n_x−H_x n_y
+          = e₃×(n_x×n_y) = σ[n] e₃×n.                               (V.9)
+
+In particular ∂_τ H=0. For the equation ∂_τ n=V_H·∇n, let φ_τ be the
+flow of V calculated from the initial H. The smooth field is complete
+on the compact torus. Then n_τ=n₀∘φ_τ solves (V.9) since H₀∘φ_τ=H₀ and
+Dφ_τ V=V∘φ_τ. Composing a solution with φ_{−τ} proves uniqueness.
+Equivalently Q̇=ισ[n_τ]Q. Freezing the initial σ at each site would in
+general give another equation.
+
+For initial values (V.2) pulled back through s one obtains
+
+    σ[n_f](p)=4 det Ds(p) |f'(s(p))|²/(1+|f(s(p))|²)².               (V.10)
+
+Indeed the two coordinate derivatives of (V.2) in w=u+ιv have equal
+length 2/(1+|w|²) and are orthogonal by differentiation. At w=0 their
+cross product is (−4,0,0), giving positive orientation relative to n.
+This sign persists by continuity and nondegeneracy. Holomorphic f has
+real Jacobian |f'|², giving (V.10) by the chain rule. Near a pole the
+same quotient equals |(1/f)'|²/(1+|1/f|²)² by cancellation. Use the
+constant vector for f≡∞. In (V.1), det Ds=4π²ab sin(2π(y−x)).
+Changing sheets can reverse the motion. Formula (V.10) uses a signed
+determinant, whereas BX01 uses absolute area. Equation (V.9) continues
+to apply after the field has ceased to be a meromorphic pullback.
+
+BX-V05  A closed finite analogue
+Use h=1/D and central differences D_x n_ij=(n_{i+1,j}−n_{i−1,j})/(2h),
+D_y n_ij=(n_{i,j+1}−n_{i,j−1})/(2h), with periodic indices. Define
+σ^h_ij=n_ij·(D_x n_ij×D_y n_ij) from the current array at each time.
+Choose the lattice equation ṅ_ij=σ^h_ij e₃×n_ij. By (V.5) and (V.8),
+
+    ∂_τ P_ijk=σ^h_ij (P_{ij,k−1}−P_{ij,k+1})/(2 sin δ).              (V.11)
+
+This defines a smooth polynomial vector field in the spherical
+coordinates. Each n·ṅ and Ḣ vanishes. The product of spheres is
+compact and invariant, so local ODE existence and uniqueness extend
+to all real times. The per-site and total energies in (V.5) are constant.
+Computing σ^h requires only the site and four spatial neighbours.
+
+The spatial stencil defines a finite analogue of (V.9). Centred differences
+of unit vectors need not be exactly tangent. We define (V.11) by discretizing
+σ and retaining the cross product with n. We do not use a discrete product
+rule or assert exact agreement with a sampled continuum transport. The
+angular derivative is exact on (V.4). Neither flow forces period 16.
+
+BX-V06  A periodically driven path and a half-period symmetry
+Let F_τ denote either flow in BX-V04–05. Uniform R_α leaves H and the
+oriented scalar triple product invariant and commutes with the spatial
+derivatives or differences. By uniqueness F_τ R_α=R_α F_τ.
+Let T interchange x,y or the indices i,j. It interchanges the two
+derivative columns, so σ[Tn]=−Tσ[n], also for σ^h. Thus
+T F_τ=F_{−τ} T. The initial field for (V.1) satisfies Tn₀=n₀.
+
+Fix a real λ. The path n(t)=R_{δt} F_{λ sin(δt)} n₀ has period 16.
+Since sin(δ(t+8))=−sin(δt), one gets n(t+8)=R_π Tn(t) for (V.1).
+Consequently P_ijk(t+8)=P_{ji,k−8}(t). At t=8 the initial values are
+sent to their negative reciprocals by (V.7). This transpose relation
+requires the stated symmetry of the initial field.
+
+The sine clock drives a path which generally fails the autonomous group
+law, because its time argument is not additive. The alternate clock
+λ sin(2πt) instead gives the exact one-step layer shift along the path
+for every initial state. For a clock b(t) the instantaneous rate is
+δ+b'(t)σ[n(t)] or its grid version, by equivariance and the chain rule.
+Neither driven construction generally preserves meromorphicity.
+
+MEROMORPHIC VALUE FLOW  /  One sampled anchor
+
+BX-V07  Rigidity of height-preserving meromorphic motion
+CORRECTION: Pointwise preservation of H from (V.2) throughout the complex
+domain forbids a nonuniform meromorphic phase rotation. By (V.3) it forces
+|g_t|=|g₀|. Unless g₀ is identically 0 or ∞, the quotient g_t/g₀ is
+holomorphic of modulus one away from zeros and poles. At each omitted
+point boundedness gives a removable singularity with the same modulus.
+The open mapping theorem on connected Ω makes the quotient a constant
+of modulus one. If g₀≡0 or ∞, height already fixes the value everywhere.
+The conclusion holds on a window with interior by applying the argument
+on an open subwindow and continuing the equality by the identity theorem.
+Equality on finitely many probes alone does not give this rigidity.
+
+D-V03  Fixed data for the anchored evolution
+Choose a spatial address * once and set z_*=s(p_*). Let ξ be holomorphic
+on Ω, vanish at z_* and satisfy |ξ|≤1 on the chosen window. One choice is
+ξ(z)=(z−z_*)/R with R>0 at least the largest distance to z_* there.
+This ξ is independent of the optional phase in BX13. Fix 0<ε<1 and a
+positive integer m. Take Q_*(t)=Q(f_t(z_*)) from (V.2). Define
+
+    W_t(z)=δ [1+ε ξ(z) Q_*(t)^m],
+    ∂_t g_t(z)=ι W_t(z) g_t(z),
+    ∂_t f_t(z)=(W_t(z)/2)(1+f_t(z)²).                               (V.12)
+
+The equations are equivalent by differentiating (V.3). At g=∞ use
+∂_t(1/g)=−ι W_t/g. At f=∞ use ∂_t(1/f)=−(W_t/2)(1+(1/f)²).
+The anchor is a scalar extracted from the current state. Its use of
+complex conjugation introduces no conjugate of the free variable z.
+W_t is holomorphic in z and Re W_t≥δ(1−ε)>0 on the window.
+
+BX-V08  Existence, uniqueness and closed form
+At z_* the coefficient is δ, so g_t(z_*)=exp(ιδt)g₀(z_*) and
+Q_*(t)=exp(ιδt)Q_*(0), including the fixed values g=0,∞.
+The remaining scalar equations are now linear in g. Integrating their
+known coefficient gives
+
+    L_t(z)=ιδt + (ε/m) ξ(z) Q_*(0)^m (exp(ιmδt)−1),
+    g_t(z)=exp(L_t(z)) g₀(z),
+    U_t f₀(z)=f_t(z)=ι(1+g_t(z))/(1−g_t(z)).                         (V.13)
+
+Here U_t f₀ denotes the evolved function. The multiplier is holomorphic
+and nowhere zero on Ω. To see the projective formula everywhere, take
+g₀=a/b locally with no common zero. Set d=exp(L_t)a. The pair for f_t
+is (ι(b+d), b−d). Both entries could vanish only if b=d=0, which is
+impossible. Thus each f_t is meromorphic as a map into CP¹, including
+at poles, without choosing a branch of a logarithm. The inverse chart
+covers g≡∞. The anchor must follow the unique rotation just computed,
+and then the linear equation or its reciprocal has a unique solution.
+This gives global real time and smooth time dependence in sphere charts.
+If Q_*(0)=0 or ξ≡0 this construction reduces to uniform rotation.
+
+BX-V09  Group law, return and divisor exchange
+Write L_t[f] for the exponent computed from the starting function f.
+Substituting Q_*(t)^m=exp(ιmδt) Q_*(0)^m into (V.13) gives
+
+    L_t[f] + L_r[U_t f] = L_{t+r}[f],
+    U₀=id,    U_r U_t=U_{t+r},    U_t^{-1}=U_{−t},    U₁₆=id.         (V.14)
+
+Indeed the two exponential differences telescope, and at 16 the
+exponent is 2πι. These are identities for the same fixed data D-V03.
+The state-dependent maps form a real one-parameter group. No claim of
+complex linearity in the input is made.
+
+If ℓ is a positive integer with mℓ divisible by 16, (V.13) gives
+g_{t+ℓ}=exp(ιδℓ)g_t. By (V.4) and (V.7),
+
+    f_{t+ℓ}=M_{δℓ}(f_t),      P_ijk(t+ℓ)=P_{ij,k−ℓ}(t).             (V.15)
+
+For m=1,2,4,8,16 respectively, the least positive integers satisfying
+this divisibility test are 16,8,4,2,1. An individual state may have
+additional symmetries. For every even m, ℓ=8 gives f_{t+8}=−1/f_t.
+This exchanges isolated zeros and poles with their multiplicities.
+For m=16 each whole step is the shift k↦k−1. Fractional times still
+include the spatial multiplier in (V.13) whenever its coefficient is
+nonzero. This shift applies to the real measurements (V.4).
+
+BX-V10  Exact generator on the sampled state
+Write W_t(z_ij)=u+ιv locally, where u,v are real. From (V.3) and (V.12),
+∂_t |g|²=−2v|g|² in the finite g chart. Differentiate the quotients
+and use continuity at ∞ to obtain
+
+    Q̇=(ιu−vH)Q,              Ḣ=v(1−H²),
+    Ȧ=−uB−vHA,               Ḃ=uA−vHB.                              (V.16)
+
+Consequently ∂_t(|Q|²+H²)=2vH(1−H²−|Q|²), zero on the sphere.
+The u term differentiates (V.4) by (V.8). The v term contributes
+[v(1−H²)−√2 vH Re(Q exp(−ιθ_k))]/√3 = v(1/√3−H P_k).
+Thus the finite generator, with k read modulo 16, is
+
+    Ṗ_ijk = u_ij (P_{ij,k−1}−P_{ij,k+1})/(2 sin δ)
+             + v_ij (1/√3−H_ij P_ijk).                                (V.17)
+
+Equation (V.5) recovers H at each site and Q at the single anchor.
+Equivalently H is √3 times the local three-sample mean formula of
+BX-U02 applied to (V.4). In those derivative formulas use the Cayley
+variable g in place of w, ω=u, λ=−v and height Z=−H.
+The values ξ(z_ij) are fixed geometry. Hence (V.17) is closed on the
+product of the encoded spheres. Its smooth vector field is complete
+there by compactness, and (V.5) preserves the exact per-site norm.
+
+For a direct evaluation at any real t, let d=Re L_t(z_ij), α=Im L_t(z_ij)
+and J=cosh d−H₀ sinh d. Equation (V.3) gives
+
+    Q_t=exp(ια)Q₀/J,        H_t=(H₀ cosh d−sinh d)/J.                 (V.18)
+
+In fact multiply the numerator and denominator of the Cayley sphere
+formulas for exp(d+ια)g₀ by exp(−d)/(1+|g₀|²). The resulting denominator
+is J≥exp(−|d|)>0. Continuity covers g₀=∞. Formula (V.18) requires only
+initial real states, the initial anchor and t. It needs no off-grid
+values, time steps, numerical integration or new function evaluations.
+
+Let 𝒱_t be the flow of (V.17) on admissible arrays. Apply (V.13) at each
+fixed probe. The sampled anchor is identical on both sides by (V.5).
+Each projected value satisfies (V.17) with the same initial data, so
+uniqueness proves the exact identity
+
+    E_s(U_t f)=𝒱_t E_s(f)      for every real t.                       (V.19)
+
+Equal probes stay equal. Grid closure here does not assert closure for
+the moving off-grid samples excluded in BX18.
+
+BX-V11  Moving zeros and poles
+Zeros of f_t correspond to g_t=−1 and poles to g_t=1 by (V.3).
+A nonconstant meromorphic function has isolated zeros and poles.
+At a simple zero ρ(t), differentiate f_t(ρ(t))=0 and use (V.12).
+At a simple pole p(t), apply the same argument to 1/f_t and use
+(1/f_t)'(p)=1/Res_p f_t. This gives
+
+    ρ̇(t)=−W_t(ρ(t))/(2 f_t'(ρ(t))),
+    ṗ(t)= W_t(p(t)) Res_{p(t)} f_t / 2.                              (V.20)
+
+The real implicit function theorem in the complex chart applies locally
+because the real determinant of the spatial derivative is the squared
+modulus of the nonzero complex derivative. No global selection of simple
+branches through collisions or multiple zeros is asserted.
+
+For ξ≡0, (V.20) reduces to (37) multiplied by δ/2, as required by the
+angle convention. In particular for the anchored evolution of ζ at
+a trivial zero −2k the initial velocity is the right side of (39)
+times W₀(−2k)/2 whenever the plane domain contains −2k.
+
+For f₀=ζ, use g₀=(ζ−ι)/(ζ+ι) in (V.13). The simple pole with residue one
+starts at p(0)=1 and has ṗ(0)=W₀(1)/2. Each simple zero ρ of ζ has
+initial velocity −W₀(ρ)/(2ζ'(ρ)). For even m the function at time 8
+is −1/ζ, so its zero at 1 is simple and its poles inherit the orders
+of the original zeros. These are statements about the constructed family
+U_t ζ. They require no hypothesis about the location of the zeros of ζ.
+
+BX-V12  Reading the original clock from the evolving array
+Use (V.5) to obtain A,B,H at a fixed site at time t. Invert (V.2) as
+(X,Y,Z)=(−B,H,A). Substituting into BX05 gives the exact threshold
+
+    B_l(t)=l/16−[−B cos θ_l+H sin θ_l+A]/32,      l∈Z.
+
+At known real clock r, use the same half-open boundary test and emit
+the residue mod 16. This yields the original C_{f_t}(p,r) at the site
+with no singular division. The readout may use r=k/16 at every time,
+or another prescribed function of the single time parameter.
+The colour need not follow the real layer permutation in (V.15).
+The moving four-event inverse in BX30 assumes the specific uniform
+rotation of D08 synchronized with its clock. We do not transfer that
+inverse to the spatially varying action (V.12).
+
+The fixed-input recovery theorems BX06–13 apply to a frozen snapshot
+when the required observations are available. Reading three events
+while f itself varies need not recover a single fixed value. The
+finite 4-bit array is insufficient to initialize (V.17) in general.
+Indeed even the whole finite label array has finite range, whereas
+the constant inputs alone give infinitely many real states.
+
+No amount of subsequent fixed-probe evolution in (V.19) separates two
+inputs agreeing at the initial probes. By BX18, 0 and a nonzero
+polynomial vanishing at every probe already exhibit this ambiguity.
+For the D01 window the rational uniqueness test BX12 still applies
+to the initial projective values recovered by (V.5). The exponential in
+(V.13) need not preserve the bounded-degree rational class of D06.
+
+CHECKS  Value evolution on the symmetric ζ window
+Use (V.1) with c=1/2+26ι, a=5/4, b=15. Then z_*=s(0,0)=3+26ι.
+Set R=32.5 and ε=0.8. The window satisfies |z−z_*|≤30+2.5 by the
+triangle inequality. This is separate from the rectangle of BX23.
+For example f₀=ζ gives approximately Q_*(0)=0.04729892−0.99206008ι.
+
+The following floating-point observations are ancillary to the proofs.
+The initial ζ samples used Euler–Maclaurin at 32 with 14 corrections,
+single-precision storage of the scaled sphere coordinates, then
+normalization and double-precision evaluation of (V.18). In the
+Euler–Maclaurin convention of (23), use the sum from 1 through 31,
+32^(1−z)/(z−1), 32^(−z)/2 and the 14 endpoint terms at 32, omitting
+the remainder. The pair ((z−1)ζ(z),z−1) handles the pole. These data
+carry no uniform rounding or truncation certificate.
+
+At t=2.375 and r=1.69 the composition check uses the updated anchor
+in the second evolution. The shift compares all 18,662,400 entries
+at t+ℓ with the reindexed entries at t. Reported upper roundings of
+observed maxima are given below. The sphere check uses squared norm,
+composition and return use maximum component error, and the final
+column uses change from the initial height at t.
+
+    m    ℓ   |norm²−1|     group         shift         return at 16   max |ΔH|
+    2    8    1.12e−15     8.89e−16      1.67e−15      3.41e−16       ≈0.343
+   16    1    1.23e−15     8.33e−16      1.00e−15      3.34e−16       ≈0.0341
+
+For context, two separate floating-point transport checks used the
+same normalized initial data. For σ^h from BX-V05, write Δτ=h² Δs and
+advance each site's angle by Δs h² σ^h evaluated at the midpoint
+angles, solving the coupled angle equations by fixed-point iteration.
+Use an absolute angular change tolerance 2·10^(−15) or 40 iterations.
+A forward and backward step of size |Δs|=1/4 from the same initial
+state gave equal transposed sphere data at the tested precision. The
+half-turn comparison with the time chosen by sin(δt)=1/4 and λ=h²
+had maximum layer error below 7·10^(−16). In a second run with 64
+forward steps of Δs=1/4 followed by 64 opposite steps, the maximum
+return displacement was below 1.38·10^(−14). These are checks on the
+separate discrete transport model. The direct evaluator (V.18) does
+not use a numerical integrator.
+
+These tests compare evolution identities on the initialized fields.
+They cannot prove meromorphicity, a numerical accuracy bound for ζ,
+or a claim about a native renderer.
+
+ASSEMBLY  MEROMORPHIC_VALUE_FLOW
+BX-V01–03 supply the frame, its inverse and the uniform reference motion.
+BX-V04–06 give the separate intrinsic transport construction. BX-V07
+explains why preserving height on a whole complex window rules out
+a nonuniform meromorphic phase. D-V03 lets height vary. BX-V08–10 prove
+global meromorphic evolution, the one-parameter group, the modular
+identities and exact sampling compatibility. BX-V11–12 describe divisor
+motion and the finite readout. BX04 moves through a fixed input. The
+uniform motion of BX26 appears in BX-V03 at half the spherical angle.
+Equation (V.12) adds a holomorphic spatial coefficient at fixed probes.
+
+SCOPE AND GAPS
+All extension endpoints are paper derivations. The additional tools
+are elementary sphere geometry, smooth ODE existence and uniqueness,
+the open mapping and removable singularity theorems, and the implicit
+function theorem. No CX or AX is used. Part V has no open endpoint
+within its stated scope. It does not close any WX in the separate
+dyadic transport extension. Distributed anchors, convergence of the
+discrete transport to the continuum, noisy continuation and native
+timing are outside Part V. No Lean verification is recorded.
 
 Historical status of the preceding root:
 A-Tierability ready; 0 remaining WX for that root only.
