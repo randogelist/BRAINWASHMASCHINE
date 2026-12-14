@@ -2,6 +2,7 @@ MEROMORPHIC  /  One-parameter motion on a 1080 × 1080 × 16 modular space
 B-Tier  •  2026-12-14  •  randogelist/BRAINWASHMASCHINE  •  Meromorphic
 Cumulative source  logic/MEROMORPHIC_B-TIER.txt
 Revision 4.1  /  Meromorphic evolution and worked examples for BX08, BX26, BX35
+Part U  /  Unitary transport and the quadratic observable, BX-U01–13
 
 Question
 How can one real parameter move an arbitrary meromorphic input through a
@@ -44,6 +45,8 @@ the original function by (36). Equations (37)–(40) relate this action
 on ζ to the velocities of zeros and poles and their arithmetic content.
 
 How to read this file
+For the reversible complex walk and its two-dimensional readout see
+Part U, BX-U01–13. Its separate root uses the same projective samples.
 For a frame, use D01, D02 and BX05. For a finite scan, use (8)–(10).
 For an integer stack update use (15). For one particle see (17)–(18).
 For the differentiable operator use (19)–(22). For ζ see (23)–(25).
@@ -1129,6 +1132,465 @@ A native renderer, a speed guarantee, certified floating-point evaluations
 of arbitrary functions and continuation from noisy samples are outside
 this theorem. No such result is used. No submission or formal certification.
 Keep subsequent derivations in this same cumulative file on Meromorphic.
+
+PART U  /  A reversible walk on the spatial grid and the colour circle
+MEROMORPHIC_UNITARY_LIFT  •  2026-12-14  •  Meromorphic
+
+Question
+Can the 16 slots carry amplitudes between neighbouring pixels while a
+fixed readout reproduces the simpler two-dimensional evolution at every
+tick? Yes. Four pair exchanges suffice. At balanced strength one basis
+impulse visits 16 distinct pixels, using each colour exactly once.
+
+Relation to the clock theorem
+This construction starts at the same projective sample as D02 and BX02.
+BX17 gives three real coefficients. We first normalize their three
+harmonics and then introduce a separate complex state for transport.
+The clock H_f of D03 and the 4-bit observation of BX05 are unchanged.
+The walk evolves sampled data. BX18 still limits off-grid recovery.
+
+ROOT U  /  Exact statement
+Let Λ = (Z/1080Z)² and G = Λ × Z/16Z. Fix any projective sample field
+N on Λ, in particular one from a meromorphic f, and any real strength η.
+The map E below embeds N reversibly into C^G. A smooth
+periodic generator has unitary one-tick map U_η. With S the channel sum,
+Q_η the spatial walk and μ = 2 exp(iπ/8), for all integers n one has
+
+    S U_η^n = Q_η^n S,          ||U_η^n E(N)||² = 1080²,
+    A_n = μ^n S U_η^n E(N),     4^(−n)||A_n||² = ||S E(N)||².
+
+The 16 Fourier energies of the ungauged walk are separately conserved.
+At η = 1/2 the impulse law above holds. At η = 1 the observable Ψ(A_n)
+obeys quadratic iteration along the transported pixels. For other η the
+general law is given in BX-U11. BX-U13 gives the exact scope of a phase
+perturbation. The quantifiers concern exact arithmetic and the specified
+operators. No universal evolution of arbitrary off-grid values is assumed.
+
+Proof index
+ID       Depends on                  Result
+BX-U01   DU1, D02, BX02              Smooth sampling and exact frame inverse
+BX-U02   U01                          Spherical speed and local generator
+BX-U03   DU2, U01                     Unit-norm encoding of all sample values
+BX-U04   DU3                          Reversible spatial and lifted exchanges
+BX-U05   U04                          Smooth time generator and one-tick map
+BX-U06   U03–05                       Exact spatial reduction and energy laws
+BX-U07   U04–06                       Sixteen distinct equal-energy paths
+BX-U08   U04–06                       Fourier sectors and orientation effects
+BX-U09   U04–06                       Transport periods at full exchange
+BX-U10   DU4                          Entire linearizer and continuous iteration
+BX-U11   U06, U09–10                  Transported and mixed quadratic laws
+BX-U12   U10                          Linear mixing rigidity
+BX-U13   U04, U06, U08                Gauge compatibility and a preserving mixer
+ROOT U   U01–13                       MEROMORPHIC_UNITARY_LIFT
+
+In dependencies Uxx means BX-Uxx. No CX or additional project AX is used.
+The analytic steps use elementary complex charts, power series and their
+uniqueness. The finite steps use orthogonality and matrix algebra. This
+part uses its own notation. The imaginary unit is i, a site is p=(x,y).
+All site coordinates and slot indices are reduced modulo 1080 and 16.
+
+DU1  /  A sample window and its three harmonics
+Write T = R/Z. Smooth maps on T^d pull back exactly to smooth periodic
+maps on R^d by BX01. One may keep P of D01. The discussion also used
+
+    z_t(u,v) = γ(t) + r(exp(2πiu) − exp(2πiv)),    r > 0.
+
+Assume γ smooth and the swept closed disks of radius 2r inside Ω.
+The difference of the two unit vectors attains every length from 0 to 2
+by varying their angular separation. Common rotation gives every direction.
+Thus the window covers its disk with multiplicity. Sample at (x/1080,y/1080).
+For evolution from a fixed array freeze this window at the initial time.
+A new evaluation along a moving window instead requires access to f.
+
+BX-U01  /  Real readings and exact recovery
+Set N = S_f(z) = (X,Y,Z) using D02. In a finite chart w=f(z),
+
+    N = (2 Re w, 2 Im w, |w|²−1)/(1+|w|²).
+
+In the reciprocal chart g=1/f the corresponding numerator is
+(2 Re g, −2 Im g, 1−|g|²) with denominator 1+|g|². Thus the pole
+maps smoothly to (0,0,1), and zero to (0,0,−1). For δ = π/8 put
+
+    m(s) = (√2 cos(2πs), √2 sin(2πs), 1)/√3,
+    m_k = m(k/16),         h_k = m_k · N.
+
+The sums of sine and cosine at frequencies 1 and 2 vanish, so the two
+squared trigonometric sums are both 8 and the mixed sums are zero. Hence
+
+    Σ_k m_k m_kᵀ = (16/3) I₃,       N = (3/16) Σ_k h_k m_k,
+    (3/16) Σ_k |h_k(N)−h_k(M)|² = ||N−M||².
+
+Thus (√3/4)h is an isometry, with ||h||²=16/3 on the sphere. Its inverse
+followed by BX02 recovers the full sampled value, including infinity.
+The configuration space (S²)^Λ has real dimension 2·1080² = 2,332,800.
+These readings use precisely modes 0, ±1 as a possible support. From
+BX17 one gets h_k = (√2(D_x(k)−Z)+Z)/√3 at the corresponding address.
+
+For a concrete scan take ζ, r=1, γ(t)=1+t(ρ₁−1) for 0≤t≤1, where ρ₁ is
+the first upper critical-line zero (imaginary part about 14.134725).
+On u=v all 16 readings start at 1/√3 and end at −1/√3. Only the pole and
+this zero are used in the example. No hypothesis on other zeros enters.
+A possible cyclic display chooses floor(8(1+m(t)·N)) mod 16. The displayed
+label is lossy and the inverse above uses the real readings.
+
+BX-U02  /  Exact derivatives
+Along a differentiable path z=z(t), differentiating the frame identity
+or applying the linear frame to the tangent vector yields
+
+    (3/16) Σ_k |ḣ_k|² = ||Ṅ||² = 4 |f'(z) ż|²/(1+|f(z)|²)².
+
+Indeed, put d=1+|w|². The derivative of the first two coordinates as a
+complex pair is 2ẇ/d−2wḋ/d² and Ż=2ḋ/d². Squaring and adding cancels
+the terms in ḋ² since ḋ=2 Re(conj(w)ẇ). At a pole use g in the same
+squared formula. The derivative holds at fixed k. A rotating observation
+m(t)·N also has the term m'(t)·N.
+
+For the distinct experiment w(t)=exp((λ+iω)t)w(0), with real λ,ω, direct
+differentiation gives
+
+    Ẋ=−ωY−λZX,    Ẏ=ωX−λZY,    Ż=λ(1−Z²).
+
+The dot product with N vanishes. The north and south poles of the sphere are fixed.
+Set h̄=Σ_k h_k/16, so Z=√3 h̄. The sine and cosine addition laws give
+
+    ḣ_k = ω(h_{k−1}−h_{k+1})/(2 sin δ) + λ(1/√3−√3 h̄ h_k),
+    h̄   = (h_{k−1}+h_{k+1}−2 cos(δ) h_k)/(2(1−cos δ)).
+
+The second identity follows by cancelling the first harmonics. The whole
+generator therefore uses three adjacent real readings on this subspace.
+With λ=0, ω=δ, h_k(t+1)=h_{k−1}(t). With nonzero λ the norm is still
+fixed, while distances between different sphere points can change.
+The difference formula is exact on this support only.
+
+DU2  /  Transport state
+The walk acts on ℓ²(G;C) with counting measure. It has 18,662,400 complex
+coordinates. Write e_k for a unit vector in the 16 slots at a site. Let
+Sψ(p)=Σ_k ψ(p,k). The symbol S here is the channel sum, distinct from
+the spherical map S_f. Its norm is 4 by Cauchy–Schwarz and constant slots.
+
+BX-U03  /  Invertible encoding on the sampled image
+With w₀=X+iY use at each site
+
+    E(N) = w₀ e₀ + Z( e₁/2 + √(3/8)(e₂−e₃) ).
+
+The two vectors multiplying w₀ and Z are orthonormal since
+1/4+3/8+3/8=1 and their supports are disjoint. Thus each initial site has
+unit energy, slot 0 returns w₀, and twice slot 1 returns Z. Moreover
+
+    S E(N)=X+iY+Z/2.
+
+This scalar alone loses information. For example the antipodal unit
+vectors ±(−1,0,2)/√5 both give zero. Keeping the full state permits
+recovery by reversing the walk before applying the slot inverse.
+
+DU3  /  The four pairings
+Act on basis kets by sending the source to the indicated destination.
+For row r in the following table, move by d in the specified coordinate.
+All other spatial coordinates stay fixed. Here (−1)^x depends only
+on the parity of x, well defined because 1080 is even.
+
+    r   axis    d                signed increment a_r(p) in Z/16Z
+    1    x      (−1)^x           d (−1)^y
+    2    x     −(−1)^x           2d (−1)^y
+    3    y      (−1)^y           4d
+    4    y     −(−1)^y           8d
+
+Write J_r p for the new site. Define three permutation operators by
+
+    J_r |p⟩=|J_r p⟩,    K_r |p,k⟩=|J_r p,k+a_r(p)⟩,
+    R |p,k⟩=|p,k+1⟩.
+
+Alternating the horizontal signs between rows is a design choice.
+It retains cyclic symmetry and makes the accumulated colour depend on
+the path. The weights 1,2,4,8 refer to signed addition modulo 16.
+
+BX-U04  /  Reversible local exchanges
+Each spatial move reverses the parity of the moved coordinate. Its partner
+has the opposite d, and a_r(J_r p)=−a_r(p). Thus J_r and K_r are
+involutions even across the seams. A unitary involution L is self-adjoint,
+and P_L^±=(I±L)/2 are complementary orthogonal projections. Consequently
+
+    W_L(s) = P_L^+ + exp(iπs) P_L^− = exp(iπs P_L^−),
+    W_L(0)=I,     W_L(1)=L,      W_L(s)^*=W_L(−s).
+
+For fixed real η put, with the rightmost operation first,
+
+    Q_η = W_{J₄}(η) W_{J₃}(η) W_{J₂}(η) W_{J₁}(η),
+    U_η = R W_{K₄}(η) W_{K₃}(η) W_{K₂}(η) W_{K₁}(η).
+
+All factors are unitary. To reverse one lifted tick apply R⁻¹ first,
+then W_{K_r}(−η) in order r=4,3,2,1. The inverse works for arbitrary
+states. A complex amplitude per slot allows interference between sources.
+
+BX-U05  /  Continuous traversal with one scalar time
+Fix ℓ=log 2+iπ/8 and μ=exp ℓ. Use a smooth step σ on [0,1] with values
+0 and 1 at the ends and every positive-order derivative zero there.
+One explicit choice is σ(s)=b(s)/(b(s)+b(1−s)), with b(s)=exp(−1/s)
+for s>0 and b(s)=0 otherwise. Its derivatives at zero vanish because
+the exponential dominates every power of 1/s.
+
+In the unitary slot Fourier basis ψ̂_q=Σ_k ψ_k exp(−2πiqk/16)/4,
+0≤q≤15, define B by entries −2πiq/16 on the diagonal. Then B* = −B,
+exp B = R and S exp(tB)=S. The increments in DU3 ignore the input
+colour, so K_r commutes with R and also with B, which is scalar on
+each R-eigenspace. The chosen frequency representatives fix an interpolation.
+
+For n≤t≤n+1 set τ=t−n. In quarter r use s=4τ−(r−1), 0≤s≤1. Solve
+
+    dψ/dt = [B + 4iπη σ'(s) P_{K_r}^−] ψ.
+
+This generator is smooth and periodic of period 1 by endpoint flatness.
+It is skew-adjoint. Factoring out exp(τB) leaves the single active
+exchange with exact partial factor W_{K_r}(η σ(s)). At the tick boundary
+the four stages and exp B give U_η. The spatial generator in quarter r
+uses only one partner per site. The clock B acts inside each site.
+If η is fixed, only t varies.
+
+Writing U(t,s₀) for the propagator, its composition rule is
+U(t,r₀)U(r₀,s₀)=U(t,s₀). Periodicity gives U(n,0)=U_η^n. Between ticks
+the generators need not commute across quarters. We make no autonomous
+one-parameter group claim for U(t,0).
+
+BX-U06  /  Exact reduction and energy
+Summing slots is unchanged by any slot translation. On basis states
+S K_r=J_r S and S R=S. Since W_L(s) is linear in I and L,
+
+    S W_{K_r}(s) = W_{J_r}(s) S,    S U_η = Q_η S.
+
+Multiplying and inverting gives S U_η^n = Q_η^n S for every integer n.
+The same intertwining holds at intermediate times with the corresponding
+partial products, as the clock vanishes under the sum. Consequently
+A(t)=exp(ℓt) S ψ(t) has exact quarter generator
+
+    dA/dt = [ℓ I + 4iπη σ'(s) P_{J_r}^−] A,
+    A_{n+1} = μ Q_η A_n.
+
+Spatial partial products are unitary. With ψ(0)=E(N), at every real t,
+
+    ||ψ(t)||² = 1080²,         4^(−t)||A(t)||² = ||S E(N)||².
+
+The first equality is global. The mass at an individual site may vary.
+The second identity follows from spatial unitarity, not from treating
+S as an isometry. The expansion and the rotation of the scalar seed
+are external to the normalized transport. R alone disappears under S.
+
+BX-U07  /  Sixteen paths, sixteen distinct sites and sixteen colours
+At η=1/2, W_L(1/2)=exp(iπ/4)(I−iL)/√2. In particular
+
+    U_{1/2} = −(R/4) (I−iK₄)(I−iK₃)(I−iK₂)(I−iK₁).
+
+For a basis impulse |p,k⟩ let b_r∈{0,1} indicate a move in stage r.
+Set p₀=p, p_r=J_r^{b_r}p_{r−1}. The coefficient of this path is
+−(−i)^(Σ b_r)/4. Its endpoint has site p₄ and colour
+
+    k + 1 + Σ_{r=1}^4 b_r a_r(p_{r−1})      modulo 16.
+
+In one axis from coordinate x and d=(−1)^x, the first two stages give
+the four displacements 0, d, −d, 2d. They are distinct modulo 1080.
+The other axis behaves independently. The 16 spatial endpoints are
+therefore distinct. For the colour, take two paths first differing at r.
+Their earlier sites agree. Their difference at r is ±2^(r−1), and all
+later differences are divisible by 2^r. They remain distinct modulo 16.
+Thus each colour occurs exactly once and each path has energy 1/16.
+The same argument for the first j exchanges gives 2^j positions of
+energy 2^(−j) for 0≤j≤4. Summing slots gives the spatial impulse law.
+Superpositions may interfere. This distribution concerns one basis input.
+
+For source (0,0,0), after R, with −1 representing 1079, the result is
+
+       y \ x      −1    0    1    2
+         −1        7    9   10   12
+          0       15    1    2    4
+          1        3    5    6    8
+          2       11   13   14    0
+
+BX-U08  /  Fourier sectors and orientation
+The same commutation as in BX-U05 gives [U_η,R]=0. In sector q each
+lifted move sends a source at p to J_r p with multiplier
+exp(−2πiq a_r(p)/16). Its reverse has conjugate multiplier. Each sector
+therefore carries a unitary spatial product, with overall R multiplier
+exp(−2πiq/16). This holds for partial products with the interpolated clock.
+In particular, for q=0,…,15,
+
+    E_q(t) = Σ_p |ψ̂_q(p,t)|² = E_q(0),       Σ_q E_q(t)=||ψ(t)||².
+
+The zero sector is Sψ/4 and has spatial walk Q_η. This computes the
+normalization of the dimensional reduction without a lossless inverse
+from that sector alone.
+
+For a concrete path effect, start at an even x and even y. A positive
+horizontal step then a positive vertical step adds 1+4=5. Reversing the
+order adds 4−1=3. Both paths can use two ticks with all unused exchanges
+set to stay in the expansion, so the common clock contribution cancels.
+The relative colour shift 2 is a consequence of the row sign.
+
+BX-U09  /  Synchronization at η=1
+Following a site through both horizontal exchanges yields x+2(−1)^x.
+Both vertical exchanges yield y+2(−1)^y. Thus the spatial permutation π
+preserves both parities. It translates each parity class in steps of
+two, so every site has exact period 540. The external phase exp(iπ/8)
+has order 16. A scalar multiple of a permutation can be the identity
+only when the permutation is the identity and the scalar is 1. Hence
+
+    ord(exp(iπ/8)Q₁)=lcm(540,16)=2160,     A_{n+2160}=2^2160 A_n.
+
+The full slot permutation also advances colour by the fixed amount
+
+    d(p)=1+3(−1)^(x+y)+12(−1)^y   modulo 16
+
+on that orbit. The horizontal increments add with the same direction,
+as do the vertical ones. The first 1 is R. Across the four parity classes,
+d is 16, 10, −14 or −8 before reduction. After 540 steps the net shift
+is 0 or 8, both attained. Thus ord(U₁)=1080 and the external angular
+factor brings the normalized joint order to 2160. The expanding field
+has a scale recurrence. No such period is asserted for balanced mixing
+or for the observed nonlinear image.
+
+DU4  /  The quadratic observable
+Keep ℓ=log 2+iπ/8, μ=exp ℓ, and put p*=μ/2, c*=p*−(p*)²,
+P*(w)=w²+c*. These symbols are independent of the window centre in D01.
+Then P*(p*)=p*, (P*)'(p*)=μ and |μ|=2. Thus p* is repelling.
+
+BX-U10  /  Entire Poincaré linearization, with proof
+Seek Ψ(z)=p*+Σ_{m≥1} a_m z^m, a₁=1. The equation
+
+    Ψ(μz)=P*(Ψ(z))
+
+forces the recursion, for m≥2,
+
+    (μ^m−μ)a_m = Σ_{j=1}^{m−1} a_j a_{m−j}.
+
+Since |μ^m−μ|≥2^m−2≥m−1, induction gives |a_m|≤1. This defines a
+holomorphic germ ψ* on |z|<1 and verifies the equation on |z|<1/2 by
+absolutely convergent series. On |z|<2^N define
+
+    Ψ_N(z) = (P*)^{∘N}(ψ*(z/μ^N)),     N≥0.
+
+The equation at z/μ^(N+1) gives Ψ_{N+1}=Ψ_N on the smaller disk. The
+disks exhaust C, so the common function is entire. The identity theorem
+extends the equation to C, and uniqueness follows from the coefficients.
+In particular Ψ'(0)=1 and Ψ''(0)=2/(μ²−μ)≠0. A nonconstant polynomial
+solution would have degrees d and 2d on the two sides. Hence Ψ is a
+transcendental entire function.
+
+For any finite complex seed z set F_t(z)=Ψ(exp(ℓt)z). For every real t
+and nonnegative integer m,
+
+    F_{t+1}(z)=P*(F_t(z)),           F_{t+m}(z)=(P*)^{∘m}(F_t(z)),
+    F_{t+16}(z)=Ψ(65536 exp(ℓt)z).
+
+At time zero the observable is Ψ(z). Fractional time keeps the seed.
+The quadratic is two-to-one away from its critical value, so it cannot
+itself be the invertible time-one map of a complete smooth flow on the
+sphere. The identity above acts through a retained coordinate.
+
+BX-U11  /  Reading the transported field
+Define F(t) pointwise as Ψ(A(t)). One possible output at site p and
+slot k is m_k·N(F(t,p)), where N(w) is the sphere map applied to value w.
+The output can again be quantized after observation. All inputs to Ψ
+are finite at finite time, even at initial poles, because DU2 uses the
+bounded spherical coefficients. This gives a smooth time curve. The
+seed generally involves conjugates of f. No holomorphic dependence on
+the original plane coordinate is inferred. Direct substitution Ψ(f)
+at a pole encounters the essential singularity of Ψ at infinity. Indeed,
+if Ψ∘f had a spherical limit there, the local map 1/f would send each
+sufficiently small neighbourhood onto a set containing a disk about 0.
+Thus Ψ would have a spherical limit at infinity, contradicting the fact
+that an entire function with this property is a polynomial.
+
+From BX-U06 and the functional equation, at every integer tick,
+
+    F_{n+1}=P*(Ψ(Q_η A_n)).
+
+At η=1 the spatial operator is a permutation, so Ψ(Q₁A)=Q₁Ψ(A) and
+
+    F_{n+1}=Q₁(P*(F_n)),           F_{n+1}(πp)=F_n(p)²+c*.
+
+Along any such moving site the next m integer observations are given by
+(P*)^{∘m}. For η=0 the scalar field is uncoupled and BX-U10 applies
+at every real time. For a general strength the input to Ψ mixes before
+the quadratic observation. One cannot move an arbitrary spatial average
+through Ψ. The unit-tick formula above is anchored at the stage boundary.
+
+BX-U12  /  Rigidity of linear mixing
+Suppose an invertible complex linear map T on C^Λ satisfies
+Ψ(TA)=TΨ(A) for every complex array A, with Ψ applied at each site.
+Substitute zA and compare the nonzero quadratic coefficients at z=0.
+One obtains (TA)^{⊙2}=T(A^{⊙2}), where ⊙2 means coordinatewise square.
+For any row (t_j), coefficients of A_j² and A_j A_k give
+
+    t_j²=t_j,                  2t_j t_k=0 for j≠k.
+
+Thus each row has at most one 1 and all other entries vanish. Invertibility
+forces exactly one per row and per column. Conversely every permutation
+commutes with pointwise Ψ. The same proof applies to G(z)=Ψ(μz) since
+G''(0)=μ²Ψ''(0)≠0. Thus the universal rule F_{n+1}=Q_η P*(F_n) for all
+complex seeds also forces Q_η to be a permutation. BX-U07 rules this
+out at half strength. This is a statement about all complex seeds.
+
+BX-U13  /  Gauge compatibility
+For a fixed real phase φ(p,k), let Dφ multiply each slot by exp(iφ(p,k)).
+Then Dφ U_η is unitary. If the multiplier is nonconstant in k at some
+site, multiplying a constant-in-k vector supported there produces a
+nonzero higher Fourier mode. Surjectivity of U_η supplies such an input
+to Dφ. Thus separate modal conservation for all states fails.
+
+For the original spatial law S Dφ U_η=Q_η S, use S U_η=Q_η S and
+surjectivity to conclude S Dφ=S. Testing |p,k⟩ shows exp(iφ(p,k))=1
+everywhere. More generally S Dφ U_η=T S for some linear T implies
+
+    S Dφ = T Q_η⁻¹ S.
+
+For fixed p the right side is the same on every |p,k⟩. The multiplier
+must therefore depend only on p. Conversely a spatial multiplier D gives
+T=D Q_η. This classifies diagonal phases for the unchanged readout S.
+
+There is an alternative if the goal is to preserve the original spatial
+law and mix some of the other 15 modes. At each site let
+
+    v=(e₀−e₁)/√2,      M_p=I+(exp(iα_p)−1) vv*,
+
+where α_p is a fixed real number, for example π Z(p) from the initial
+sphere sample. The projection vv* makes M_p unitary and Σ_k v_k=0
+gives S M=S for the direct sum M. Thus S M U_η=Q_η S. At a site with
+exp(iα_p)≠1, the Fourier transform of v has entries
+(1−exp(−2πiq/16))/(4√2), nonzero for every q≠0. Hence the rank-one
+term couples distinct nonzero modes. The zero mode is protected.
+Indeed any unitary obeying S M=S fixes the range of S* pointwise and
+preserves its orthogonal complement. No exact preservation of S permits
+energy exchange with the zero mode. The impulse and sector formulas
+of BX-U07–08 refer to the unmodified U_η. A phase recomputed from the
+evolving state would define a separate nonlinear problem.
+
+Checks and interpretation
+The proofs above are algebraic or analytic. Independent sparse numerical
+checks used the full 1080 modulus without allocating a dense renderer.
+For x,y in {0,1,1078,1079} and all 16 initial slots, 256 basis tests at
+η=1/2 returned 16 distinct sites, 16 distinct slots, mass 1/16 at each
+and exact reversal of that tick in binary arithmetic.
+
+A reproducible four-tick check used the ten sources j=0,…,9 at
+(j mod 2, 317j mod 1080, j) with amplitudes sin(j+0.1)+i cos(0.43j)
+in radians. Apply the pair coefficients (1+i)/2 for stay and (1−i)/2
+for move, then R. On the spatial side sum the initial slots and do the
+same pair updates without R or slot displacements. In one binary64 run
+the maximum complex difference after four ticks was about 2.00·10^−16,
+relative change in global squared norm below 2.7·10^−15, and maximum
+reversal error below 1.6·10^−16. The values depend on rounding and
+summation order. These checks provide examples. They do not bound roundoff in general.
+One dense array using two 32-bit components per slot requires
+18,662,400·8 = 149,299,200 bytes (about 142.38 MiB), excluding working
+storage. No throughput or finite-precision stability claim is made.
+
+Assembly and evidence for ROOT U
+BX-U01–03 turn the projective samples into a reversible seed. BX-U04–06
+construct the unitary propagator, its spatial factor and energy laws.
+BX-U07–09 prove the path count, sector decomposition and exact transport
+orders. BX-U10–12 prove the entire observation law and its restriction
+under mixing. BX-U13 gives the phase criterion and an explicit mixer.
+These arguments establish the stated root on paper. The construction
+requires no conjectural input. There is no Lean verification, worker
+result, certification or benchmark attached to this part.
 
 A-Tierability ready
 Remaining WX endpoints: 0
