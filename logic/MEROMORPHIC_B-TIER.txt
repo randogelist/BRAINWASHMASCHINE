@@ -1,7 +1,7 @@
 MEROMORPHIC  /  One-parameter motion on a 1080 × 1080 × 16 modular space
 B-Tier  •  2026-12-14  •  randogelist/BRAINWASHMASCHINE  •  Meromorphic
 Cumulative source  logic/MEROMORPHIC_B-TIER.txt
-Revision 4  /  Meromorphic evolution with the same generator and clock
+Revision 4.1  /  Meromorphic evolution and worked examples for BX08, BX26, BX35
 
 Question
 How can one real parameter move an arbitrary meromorphic input through a
@@ -322,9 +322,16 @@ The same scan allows simultaneous spatial motion. Set v=(a/D,b/D,1/M)
 with integer a,b. At time n the pixel (i−na,j−nb) modulo D observes the
 original point (i/D,j/D). This is an exact reindexing at integer times.
 With k=0 use M frames. With all 16 layers use only n=0,...,h−1, since
-r=(hk+n)/M runs once through the same M phases. For example, 256 ordinary
-frames or 16 complete stacks give a uniform error at most √2/16 at every
-grid point. The two versions use the same total number of labels.
+r=(hk+n)/M runs once through the same M phases. The two versions use
+the same total number of labels. Substituting h=M/16 into (9) gives
+the following bounds at every grid point, rounded upward in the last
+column. They apply to the stationary input of BX08.
+
+    Single-layer frames M    Full stacks h    Exact bound    Upper bound
+                      256               16          √2/16        0.08839
+                    1,024               64          √2/64        0.02210
+                    4,096              256         √2/256        0.00553
+                   16,384            1,024        √2/1024        0.00139
 
 BX09  A finite scan over the whole rectangle
 A single constant velocity can also visit subpixel offsets. Take positive
@@ -809,7 +816,19 @@ the inverse matrix recovers the original pair and preserves its degree
 bound. Keep the linear pair through the motion, without imposing a new
 monic denominator. At θ=π/2 one gets −1/f, and at π the pair changes
 sign with the same projective value. The constants i and −i are fixed.
-In the two affine charts differentiation gives
+Substituting the sine and cosine at each angle in (26) gives
+
+    θ          Homogeneous pair up to common scale      Affine value
+    0          [U : V]                                  f
+    π/4        [U+V : V−U]                              (f+1)/(1−f)
+    π/2        [V : −U]                                 −1/f
+    3π/4       [U−V : U+V]                              (f−1)/(f+1)
+    π          [−U : −V]                                f
+
+The pair remains valid when an affine denominator vanishes. At π/2
+the interchange of U and V preserves each vanishing order, so zeros
+and poles exchange with multiplicity. In the two affine charts
+differentiation gives
 
     ∂_θ f_θ = 1+f_θ²,         ∂_θ (1/f_θ) = −1−(1/f_θ)².            (27)
 
@@ -1028,8 +1047,17 @@ Equation (37) and the quarter-turn identity now give
     a_k'(0) = Res_{s=−2k}(−1/ζ(s))
             = (−1)^(k+1) 2 (2π)^(2k) / ((2k)! ζ(2k+1)).             (39)
 
-For k=1 this is 4π²/ζ(3). The root at −2 starts at the left edge of
-the test window and moves into its interior for small positive θ.
+Using 2!=2, 4!=24 and 6!=720 in (39) gives the first three velocities
+per radian of the projective rotation.
+
+    k     Initial zero a_k(0)     Velocity a_k'(0)
+    1             −2              4π²/ζ(3)
+    2             −4             −4π⁴/(3 ζ(5))
+    3             −6              8π⁶/(45 ζ(7))
+
+For θ=2πωt the initial physical velocity is 2πω times the last column.
+The root at −2 starts at the left edge of the test window and moves
+into its interior for small positive θ.
 For k>1 the initial points lie outside the test window. Equation (39)
 uses the meromorphic function on the plane. It does not claim that the
 finite test image displays all trivial zeros. In particular (39) is
