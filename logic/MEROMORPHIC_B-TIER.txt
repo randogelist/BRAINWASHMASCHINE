@@ -1993,5 +1993,486 @@ specific ζ window, a choice of optimal rate law and preservation of an
 underlying meromorphic continuation by the spin ODE are outside its claims.
 The original clock and the exact action (26) keep their own hypotheses.
 
-A-Tierability ready
-Remaining WX endpoints: 0
+Historical status of the preceding root:
+A-Tierability ready; 0 remaining WX for that root only.
+See the active extension status at the end of this cumulative file.
+
+=======================================================================
+AUTONOMOUS MEROMORPHIC DYADIC DIFFERENTIAL EVOLUTION
+2026-12-14 / Cumulative discussion derivations
+=======================================================================
+
+SCOPE
+Preserve the preceding fixed-clock, projective rotation, reconstruction
+and arithmetic results without changing their assumptions or status.
+The new extension transports an analytical payload by a self-consistent
+differential field, rather than merely translating the observation or
+rotating meromorphic values by an external projective group.
+
+Separate active targets:
+    MEROMORPHIC_AUTONOMOUS_TOROIDAL_FLOW
+    MEROMORPHIC_DYADIC_REVERSIBLE_EVOLUTION
+    MEROMORPHIC_MODULAR_DIFFERENTIAL_CONVERGENCE.
+
+The intended visible space is 1080 × 1080 × 16. The continuous differential
+state retains more information than the visible labels. No CX or project
+AX is required. All results below are in exact arithmetic. The prior
+projective rotation may be investigated independently; this extension
+does not assert the original one-pixel recovery theorem for its new
+nonlinear trajectories.
+
+Source publication only, explicitly requested by the user. Provider main
+observed at 65bf1f1591988e0fb3b73260a2bee50ab815506d; README, GPT,
+INDEX-WORTHY and PATCH-NOTES inspected, including NOTE-0051–0053.
+Test CI_WORKFLOW.md and ci/workflow.json inspected read-only. No consumer
+provider pin identified in the inspected project files; no pin is adopted
+or changed. No compiler request, execution or certification authorized.
+
+EXTENSION PROOF INDEX
+ID      Depends on             Result
+BX37     BX01, D09             Logarithmic value torus and differential gauge
+BX38     BX37                    Local exact scale repetition; zeta specialization
+BX39     BX37                    Fixed gauge flow and exact lattice cocycle
+BX40     BX02, D09             Pole-safe differential metric and scalar
+BX41     BX40, D10              Global self-consistent smooth transport
+BX42     BX41                    Volume and interaction-energy conservation
+BX43     BX41, D11              Dyadic coefficient compression and scale bounds
+BX44     BX43                    Exact nonlinear horizontal/vertical subflows
+BX45     BX44, D12              Reversible continuous and rounded spatial splitting
+BX46     BX45, D12              Colour shear and residual-phase update
+BX47     BX41, BX45–BX46           Conservation of payload and implementation reduction
+BX48     BX41, BX46, D13         Continuous-to-particle sampling estimate
+BX49     BX44, BX48               Uniform second-order temporal splitting
+BX50     BX45–BX49                Rounded convergence and fixed-16 residual remedy
+BX51     BX50                    Boundary stability and optimal error scaling
+WX01    BX43                    Autonomous continuous scale-selection dynamics
+WX02    BX41, BX44               Positive Lyapunov exponent for an explicit input
+WX03    BX38, BX41               Defined noninteger fractal dimension result
+WX04    BX43, BX50               Infinite-scale limit with uniform estimates
+WX05    BX45–BX51                Certified finite-precision/native implementation
+
+D09  Alternative analytical window and value coordinates
+Let T=R/Z, with normalized Haar measure. N denotes the spatial resolution,
+M the colour modulus; N=1080 and M=16 are the intended values. The finite
+addresses form G_{N,M}=(Z/NZ)^2 × Z/MZ, of size N² M = 18,662,400 at
+the target resolution. Use p=(x,y). Take either P of D01 or, as in the
+discussion, the periodic map
+
+    Z_0(p)=z_c+R(E(x)+λ E(y)),  E(u)=exp(2π i u),
+    R>0, 0<λ<1.
+
+Its image is the closed annulus with radii R(1−λ), R(1+λ), because the
+relative angle supplies every intermediate radius and a common angle
+supplies every direction. Require this image to lie in the open domain Ω
+of f. The differential loses rank when x−y belongs to (1/2)Z; no global
+one-to-one chart is claimed. All later transport preserves the image, so
+the initial domain condition suffices. More generally Z_0:T²→Ω can be
+any smooth map. Retain the full spherical payload S_0=S_f∘Z_0 as in D02,
+and optionally the original Z_0 label.
+
+BX37  Local logarithmic representation
+Where f is finite and nonzero define the circle-valued functions
+    u=arg f/(2π) mod 1,   v=log|f|/log 2 mod 1.
+The multiplicative group C* / 2^Z is isomorphic as a Lie group to T² via
+(u,v): surjectivity follows by taking 2^v E(u); the kernel is 2^Z.
+This quotient is not a faithful global representation of f. In particular
+it excludes zeros/poles and identifies distinct magnitudes. With a third
+independent angle θ the map is Φ_f=(u,v,θ). Local logarithms give
+
+    du=Im((f'/f)dz)/(2π),  dv=Re((f'/f)dz)/log 2,
+    (2π)^2 du²+(log 2)^2 dv²+dθ²=|f'/f|²|dz|²+dθ².
+
+This is a nondegenerate pullback metric where f is finite, nonzero and
+f'≠0. R³→T³ is a covering, not a global diffeomorphism. For z=z(t)
+its differential follows by substitution dz=z' dt. Conversely for
+constant rates (a,b,c) in (u,v,θ),
+
+    z'=(b log 2+2π i a) f/f',   θ'=c,
+    f(z(t))=f(z(0)) 2^{bt} E(at).
+
+The last identity solves the scalar linear ODE for f(z(t)), on any
+interval of existence away from critical points and singularities.
+No global completeness of this inverse ODE is claimed.
+
+For the annular window, F=f∘Z_0 has
+    ∂_x F/F=2π i R E(x) (f'/f)(Z_0),
+    ∂_y F/F=2π i R λ E(y) (f'/f)(Z_0).
+Thus ∂_x u=R Re(E(x)f'/f), ∂_x v=−2πR Im(E(x)f'/f)/log 2;
+replace R,E(x) by Rλ,E(y) for the y derivatives.
+The same chain rule gives ∂_t F_t/F_t=(f'/f)(Z_t) ∂_t Z_t for a
+prescribed smooth moving window, wherever the expression is regular.
+
+BX38  Local recursive geometry and prime oscillators
+At a zero or pole z_* of signed order d≠0, write
+f(z)=(z−z_*)^d h(z) with h holomorphic and nonzero near z_*.
+On a small disk choose a holomorphic logarithm of h, so
+w=(z−z_*) exp(log(h)/d) is a local coordinate with nonzero derivative.
+Then f=w^d and (u,v)=(d arg w/(2π), d log_2|w|) mod 1.
+For the gauge χ=m u+n v, m,n integers, radial multiplication by
+2^{1/|nd|} preserves χ if n≠0, whenever both points lie in the punctured
+neighborhood. The full value torus has radial period 2^{1/|d|}.
+This proves local discrete scale invariance in w, not in an arbitrary
+pixel chart; it does not prove a noninteger fractal dimension.
+
+For f=ζ and z=σ+i(t_0+t), away from zeros/pole,
+u'=Re(ζ'/ζ)/(2π), v'=−Im(ζ'/ζ)/log 2.
+In Re z>1 the absolutely convergent Euler-product logarithmic derivative
+−ζ'/ζ=Σ_p Σ_{k≥1}(log p)p^{-kz} exhibits angular frequencies k log p.
+No RH is used. This prime series is not asserted on the critical line.
+
+BX39  Fixed-gauge exact motion (separate from BX41)
+On the regular set of the above window let χ=m u+n v. For p'=p+t(a,b)
+the exact skew translation is
+
+    T_t(p,θ)=(p', θ+ωt+χ(p')−χ(p)) mod 1.
+
+It is H^{-1} R_t H for H(p,θ)=(p,θ−χ(p)), with R_t translating by
+t(a,b,ω). Cancellation gives the group law on any common domain where
+the composition is defined; a global flow requires a globally defined
+smooth χ (or an invariant regular region). The Jacobian is block
+triangular with diagonal entries 1, hence preserves volume on that domain.
+A fixed smooth gauge conjugate to a translation has no positive asymptotic
+Lyapunov exponent on a compact global domain, because derivatives of H
+and H^{-1} are uniformly bounded. It is not the autonomous nonlinear flow.
+
+For any fixed array C_{ij} of integer colour offsets, the finite action is
+
+    U_{r,s,l}(i,j,k)=(i+r,j+s,k+l+C_{i+r,j+s}−C_{ij}) mod (N,N,M).
+
+It is conjugate to finite translation by (i,j,k)↦(i,j,k−C_{ij}).
+The telescoping offset gives U_a U_b=U_{a+b}, U_a^{-1}=U_{−a}.
+When χ is defined, C_{ij}=floor(Mχ(i/N,j/N)) is one choice. This is an
+exact finite cocycle, not exact commutation with arbitrary quantization.
+
+BX40  Globally pole-safe scalar generator
+Use the D02 homogeneous representation. For a finite f put
+q_f=(|f|²−1)/(1+|f|²), the third coordinate of S_f; −1≤q_f≤1.
+The projective formula extends smoothly at every pole and zero.
+On f≠0,∞ the differential is
+
+    dq_f=(1−q_f²) Re((f'/f)dz),
+    |dS_f|²=4|f'|²/(1+|f|²)² |dz|².
+
+The first follows by differentiating (r−1)/(r+1), r=|f|², with
+dr=2r Re((f'/f)dz). The second follows by differentiating inverse
+stereographic coordinates and expanding the sum of their squared
+differentials; the reciprocal chart g=1/f has the same factor
+4|g'|²/(1+|g|²)². Hence the metric extends through poles, and the derivative
+is bounded on the compact sampled window, not necessarily on all Ω.
+q_0=q_f∘Z_0 is smooth. q alone loses the complex phase; retain S_0 for full
+pointwise meromorphic value recovery, as in BX02.
+
+D10  Autonomous differential system
+Choose a real smooth periodic interaction kernel K on T² (this K is an
+interaction function, not the rectangle in D01). Write J(v_x,v_y)
+=(-v_y,v_x) and ∇^⊥=J∇. Set
+
+    ψ_t=K*q_t,    v_t=∇^⊥ψ_t,
+    ∂_t q_t+v_t·∇q_t=0,
+    ∂_t Z_t+v_t·∇Z_t=0,    Z_{t=0}=Z_0,
+    S_t=S_f∘Z_t,    q_t=(S_t)_3.
+
+The chosen third-circle equation is
+    θ'=ω+α q_t(p)+β ψ_t(p)    mod 1,
+with real fixed ω,α,β. This replaces the fixed clock law in BX04 for this
+extension only. One may still use the original BX05 observer on the current
+S_t and internal clock, but the newer transport alone does not imply the
+original moving-pixel recovery theorem for its nonlinear trajectories.
+
+BX41  Global Lagrangian closure
+Let X_t(a) solve
+
+    X'_t(a)=∫_{T²} q_0(b) ∇^⊥K(X_t(a)−X_t(b)) db,
+    X_0(a)=a.
+
+Use periodic continuous real displacements X(a)=a+u(a) on the lift.
+The right-hand side is bounded by ||∇K||∞ ||q_0||_1 and Lipschitz in the
+sup norm with constant 2||D²K||∞ ||q_0||_1, by the mean value estimate
+on each of the two arguments. Banach-space Picard iteration yields a
+unique local solution, and bounded velocity extends it for all real t.
+For each such X, the resulting Eulerian velocity defined by the same
+integral with spatial argument p in place of X_t(a) is smooth in p,
+continuous in time, and has spatial Lipschitz bound
+||D²K||∞ ||q_0||_1. ODE dependence on initial position gives smooth
+spatial diffeomorphisms and the variational equation
+    d(DX_t)/dt=Dv_t(X_t) DX_t.
+Since div ∇^⊥K=0, Jacobi's formula gives det DX_t=1 from det DX_0=1.
+Changing variables b→X_t(b) yields precisely the convolution with
+q_t=q_0∘X_t^{-1}. Define Z_t=Z_0∘X_t^{-1}; then S_t=S_0∘X_t^{-1} and
+q_t=(S_t)_3 solve D10. Wherever finite, F_t=f(Z_t) obeys the same transport
+equation by the chain rule. At poles use S_t. This transports f's values,
+not a new holomorphic function of x+iy or a PDE on f itself.
+
+For the angle,
+    θ_t(a,θ_0)=θ_0+ωt+α t q_0(a)
+      +β∫_0^t ∫ q_0(b)K(X_s(a)−X_s(b)) db ds mod 1.
+The full map on T³ is a smooth volume-preserving diffeomorphism. Its
+Jacobian is triangular with spatial block DX_t and ∂θ/∂θ_0=1. The
+autonomous one-parameter group acts on the FULL state (field, particles,
+phases); coordinate maps for a single initial field need not themselves
+form a group, because the Eulerian velocity changes with time.
+
+BX42  Conserved quantities
+For any continuous G on the compact payload range, ∫G(S_t) dp=∫G(S_0) dp
+by det DX_t=1. In particular the entire scalar distribution is conserved.
+For even K, convolution is self-adjoint by exchange of integration
+variables, and the interaction energy E_int(t)=½∫q_t ψ_t dp obeys
+
+    E_int'=∫ψ_t ∂_t q_t dp
+       =∫q_t v_t·∇ψ_t dp=0.
+
+Integration by parts uses periodicity and div v_t=0; the final dot product
+vanishes by rotation. Thus this unsplit continuous system conserves energy.
+
+D11  Dyadic separable kernel
+For a fixed finite J≥0, w_j=4^{-j}, k_j=2^j, choose
+    K_J(x,y)=Σ_{j=0}^J w_j [cos(2π k_j x)+cos(2π k_j y)].
+The choice J=9 places all ten positive modes strictly below N/2=540 at
+N=1080. This is a frequency bound, not an assurance of absence of
+nonlinear aliasing. Constants in convergence below may depend on J.
+
+BX43  Exact coefficient reduction
+Define A_j=∫q E(−k_j x) dp and B_j=∫q E(−k_j y) dp.
+Expansion of each cosine gives
+
+    ψ=Re Σ_j 4^{-j}[A_j E(k_j x)+B_j E(k_j y)],
+    b_q(y)=2π Σ_j 2^{-j} Im(B_j E(k_j y)),
+    a_q(x)=−2π Σ_j 2^{-j} Im(A_j E(k_j x)),
+    v=(b_q(y), a_q(x)).
+
+The same formulas apply to normalized discrete sums or particle sums.
+There are 2(J+1) complex coefficients, 40 real numbers at J=9. This
+compresses the instantaneous velocity, NOT the complete payload.
+For weights 2^{-γj}, potential, first derivative, and second derivative
+multipliers have sizes 2^{-γj}, 2^{(1−γ)j}, 2^{(2−γ)j} respectively
+(up to fixed 2π factors and the Fourier amplitudes). γ=2 balances strain
+multipliers; γ>2 gives uniform absolute summability of the kernel's
+second derivatives. No uniform high-order estimates at γ=2 are assumed.
+
+BX44  Exact nonlinear shear subflows
+Split the active transport into H: ∂_t q+b_q(y) ∂_x q=0 and
+V: ∂_t q+a_q(x) ∂_y q=0. During H,
+∂_t∫q(x,y)dx=−b_q(y)∫∂_x q dx=0 by periodicity.
+Hence all B_j stay fixed; the horizontal flow is exactly
+    H_h^q(x,y)=(x+h b_q(y),y).
+Analogously during V all A_j stay fixed and the exact vertical flow is
+    V_h^q(x,y)=(x,y+h a_q(x)).
+Payload and phase are carried by the subflow (Eulerian pullback by its
+inverse). In Lagrangian particle coordinates this invariance is direct:
+positions y_b and weights q_b stay fixed under H, hence
+B_j=N^{-2}Σ_b q_b E(−k_j y_b) stays fixed. Under V use x_b.
+The C subflow changes angle alone with fixed q, ψ and x,y.
+Each is an autonomous invertible subflow on full states, so replacing h
+by −h inverts it. Their shear Jacobians have determinant one.
+
+D12  Rounded lattice subflows and internal colour
+Write grid x_i=i/N, y_j=j/N. At each address store the transported q and
+optional S_0, original label, and phase. Row marginal R_j=N^{-1}Σ_i q_ij,
+column marginal C_i=N^{-1}Σ_j q_ij; compute
+B_l=N^{-1}Σ_j R_j E(−2^l y_j) and
+A_l=N^{-1}Σ_i C_i E(−2^l x_i). Use nearest-integer rounding Rnd with
+Rnd(−u)=−Rnd(u), e.g. ties away from zero. All sums and rounding in the
+theorem are exact and deterministic.
+
+BX45  Exact finite spatial reversibility
+A horizontal step translates every row j by r_j=Rnd(N h b_q(y_j)),
+a vertical step every column i by s_i=Rnd(N h a_q(x_i)), modulo N.
+Each is a permutation of addresses, moves every attached payload, and
+preserves the marginal on which its displacement depends. Recomputing
+that marginal after the move gives identical coefficients, so a negative
+step gives the opposite displacement exactly, restoring the full state.
+This proves nonlinear reversibility, not merely invertibility for frozen
+externally supplied coefficients. Symmetric H_{h/2} V_h H_{h/2} is
+reversible on full configurations. Composition is read right-to-left;
+the palindromic order is also the execution order. It approximates the
+full differential flow, not an exact solution of the unsplit equation.
+
+BX46  Third-coordinate translation and residual remedy
+For purely integer colour k∈Z/MZ, at fixed spatial state set
+    C_h(i,j,k)=(i,j,k+Rnd(M h g_ij)) mod (N,N,M),
+    g_ij=ω+α q_ij+β ψ_ij.
+The q field is independent of colour; C does not change it, so negative h
+gives the exact inverse. This assumes one analytical payload per spatial
+site (or identical generators on all phase layers). In particular
+    E_h=C_{h/2} H_{h/2} V_h H_{h/2} C_{h/2},
+    E_{−h} E_h=I.
+Each substep is recomputed from its current configuration. On a given
+configuration each address map permutes G. With attached field dependence,
+the induced full-state map is invertible by the preceding invariant argument.
+
+CORRECTION: at fixed M repeated rounding erases small phase increments.
+The discrete observation cannot itself support a nontrivial continuous
+R-action by permutations (a continuous map from the connected R into a
+finite discrete group is constant). Preserve an internal θ by
+    θ=(k+ρ)/M mod 1,  0≤ρ<1.
+For real increment δ, let u=ρ+Mδ and update
+    k'=k+floor(u) mod M,    ρ'=u−floor(u).
+The equality (k'+ρ')/M=θ+δ mod 1 proves no lost phase in exact arithmetic,
+and −δ is the inverse. Transport ρ with the payload in H,V. In C use
+δ=h g_ij, exactly. This augmented state, not the 4-bit colour alone,
+supports the continuous internal phase. Spatial residuals would instead
+move particles off the fixed lattice and are a different architecture.
+
+BX47  Exact conserved payload and computational contraction
+Every H,V step permutes the spatial payload. C changes only phase.
+Therefore Σ_{ij}G(S_ij) is exactly invariant for any function G on the
+payload, including all scalar moments, histograms, maxima and minima.
+The continuous energy identity BX42 does not assert exact preservation by
+splitting or rounding. f and S_f need evaluation only in initialization;
+all subsequent interactions depend on transported data. One spatial sweep
+computes row or column marginals; the corresponding Fourier coefficients
+and displacement array require O((J+1)N) scalar operations after this
+sweep. Each shear costs O(N²) moves. Precomputed E(k_j i/N) tables or
+equivalent scalar trigonometric recurrences can be used; 40 real
+interaction coefficients are sufficient for the field, not total storage.
+A phase sweep computes ψ from these separable terms and g from q.
+No numerical quadrature for transport subflows is necessary; the
+normalized finite sums define the discrete model. This is an operation
+count and not a measured frame-time guarantee. Native logic/ must remain
+independent of rendering; any implementation should use native C and
+the existing host/device boundary, per AGENTS.md.
+
+D13  Particle bridge and comparison norm
+Fix a smooth separable kernel K (in particular any fixed K_J), T>0, and
+a smooth sampled initial q_0 with |q_0|≤1. Label particles by the N² grid
+sites a, with fixed weights q_a=q_0(a), initial X^N_a=a and matching
+initial phases θ_a. Use the max of the torus distances of positions and
+phases over all labels; equivalently use compatible continuous lifts for
+upper estimates. Constants C_T are finite and independent of N,h,M for
+fixed K,q_0,ω,α,β,T. Time steps have 0<h≤1 and nh≤T. Extend to negative
+time by the same estimates on finite intervals if desired. Define
+
+    (X^N_a)'=N^{-2} Σ_b q_b ∇^⊥K(X^N_a−X^N_b),
+    (θ^N_a)'=ω+α q_a+β N^{-2} Σ_b q_b K(X^N_a−X^N_b).
+
+These are globally smooth bounded, uniformly Lipschitz finite ODEs.
+The H,V,C vector fields are the exact subflows of this finite ODE,
+by the marginal argument of BX44.
+
+BX48  Spatial sampling consistency and stability
+For the continuous X_t of BX41, ||DX_t||∞≤exp(Lt), L=||D²K||∞ since
+||q_0||_1≤1. For a periodic Lipschitz function G, integrate over each
+square of side 1/N comparing its lower corner value to G: the error of
+the normalized rectangular sum is at most √2 Lip(G)/N.
+Apply this uniformly in t∈[0,T] and a to
+G(b)=q_0(b)∇^⊥K(X_t(a)−X_t(b)) and the analogous scalar K integrand.
+The product rule, bounded q_0 and its derivative, and the DX_t bound give
+a common C_T/N sampling error. Replacing continuous positions in the
+discrete sum by particle positions changes velocity by at most
+2||D²K||∞ e(t), where e(t) is the maximum position difference. The
+angular velocity changes by at most 2|β| ||∇K||∞ e(t); α q_a cancels.
+Taking the maximum combined position/angle lift difference and integrating
+gives
+    e(t)≤∫_0^t [C e(s)+C_T/N] ds.
+Grönwall gives sup_{0≤t≤T} e(t)≤C_T'/N. This compares corresponding
+sampled material labels, not arbitrary independently interpolated pixels.
+
+BX49  Second-order splitting, uniformly in N
+In finite particle variables Y=(X_a,θ_a)_a on periodic lifts, write
+F=F_H+F_V+F_C. Every subfield and its first two derivatives in the
+operator norms induced by the sup norm are bounded independently of N:
+each interaction is a normalized sum of derivatives of K, the fixed
+weights have modulus at most 1, and differentiating a position difference
+contributes at most a factor 2 per derivative. K is fixed smooth.
+For a bounded C² field G its exact subflow expands uniformly as
+    φ_h^G(Y)=Y+hG(Y)+h² DG(Y)G(Y)/2+O(h³),
+by differentiating the solution twice and bounding its third time
+derivative. For the palindromic product S_h of C/2,H/2,V,H/2,C/2,
+the first-order term is hF. For the quadratic term each same-field
+coefficient is one half its total duration squared. For two distinct
+fields, time reversal pairs ordered cross terms, giving one half for
+each ordering (total duration of each field is h). Thus the quadratic
+term is h² DF F/2, precisely the Taylor expansion of the unsplit flow.
+The remainder is O(h³) uniformly in N. Each exact subflow is Lipschitz
+with factor ≤exp(L_i |duration|); the product has factor ≤exp(C h).
+Local error accumulation yields
+    sup_{nh≤T} ||S_h^n(Y_0)−Y^N(nh)||∞≤C_T h².
+All distances may be upper-bounded by the lift norm, with periodic
+coefficients.
+
+BX50  Rounded modular convergence
+On a lattice state the exact particle substep and its rounded version
+differ in position by at most 1/(2N) in H or V, and phase by at most
+1/(2M) in the integer-only C case. Fixed weights move with their labels.
+The exact subflow is uniformly Lipschitz as in BX49. Telescoping the
+fixed five substeps gives one-step rounded-versus-unsplit error at most
+C(h³+N^{-1}+M^{-1}), with no need for the rounded map to be Lipschitz.
+Indeed compare rounded substep at its current lattice state to the exact
+substep at that same state, then compare the latter to the exact
+substep at the comparison state. Positions remain a permutation of grid
+sites after each rounded spatial substep, so the grid marginal algorithm
+agrees exactly with normalized particle sums. This establishes
+    E_{n+1}≤exp(Ch) E_n+C(h³+N^{-1}+M^{-1}),
+where E_n compares labeled rounded states to the finite ODE. Iteration
+and BX48 give the continuous comparison, with matched initial phases,
+    sup_{nh≤T} E_n^cont≤C_T [N^{-1}+h²+(Nh)^{-1}+(Mh)^{-1}].
+If initial phase is rounded from an arbitrary exact phase, add C_T/M.
+For N,M→∞, h→0, Nh→∞, Mh→∞, this tends to zero. At fixed M=16
+this sufficient bound cannot tend to zero; integer colour can stall
+for all sufficiently small steps when g is uniformly bounded.
+
+Use instead the residual phase of BX46. Its C update equals the exact
+phase subflow on the current state, so the 1/M local error is absent.
+With initial residual set exactly, the same proof yields the central
+convergence estimate
+
+    sup_{nh≤T} E_n^cont ≤ C_T [N^{-1}+h²+(Nh)^{-1}].            (A1)
+
+Here E_n^cont compares spatial trajectories and INTERNAL real circular
+phases of corresponding material labels, not the visible 4-bit labels.
+The result holds for fixed finite J and exact arithmetic, with M=16
+unchanged. Between grid times the exact continuous trajectory changes
+by O(h); for a piecewise constant time representation add O(h).
+A spatial interpolant, pixel-wise equality or numerical error theorem
+requires additional hypotheses. No convergence as h→0 alone at fixed
+N=1080 is asserted.
+
+BX51  Error balance and visible observation
+Choosing h comparable to N^{-1/3} balances h² and (Nh)^{-1}, and
+(A1) gives O_T(N^{-2/3}) at grid times. For a general exact continuous
+phase θ and approximate θ', their visible floor(Mθ) labels coincide
+if θ lies farther from every bin boundary k/M than their circular
+distance. At boundaries this statement is intentionally silent.
+For the original BX05 observer at M=16, the boundaries depend Lipschitz
+continuously on S by the dot-product formula in BX24. A sufficient
+agreement condition is distance from all exact boundaries larger than
+phase error plus √2||S−S'||/32. This applies when comparing matched
+payloads/observations; it does not give a blanket claim of identical
+rendered frames. With 16 layers, all phase offsets may be initialized
+as k/16 and share the same transported phase increment. Thus one
+field and a base internal phase per spatial site suffice for all layers
+when dynamics is independent of the layer index.
+
+EXTENSION OPEN ENDPOINTS (ACTIVE TARGET)
+WX01  Derive and specify a closed autonomous law for a continuous scale
+      λ, e.g. K_λ=Σ_j 4^{-j} W(j−λ)(cos(2π2^j x)+cos(2π2^j y)).
+      Smooth finite-dimensional selection by a prescribed λ(t) alone is
+      not the desired self-interacting scale closure.
+WX02  Establish a positive Lyapunov exponent (or other explicitly defined
+      chaotic invariant) for an explicit meromorphic input/kernel/parameter
+      choice. Stretching plots and area-preserving shears are not proof.
+WX03  Specify the limiting set or measure and prove a noninteger fractal
+      dimension. Local scale repetition and finite-time smooth transport
+      do not imply this; diffeomorphic images of smooth curves retain
+      Hausdorff dimension one on compact regular pieces.
+WX04  Justify J→∞, including uniform-in-J stability/convergence bounds
+      for the scale-balanced kernel and any J(N) rule. BX50 fixes J.
+WX05  Close a native finite-precision implementation contract: error of
+      initialization, deterministic marginals and coefficient computation,
+      rounding ties, reversible payload moves and residual-phase precision,
+      with actual full-resolution validation. No binary64 exact-reversal
+      or 400 FPS claim follows from the real arithmetic theorem.
+
+EVIDENCE
+BX37–BX51 are paper derivations of this extension in the stated scope;
+the preceding original fixed-clock and rotating-function root retains
+its recorded zero WX status. The current cumulative active extension
+has five WX endpoints. No formal verification, kernel check, compiler
+run, worker request, performance test, database admission, final
+certification or binary publication is claimed. No RH, KGRH, AHVRPNT
+or other project conjecture is used. The chosen kernel, weights, window
+and clock are explicit design choices. Continue in this same cumulative
+file without conflating the prior root and the new active transport and
+convergence target.
+
+Remaining WX endpoints: 5
