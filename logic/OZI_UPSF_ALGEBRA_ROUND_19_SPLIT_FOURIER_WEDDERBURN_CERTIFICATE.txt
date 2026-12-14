@@ -1,0 +1,427 @@
+DOCUMENT:=OZI_UPSF_ALGEBRA_ROUND_19_SPLIT_FOURIER_WEDDERBURN_CERTIFICATE
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_ALGEBRA_DEVELOPMENT
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT_INDEX:=logic/OZI_UPSF_ALGEBRA_ROUNDS_16_18_INDEX.txt
+
+======================================================================
+0. AUTHORITY AND CLAIM BOUNDARY
+======================================================================
+
+The unique primitive umbrella identity remains
+
+\[
+\boxed{
+\mathcal A_{X,H,T}^*\mathcal A_{X,H,T}\longrightarrow I.
+}
+\]
+
+This round gives a faithful finite Fourier decomposition of the cyclic group
+ring after reduction at one split prime. It upgrades the earlier one-character
+finite-field regression into an all-character certificate.
+
+It does not claim that one finite field is an injective encoding of all
+characteristic-zero coefficients. Its sound use is one-sided:
+
+- a nonzero modular determinant proves characteristic-zero nonvanishing;
+- a zero modular determinant is not by itself a characteristic-zero
+  dependence proof.
+
+======================================================================
+1. SPLIT CYCLIC GROUP ALGEBRA
+======================================================================
+
+Let p be prime, let p not divide N, and suppose
+
+\[
+N\mid p-1.
+\]
+
+Choose omega in F_p of exact order N. Then
+
+\[
+u^N-1
+=\prod_{x=0}^{N-1}(u-\omega^x)
+\]
+
+in F_p[u], and all roots are distinct because p does not divide N.
+
+Define
+
+\[
+R_{N,p}=\mathbb F_p[u]/(u^N-1).
+\]
+
+The all-character evaluation map is
+
+\[
+\boxed{
+\mathscr F_{p,\omega}:R_{N,p}
+\longrightarrow
+\prod_{x=0}^{N-1}\mathbb F_p,
+\qquad
+a(u)\longmapsto(a(\omega^x))_{x=0}^{N-1}.
+}
+\]
+
+By the polynomial Chinese remainder theorem,
+
+\[
+\boxed{
+R_{N,p}\cong\prod_{x=0}^{N-1}\mathbb F_p.
+}
+\]
+
+This is the exact finite Fourier transform of the split cyclic group algebra.
+It is not a floating FFT and uses no trigonometric approximation.
+
+IMPORTANT CORRECTION:
+
+Evaluation at one primitive root omega is not faithful on the whole group
+ring. Faithfulness over the split field requires all N characters omega^x.
+The earlier one-root evaluation remains valid as a regression map and as a
+one-sided nonvanishing witness, but not as a complete group-ring coordinate.
+
+======================================================================
+2. REGULAR REPRESENTATION FACTORIZATION
+======================================================================
+
+Let lambda_p be the regular representation of R_{N,p} on F_p^N.
+The finite Fourier isomorphism diagonalizes it:
+
+\[
+\boxed{
+\lambda_p(a)
+\sim
+\operatorname{diag}
+(a(1),a(\omega),\ldots,a(\omega^{N-1})).
+}
+\]
+
+For a matrix
+
+\[
+B\in M_{m,q}(R_{N,p}),
+\]
+
+write
+
+\[
+B_x=B(\omega^x)\in M_{m,q}(\mathbb F_p).
+\]
+
+The block regular representation decomposes as
+
+\[
+\boxed{
+\lambda_p(B)
+\sim
+\bigoplus_{x=0}^{N-1}B_x.
+}
+\]
+
+Therefore
+
+\[
+\boxed{
+\operatorname{rank}_{\mathbb F_p}\lambda_p(B)
+=
+\sum_{x=0}^{N-1}
+\operatorname{rank}_{\mathbb F_p}B_x.
+}
+\]
+
+If G is square, then
+
+\[
+\boxed{
+\det\lambda_p(G)
+=
+\prod_{x=0}^{N-1}\det G_x.
+}
+\]
+
+The huge qN-by-qN regular matrix is thus replaced by N independent q-by-q
+matrices.
+
+======================================================================
+3. CHARACTERISTIC-ZERO SOUNDNESS
+======================================================================
+
+Let A be a matrix over Z[1/2][C_N]. Clear one common power-of-two denominator
+and let A_Z be its integral regular matrix.
+
+Reduction modulo an odd prime p commutes with the regular representation.
+If
+
+\[
+\det\lambda_p(A)\ne0,
+\]
+
+then
+
+\[
+\det A_Z\not\equiv0\pmod p.
+\]
+
+Consequently
+
+\[
+\boxed{
+\det A_Z\ne0\quad\text{in }\mathbb Z.
+}
+\]
+
+Thus an all-character nonzero certificate at one admissible split prime is a
+sound characteristic-zero invertibility certificate.
+
+More generally, if the modular regular representation has full column rank,
+then the characteristic-zero regular representation has full column rank.
+
+The converse is not guaranteed for one prime because a nonzero integral minor
+may vanish modulo that prime.
+
+======================================================================
+4. FACTORIZED GRAM CONSEQUENCE
+======================================================================
+
+Let
+
+\[
+G=B^*B
+\]
+
+be an exact group-ring Gram matrix.
+
+Suppose a split-prime certificate proves that B_x has full column rank for
+every character x. Then lambda_p(B) has full column rank, so the integral
+regular representation of B has full column rank in characteristic zero.
+
+After extension to C, the regular representation decomposes into the complex
+characters of C_N. Hence every complex character block B_chi has full column
+rank.
+
+Therefore
+
+\[
+G_\chi=B_\chi^*B_\chi
+\]
+
+is positive definite for every character chi, and the faithful complex regular
+representation of G is positive definite.
+
+Thus:
+
+\[
+\boxed{
+\text{exact factorization}
++
+\text{all-character modular full rank}
+\Longrightarrow
+\text{strict finite Gram positivity}.
+}
+\]
+
+No approximate eigenvalue, square root, trigonometric table, or algebraic-sign
+oracle is required.
+
+======================================================================
+5. CLOCK-GRAM CHARACTER BLOCKS
+======================================================================
+
+For exact clocks (s_i,r_i), the group-ring Gram descriptor is
+
+\[
+G_{ij}
+=
+\Gamma_N(s_i+s_j,r_i-r_j).
+\]
+
+At character x over the split prime field,
+
+\[
+\boxed{
+G_{ij}^{(x)}
+=
+\Gamma_N(s_i+s_j,r_i-r_j)(\omega^x).
+}
+\]
+
+The raw-C verifier performs:
+
+1. exact-order validation of omega;
+2. iteration through x=0,...,N-1;
+3. construction of the small Gram block G^(x);
+4. modular determinant elimination;
+5. zero-count, first-zero, and nonzero-product recording.
+
+The certificate is
+
+```text
+N
+prime
+root
+character_count
+zero_determinant_count
+first_zero_character
+nonzero_determinant_product
+```
+
+This record contains no floating value.
+
+======================================================================
+6. PUBLISHED FULL-RANK EXAMPLE
+======================================================================
+
+Use
+
+\[
+N=1080,
+\qquad
+p=2161,
+\qquad
+\omega=529.
+\]
+
+The element 529 has exact order 1080 modulo 2161.
+
+Take the four clocks
+
+\[
+(0,0),\quad(1,0),\quad(2,0),\quad(3,0).
+\]
+
+For every one of the 1080 characters, the four-by-four Gram determinant is
+
+\[
+\boxed{
+128\pmod{2161}.
+}
+\]
+
+Therefore
+
+\[
+\boxed{
+\text{zero determinant count}=0.
+}
+\]
+
+The product of all character determinants is
+
+\[
+128^{1080}\equiv1\pmod{2161}.
+\]
+
+This supplies a sound strict finite Gram certificate for the published family.
+
+As a dependence test, the clocks
+
+\[
+(1,0),\quad(1,1)
+\]
+
+have a singular trivial-character block. The verifier records first zero
+character x=0.
+
+======================================================================
+7. WHY THIS IS CLOSER TO PERFECT ARITHMETIC
+======================================================================
+
+The exact finite system now has three complementary faithful descriptions:
+
+COEFFICIENT DESCRIPTION
+
+\[
+a=2^{-E}\sum_{j=0}^{N-1}c_ju^j
+\]
+
+with fixed-limb integers c_j.
+
+REGULAR DESCRIPTION
+
+\[
+\lambda_N(a)
+\]
+
+as an exact circulant operator.
+
+SPLIT-PRIME FOURIER DESCRIPTION
+
+\[
+(a(\omega^x))_{x<N}
+\]
+
+as N exact finite-field coordinates.
+
+The coefficient description is injective in characteristic zero. The
+split-prime description is an isomorphism after reduction modulo p. Agreement
+between them is an exact cross-representation certificate.
+
+======================================================================
+8. RAW-C INSTRUCTION CONTRACT
+======================================================================
+
+The verifier uses only:
+
+```text
+uint32_t and uint64_t arithmetic
+addition and subtraction modulo p
+multiplication modulo p
+remainder
+binary exponentiation
+finite loops
+comparisons
+fixed-size stack arrays
+```
+
+It uses no:
+
+```text
+math.h
+complex.h
+floating point
+FFT package
+arbitrary-precision package
+numerical integration
+numerical differentiation
+approximate eigenvalue solver
+```
+
+======================================================================
+9. NEW ENDPOINTS
+======================================================================
+
+OZI_UPSF_SPLIT_FOURIER_GROUP_RING_CERTIFICATE
+
+The selected finite group-ring operator admits a complete all-character
+split-prime evaluation.
+
+OZI_UPSF_ALL_CHARACTER_GRAM_FULL_RANK
+
+Every character Gram block has full rank in an admissible split prime field.
+
+OZI_UPSF_REGULAR_DETERMINANT_NONVANISHING
+
+The product of the character determinants is nonzero and therefore certifies
+characteristic-zero regular invertibility.
+
+OZI_UPSF_FACTORIZED_STRICT_POSITIVITY_CERTIFICATE
+
+A retained factorization B*B together with all-character full rank certifies
+strict finite positivity.
+
+======================================================================
+10. NON-CLAIMS
+======================================================================
+
+This round does not claim:
+
+- one field reconstructs arbitrary integral coefficients;
+- modular singularity proves characteristic-zero singularity;
+- the actual OZI/UPSF receiver has been reduced to the clock Gram family;
+- the finite certificate proves the asymptotic master identity;
+- the finite certificate proves OZI, RH, or Montgomery.
+
+END_DOCUMENT

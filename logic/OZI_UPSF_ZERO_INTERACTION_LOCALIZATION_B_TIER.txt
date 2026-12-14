@@ -1,0 +1,610 @@
+DOCUMENT:=OZI_UPSF_ZERO_INTERACTION_LOCALIZATION_B_TIER
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_RH_CONDITIONAL_EXPONENTIAL_PAIR_LOCALIZATION
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_ZERO_FRAME_CANCELLATION_B_TIER.txt
+RELATED:=logic/OZI_UPSF_ZERO_DENSITY_POISSON_TRANSFER_B_TIER.txt
+RELATED:=logic/OZI_UPSF_POISSON_MOMENT_ISOMETRY_B_TIER.txt
+OBSERVED_BASE:=f7037cd95b210d09876434b2a895e2c9d14b9568
+
+======================================================================
+0. LOCKED STATEMENT AND CLAIM BOUNDARY
+======================================================================
+
+Retain the frozen master A* A -> I. This supplement continues the
+actual auxiliary rational Poisson filter and the gamma-window zero
+Gram of ZF01-ZF08. Throughout the zero-side localization theorem
+assume RH explicitly, fix p>=1, and H=floor(X^theta), 0<theta<1 fixed.
+
+We prove an exponential off-diagonal Gram majorant by contour
+rotation. It permits removal in absolute value of all zero pairs
+with separation exceeding O(log log(X/H)). A further absolute
+estimate removes heights outside a logarithmically enlarged band
+around X/H. The remaining Gram entries can be replaced, in the
+total localized sum with o(1) error, by an explicit elementary
+Cauchy-power Mellin kernel times X^(i(gamma-gamma')).
+
+Only RH, the classical explicit formula and zero count, and the
+previously derived ZF filter transfer enter the theorem. No zero
+simplicity, pair-correlation conjecture or zero-spacing bound
+beyond the classical unit-interval count is assumed. The remaining
+localized signed pair sum is OPEN; this is not a proof of its
+cancellation. No identification with the frozen canonical W, e_0
+or critical receiver R is inferred. No change of the master goal.
+
+No Lean/Lake/kernel run, C/HIP build, numerical zero enumeration,
+CI request, explicit hashing, provider pin adoption, renderer
+admission, binary/database admission or certification occurred.
+This is B-Tier source publication only.
+
+======================================================================
+1. ZL01: ORIGINAL GAMMA-WINDOW GRAM AND NOTATION
+======================================================================
+
+Let L=log(X/H), T=X/H, h=1/log(1+1/H)=H+O(1).
+Let rho=1/2+i gamma under RH. All zeros carry labels counting
+multiplicity. Distinct copies of a multiple zero are distinct
+labels even when their ordinates agree.
+
+For x>0 define
+ w(u)=(u/h)^(p-1) exp(-u/h)/(p-1)!,
+ K_rho(x)=int_0^infty w(u)(x+u)^(rho-1)du.
+
+The original Gram of ZF04 is
+ G_(rho,rho')=(X H L)^(-1) int_2^infty
+                 exp(-2x/X) K_rho(x) conjugate(K_rho'(x)) dx.
+
+ZF04 uses the symmetric height cutoff T_big=T log(2X)^40.
+Its proved normalized transfer is
+ m_(p-1)(X,H)
+   =sum_(|gamma|,|gamma'|<=T_big) G_(rho,rho')+o(1).
+The actual m_k are the finite rational filter moments PM06.
+The diagonal law ZF07 gives
+ sum_(|gamma|<=T_big) G_(rho,rho)
+     -> a_p/4, a_p=binom(2p-2,p-1)/4^(p-1).
+
+Introduce the auxiliary extended Gram
+ Gtilde_(rho,rho')=(X H L)^(-1) int_0^infty
+                 exp(-2x/X) K_rho(x) K_(bar rho')(x) dx.
+For real positive x the second factor is the conjugate of
+K_rho'(x). The extension to zero is only an auxiliary
+representation; the effect on the original finite sum will
+be estimated, not silently discarded.
+
+The classical zero count used below is the consequence of
+Riemann-von Mangoldt
+ #{gamma in [t,t+1]}<<log(2+|t|),
+and hence #{|gamma|<=B}<<B log(2B), B>=1.
+The zero labels include both signs and multiplicities.
+This is the same input as ZD02 and ZF06.
+
+======================================================================
+2. ZL02: ANALYTIC ROTATION OF THE TWO GAMMA INTEGRALS
+======================================================================
+
+For complex z in the right half-plane define
+ K_rho(z)=int_0^infty w(u)(z+u)^(rho-1)du
+with the principal logarithm. This is holomorphic there:
+on each compact subset use the exponential decay in u and
+the local boundedness of the powers to differentiate under
+the integral. The weight w extends to an entire function
+of u because p is a positive integer.
+
+Fix a real phi with |phi|<pi/2. For positive x, rotate the
+u contour for K_rho(exp(i phi)x) from the positive real
+axis to arg u=phi. The sector between the two rays stays
+in the right half-plane for z+u, so no branch cut or
+singularity is crossed. The exponential in w decays on
+the large connecting arc since cos(phi)>0, and the small
+connecting arc vanishes. For each fixed zero this proves
+ K_rho(exp(i phi)x)
+   =exp(i phi rho) K_rho^[phi](x),
+ K_rho^[phi](x)
+   =int_0^infty w(exp(i phi)u)(x+u)^(rho-1)du.          (ZL1)
+
+For fixed zero labels the function
+ exp(-2z/X) K_rho(z) K_(bar rho')(z)
+is holomorphic in the sector. Near z=0 its factors are
+bounded for the fixed labels: use
+ |(z+u)^(-1/2+i gamma)|
+ <= C_phi exp(|gamma phi|) u^(-1/2)
+and the integrability of w(u)u^(-1/2).
+At large |z| the factors are O_(rho,p,phi)(h |z|^(-1/2))
+on the fixed sector; the exponential kills the outer arc.
+These bounds suffice for rotating the x integral from
+(0,infty) to the same ray. They need not be uniform in
+gamma for this contour identity, since each pair is fixed
+during the rotation.
+
+Applying ZL1 to both factors gives the exact identity
+ Gtilde_(rho,rho')
+ =exp(i phi(1+rho+bar rho'))/(X H L)
+     int_0^infty exp(-2 exp(i phi)x/X)
+             K_rho^[phi](x) K_(bar rho')^[phi](x) dx.
+                                                            (ZL2)
+Under RH the absolute value of the prefactor's phase is
+ exp(-phi(gamma-gamma')).
+For the bound choose phi with the sign of gamma-gamma',
+and a fixed absolute angle phi0 in (0,pi/2).
+When the difference is zero either sign may be used.
+
+This is why the separation majorant is exponential
+rather than the polynomial row majorant in ZD02.
+The exponential factor is obtained from the actual
+critical-zero powers, not from assumed zero spacing.
+
+======================================================================
+3. ZL03: UNIFORM ROTATED COLUMN ENVELOPE
+======================================================================
+
+Put a_gamma=1+|gamma| and define
+ A_gamma(x)=sqrt(h)/a_gamma,             0<x<=h,
+ A_gamma(x)=min(h/sqrt(x),sqrt(x)/a_gamma), x>=h.
+At x=h the two definitions agree (a_gamma>=1).
+
+For either rotation angle +/-phi0, and also angle zero,
+ |K_rho^[phi](x)|<<_(p,phi0) A_gamma(x).               (ZL3)
+
+Proof. The rotated weight is a fixed-degree polynomial
+times exp(-exp(i phi)u/h). Its magnitude is bounded by
+C_(p,phi0)(u/h)^(p-1) exp(-cos(phi0)u/h). In particular
+ int |w(exp(i phi)u)| du<<h,
+ int |w(exp(i phi)u)| u^(-1/2)du<<sqrt(h).
+These give the first (nonoscillatory) bounds h/sqrt(x)
+when x>=h and sqrt(h) when x<=h.
+
+For the oscillatory bound integrate by parts in u using
+the primitive (x+u)^rho/rho. The boundary at infinity
+vanishes; the left boundary has size at most
+ |w(0)| sqrt(x)/|rho|.
+The derivative of the rotated weight is bounded by
+h^(-1) times an integrable fixed polynomial-exponential
+function of u/h (for p=1 omit the derivative of the
+constant polynomial). Therefore
+ int |d/du w(exp(i phi)u)| sqrt(x+u)du
+     <<_(p,phi0) sqrt(x+h).
+Since |rho| is comparable to a_gamma under RH, the
+integration-by-parts bound is O(sqrt(x+h)/a_gamma).
+Combine these estimates to obtain ZL3.
+
+Taking absolute values in ZL2 now yields
+ |Gtilde_(rho,rho')|
+ <= C_(p,phi0) exp(-phi0 |gamma-gamma'|)/(X H L)
+        int_0^infty exp(-2 cos(phi0)x/X)
+                        A_gamma(x) A_gamma'(x)dx.     (ZL4)
+
+This is valid for every pair of zero labels. In particular
+it includes the nonzero multiplicity interactions at
+gamma=gamma'. No simplicity is used.
+
+======================================================================
+4. ZL04: WEIGHTED ZERO-COUNT ESTIMATES AND ABSOLUTE SUMMABILITY
+======================================================================
+
+For j=0,1 use the classical zero count and dyadic
+summation to obtain
+ sum_gamma A_gamma(x)^2 [log(2+a_gamma)]^j
+ << h (1+log^+(x/h))^(j+1), x>0.                      (ZL5)
+
+For x<=h use A^2=h/a_gamma^2 and the convergence of
+sum [log(2+a_gamma)]^j/a_gamma^2.
+For x>=h split at B=x/h. The low part is bounded by
+ (h^2/x) B log^(j+1)(2B).
+The high part is bounded by
+ x sum_(a_gamma>B) [log(2+a_gamma)]^j/a_gamma^2
+ << x log^(j+1)(2B)/B.
+Both are O(h log^(j+1)(2B)). This also proves the stated
+bound for B near one.
+
+For D>=0, the weighted row tail satisfies
+ sum_(gamma': |gamma-gamma'|>D)
+                         exp(-phi0 |gamma-gamma'|)
+ <<_phi0 exp(-phi0 D)
+          [log(2+a_gamma)+log(2+D)].                   (ZL6)
+
+Indeed divide the two tails into length-one intervals
+of separations D+j to D+j+1, j>=0. Their populations
+are O(log(3+|gamma|+D+j)) by the unit-interval count.
+The product of the geometrically decreasing factor
+exp(-phi0 j) with this logarithm has sum bounded by
+the bracket in ZL6. The estimate is independent of
+any finite height cutoff.
+
+Use A_gamma A_gamma' <=(A_gamma^2+A_gamma'^2)/2 in
+the positive majorant ZL4. Symmetry of the pair range,
+ZL6 and Tonelli give
+ sum_(|gamma-gamma'|>D) |Gtilde_(rho,rho')|
+ << exp(-phi0 D)/(XHL)
+    int_0^infty exp(-2 cos(phi0)x/X)
+    sum_gamma A_gamma(x)^2
+            [log(2+a_gamma)+log(2+D)]dx.
+
+For H=o(X), L->infinity, h/H->1, elementary substitution
+x=X y and ZL5 yield
+ (XHL)^(-1) int exp(-c x/X) sum A_gamma^2 dx=O(1),
+ (XHL)^(-1) int exp(-c x/X) sum A_gamma^2
+                              log(2+a_gamma)dx=O(L).
+Indeed 1+log^+(X y/h) is O(1+L+log^+ y), and the
+remaining exponentially weighted y integral is finite.
+
+Therefore
+ sum_(|gamma-gamma'|>D) |Gtilde_(rho,rho')|
+     <<_(p,phi0) exp(-phi0 D) [L+log(2+D)].            (ZL7)
+
+Including the diagonal and the pairs at equal ordinate
+uses the same row estimate with all gamma', and gives
+absolute summability of the entire extended Gram
+double series at each admissible X,H, with total
+absolute sum O_(p,phi0)(L) for large X.
+This absolute convergence is a property of the rotated
+extended Gram. It is not asserted for arbitrary hard
+cutoff zero Grams by the same argument.
+
+======================================================================
+5. ZL05: REMOVE THE AUXILIARY ANCHOR EXTENSION
+======================================================================
+
+We compare the extended Gram with the original ZF
+finite height cutoff. For sufficiently large X, h>=2.
+For 0<x<2, ZL3 at angle zero gives
+ sum_(|gamma|<=T_big) |K_rho(x)|
+    <<_p sqrt(h) sum_(|gamma|<=T_big) 1/a_gamma
+    <<_p sqrt(h) log^2(2T_big).
+The last estimate follows from the unit-interval
+count or dyadic summation.
+
+Consequently the sum of absolute differences of
+Gtilde and G over ALL pairs in that finite cutoff is
+ O_p(h log^4(2T_big)/(XHL))
+   =O_(p,theta)(log^4(2X)/(XL))=o(1).
+
+In particular every sub-sum, including signed
+off-diagonal sums with a separation or height
+constraint, changes by o(1). We have used a finite
+cutoff here; no unjustified absolute summation of
+pointwise explicit-formula terms is involved.
+
+Take phi0=pi/4 and D=4 log(2L). Then ZL7 gives
+ far-pair absolute sum O(L^(1-pi))=o(1).
+One may instead choose any fixed phi0 and
+ D >= (1+epsilon) log(2L)/phi0 with epsilon>0,
+provided D is of this order. The selected D is
+just a sufficient convenient cutoff. In fixed power
+windows D=O(log log X).
+
+Thus all pairs at separation greater than D are
+discarded from the original moment defect with o(1)
+absolute error. No phase cancellation is used.
+
+======================================================================
+6. ZL06: NATURAL HEIGHT-BAND LOCALIZATION
+======================================================================
+
+Set U=T/L^2, V=T L^2 and D as in ZL05.
+Here U->infinity, D=o(U), and V<T_big eventually.
+The choice of powers of L is not optimized.
+
+We show that, among |gamma-gamma'|<=D, the sum of
+absolute values of all pairs with at least one
+height outside U<=|gamma|<=V is
+ O_(p,theta)((1+log L)/L)=o(1).                         (ZL8)
+
+For this purpose put
+ J_gamma=(XHL)^(-1) int_0^infty exp(-c x/X)
+                                      A_gamma(x)^2 dx,
+ c=2 cos(phi0)>0.
+Two useful bounds are
+ J_gamma << [1+log^+(T/a_gamma)]/(T L),                (ZL9)
+ J_gamma << T/(L a_gamma^2).                           (ZL10)
+Here h/H is bounded above and below and T=X/H.
+
+For ZL9, the contribution x<=h is O(h^2/a_gamma^2)
+before normalization. On h<=x<=h a_gamma use x/a_gamma^2
+as the upper bound, whose integral is O(h^2). For
+x>=h a_gamma use h^2 exp(-c x/X)/x. Its integral is
+ O(h^2[1+log^+(X/(h a_gamma))]).
+Since h/H->1 this proves ZL9. For ZL10 use
+A_gamma^2<=(x+h)/a_gamma^2 throughout and integrate
+the exponential, giving O(X^2/a_gamma^2) before
+normalization.
+
+If a near pair has |gamma|<U, both ordinates have
+absolute value <=2U for large X. If one has |gamma|>V,
+both have absolute value >=V/2. Thus for the small-height
+pairs use the symmetric set of labels <=2U; for the
+large-height pairs use the symmetric set >=V/2.
+Apply 2 A_gamma A_gamma'<=A_gamma^2+A_gamma'^2 and
+the full exponential row bound
+ sum_gamma' exp(-phi0 |gamma-gamma'|)
+    << log(2+a_gamma).
+This bounds each of the two discarded pair ranges by
+a constant times the sum over its enlarged label set
+of J_gamma log(2+a_gamma).
+
+For the small heights, dyadically split a_gamma<=3U.
+The zero count gives
+ sum_(a_gamma<=3U) log(2+a_gamma)
+                     [1+log^+(T/a_gamma)]
+   << U log^2(2U) [1+log(T/U)]
+for large X, since 3U<T eventually. To check the
+bound, the j-th dyadic block below 3U has mass at
+most O(2^(-j) U log^2(2U)), and the logarithmic
+factor is O(1+log(T/U)+j). Sum the convergent
+geometric series. By ZL9, its normalized result is
+ O((U/T)L[1+log(T/U)])=O((1+log L)/L).
+
+For the large heights, dyadic summation of the count
+gives
+ sum_(a_gamma>=V/2) log(2+a_gamma)/a_gamma^2
+     << log^2(2V)/V.
+Use ZL10 to bound the normalized contribution by
+ O(T log^2(2V)/(LV))=O(1/L).
+This proves ZL8.
+
+More generally U=T/L^B,V=T L^B for any fixed B>1
+give an error O(L^(1-B)(1+log L)), using the same
+argument. The selected B=2 is sufficient.
+
+No surviving near pair has opposite signs: both
+heights are >=U in magnitude and 2U>D. The negative
+ordinate pairs are conjugates of the positive ones.
+Thus only positive ordinates in [U,V] need be kept,
+with twice the real part of their ordered pair sum.
+
+All statements include repeated-ordinate pairs.
+Off-diagonal copies at the same ordinate survive
+the localization. Nothing here proves zero simplicity.
+
+======================================================================
+7. ZL07: ELEMENTARY CAUCHY-POWER PROFILE REPLACEMENT
+======================================================================
+
+Under RH write
+ K_rho(x)=h x^(-1/2+i gamma) F_(p,tau)(t),
+ tau=h/x, t=gamma h/x,
+ F_(p,tau)(t)=1/(p-1)! int_0^infty
+     v^(p-1) exp(-v)(1+tau v)^(-1/2)
+             exp(i t log(1+tau v)/tau)dv.
+
+The gamma integral gives the limiting Cauchy profile
+ F_(p,0)(t)=(1-i t)^(-p).
+A useful quantitative bound valid for tau>0 is
+ |F_(p,tau)(t)-(1-i t)^(-p)|
+        <<_p tau(1+|t|).                              (ZL11)
+Proof: for v>=0 use
+ |(1+tau v)^(-1/2)-1|<=tau v/2
+ and 0<=v-log(1+tau v)/tau<=tau v^2/2,
+then the exponential Lipschitz bound and the finite
+first and second moments of the gamma weight.
+
+Define the elementary approximate column
+ Khat_rho(x)=h x^(-1/2+i gamma)(1-i gamma h/x)^(-p).
+For the selected height band (where |gamma|>=U->infinity)
+its absolute value is bounded by C_p A_gamma(x):
+use min(1,|gamma h/x|^(-1)) for the profile magnitude,
+also when x<=h. In particular both the true and
+approximate columns have the same envelope on real x.
+
+Define Ghat by the extended integral using Khat in
+place of K. We show that the total absolute error
+ |Gtilde-Ghat| summed over all selected near pairs
+is o(1).
+
+Let x0=X/L^4. For x<x0 use the envelope on real x.
+For each fixed label the number of near labels in
+the selected band is O((D+1)log(2V)) by the unit
+zero count. Symmetry and ZL5 bound the normalized
+small-anchor absolute contribution for either
+kernel by
+ O((D+1)log(2V) x0/X)=O((1+log L)/L^3).
+Here 1+log^+(x/h)<=O(L) on x<x0 and h/H is bounded.
+
+For x>=x0 and |gamma|<=V we have
+ tau<=C L^4/T, |t|<=C L^6.
+Hence ZL11 bounds the normalized profile error
+by O_p(L^10/T), uniformly throughout these anchors.
+Both profiles are bounded by one on the real axis,
+so the difference of their pairwise products
+satisfies the same bound up to a constant.
+For each pair the integrated normalized error
+over x>=x0 is at most
+ C_p [h^2/(XHL)] (L^10/T)
+                         int_(x0)^infty exp(-2x/X)dx/x
+ << L^9 (1+log L)/T^2.
+
+The number of selected labels is O(V log(2V))
+and the number of near partners per label is
+O((D+1)log(2V)). Thus the number of ordered
+selected pairs, counted with multiplicity, is
+ O(T L^4(1+log L)).
+Multiplying by the preceding per-pair bound
+gives O(L^13(1+log L)^2/T)=o(1) for fixed theta.
+Together with the small-anchor bound, this
+establishes the claimed total replacement.
+No pointwise approximation at unbounded gamma
+or uncontrolled double-series interchange is used.
+
+======================================================================
+8. ZL08: LOCAL MELLIN PAIR KERNEL AND SYMMETRIC HEIGHT
+======================================================================
+
+For a positive-ordinate selected pair put
+ Delta=gamma-gamma',
+ a=gamma h/X, b=gamma' h/X,
+ v=(a+b)/2=(gamma+gamma')h/(2X)>0.
+
+The approximate Gram identity from x=X y is
+ Ghat_(rho,rho')
+  =[h^2/(XHL)] X^(i Delta)
+      int_0^infty exp(-2y) y^(i Delta-1)
+                   (1-i a/y)^(-p)(1+i b/y)^(-p)dy.   (ZL12)
+
+All powers y^(i Delta) use the real log of y.
+Since |Delta|<=D, both a,b differ from v by a
+relative O(D/U), and are comparable to v.
+For y>0, differentiation in the positive height
+parameter gives
+ |d/ds (1 +/- i s/y)^(-p)|
+ <= (p/s) |1 +/- i s/y|^(-p).
+By the mean value estimate along the real parameter
+segment, replacing a,b by v in the product changes
+it by at most
+ C_p (D/U) min(1,y/v)^(2p).
+Here all parameters on the segment are comparable
+to v, so their profile magnitudes are comparable
+to min(1,y/v)^p, with constants depending on p.
+
+Equivalently the change in the physical product
+of columns is bounded by
+ C_p (D/U) A_gamma(x) A_gamma'(x)
+on the selected band, because their two heights
+are comparable and >=U. To see the comparison for
+x<=h, the Cauchy product magnitude after multiplication
+by h^2/x is bounded by C x/(a_gamma a_gamma')
+<=C A_gamma A_gamma'; for x>=h it is bounded
+directly by the min envelopes. The same estimate
+holds for the product difference.
+
+The real-axis integral of the latter envelope
+summed over the selected near pairs is O((D+1)L)
+in the normalized Gram metric, by the near
+row count O((D+1)log V), the symmetric
+inequality for A A', and ZL5. Hence the total
+height-replacement error is
+ O((D/U)(D+1)L)=o(1),
+since U=T/L^2 and T is a fixed positive power of X.
+
+Define the explicit scalar kernel
+ M_p(v,Delta)=int_0^infty exp(-2y) y^(i Delta-1)
+                               (1+v^2/y^2)^(-p)dy
+             =int_0^infty exp(-2y)
+                          y^(2p-1+i Delta)/(y^2+v^2)^p dy.
+The integral is absolutely convergent for v>0.
+It obeys M_p(v,-Delta)=conjugate(M_p(v,Delta)),
+and M_p(v,0)>0. It is a Mellin transform of a
+positive weight; it is not asserted positive for
+nonzero Delta. The averaged height convention
+makes the approximate pair matrix Hermitian at
+the entry level. No positive definiteness of
+that approximate matrix is needed or asserted.
+
+The remaining finite real signed pair sum is
+ C_p^loc(X,H)= [2 h^2/(XHL)]
+    sum_(rho != rho', positive ordinates gamma,gamma'
+                    in [U,V], |Delta|<=D)
+       Re [X^(i Delta) M_p(v,Delta)].                  (ZL13)
+
+Both ordered pairs of distinct labels are retained.
+The factor 2 accounts for the conjugate negative
+pairs, NOT for switching between ordered and
+unordered summation.
+
+The original finite off-diagonal sum of ZF08
+equals C_p^loc+o(1): use the auxiliary extension
+estimate, separation and height localization,
+Cauchy profile replacement, and symmetric height
+replacement. The diagonal ZF07 is unchanged.
+
+======================================================================
+9. ZL09: FINAL LOCALIZED CANCELLATION ENDPOINT
+======================================================================
+
+The principal consequence, under RH for each fixed p>=1
+and H=floor(X^theta), 0<theta<1, is
+ m_(p-1)(X,H)
+  = binom(2p-2,p-1)/4^p + C_p^loc(X,H)+o(1).          (ZL14)
+
+Here U=T/L^2, V=T L^2, D=4 log(2L), and T=X/H.
+Every discarded interaction range was bounded in
+absolute value; no unproved cancellation was
+used in making the reduction.
+
+Therefore the moment limit is equivalent to
+ C_p^loc(X,H)->0. For every fixed p this is an
+actual signed zero-pair condition. The full
+cofinal family of p is equivalent to PM03's
+auxiliary arcsine moment law, and implies the
+actual sharp-window variance and explicit local
+pre-receiver isometry by ET05 and IV06.
+
+The phase in ZL13 is precisely
+ X^(i Delta)=T^(i alpha_X Delta),
+ alpha_X=log X/log T ->1/(1-theta)>1.
+It lies in the long-phase range associated with
+Montgomery-type pair-correlation questions.
+However M_p(v,Delta) depends on the mean height
+as well as separation and is not the classical
+Montgomery Cauchy weight 4/(4+Delta^2). The present
+identity does NOT establish equivalence to a
+single value of the classical pair-correlation
+form factor, nor to the distinct maximal-PNT
+conjecture of the project. Such a connection
+requires a separately justified uniform test
+transfer. In particular zero counting alone
+cannot be used to replace the remaining signed
+phase sum by zero.
+
+The exact localization leaves a growing
+separation band of size O(log L) in raw ordinate
+units, not a bounded number of mean zero spacings.
+At typical height T the mean spacing is of order
+1/log T. The remaining range may therefore contain
+many neighboring zeros. No claim is made that
+only nearest-neighbor gaps control the variance.
+
+======================================================================
+10. MACHINE INTERFACE AND INDEX
+======================================================================
+
+The selected zero set has O(T L^3) labels and the
+localized ordered pair list has O(T L^4(1+log L))
+entries, by the classical count (these are upper
+bounds, not measured sizes). A sorted certified
+ordinate list and a moving separation window
+can enumerate such a pair list without testing
+all pairs. The cutoffs are fixed analytically
+before observing the arithmetic data. One may
+replace L in their definitions by a comparable
+integer bit-length scale, with a sufficient
+separation constant, preserving the estimates;
+no such alternate implementation is admitted here.
+
+The true zero ordinates and the scalar Mellin
+kernel are analytic inputs, not dyadic group-ring
+coefficients. The preceding finite arithmetic
+certification layers require complete certified
+zero data in the selected band, rigorous endpoint
+comparisons, and certified enclosures of the
+complex kernel and phase. A numerical zero list
+without completeness or error evidence cannot
+establish a finite Gram certificate. No native
+C/HIP implementation or performance claim.
+
+B-TIER INDEX
+ ZL01 OZI_UPSF_EXTENDED_GAMMA_ZERO_GRAM
+ ZL02 OZI_UPSF_EXACT_DOUBLE_CONTOUR_ROTATION
+ ZL03 OZI_UPSF_ROTATED_ZERO_COLUMN_ENVELOPE
+ ZL04 OZI_UPSF_EXPONENTIAL_ZERO_SEPARATION_MAJORANT
+ ZL05 OZI_UPSF_LOGLOG_ZERO_SEPARATION_LOCALIZATION
+ ZL06 OZI_UPSF_NATURAL_ZERO_HEIGHT_BAND_LOCALIZATION
+ ZL07 OZI_UPSF_QUANTIFIED_CAUCHY_PROFILE_TRANSFER
+ ZL08 OZI_UPSF_SYMMETRIC_HEIGHT_MELLIN_PAIR_KERNEL
+ ZL09 OZI_UPSF_LOCALIZED_ZERO_FRAME_CANCELLATION (OPEN limit)
+
+DERIVED UNDER RH: contour identity, exponential
+absolute Gram estimates, height/separation pruning,
+quantified elementary kernel replacement, localized
+signed cancellation equivalence for actual auxiliary
+Poisson moments.
+
+OPEN: C_p^loc(X,H)->0 for all fixed p at polynomial
+windows; actual arcsine moments there, canonical
+W/e_0/R identification, receiver isometry and the
+full frozen master. RH is not established or newly
+admitted by this document.
+
+Provider patch notes observed; consumer pin not
+established or adopted. Source-only B-Tier
+publication. No compilation or certification.
+END_DOCUMENT

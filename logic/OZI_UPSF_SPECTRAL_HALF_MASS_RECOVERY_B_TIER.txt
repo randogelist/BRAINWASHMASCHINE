@@ -1,0 +1,610 @@
+DOCUMENT:=OZI_UPSF_SPECTRAL_HALF_MASS_RECOVERY_B_TIER
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_UNCONDITIONAL_LOCAL_POSITIVE_RESIDUAL_DECOMPOSITION
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PROJECT:=BRAINWASHMASCHINE
+BRANCH:=work/ozi-upsf-common-clock-notebook
+REVIEWED_BASE:=6d46eaf93a4515c5d9542c99d7d5de4fc4fcd2b4
+PARENT:=logic/OZI_UPSF_BOMBIERI_VINOGRADOV_SPECTRAL_LOWER_BOUND_B_TIER.txt
+RELATED:=logic/OZI_UPSF_LOCAL_SPECTRAL_MASS_TRANSFER_B_TIER.txt
+RELATED:=logic/OZI_UPSF_MESOSCOPIC_SPECTRAL_FLATNESS_B_TIER.txt
+RELATED:=logic/OZI_UPSF_MESOSCOPIC_INNOVATION_VARIANCE_B_TIER.txt
+
+======================================================================
+0. LOCKED STATEMENT AND CLAIM BOUNDARY
+======================================================================
+
+Retain the frozen OZI_UPSF_MASTER_ISOMETRY, A* A -> I on
+C (+) H_1 (+) H_2.
+
+This supplement derives an unconditional local spectral Pythagoras
+law for the actual centered von Mangoldt exponential sum after
+subtracting a prescribed Ramanujan polynomial at an almost
+square-root denominator cutoff.
+
+For any fixed A>0 and B sufficiently large depending on A,
+let X->infinity through integers, let H=H(X)->infinity be an
+integer with H<=log(X)^A, and put
+ Q=floor(sqrt(X)/log(X)^B), L=log(X/H).
+
+With p_X the actual positive prime spectral measure and r_X,Q
+the positive spectral measure of the prescribed residual, we prove
+
+ (H/L)(p_X([-t/H,t/H])-r_X,Q([-t/H,t/H])) -> t
+ for every fixed t>0.
+
+More generally the signed difference has limiting density 1/2
+when tested on fixed compact rescaled intervals or compact
+Lipschitz functions. Both the structured component and residual
+have global mass asymptotic to (1/2)log X.
+
+The actual residual local density is OPEN outside the smaller
+already-established sublogarithmic regime. The title denotes
+the recovery program, not a proof of the missing local half.
+No global orthogonality to the entire rational-frequency span,
+polynomial-window variance, critical receiver identification,
+RH, strong pair correlation, universal OZI, or full master
+closure is asserted.
+
+======================================================================
+1. PRESCRIBED POSITIVE SPECTRAL RESIDUAL
+======================================================================
+
+INDEX:=OZI_UPSF_POSITIVE_SPECTRAL_INNOVATION_MEASURE
+
+Write e(t)=exp(2 pi i t), ell=log X and T=R/Z. For n>=1 set
+ f(n)=Lambda(n)-1. For X>=2, define
+
+ P_X(alpha)=sum_(1<=n<=X) f(n)e(n alpha).
+
+Let I_Q be all distinct primitive nonzero reduced frequencies
+ beta=a/q mod 1, 2<=q<=Q. Define a_beta=mu(q)/phi(q) and
+
+ t_Q(n)=sum_(beta in I_Q) a_beta e(-n beta)
+       =sum_(2<=q<=Q) mu(q)c_q(n)/phi(q),
+ T_Q(alpha)=sum_(n=1)^X t_Q(n)e(n alpha)
+           =sum_(beta in I_Q) a_beta D_X(alpha-beta),
+ R_Q(alpha)=P_X(alpha)-T_Q(alpha),
+ D_X(z)=sum_(n=1)^X e(n z).
+
+The subscript X is suppressed on T_Q and R_Q. These are finite
+trigonometric polynomials with actual prime weights in P_X.
+The symmetry of I_Q makes t_Q real. The residual is prescribed
+by the Ramanujan coefficients, not an empirically whitened
+or fitted column. It need not be the exact Hilbert-space
+orthogonal projection residual.
+
+Define the normalized Fourier pairing and positive measures
+
+ [U,V]=X^(-1) integral_T U conj(V) d alpha,
+ dp_X=X^(-1)|P_X|^2 d alpha,
+ dt_Q^spec=X^(-1)|T_Q|^2 d alpha,
+ dr_X,Q=X^(-1)|R_Q|^2 d alpha.
+
+The reference measure is
+ m_Q=sum_(beta in I_Q) a_beta^2 delta_beta,
+ M_Q=m_Q(T)=sum_(2<=q<=Q) mu(q)^2/phi(q)=log Q+O(1).
+
+The exact signed-measure identity is
+
+ dp_X-dr_X,Q=2 X^(-1)Re(P_X conj(T_Q)) d alpha
+                              -dt_Q^spec.            (HM1)
+
+Equivalently dp_X=dt_Q^spec+dr_X,Q
+              +2 X^(-1)Re(R_Q conj(T_Q)) d alpha.
+The cross term is signed. A positive residual measure alone
+does not make the finite decomposition orthogonal.
+
+======================================================================
+2. WEIGHTED BOMBIERI-VINOGRADOV CROSS PAIRING
+======================================================================
+
+INDEX:=OZI_UPSF_WEIGHTED_RATIONAL_TEST_PAIRING
+
+Use the maximal-prefix progression errors E_q(X) of BV1-BV3
+in the parent. For any fixed D>0 there is B_0(D) such that,
+with Q<=sqrt(X)/ell^B and B>=B_0(D),
+
+ sum_(q<=Q) tau(q) E_q(X) <<_D X ell^(-D).            (HM2)
+
+This is the weighted consequence of classical unconditional
+Bombieri-Vinogradov already proved in the parent. No improved
+level of distribution is invoked.
+
+For a real Lipschitz function w on the torus define
+ w_beta=w(beta),
+ T_w(alpha)=sum_(beta in I_Q) w_beta a_beta D_X(alpha-beta).
+
+The exact Fourier pairing is
+ [P_X,T_w]=sum_(beta in I_Q) w_beta a_beta P_X(beta)/X.
+The target weighted reference value is
+ m_Q(w)=sum_(beta in I_Q) w_beta a_beta^2.
+
+As in BV11, if beta=a/q is primitive,
+
+ P_X(beta)/X-a_beta
+    =X^(-1)sum_(r mod q) e_q(r)e(ar/q),
+
+where |e_q(r)|<=E_q(X). For each q the complete sum of the
+absolute values over r of ANY initial primitive numerator
+sum is bounded by
+
+ sum_(r mod q)|sum_(1<=a<=k,(a,q)=1)e(ar/q)|
+                   << q tau(q) log(2q), 0<=k<=q.
+
+Proof: apply Mobius inclusion-exclusion and the elementary
+geometric-sum L1 bound, as in BV12-BV13. The full range
+k<=q obeys the same proof since each inner length is at
+most q/d, including complete periods.
+
+Abel summation in numerator a, with w(a/q) as weights,
+bounds the corresponding weighted L1 sum by the same
+bound times ||w||_infty+Var(w), where variation is taken
+around one circle. In particular Var(w)<=Lip(w).
+
+Multiply by |a_beta|=|mu(q)|/phi(q), group by q, use
+q/phi(q)<<log(2q), and sum the progression discrepancies.
+This gives
+
+ |[P_X,T_w]-m_Q(w)|
+  << (||w||_infty+Var(w)) ell^2/X
+                        sum_(q<=Q) tau(q) E_q(X).    (HM3)
+
+The estimate is for a prescribed weighted scalar pairing,
+not a bound for the full Euclidean coefficient error
+P_X(beta)/X-a_beta over every individual frequency.
+
+======================================================================
+3. SEPARATION, MULTIPLICATION AND LOCALIZATION ERROR
+======================================================================
+
+INDEX:=OZI_UPSF_SPECTRAL_LOCALIZATION_COMMUTATOR
+
+Let G be the normalized Gram of D_X(alpha-beta) in the
+pairing [.,.]. Parseval identifies it with the empirical
+rational-frequency Gram. The separation estimate PT3/BV7
+gives
+
+ delta=||G-I||_op << Q^2 log(2Q)/X.                   (HM4)
+
+For the real coefficient vectors a=(a_beta) and w a,
+it follows that
+
+ |[T_Q,T_w]-m_Q(w)|
+              <= delta ||w||_infty M_Q.              (HM5)
+
+Also ||T_Q||_[.,.]^2=(1+O(delta))M_Q.
+
+Multiplication by w in the continuous frequency variable
+need not equal multiplying the rational-frequency
+coefficients by w_beta. The exact difference is
+
+ w(alpha)T_Q(alpha)-T_w(alpha)
+   =sum_beta a_beta [w(alpha)-w(beta)]D_X(alpha-beta).
+
+For circular distance d=||alpha-beta||_T the elementary
+bound |D_X(alpha-beta)|<=1/(2d) for d>0 and the Lipschitz
+bound |w(alpha)-w(beta)|<=Lip(w)d give
+
+ |[w(alpha)-w(beta)]D_X(alpha-beta)|<=Lip(w)/2.
+
+At d=0 the term is exactly zero. Since |I_Q|<=Q^2,
+Cauchy-Schwarz yields sum_beta |a_beta|<=Q sqrt(M_Q).
+Thus in normalized Fourier norm,
+
+ ||w T_Q-T_w||_[.,.]
+        <= Lip(w) Q sqrt(M_Q)/(2 sqrt(X)).            (HM6)
+
+This is a deterministic localization error valid for all
+real Lipschitz w, including tests varying with X.
+It does not posit an exact spectral intertwiner.
+
+By PNT and partial summation
+ ||P_X||_[.,.]^2=X^(-1)sum_(n<=X) f(n)^2~ell.
+For Q at the selected almost-square-root scale and B>1,
+M_Q=O(ell), delta=o(1), and ||T_Q||_[.,.]^2=O(ell).
+
+Use Cauchy-Schwarz with HM6 to replace T_w by w T_Q
+in each of HM3 and HM5. Consequently both
+
+ |[P_X,w T_Q]-m_Q(w)|,
+ |[T_Q,w T_Q]-m_Q(w)|
+
+are bounded, with absolute implied constants, by
+
+ Err_X(w) =
+   O( (||w||_infty+Var(w)) ell^2/X sum_(q<=Q)tau(q)E_q(X)
+      + delta ||w||_infty ell
+      + Lip(w) Q ell/sqrt(X) ).                     (HM7)
+
+In particular, for any fixed A>0 and C>0, choose B large
+enough and HM2 with a sufficiently large fixed D.
+Then uniformly for 1<=H<=ell^A, ||w||_infty<=1,
+Lip(w)<=ell^C,
+
+ Err_X(w)=o(ell/H^2).                                (HM8)
+
+For instance it suffices to take D>C+2A+2,
+B>C+2A+1 as well as B>=B_0(D) and B>1.
+Indeed H^2 times the three errors after division by ell
+are bounded by O(ell^(C+2A+1-D)),
+O(ell^(2A+1-2B)), and O(ell^(C+2A-B)).
+These tend to zero. A fixed multiplicative constant
+in the Lipschitz restriction changes no conclusion.
+The chosen B is fixed once A,C and D are fixed.
+
+======================================================================
+4. UNCONDITIONAL WEIGHTED LOCAL PYTHAGORAS
+======================================================================
+
+INDEX:=OZI_UPSF_LOCAL_SPECTRAL_PYTHAGORAS
+
+For any real w in the class of Section 3, HM1 and HM7 give
+
+ integral_T w dt_Q^spec = m_Q(w)+O(Err_X(w)),
+ X^(-1)integral_T w R_Q conj(T_Q) d alpha = O(Err_X(w)),
+ integral_T w d(p_X-r_X,Q) = m_Q(w)+O(Err_X(w)).       (HM9)
+
+The second equality is the difference of the two cross
+pairings in HM7, with w real. The third uses the exact
+signed identity HM1. All three are uniform in the same
+class; the cross term tends to zero at the appropriate
+local scale even without an actual-prime local upper
+bound. This avoids applying Cauchy-Schwarz to an
+unproved mesoscopic prime spectral envelope.
+
+For w=1, use M_Q=log Q+O(1)=(1/2+o(1))ell. Then
+
+ t_Q^spec(T)=(1/2+o(1))ell,
+ r_X,Q(T)=p_X(T)-M_Q+o(ell)=(1/2+o(1))ell,
+ [R_Q,T_Q]=o(ell).                                  (HM10)
+
+These identify exactly the leading GLOBAL energy of the
+residual. They do not prove local equidistribution of it.
+
+======================================================================
+5. NARROW REFERENCE BAND MASS AND SHARP ARC TRANSFER
+======================================================================
+
+INDEX:=OZI_UPSF_SHARP_ARC_HALF_MASS_DECOMPOSITION
+
+Fix t>0 and let H->infinity, H<=ell^A.
+Set xi=t/H and d_X=(H^2 ell^5)^(-1). For large X the
+two narrow endpoint bands near +/-xi of halfwidth
+2d_X lie in (-1/2,1/2) and exclude zero.
+
+Claim:
+ m_Q({alpha: ||alpha|-xi|<=2d_X})
+   <<_t d_X log(2Q)^3 + log(2H)^2/H^2
+   = o(ell/H^2).                                    (HM11)
+
+Proof: a nonzero reduced rational in either band has
+denominator q>=c_t H. In a dyadic denominator block
+D<=q<2D, distinct reduced rationals have separation at
+least 1/(4D^2) on each side of zero. Therefore a band
+of length O(d_X) contains O(1+d_X D^2) such frequencies.
+The weight mu(q)^2/phi(q)^2 is
+O(log(2D)^2/D^2), by the elementary q/phi(q) bound
+from the parent. The dyadic block contribution is at
+most O((d_X+D^(-2))log(2D)^2).
+Sum over dyadic D>=c_t H up to Q. The first term
+sums to O(d_X log(2Q)^3); the second is a geometrically
+weighted log-square tail O_t(log(2H)^2/H^2).
+Finally d_X ell^3=1/(H^2 ell^2) and
+log(2H)^2=O_A(log log X)^2=o(ell). This proves HM11.
+It includes possible reference atoms exactly at the arc
+endpoints, rather than silently ignoring them.
+
+Choose a Lipschitz majorant v of the endpoint bands of
+halfwidth d_X, equal to 1 there and 0 outside the bands
+of halfwidth 2d_X, with 0<=v<=1 and Lip(v)<=1/d_X.
+For large X the latter is <=ell^(2A+6). Choose C=2A+6
+in HM8, with the same B throughout. HM9 and HM11 imply
+
+ t_Q^spec({alpha:||alpha|-xi|<=d_X})=o(ell/H^2).      (HM12)
+
+Choose now 0<=w<=1 which agrees with 1_[-xi,xi]
+outside these narrower bands and is Lipschitz with
+Lip(w)<=1/d_X. Let I=[-xi,xi] on the torus and let
+J be the union of those bands. HM1 gives
+
+ | integral (1_I-w) d(p_X-r_X,Q) |
+  <= 2 sqrt(p_X(T) t_Q^spec(J))+t_Q^spec(J)
+  = o(ell/H).
+
+This estimate only uses total p_X mass O(ell), not
+a bound for p_X(I). Moreover
+ |m_Q(I)-m_Q(w)|<=m_Q(J)=o(ell/H^2).
+The weighted splitting HM9-HM8 now proves
+
+ p_X(I)-r_X,Q(I)=m_Q(I)+o(ell/H).                   (HM13)
+
+By the parent's uniform local reference law SM2,
+
+ m_Q([-t/H,t/H])
+     = (2t/H) log^+(Qt/H)+O_t(1/H)
+     = (t+o(1))ell/H.
+
+In the stated regime L=log(X/H)~ell and log Q~ell/2.
+Hence
+
+ (H/L)(p_X([-t/H,t/H])-r_X,Q([-t/H,t/H])) -> t.      (HM14)
+
+This is the sharp local half-mass separation, for every
+fixed t>0 with one sufficiently large B depending on A.
+The constants can depend on fixed t. No uniformity as
+t approaches zero or infinity with X is asserted.
+
+======================================================================
+6. VAGUE FORM AND POSITIVE LOCAL LOWER DOMINATION
+======================================================================
+
+INDEX:=OZI_UPSF_LOCAL_HALF_DENSITY_OF_ACCESSIBLE_COMPONENT
+
+For compactly supported real Lipschitz w on R define
+the torus test w_H(alpha)=w(H alpha) using representatives
+in [-1/2,1/2). For H large the function vanishes near the
+representative boundary and is globally Lipschitz on T,
+with Lip(w_H)<=H Lip(w). Normalize by a fixed sup bound
+when needed. HM9 and HM8 yield
+
+ (H/L) integral_T w(H alpha) d(p_X-r_X,Q)(alpha)
+        -(H/L) integral_T w(H alpha) dm_Q(alpha) ->0.
+
+By SM2 the rescaled reference measure at Q has symmetric
+interval masses tending to t (rather than 2t at Q=X).
+Symmetry and interval approximation show its vague
+limit is (1/2)du. Consequently
+
+ (H/L) integral w(H alpha) d(p_X-r_X,Q)
+              -> (1/2) integral_R w(u)du.           (HM15)
+
+For a fixed interval [a,b] in R, the same statement for
+its indicator follows by evenness and differences of
+symmetric arc identities HM14. The continuous positive
+p_X and r_X,Q measures have no boundary atoms; the
+reference atom issue was handled in HM11. Therefore
+
+ liminf_X (H/L)p_X([a/H,b/H]) >= (b-a)/2.            (HM16)
+
+This is stronger than a lower bound only on symmetric
+cumulative masses: the actual spectrum has an
+unconditional positive lower density at every fixed
+rescaled interval.
+
+We do not claim vague convergence of the signed
+difference against arbitrary continuous tests without
+a local total-variation bound. HM15 holds on the
+stated Lipschitz test class, and HM16 and HM14 hold for
+intervals. If either positive rescaled measure converges
+vaguely to a finite local density, HM14 supplies uniform
+local bounds for the other; step or Lipschitz
+approximation then extends the signed convergence to
+all compact continuous tests.
+
+In particular the following are equivalent:
+
+ (i) rescaled p_X converges vaguely to du;
+ (ii) rescaled r_X,Q converges vaguely to (1/2)du;
+ (iii) for every fixed t>0,
+       (H/L) r_X,Q([-t/H,t/H])->t.
+
+Proof: (i) and (iii) imply the corresponding symmetric
+arc limits for the other positive measure by HM14.
+For positive even measures, convergence of symmetric
+arc masses to those of a continuous constant density
+is equivalent to vague convergence, by interval
+approximation and local boundedness.
+
+This identifies the missing half with one positive
+local spectral measure rather than a signed cross term.
+
+======================================================================
+7. WINDOW ENERGY AND THE POSITIVE HALF-VARIANCE ENDPOINT
+======================================================================
+
+INDEX:=OZI_UPSF_RESIDUAL_HALF_VARIANCE_EQUIVALENCE
+
+For h=floor(sH) with fixed s>0, use the test
+ w(alpha)=|D_h(alpha)/h|^2, which satisfies 0<=w<=1
+ and Lip(w)<=2 pi(h+1) by differentiation of the finite
+sum and |D_h|<=h. In particular it belongs to the
+class used in HM8 for all large X.
+
+Define the exact zero-padded residual variance
+ V_res^0(X,h)=integral_T |D_h(alpha)|^2 dr_X,Q(alpha).
+This equals the normalized squared window norm of
+f(n)-t_Q(n) for 1<=n<=X, extended by zero, with the
+sum taken over all integer anchors.
+
+Multiply HM9 by h^2 and use h=O_s(H):
+ V_X^0(h)=E_(Q,h)+V_res^0(X,h)+o(ell).
+
+By MV7, E_(Q,h)=h log(Q/h)+O(h)=(1/2+o(1))h ell.
+By SM6 the boundary error between V_X^0(h) and the
+ordinary actual prime variance V_X(h) is o(h ell)
+in this logarithmic-power range. Thus
+
+ V_X(h)/(h log(X/h))
+     = 1/2+ V_res^0(X,h)/(h log(X/h)) + o(1).        (HM17)
+
+This gives a single positive endpoint equivalent to
+the variance law at any fixed dilation:
+ V_X(h)~h log(X/h)
+ iff
+ V_res^0(X,h)~(1/2)h log(X/h).
+
+For all fixed dilations together, the residual spectral
+half-density condition plus its weighted tail condition
+implies HM17's half-variance limit by the sinc-square
+argument SM7-SM8 of the spectral parent. Conversely
+uniform all-dilation residual half-variance convergence
+gives local half-density and weighted tail tightness
+by the positive-measure Tauberian converse in
+OZI_UPSF_MESOSCOPIC_SPECTRAL_FLATNESS_B_TIER.txt,
+with its normalization divided by 2. The same proof
+applies to the continuous zero-padded periodogram:
+it uses positive rescaled measures on [-H/2,H/2],
+the sine kernel and integer dilation averages, not
+discreteness of the underlying spectral measure.
+
+Tail equivalence can also be seen directly. For fixed
+U>=1 choose an even Lipschitz cutoff c(v) vanishing
+for |v|<=1 and equal to one for |v|>=2, 0<=c<=1.
+Set
+ w_H,U(alpha)=c(H alpha/U)/(H alpha)^2
+(with value 0 near zero).
+This is a bounded periodic Lipschitz test with
+Lip(w_H,U)=O(H) for fixed U; its endpoint values
+agree. The rescaled reference mass has the linear
+envelope from SM2 and total mass O(ell), so the
+reference integral of this weight after multiplication
+by H/L is O(1/U). HM9-HM8 shows that the difference
+of actual and residual weighted tails for this cutoff
+is O(1/U)+o(1). Positivity and the bounds between
+cutoffs at U and 2U show that the weighted tail
+tightness condition holds for p_X iff it holds for
+r_X,Q. Neither actual tail condition is proved by
+this equivalence.
+
+The already-proved sublogarithmic variance law supplies
+the half-variance conclusion if H=o(log X); the
+remaining logarithmic-power range does not follow.
+
+======================================================================
+8. GLOBAL HAAR LIMIT AND WHY IT DOES NOT CLOSE THE LOCAL HALF
+======================================================================
+
+INDEX:=OZI_UPSF_GLOBAL_RESIDUAL_HAAR_LAW
+
+For each fixed nonzero integer d, the Fourier coefficient
+of p_X at d is the centered shifted autocorrelation
+
+ X^(-1)sum_(1<=n,n+d<=X) f(n)f(n+d)
+
+(up to the immaterial sign convention). For positive
+fixed d the classical upper-bound sieve for two distinct
+prime shifts and the PNT imply this is O_d(1).
+Higher prime powers contribute o(1) after normalization,
+as in PT8. The same conclusion for negative d follows
+by symmetry. Thus p_X/ell tends weakly on the torus
+to Haar probability, by convergence of Fourier
+coefficients and density of trigonometric polynomials.
+
+For the reference m_Q, the nonzero fixed Fourier
+coefficient is bounded as Q grows by the absolute
+convergence of the prime-pair singular series at
+fixed d (MV8). Its total mass divided by ell tends
+to 1/2. Hence m_Q/ell tends weakly to half Haar.
+
+Applying HM9 to fixed real trigonometric tests and
+using the total mass bound HM10 gives
+
+ r_X,Q/ell -> (1/2) Haar weakly on T.                 (HM18)
+
+This is an unconditional global equidistribution
+statement for the prescribed positive residual.
+
+It does NOT imply its local half-density on shrinking
+arcs. An explicit measure countermodel illustrates
+the missing uniformity. For H->infinity let b=H^(-1/2)
+and consider the positive model
+ dp^model=(ell/2)d alpha+dr^model,
+ dr^model=(ell/2) 1_(|alpha|>b) d alpha/(1-2b)
+for H sufficiently large that b<1/2.
+Both components have global mass ell/2; the residual
+divided by ell tends weakly to half Haar, and the total
+divided by ell tends weakly to Haar. The measures have
+a uniform linear upper envelope after rescaling, and
+the local accessible half is exactly realized.
+But for any fixed t>0 eventually t/H<b, so
+ r^model([-t/H,t/H])=0. The expected local half fails.
+
+This is a measure-level counterexample to using only
+global mass, global weak convergence, lower domination,
+and tail upper bounds to close the missing local half.
+It is not a counterexample about the actual primes.
+
+======================================================================
+9. FINITE ARITHMETIC AND CHECKS
+======================================================================
+
+For exact finite inputs use the log-prime symbolic
+domain of PT05 for f(n) and the rational divisor
+domain for t_Q(n). For N>=X+h-1, the padded cyclic
+energy identity SM9 applies to P_X, T_Q and R_Q.
+Their exact finite Gram forms are sums of squares.
+The cross term has no fixed sign, and interval
+integrals require certified enclosures if used
+numerically. No numerical evaluation is used in
+the asymptotic proofs.
+
+The identity HM1 may be checked coefficientwise:
+for finite zero-extended sequences p,t and r=p-t,
+write C_ab(d)=sum_n a(n)b(n+d). Then
+
+ C_pp(d)-C_rr(d)=C_pt(d)+C_tp(d)-C_tt(d).
+
+For window vectors P,T,R=P-T the exact square identity
+is ||P||^2=||T||^2+||R||^2+2 Re<T,R>.
+The finite regression checked these integer identities
+on nontrivial test sequences for lengths 1<=X<=80,
+all autocorrelation lags and all window lengths <=X.
+It also checked the Farey spacing inequality for
+successive reduced fractions with D<=q<2D,
+1<=D<=80, by integer cross multiplication.
+
+These bounded tests are not evidence of a prime
+spectral asymptotic and not native C/HIP verification.
+
+======================================================================
+10. INDEX AND REMAINING SPINE
+======================================================================
+
+HM01 OZI_UPSF_POSITIVE_SPECTRAL_INNOVATION_MEASURE
+  DERIVED: exact finite prescribed residual.
+HM02 OZI_UPSF_WEIGHTED_RATIONAL_TEST_PAIRING
+  DERIVED: weighted aggregate scalar BV pairing.
+HM03 OZI_UPSF_SPECTRAL_LOCALIZATION_COMMUTATOR
+  DERIVED: deterministic multiplication error.
+HM04 OZI_UPSF_LOCAL_SPECTRAL_PYTHAGORAS
+  DERIVED UNCONDITIONALLY: weighted cross decoupling.
+HM05 OZI_UPSF_SHARP_ARC_HALF_MASS_DECOMPOSITION
+  DERIVED UNCONDITIONALLY: local difference density,
+  including sharp endpoints at every fixed rescaled t.
+HM06 OZI_UPSF_LOCAL_HALF_DENSITY_OF_ACCESSIBLE_COMPONENT
+  DERIVED: local positive lower domination and equivalence
+  to a positive residual half-density law.
+HM07 OZI_UPSF_RESIDUAL_HALF_VARIANCE_EQUIVALENCE
+  DERIVED: residual half-variance iff full actual variance,
+  at any fixed window dilation in the specified range.
+HM08 OZI_UPSF_GLOBAL_RESIDUAL_HAAR_LAW
+  DERIVED UNCONDITIONALLY: global residual mass and Haar limit;
+  global-to-local implication is false for abstract measures.
+
+NEXT OPEN:
+ OZI_UPSF_POSITIVE_RESIDUAL_LOCAL_HALF_DENSITY:
+ (H/L) r_X,Q([-t/H,t/H])->t for every fixed t>0.
+ OZI_UPSF_POSITIVE_RESIDUAL_WEIGHTED_TAIL:
+ weighted tail tightness on the rescaled positive measure.
+
+These are equivalent, with the indicated tail condition,
+to the prior all-dilation actual spectral/variance target
+in the logarithmic-power window range. They are not proved
+by the present half-mass separation. The polynomial H
+regime and the frozen master W/R identification remain
+open. No universal odd-zeta irrationality or Montgomery
+pair-correlation closure.
+
+Existing master and branch retained. The selected cutoff
+and residual are subordinate arithmetic constructions.
+Provider patch notes observed; consumer pin not located
+or adopted. No Lean/Lake/kernel run, CI request, native
+C/HIP build, explicit hashing, renderer change, binary
+or database admission, final certification or novelty
+claim. Publication of B-Tier source text only.
+
+FINITE_REGRESSION:=correlation 6400; window 3240; spacing 158130.
+
+END_DOCUMENT

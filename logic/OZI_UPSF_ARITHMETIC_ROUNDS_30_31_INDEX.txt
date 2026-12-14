@@ -1,0 +1,70 @@
+DOCUMENT:=OZI_UPSF_ARITHMETIC_ROUNDS_30_31_INDEX
+DATE:=2026-12-11
+STATUS:=B_TIER_MULTISCALE_VARIANCE_REDUCTION
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PREVIOUS:=logic/OZI_UPSF_ARITHMETIC_ROUND_29_UNIFORM_WINDOW_VARIANCE_REDUCTION.txt
+COMPANION:=logic/OZI_UPSF_MESOSCOPIC_INNOVATION_VARIANCE_B_TIER.txt
+COMPANION:=logic/OZI_UPSF_INNOVATION_VARIANCE_LAW_B_TIER.txt
+REVIEWED_COMPANION_REVISION:=13b0bfbaa3a69e7fd69168d2ba8d94185438efa5
+
+30 OZI_UPSF_ADJACENT_SCALE_VARIANCE_EQUIVALENCE
+FILE:=logic/OZI_UPSF_ARITHMETIC_ROUND_30_ADJACENT_SCALE_VARIANCE.txt
+For any binary tree of contiguous subwindows of length H,
+ ||Y_H||^2=D_(X,H)+2 sum_v C_v(X).
+For node lengths L=a+b, define w_v=L/H, kappa_v=2C_v/L,
+ entropy_v=log L-(a/L)log a-(b/L)log b.
+Then sum_v w_v entropy_v=log H exactly.
+For dyadic anchors X<n<=2X and H<=X^(1-eps),
+ D/H=log X+2log2-2+o(1).
+Thus mesoscopic variance is equivalent to
+ sum_v w_v(kappa_v+entropy_v)=o(log(X/H)).
+For H=2^m and fixed exponent in (0,1), equivalently
+ (1/m)sum_(j<m) kappa_j -> -log 2.
+The reference adjacent covariance has limit -log 2 per
+normalized large equal-length node (classical singular
+series mean). The initial sparse scales with h<h0=o(log X)
+may be removed unconditionally by the upper-bound sieve.
+The signed average for the remaining mesoscopic scales
+is OPEN. Exact synthetic regression: 972 tree checks,
+294 dyadic-level checks; no prime-limit inference.
+
+31 OZI_UPSF_REFERENCE_SCALE_BUDGET
+FILE:=logic/OZI_UPSF_ARITHMETIC_ROUND_31_REFERENCE_SCALE_BUDGET.txt
+E_Q(H)=H log^+(Q/H)+O(min(Q,H)) from the companion.
+For H=X^theta, Q=X^beta the reference energy share is
+ (beta-theta)_+/(1-theta).
+Exact periodic adjacent covariance:
+ 2 C_Q(a,b)=E_Q(a+b)-E_Q(a)-E_Q(b).
+Tree telescoping:
+ (2/H)sum_v C_Q(a_v,b_v)=E_Q(H)/H-E_Q(1)
+                         =-log min(Q,H)+O(1).
+For actual windows and prescribed low-denominator residuals
+the difference of their normalized covariance budgets equals
+the same periodic budget up to o(1), uniformly Q<=log^A X.
+Thus the low-denominator model cannot remove the main
+mesoscopic log-scale covariance problem.
+For full squarefree primitive frequency spaces at
+Q=X^beta, beta>1/2, J(Q)>X and the Gram necessarily has a
+kernel. Compressed shell maps are not excluded by this
+rank argument. Conditional power-cutoff renormalization is
+recorded without promoting actual transfer.
+
+OPEN CORE
+ OZI_UPSF_SIGNED_ADJACENT_SCALE_COVARIANCE_ZERO
+   equivalent to the local mesoscopic variance law;
+   not proved.
+ OZI_UPSF_CANONICAL_SHELL_PROJECTION_IDENTIFICATION
+ OZI_UPSF_CRITICAL_RECEIVER_NEAR_ISOMETRY
+   neither proved.
+The standard Goldston-Montgomery equivalence relates the
+appropriate uniform classical variance law under RH to
+strong pair correlation; the present fixed-sequence local
+equivalence is not that full theorem, and does not imply
+the distinct maximal-PNT Montgomery project.
+
+Source-only B-Tier publication. No provider pin change,
+master target change, CI scheduling, Lean/Lake/kernel
+execution, native C/HIP build, renderer admission, explicit
+hash calculation, or final certification. Preserve all
+concurrent source supplements.
+END_DOCUMENT

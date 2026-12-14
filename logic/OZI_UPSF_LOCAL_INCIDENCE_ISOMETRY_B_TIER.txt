@@ -1,0 +1,373 @@
+DOCUMENT:=OZI_UPSF_LOCAL_INCIDENCE_ISOMETRY_B_TIER
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_UNCONDITIONAL_FIXED_MODULUS_LOCAL_TRANSFER
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_NATIVE_ARITHMETIC_REALIZATION_B_TIER.txt
+COMPANION:=logic/OZI_UPSF_MASTER_INTEGER_ARITHMETIC_B_TIER.txt
+OBSERVED_BASE:=a267cddbe2936a69a20fc3659b231ff26c91b4a4
+SCOPE:=FIXED_MODULUS_DIVISOR_INCIDENCE; NOT_CANONICAL_RECEIVER_CLOSURE
+
+======================================================================
+0. CLAIM BOUNDARY
+======================================================================
+
+The frozen master A* A -> I is preserved. The finite reference below
+is the local unit-pair difference law of NA09, not a new primitive
+grade of the master. We derive a canonical integer innovation basis,
+the exact rank and spectrum of its empirical Gram, and unconditional
+transfer for sufficiently long windows of actual prime pairs.
+
+The canonical UPSF shell-window W and critical receiver R have not
+been identified with these incidence spaces. In particular this
+does not establish OZI, RH, weak Montgomery, or the e_0 receiver limit.
+No Lean, C/HIP build, CI request, hashing, provider pin change,
+runtime admission or final certification was performed.
+
+======================================================================
+1. LI01: LOCAL NESTED DIVISIBILITY LAW
+======================================================================
+
+Fix an integer L>=2, factor L=prod_l l^v_l. Draw a,b independently
+uniform on (Z/LZ)^times; set h=b-a mod L. The CRT makes the local
+components independent. Restrict actual prime-pair samples later
+to primes coprime to L so all gaps lie in the same allowed support.
+
+For 0<=j<=v_l put I_j(h)=1_{l^j|h}, I_0=1.
+By uniform reduction of units,
+ p_0=1, p_j=E I_j=1/phi(l^j) for j>=1.
+For 1<=j<=v_l let r_j=p_j/p_(j-1):
+ r_1=1/(l-1), r_j=1/l for j>=2.
+
+The truncated valuation V=min(v_l,v_l(h)) has distribution
+ P(V=j)=p_j-p_(j+1) for 0<=j<v_l,
+ P(V=v_l)=p_v_l.
+Here a gap divisible by l^v_l, including h=0 mod l^v_l, is
+assigned V=v_l. For l=2, p_1=1, hence the value V=0 is absent;
+all other listed valuation atoms are strictly positive. For odd
+l every valuation atom is strictly positive.
+
+======================================================================
+2. LI02: EXACT INTEGER INNOVATION BASIS
+======================================================================
+
+Set J_0=1 and
+ J_1=(l-1)I_1-1,
+ J_j=l I_j-I_(j-1) for j>=2.
+
+Equivalently J_j=t_j I_j-I_(j-1), t_j=1/r_j.
+Each J_j, j>=1, is centered because t_j p_j=p_(j-1).
+
+For 1<=i<j, the nesting relation I_i I_j=I_j and
+I_i I_(j-1)=I_(j-1) implies E I_i J_j=0.
+The same is true with i replaced by i-1, and hence E J_i J_j=0.
+The squared norm is exactly
+ E J_j^2=t_j^2 p_j-2t_j p_j+p_(j-1)
+         =(t_j-1)p_(j-1).
+
+Consequently
+ d_0=1,
+ d_1=l-2,
+ d_j=l^(2-j) for j>=2.
+
+The only degenerate innovation is J_1 at l=2, identically zero
+on the support. Omit it. Each remaining J_j is integer-valued,
+although d_j can be rational. Dividing by sqrt(d_j) gives a
+reference orthonormal basis. The raw integer implementation can
+retain the diagonal metric instead of computing these square roots.
+
+Completeness: the I_j span all functions of the truncated valuation,
+because atom indicators are I_j-I_(j+1) and I_v. The triangular
+recursion I_j=(J_j+I_(j-1))/t_j inverts the change of basis.
+At l=2 the redundant I_1=I_0 and zero J_1 are discarded.
+The remaining nonzero orthogonal functions number precisely the
+positive atoms, so form a basis.
+
+======================================================================
+3. LI03: CRT TENSOR BASIS AND EXACT RANK
+======================================================================
+
+For each l|L choose index a_l in {0,...,v_l}, excluding 1 when
+l=2. Define
+ J_a(h)=prod_l J_(l,a_l)(h),
+ D_a=prod_l d_(l,a_l).
+
+Independence of the local CRT components gives
+ E J_a J_b=delta_(a,b) D_a.
+
+The rank of the full divisor-incidence/Ramanujan function space
+under the local unit-pair reference is exactly
+
+ R(L)=prod_(l^v||L)(v+1-1_{l=2}).
+
+One direction is the constant; the other R(L)-1 are centered.
+All Ramanujan sums c_q, q|L, belong to this function space and
+span it. Indeed the formula
+ c_q=sum_(d|q) d mu(q/d) I_d
+has triangular inverse q I_q=sum_(d|q) c_d.
+For prime powers specifically,
+ c_(l^j)=l^j I_j-l^(j-1) I_(j-1).
+Use the recursion of LI02 to expand them into the integer
+innovations with rational coefficients. For squarefree odd q,
+the tensor product of its centered prime channels is proportional
+to prod_(l|q) J_(l,1). This supplies an exact orthogonalization
+of the divisor-incidence span, not an assertion that the
+prescribed cumulative UPSF residuals are orthogonal.
+
+At L=1080=2^3*3^3*5:
+ R=3*4*2=24; constant dimension 1, centered dimension 23.
+This is the rank of the coarse valuation/incidence space only.
+The full difference-residue support has 540 residues (even h);
+neither count changes the 1080-channel finite reference clock
+construction of NA03.
+
+======================================================================
+4. LI04: EXACT VALUATION OCCUPANCY GRAM SPECTRUM
+======================================================================
+
+Let g run over allowed truncated valuation tuples and w_g>0
+be their probabilities, given by products of the local masses
+in LI01. The rational w_g sum to one. For a finite sample of
+M>0 gaps in the support, count n_g and define e_g=n_g/M.
+
+On the reference Hilbert space of functions of g with metric w_g,
+the orthonormal indicator functions 1_{g}/sqrt(w_g) give an
+empirical Gram diagonal with entries n_g/(M w_g).
+The normalized tensor innovation basis is related to these
+indicators by a real orthogonal matrix U, since both are
+orthonormal bases for the same finite metric.
+
+Thus the full incidence Gram G has exact spectral identities:
+
+ G=U^T diag(n_g/(M w_g)) U,
+ rank G=#{g:n_g>0},
+ det G=prod_g n_g/(M w_g),
+ ||G-I||_op=max_g |n_g/(M w_g)-1|,
+ ||G-I||_F^2=sum_g (n_g/(M w_g)-1)^2.
+
+All these readouts are rational (the Frobenius norm squared is
+rational), with no eigenvalue calculation. If M<R(L), rank
+precludes exact isometry. The exact centered innovation-only
+Gram is a compression; its spectrum need not equal the full
+Gram spectrum. Inclusion of the constant channel is necessary
+for the full diagonalization formula.
+
+For a prescribed orthonormal shell family in this same reference
+space the norm of its empirical defect is bounded by the above
+full operator norm by compression. This is independent of the
+choice of that family. It does not identify a prescribed UPSF
+family with a subspace of the local incidence space.
+
+======================================================================
+5. LI05: MOBIUS INVERSION AND MASTER LOCAL DEFECT
+======================================================================
+
+Let T_d count sampled gaps divisible by d, for d|L, including
+multiplicities; T_1=M. For any g let
+ A_g={l: g_l<v_l}, d_g=prod_l l^g_l.
+
+The atom indicator is
+ I_(d_g) prod_(l in A_g)(1-I_l^(g_l+1)),
+where the second factor means 1-I_(l,g_l+1).
+Thus exact inclusion-exclusion gives
+
+ n_g=sum_(S subset A_g)(-1)^|S| T_(d_g prod_(l in S)l).
+
+Use the interpretation of I_d as the indicator of d|h.
+Conversely T_d=sum_(g: d|prod_l l^g_l)n_g.
+For the reference law the divisor probabilities are 1/phi(d).
+The same inversion applied to these probabilities gives w_g.
+
+Set eps_L=max_(d|L)|T_d/M-1/phi(d)|.
+Then
+
+ |n_g/M-w_g| <= 2^|A_g| eps_L,
+ ||G-I||_op <= [max_g 2^|A_g|/w_g] eps_L.
+
+The reverse bound eps_L<=||G-I||_op follows by summing
+|n_g/M-w_g|<=w_g ||G-I|| over the atoms of each divisor event.
+In particular for fixed L, these are equivalent:
+  all T_d/M -> 1/phi(d);
+  all n_g/M -> w_g;
+  G -> I in operator norm on the full incidence space.
+
+This is the exact OZI_UPSF_LOCAL_INCIDENCE_ISOMETRY equivalence.
+The constant depends on L; no growing-L uniformity follows.
+
+======================================================================
+6. LI06: ACTUAL PRIME-PAIR PREFIX DISCREPANCY
+======================================================================
+
+Fix L. Let P_X={p<=X prime: gcd(p,L)=1}, n=|P_X|.
+Use integer 1<=H<=X and pairs p<p' in P_X with p'-p<=H.
+Let M=T_1 count these pairs. If M=0, stop before normalization.
+
+For d|L, define n_d(t,a)=#{p in P_X: p<=t,p=a mod d},
+n(t)=#{p in P_X:p<=t}. Set
+ E_L(X)=max_(d|L,a unit mod d,0<=t<=X)
+             |n_d(t,a)-n(t)/phi(d)|.
+
+Counting successors in the interval (p,min(X,p+H)] yields
+ T_d=sum_(p in P_X)
+       [n_d(min(X,p+H),p mod d)-n_d(p,p mod d)].
+The analogous formula for T_1 uses n(t).
+Subtract termwise. Each interval discrepancy is at most 2 E_L.
+Therefore, exactly,
+
+ |T_d-M/phi(d)| <= 2 n E_L(X),
+ eps_L <= 2 n E_L(X)/M.
+
+There is no use of pair-correlation conjectures here. This estimate
+is controlled by the ratio of a one-point prefix discrepancy to
+the total pair count; it can be too weak for short windows.
+
+A more direct exact integer discrepancy certificate stores
+ max |phi(d)n_d(t,a)-n(t)| for each d, using only integer counts.
+Its division by phi(d) gives the corresponding prefix error.
+
+======================================================================
+7. LI07: ELEMENTARY LOWER BOUND FOR WINDOW MASS
+======================================================================
+
+Partition {1,...,X} into K=ceil(X/H) consecutive blocks each of
+length at most H. All pairs from one block have difference <=H.
+If the blocks contain n_i primes, then
+ M >= sum_i binom(n_i,2)
+   = (sum_i n_i^2 - n)/2
+   >= (n^2/K-n)/2.
+
+In particular, when n>=2K, M>=n^2/(4K).
+Since K<=2X/H,
+ eps_L <= 8 K E_L(X)/n <= 16 X E_L(X)/(H n).
+
+Thus sufficient conditions for the local isometry are
+ H n/X -> infinity
+ and X E_L(X)/(H n) -> 0.
+
+These conditions refer only to the prefix discrepancy and mass,
+not to the canonical grade-2 innovation or receiver. The
+first ensures n>=2K eventually.
+
+======================================================================
+8. LI08: UNCONDITIONAL FIXED-MODULUS LONG-WINDOW TRANSFER
+======================================================================
+
+Use the classical fixed-modulus prime number theorem in arithmetic
+progressions. In its quantitative form, for each fixed modulus
+d and unit residue a,
+ pi(t;d,a)=Li(t)/phi(d)+O_d(t exp(-c_d sqrt(log t))).
+For d=1 this is the ordinary quantitative PNT.
+Reference: Z. Rudnick, Primes in Arithmetic Progressions: Fixed
+Modulus, course notes, 26 May 2015, section 2, page 2:
+https://www.math.tau.ac.il/~rudnick/courses/sieves2015/fixed%20progressions.pdf
+
+Removing the finitely many primes dividing L changes counts
+by O_L(1). There are finitely many d|L and residue classes.
+Choose a common c_L>0 smaller than the individual constants.
+The error bound holds for every prefix t<=X with
+ E_L(X)=O_L(X exp(-c_L sqrt(log X))),
+using eventual monotonicity of t exp(-c_L sqrt(log t)) and a
+constant bound for small t. Also n~X/log X.
+
+It follows from LI07 that for all large X, uniformly over integer
+H satisfying
+ X exp(-(c_L/2) sqrt(log X)) <= H <= X,
+
+ eps_L=O_L((log X)exp(-(c_L/2)sqrt(log X))) -> 0.
+The window mass condition holds because H/log X -> infinity.
+
+Consequently, for each fixed L,
+ G_(L,X,H) -> I_(R(L))
+in operator norm, uniformly in this long-window range.
+In particular H>=delta X for fixed delta>0 is covered by the
+qualitative fixed-modulus PNT alone.
+
+This is an unconditional theorem for the actual coprime prime-pair
+incidence sampler; no RH, OZI or Hardy-Littlewood assumption enters.
+It is not a theorem about H=X^theta with fixed theta<1, about
+growing moduli, nor about the log-weighted critical receiver.
+The lower bound on H is near-macroscopic; it must not be relabeled
+a general mesoscopic Montgomery bound.
+
+If one wishes to restore the finite exceptional primes dividing L,
+the number of affected pairs is O_L(n), whose proportion tends
+to zero in the specified long-window range. To compare Grams, fix
+extensions of the bounded reference test functions to the
+unsupported valuation cells; their exceptional contributions vanish.
+For exact finite occupancy spectral identities in LI04 retain the
+coprime filter.
+
+======================================================================
+9. LI09: EXACT 1080 REGRESSION
+======================================================================
+
+For L=1080 there are phi(L)=288 unit residues. Enumerate all
+288^2=82944 ordered unit pairs (including a=b). Assign each
+difference its truncated valuation tuple (v_2,v_3,v_5).
+All 24 allowed atoms occur, with pair counts between 288 and 15552.
+
+Take the tensor innovation basis in lexicographic order
+ a_2 in (0,2,3), a_3 in (0,1,2,3), a_5 in (0,1).
+Direct exact integer accumulation of the 24-by-24 Gram numerator
+over these pairs gave diagonal entries
+
+ 82944,248832,82944,248832,82944,248832,27648,82944,
+ 82944,248832,82944,248832,82944,248832,27648,82944,
+ 41472,124416,41472,124416,41472,124416,13824,41472.
+
+All 552 off-diagonal entries were zero. Dividing by 82944
+agrees with LI03's product metric. This independent finite
+integer spot check is not a native C/HIP or Lean compiler receipt.
+
+======================================================================
+10. LI10: WHAT THE CANONICAL RECEIVER STILL REQUIRES
+======================================================================
+
+On the frozen grade-2 source, let W be the prescribed shell
+analysis map, R its critical receiver, P a fixed finite source
+compression. The exact decomposition remains
+ P(W*R*R W-I)P=P(W*W-I)P+P W*(R*R-I)W P.
+
+The theorem of LI08 gives a local sampling isometry U_X on a
+specified fixed finite incidence space. If one can construct
+a reference isometry V from P H_2 into that space and prove
+ ||W P-U_X V|| ->0 in a specified common target metric, then
+ W*W on the compression tends to I: use
+ ||W*W-(U_X V)*(U_X V)|| <=
+  (||W||+||U_X V||)||W-U_X V|| on the compressed source.
+Both factors are bounded under the assumed approximation.
+
+The existence of a reference finite isometry V abstractly is
+insufficient: V must carry the actual prescribed shells, with
+normalization and convergence along the same X,H path.
+The canonical innovation e_0 need not be a divisor-incidence
+function. Realization error and range-restricted receiver error
+remain genuine analytical obligations. No automatic transfer from
+LI08 to the frozen UPSF W, critical R, or Montgomery is claimed.
+
+The next concrete target is to construct a prescribed (not fitted)
+shell comparison map and estimate its orthogonal complement
+residual. One cannot use empirical whitening as evidence for
+that estimate.
+
+======================================================================
+11. INDEX
+======================================================================
+
+LI01 OZI_UPSF_LOCAL_VALUATION_LAW
+LI02 OZI_UPSF_LOCAL_INTEGER_MARTINGALE_BASIS
+LI03 OZI_UPSF_CRT_TENSOR_INCIDENCE_RANK
+LI04 OZI_UPSF_LOCAL_OCCUPANCY_GRAM_SPECTRUM
+LI05 OZI_UPSF_LOCAL_INCIDENCE_ISOMETRY
+LI06 OZI_UPSF_PRIME_PAIR_PREFIX_DISCREPANCY
+LI07 OZI_UPSF_PRIME_WINDOW_MASS_BOUND
+LI08 OZI_UPSF_FIXED_MODULUS_LONG_WINDOW_ISOMETRY
+LI09 OZI_UPSF_1080_LOCAL_GRAM_REGRESSION
+LI10 OZI_UPSF_CANONICAL_SHELL_COMPARISON_INTERFACE
+
+LI01-LI08: unconditional B-Tier finite identities, equivalence,
+and long-window theorem using classical PNT in AP.
+LI09: exact integer spot check.
+LI10: conditional bridge; actual shell identification OPEN.
+Full master isometry: OPEN.
+END_DOCUMENT

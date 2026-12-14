@@ -1,0 +1,58 @@
+DOCUMENT:=OZI_UPSF_BOUNDARY_FREE_GEOMETRIC_INNOVATION_INDEX
+DATE:=2026-12-11
+STATUS:=B_TIER_BOUNDARY_FREE_ACTUAL_WINDOW_TEST
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_POISSON_INNOVATION_INDEX.txt
+PRIMARY:=logic/OZI_UPSF_BOUNDARY_FREE_GEOMETRIC_INNOVATION_B_TIER.txt
+
+BG01 OZI_UPSF_TRUE_WINDOW_GEOMETRIC_FORM
+For true Y_h(n)=sum_(j<=h)(Lambda(n+j)-1), use
+ B_I(H,K)=N^(-1)sum_(n in I)sum_(h<=K)r^h Y_h(n)^2,
+ r=H/(H+1). Exact finite positive form with real data
+past the anchor endpoint, no zero padding or wraparound.
+
+BG02 OZI_UPSF_GEOMETRIC_WINDOW_BACKWARD_RECURRENCE
+The first and second weighted length moments and the
+length-K window update by exact backward scalar recurrences.
+O(N+K) arithmetic operations; not bit complexity.
+Clear b^K for r=a/b; verify exact divisions by b.
+Synthetic exact checks: 1296 cases, 16200 comparisons,
+32400 division checks. Native implementation not executed.
+
+BG03 OZI_UPSF_GEOMETRIC_REFERENCE_RESPONSE
+For Q=X and H->infinity, H<=X^(1-eps), the reference
+weighted window sum divided by H^2 log(X/H) tends to
+ F(t)=1-(1+t)exp(-t), K=floor(tH).
+This follows from the sharp periodic reference energy
+law; actual-prime comparison at Q=X is not proved.
+
+BG04 OZI_UPSF_TRUE_GEOMETRIC_DILATION_EQUIVALENCE
+For each adjacent dyadic anchor block I_k(X) and common
+H(X), pointwise all-fixed-dilation true variance limits,
+uniform compact-dilation limits, and positive geometric
+cumulative response limits for all rational t>0 are
+equivalent. Proof: positivity, local weak convergence,
+neighboring-block window difference inequality,
+and Baire bounds for the pointwise-to-averaged direction.
+For a fixed power H=floor(X^theta), 0<theta<1, over all
+integer X, the base-point assertions alone suffice:
+adjacent blocks follow by rescaling X to 2^k X.
+This removes the square-root boundary restriction for
+THE NEW TRUE-WINDOW RESPONSE. It does not improve the
+old padded response estimate or prove the variance law.
+
+OPEN ROOT
+ OZI_UPSF_TRUE_GEOMETRIC_INNOVATION_MATCH
+ R_(0,X)(t)-R_ref(X,t)->0 for all rational t>0
+ at a specified fixed mesoscopic exponent.
+Equivalent to the local all-dilation variance condition.
+Actual response convergence remains OPEN.
+
+The canonical shell and critical receiver identifications,
+universal OZI, and full master isometry remain open.
+This is source-only B-Tier publication; no provider pin
+adoption, project-goal change, Lean/Lake/kernel run,
+native C/HIP run, CI request, hashing operation, runtime,
+database or final certification. Preserve all existing
+Poisson and arithmetic sources.
+END_DOCUMENT

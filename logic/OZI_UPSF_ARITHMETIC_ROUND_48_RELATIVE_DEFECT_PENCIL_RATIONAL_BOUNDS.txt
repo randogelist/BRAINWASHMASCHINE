@@ -1,0 +1,272 @@
+DOCUMENT:=OZI_UPSF_ARITHMETIC_ROUND_48_RELATIVE_DEFECT_PENCIL_RATIONAL_BOUNDS
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_EXACT_RELATIVE_DEFECT_CALCULUS
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT_INDEX:=logic/OZI_UPSF_ARITHMETIC_ROUNDS_45_47_INDEX.txt
+ENDPOINT:=OZI_UPSF_RELATIVE_RECEIVER_DEFECT_PENCIL
+
+======================================================================
+0. CLAIM BOUNDARY
+======================================================================
+
+The frozen master identity remains
+
+  A_(X,H,T)^* A_(X,H,T) -> I_(C direct_sum H_1 direct_sum H_2).
+
+Round 47 represented finite receiver loss by a positive defect matrix. This
+round gives the defect a canonical relative size and reduces every rational
+upper or lower bound to exact matrix arithmetic. It does not construct the
+actual critical receiver and does not prove that the relative defect tends to
+zero on any arithmetic schedule.
+
+All order statements below are made after passage to an ordered physical
+coefficient field or a certified real interval realization. Formal phase/log
+rings and finite-field specializations can prove equality or nonvanishing, but
+not positivity by themselves.
+
+======================================================================
+1. SAMPLE METRIC, RECEIVER GRAM AND DEFECT
+======================================================================
+
+Let V be a finite source space. Let
+
+  G=G^*>0
+
+be the exact sample Gram on V. Let T:V->Y be the receiver coordinate matrix and
+let J=J^*>=0 be the output metric. Put
+
+  H=T^* J T,
+  D=G-H.
+
+Assume D>=0. Thus the finite receiver is contractive in the sample metric.
+If G is only semidefinite, first quotient by ker G; all statements below apply
+on the resulting positive definite source.
+
+The analytic relative defect operator is
+
+  E=G^(-1/2) D G^(-1/2).
+
+Its norm is equivalently the generalized Rayleigh quotient
+
+  eta(G,D)=sup_(v!=0) (v^* D v)/(v^* G v).
+
+No square root is needed for this definition. Since 0<=D<=G,
+
+  0<=eta(G,D)<=1.
+
+The receiver is exact on V iff eta=0. A direction with quotient one is
+completely invisible to the receiver.
+
+======================================================================
+2. EXACT RATIONAL UPPER CERTIFICATE
+======================================================================
+
+Let a,b be positive integers. Then
+
+  eta(G,D)<=a/b
+
+if and only if
+
+  a G-b D>=0.
+
+Likewise,
+
+  eta(G,D)<a/b
+
+if and only if aG-bD is positive definite.
+
+This is the authoritative package-free comparison. It requires only integer
+scaling, matrix subtraction and an exact PSD certificate. Suitable exact PSD
+certificates include:
+
+- an LDL* or congruence factorization with nonnegative rational diagonal;
+- an exact sum-of-squares factorization P=F^* J_P F, J_P>=0;
+- all principal minors for a fixed small matrix;
+- a verified fraction-free elimination transcript with pivot-sign data.
+
+A modular determinant witness alone is not a PSD certificate.
+
+======================================================================
+3. EXACT RATIONAL LOWER CERTIFICATE
+======================================================================
+
+Let c,d be nonnegative integers with d>0. A nonzero vector v satisfying
+
+  d v^* D v >= c v^* G v
+
+certifies
+
+  eta(G,D)>=c/d.
+
+When
+
+  (c G-d D)v=0
+
+and cG-dD>=0, the upper and lower certificates meet and prove the exact value
+
+  eta(G,D)=c/d.
+
+Thus an exact optimal rational defect can be certified by:
+
+  PSD(cG-dD)
+  + a nonzero null vector v
+  + v^*Gv>0.
+
+No eigenvalue approximation is required.
+
+======================================================================
+4. GENERALIZED CHARACTERISTIC POLYNOMIAL
+======================================================================
+
+The finite generalized spectrum is encoded by
+
+  p_(G,D)(lambda)=det(D-lambda G).
+
+Because G>0 and D=D^*, all generalized eigenvalues are real and nonnegative.
+The largest root is eta(G,D). Exact root isolation may be performed by a
+fraction-free Sturm or subresultant sequence after denominators are cleared.
+For most project certificates this is unnecessary: rational PSD brackets are
+smaller and easier to verify.
+
+The pencil representation also separates conditioning from receiver loss.
+A small absolute matrix D is not meaningful when G is badly scaled; eta is
+invariant under any invertible source-coordinate change
+
+  G -> S^* G S,
+  D -> S^* D S.
+
+======================================================================
+5. FINITE INTEGER REGRESSION
+======================================================================
+
+Use the sample Gram
+
+  G=[3 2 1;
+     2 6 4;
+     1 4 10].
+
+Let the initially observed receiver have
+
+  H_0=[1 0 1;
+       0 1 1;
+       1 1 2],
+
+so
+
+  D_0=G-H_0
+     =[2 2 0;
+       2 5 3;
+       0 3 8].
+
+Add the three positive output channels
+
+  2(1,1,0)^*(1,1,0),
+  3(0,1,1)^*(0,1,1),
+  5(0,0,1)^*(0,0,1).
+
+The successive residual defects are
+
+  D_1=[0 0 0;
+       0 3 3;
+       0 3 8],
+
+  D_2=[0 0 0;
+       0 0 0;
+       0 0 5],
+
+  D_3=0.
+
+The exact relative defect values are
+
+  eta_0=1,
+  eta_1=5/6,
+  eta_2=35/51,
+  eta_3=0.
+
+Upper certificates are
+
+  G-D_0
+   =[1 0 1;
+     0 1 1;
+     1 1 2]>=0,
+
+  5G-6D_1
+   =[15 10 5;
+     10 12 2;
+      5  2 2]>=0,
+
+  35G-51D_2
+   =[105  70 35;
+      70 210 140;
+      35 140 95]>=0.
+
+Each matrix has rank two. Exact null witnesses are respectively
+
+  v_0=(-1,-1,1),
+  v_1=(-2,1,4),
+  v_2=(1,-5,7).
+
+Their Rayleigh data are
+
+  v_0^*Gv_0=13,   v_0^*D_0v_0=13,
+  v_1^*Gv_1=186,  v_1^*D_1v_1=155,
+  v_2^*Gv_2=357,  v_2^*D_2v_2=245.
+
+Hence the three rational bounds are exact. The generalized determinant
+polynomials factor as
+
+  det(D_0-lambda G)
+   =-(lambda-1)(102 lambda^2-119 lambda+30),
+
+  det(D_1-lambda G)
+   =-lambda(6 lambda-5)(17 lambda-9),
+
+  det(D_2-lambda G)
+   =-2 lambda^2(51 lambda-35).
+
+======================================================================
+6. COFINAL INTERFACE
+======================================================================
+
+For a cofinal finite schedule let G_n be the sample Gram and D_n the receiver
+defect. Define
+
+  eta_n=eta(G_n,D_n).
+
+Round 44's receiver hypothesis is exactly
+
+  eta_n ->0.
+
+A proof-carrying version may publish rational bounds a_n/b_n with
+
+  a_n G_n-b_n D_n>=0,
+  a_n/b_n ->0.
+
+This avoids forming inverse square roots at every stage. If lower witnesses
+also show eta_n is comparable to a_n/b_n, the certificate records the true
+rate rather than a merely sufficient estimate.
+
+======================================================================
+7. ENDPOINTS
+======================================================================
+
+OZI_UPSF_RELATIVE_RECEIVER_DEFECT_PENCIL:
+  the generalized Rayleigh quotient eta(G,D).
+
+OZI_UPSF_RATIONAL_RELATIVE_DEFECT_UPPER_CERTIFICATE:
+  aG-bD>=0 certifies eta<=a/b.
+
+OZI_UPSF_RATIONAL_RELATIVE_DEFECT_LOWER_WITNESS:
+  one exact vector certifies eta>=c/d.
+
+OZI_UPSF_EXACT_RELATIVE_DEFECT_VALUE:
+  matching PSD and null-vector certificates.
+
+OZI_UPSF_RELATIVE_DEFECT_RATE_CERTIFICATE:
+  a cofinal rational sequence a_n/b_n ->0.
+
+No endpoint supplies the actual critical receiver or proves asymptotic defect
+extinction.
+
+END_DOCUMENT

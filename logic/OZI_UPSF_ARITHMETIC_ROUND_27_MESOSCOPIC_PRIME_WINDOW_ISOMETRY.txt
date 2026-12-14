@@ -1,0 +1,125 @@
+DOCUMENT:=OZI_UPSF_ARITHMETIC_ROUND_27_MESOSCOPIC_PRIME_WINDOW_ISOMETRY
+DATE:=2026-12-11
+STATUS:=B_TIER_UNCONDITIONAL_PROJECTED_WINDOW_ISOMETRY
+ENDPOINT:=OZI_UPSF_PROJECTED_MESOSCOPIC_PRIME_WINDOW_ISOMETRY
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_ARITHMETIC_ROUND_26_PRIME_FOURIER_PROJECTION.txt
+
+1. TRUE WINDOW THEN PROJECTION
+Use I_X, V,F,Theta,J,Q,delta,f,b,alpha,a^0 from Round 26.
+For integer 1<=H<=X define the actual centered von Mangoldt window
+  Y_H(n)=sum_(h=1)^H f(n+h), f(m)=Lambda(m)-1.
+This includes the real data beyond 2X, not a cyclic or fitted extension.
+Define
+  b_H=V*Y_H, alpha_H=F^(-1)b_H.
+Thus V alpha_H is the exact orthogonal projection of the ACTUAL
+window function on I_X onto the selected rational-frequency span.
+For a family of disjoint denominator shells S_i with E_i>0 use
+the same reference E_i as in Round 26 and define analysis maps
+  T e_i=V P_i D_H a^0/sqrt(E_i),
+  W_proj e_i=V P_i alpha_H/sqrt(E_i).
+P_i is the fixed coefficient projection onto the full reduced
+frequencies of S_i. This splitting is defined before sampling.
+The total fitted window is the sum of its unnormalized shell
+components if the shells cover Theta. The source coordinates are
+normalized using the reference E_i, NOT the empirical energy.
+The empirical metric is the one on integer centers from Round 26.
+This explicitly selected W_proj is a donor candidate, not an
+identification with the canonical grade-2 W.
+
+2. EXACT WINDOW-FOURIER BOUNDARY IDENTITY
+For theta=a/q !=0 modulo 1,
+  b_H(theta) = K_H(theta) b(theta)+d_H(theta).
+To prove, for each h shift m=n+h in the definition of b_H:
+  sum_(n in I_X) f(n+h)e(-n theta)
+    =e(h theta) sum_(X+h<m<=2X+h) f(m)e(-m theta).
+Subtract the analogous unshifted interval. Only m in the first
+H positions of I_X or the H positions just beyond 2X occur.
+For each such m its coefficient after summing h is, up to sign,
+e(-m theta) times a sum of e(h theta) over a contiguous subinterval
+of {1,...,H}. Its magnitude is at most
+  min(H,1/|sin(pi theta)|) <= min(H,q/2)
+because ||theta||>=1/q and sin(pi t)>=2t for 0<=t<=1/2.
+There are at most 2H boundary indices. For m<=3X,
+|f(m)|<=log(3X)+1. Therefore
+  |d_H(theta)| <= H Q (log(3X)+1)/X,
+  ||d_H||_2 <= sqrt(J) H Q (log(3X)+1)/X.
+This estimate uses no short-interval PNT or pair-correlation input.
+The cancellation of geometric boundary sums is important: the
+cruder bound O(H^2 log X/X) would restrict the window regime.
+
+3. PROJECTION-WINDOW COMMUTATOR
+Since b=F alpha and b_H=D_H b+d_H,
+  alpha_H-D_H alpha
+    =F^(-1)[(D_H F-F D_H)alpha+d_H].
+The identity commutes with D_H, so
+  ||D_H F-F D_H|| <= 2||D_H|| ||F-I|| <= 2H delta.
+Define
+  B_XH=(2H delta||alpha||_2
+          +sqrt(J) H Q (log(3X)+1)/X)/(1-delta).
+Then
+  ||alpha_H-D_H alpha||_2 <= B_XH.
+The factor ||alpha||_2 is O(Q) for the polylogarithmic Q regime
+of Round 26. The bound is deterministic after specifying the base
+coefficient vector and finite Gram.
+
+4. NORMALIZED SHELL TRANSFER
+Each positive E_i is >=1/Q^2; omit zero-energy shells. For a
+coefficient error vector z, the operator with columns P_i z/sqrt(E_i)
+has disjoint column supports and norm max_i ||P_i z||/sqrt(E_i)
+<= Q||z||_2. This remains true for a growing number of shells.
+By Round 26 the difference between projected-first and reference
+normalized coefficient columns is at most r_X in operator norm.
+Consequently
+  ||W_proj-T|| <= epsilon_XH
+    :=sqrt(1+delta)(r_X+Q B_XH).
+This gives, via Round 25,
+  ||W_proj*W_proj-I||
+      <= delta+2sqrt(1+delta)epsilon_XH+epsilon_XH^2.
+The reference Gram obeys ||T*T-I||<=delta by Round 24.
+
+5. MESOSCOPIC THEOREM
+Fix A>0. Suppose
+  2<=Q<= (log X)^A,
+  1<=H<=X,
+  H Q^4 log(3X)/X -> 0.
+Then delta->0, r_X->0, and Q B_XH->0.
+Indeed J<=Q(Q+1)/2, ||alpha||_2=O(Q), and
+delta=O(Q^2 log(2Q)/X) give
+  Q B_XH =
+    O(H Q^4 log(2Q)/X + H Q^3(log(3X)+1)/X).
+Both terms tend to zero in the stated sufficient regime.
+Hence uniformly over the selected full-denominator disjoint shells
+of positive reference energy,
+  ||W_proj-T|| ->0,
+  ||W_proj*W_proj-I|| ->0.
+The operator norm refers to each finite shell-coordinate domain;
+the estimate allows its dimension to grow but does not assert
+norm convergence to I on an infinite Hilbert space.
+In particular for any fixed 0<theta<1 and H=floor(X^theta),
+all fixed polylogarithmic denominator ranges are covered.
+No RH, OZI, Hardy-Littlewood or short-interval prime variance
+theorem is assumed. The only analytic input beyond elementary
+finite Fourier geometry is classical Siegel-Walfisz in Round 26.
+
+6. EXACT FINITE MACHINE OBJECT
+The empirical F is a rationally normalized cyclotomic matrix.
+The b and b_H vectors use log p at prime powers; they lie in a
+finite linear span of real logarithms of primes with cyclotomic
+coefficients (and a constant cyclotomic term).
+Inversion of F is finite exact algebra over the selected
+cyclotomic field. A formal rational-linear log expression is
+an exact representation under evaluation, with no automatic
+ordered sign oracle. For rigorous norms/inequalities, use
+verified enclosures of the logarithms and cyclotomic embedding.
+Alternatively the displayed estimates establish asymptotic
+bounds analytically. This is not a native VM implementation.
+
+7. SCOPE
+This closes the actual-prime APPROXIMATION FOR THE SPECIFIED
+PROJECTED WINDOW: W_proj-T ->0. It does not assert that the
+canonical W of the frozen master is W_proj. It does not estimate
+the orthogonal complement of the raw prime window; Round 28
+identifies a rigorous obstruction to that stronger statement.
+The innovation e_0 and critical receiver remain independent.
+END_DOCUMENT

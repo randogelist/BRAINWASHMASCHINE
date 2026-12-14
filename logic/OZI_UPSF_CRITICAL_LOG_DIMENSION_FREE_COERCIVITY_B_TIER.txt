@@ -1,0 +1,662 @@
+DOCUMENT:=OZI_UPSF_CRITICAL_LOG_DIMENSION_FREE_COERCIVITY_B_TIER
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_UNCONDITIONAL_LIMITING_FRAME_AND_COFINAL_BULK_ISOMETRY
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PROJECT:=BRAINWASHMASCHINE
+BRANCH:=work/ozi-upsf-common-clock-notebook
+REVIEWED_BASE:=f7037cd95b210d09876434b2a895e2c9d14b9568
+PARENT:=logic/OZI_UPSF_CRITICAL_LOG_TRANSLATION_COERCIVITY_B_TIER.txt
+RELATED:=logic/OZI_UPSF_CRITICAL_LOG_LAPLACE_COERCIVITY_B_TIER.txt
+RELATED:=logic/OZI_UPSF_CRITICAL_LOG_PAIR_STRUCTURE_FACTOR_B_TIER.txt
+RELATED:=logic/OZI_UPSF_ARITHMETIC_ROUND_46_MULTWINDOW_INCREMENT_INCIDENCE_FACTORIZATION.txt
+RELATED:=logic/OZI_UPSF_CRITICAL_LOG_EXPLICIT_SPECTRAL_DUAL_COERCIVITY_B_TIER.txt
+
+======================================================================
+0. LOCKED STATEMENT AND CLAIM BOUNDARY
+======================================================================
+
+Retain the frozen master A* A -> I on C (+) H_1 (+) H_2.
+This supplement proves a dimension-independent bound for the
+limiting local critical-log covariance and an unconditional
+cofinal bulk spectral statement for its actual rational
+finite-window Gram realizations.
+
+The lower bound is uniform over all bounded corrections of
+the prescribed size that give globally positive covariance.
+It depends on the fixed support length, not on the dimension
+of a step-function compression or on a selected limiting
+prime-pair density. The proof is compactness-based and does
+not supply an effective numerical lower constant.
+
+The finite prime-data conclusion is an existence theorem for
+a sufficiently slowly growing partition sequence. No explicit
+growth rate or threshold is established. It gives normalized
+Frobenius convergence and convergence of the empirical
+eigenvalue distribution, NOT full operator-norm convergence.
+
+The actual critical-log pair law, the residual half-response
+limit on individual prescribed windows, polynomial-window
+transfer and the frozen master W/e_0/R identification remain
+OPEN. No literature novelty or final proof certification
+is asserted.
+
+======================================================================
+1. REVIEWED ARITHMETIC INPUTS
+======================================================================
+
+Use the initial-interval critical-log model of TC, HM and CL.
+
+Let X->infinity through integers, ell=log X, H=floor(ell),
+L=log(X/H), Q=floor(sqrt(X)/ell^B), with B a sufficiently
+large fixed constant for the critical-log localization bounds.
+
+The earlier B-Tier derivations give:
+ (P1) Local compactness of the positive prime-pair measures
+      Gamma_X=(H/X)sum_(p<p'<=X) delta_((p'-p)/H).
+      Each vague limit is Gamma(ds)=g(s)ds, 0<=g<=8.
+ (P2) Along a pair-convergent subsequence, the prescribed
+      residual spectral measure has positive limit nu_r with
+       Fourier(nu_r)=(1/2)delta_0+[g(|s|)-1]ds.
+      The measure has linear mass growth and weighted
+      spectral tail control.
+ (P3) For every fixed finite consecutive interval partition
+      0=t_0<...<t_d=S, the actual rational padded residual
+      window Gram converges along such a subsequence to the
+      step-function compression of the positive covariance
+      form in P2 (TC, section 6).
+
+The literature inputs behind P1-P3 are the prime number
+theorem, classical upper-bound sieve, averaged singular series
+and Bombieri-Vinogradov, with the exact normalizations and
+limitations specified in the parent files. We use these
+already-derived results, not an additional prime conjecture.
+This supplement does not identify P2 with the frozen
+canonical critical receiver.
+
+In the notation of TC, for compact step functions phi, psi
+the limiting form is
+
+ Q_g(phi,psi)=(1/2)<phi,psi>_2
+   +int_(R^2) conj(phi(x))psi(y) [g(|y-x|)-1] dx dy.
+
+Its global positivity is an essential input. Positivity on
+only one selected finite interval would not suffice for the
+argument below.
+
+======================================================================
+2. GENERAL POSITIVE COVARIANCE CLASS
+======================================================================
+
+INDEX:=OZI_UPSF_BOUNDED_CORRECTION_COVARIANCE_CLASS
+
+Let a>0, M>=0 and S>0 be fixed real numbers.
+Write e(t)=exp(2 pi i t) and use the Fourier convention
+ hat(f)(u)=int_R f(x)e(-ux)dx.
+
+Consider measurable h:R->C with ||h||_infty<=M and
+h(-s)=conj(h(s)) almost everywhere. Require that the
+distribution a delta_0+h(s)ds be the Fourier transform
+of a positive tempered measure nu on R. Equivalently
+require global positive type, by Bochner-Schwartz.
+
+For functions phi, psi supported in a bounded interval
+define
+
+ Q_h(phi,psi)=a<phi,psi>_2
+     +int_(R^2) conj(phi(x))psi(y) h(y-x) dx dy.     (DF1)
+
+The bounded support and L2 norms make the second integral
+absolutely convergent by Cauchy-Schwarz in L1.
+For smooth compact functions the Fourier identity gives
+
+ Q_h(phi)=int_R |hat(phi)(u)|^2 dnu(u)>=0.
+
+By L2 approximation on a common bounded support,
+the algebraic form (DF1) remains positive for every compactly
+supported L2 function. It obeys Cauchy-Schwarz as a
+positive semidefinite Hermitian form.
+We do not need to assume beforehand that the full Fourier
+identity extends to every L2 function. In particular Fatou's
+lemma applied to smooth approximants phi_k converging in
+L2 and L1 gives
+
+ int_R |hat(phi)|^2 dnu <= Q_h(phi).                 (DF2)
+
+The Fourier transforms converge uniformly because of the
+L1 convergence. Equality also follows by completeness of the
+positive measure norm and the bounded covariance form, but
+inequality DF2 is sufficient for the kernel exclusion.
+
+On [0,S], Cauchy-Schwarz gives the uniform upper estimate
+
+ |Q_h(phi,psi)| <= (a+MS)||phi||_2||psi||_2.          (DF3)
+
+The actual critical-log class has a=1/2, M=7 and
+h(s)=g(|s|)-1. We enlarge to complex kernels because
+modulation of the test function can introduce complex phase
+factors in h. No assertion is made that such a modulated
+kernel is itself an actual prime-pair density.
+
+======================================================================
+3. HIGH-FREQUENCY TRANSLATES AND KERNEL EXCLUSION
+======================================================================
+
+INDEX:=OZI_UPSF_BOUNDED_CORRECTION_NO_COMPACT_SUPPORT_KERNEL
+
+Lemma 1. For a fixed admissible h and its positive spectral
+measure nu, translated measures tend vaguely to a du at
+large positive or negative frequency.
+
+For any chi in C_c^infty(R) and real R, Fourier inversion
+in tempered distributions gives
+
+ int_R chi(u-R)dnu(u)
+   =a int_R chi(u)du
+       +int_R h(s) e(R s) check_or_hat_chi(s) ds,    (DF4)
+
+with the sign on the exponential and the inverse-transform
+choice fixed by the convention hat(nu)=a delta_0+h.
+More explicitly, with check(chi)(s)=int chi(u)e(su)du,
+the second term is
+ int h(s) e(R s) check(chi)(s) ds.
+Indeed pairing hat(nu) with check(chi(. - R)) gives
+the original integral. The Fourier inversion formula
+makes this identity exact.
+
+The integrand h(s) check(chi)(s) belongs to L1 because
+h is bounded and check(chi) is Schwartz. The classical
+Riemann-Lebesgue lemma makes the second term tend to zero
+as |R|->infinity. This proves convergence on smooth
+compact tests. For the consequence below it is enough
+to use a single nonnegative smooth test. Full vague
+convergence follows by local mass bounds from positive
+smooth majorants and uniform approximation.
+
+In particular, for EVERY fixed epsilon>0, every
+interval (R,R+epsilon) contains a point of the support
+of nu once R is sufficiently large, by applying DF4
+to a nonzero nonnegative smooth bump supported in
+(0,epsilon). The threshold can depend on h and epsilon;
+no uniform rate of Riemann-Lebesgue decay is claimed.
+
+Lemma 2. If phi is a compactly supported L2 function
+and Q_h(phi)=0, then phi=0 almost everywhere.
+
+Suppose otherwise. Translate its support into [0,S]
+for some S>0, which preserves the form by translation
+invariance. DF2 and positivity imply hat(phi)=0
+nu-almost everywhere. Since hat(phi) is continuous on
+the real line, it vanishes on the closed support of nu.
+
+The Fourier transform
+ F(z)=int_0^S phi(x)e(-zx)dx
+is entire, by differentiation under the integral on
+compact sets of z. It satisfies
+
+ |F(z)|<=||phi||_1 exp(2 pi S |Im z|).
+
+It is not the zero entire function by Plancherel.
+Choose z_0 with F(z_0)!=0. Jensen's formula on disks
+centered at z_0 implies that the number n(R) of zeros
+in the disk of radius R satisfies n(R)=O_phi,S(R+1).
+For example, apply Jensen at radius 2R (or a slightly
+larger radius avoiding boundary zeros); each zero within
+radius R contributes at least log 2, while the logarithmic
+maximum on the larger circle is O_phi,S(R+1).
+This is the classical zero-count estimate for exponential
+type; no converse Paley-Wiener theorem is needed.
+
+But by Lemma 1, each sufficiently far positive interval
+of any fixed length epsilon has positive nu mass.
+Choose disjoint open intervals of length epsilon
+within [R_0,R], leaving gaps of length epsilon if desired.
+Each contains a distinct real zero of F. Their number
+is at least R/(2 epsilon)-O_h,epsilon(1).
+Since epsilon can be arbitrarily small, this contradicts
+the fixed linear zero-count upper bound. Thus phi=0.
+
+This proves injectivity for every bounded-support
+covariance restriction. It relies on global positivity
+and a bounded correction on the whole line, not merely
+on a bounded integral kernel on [0,S]^2.
+
+======================================================================
+4. UNIFORM DIMENSION-INDEPENDENT LOWER FRAME THEOREM
+======================================================================
+
+INDEX:=OZI_UPSF_BOUNDED_CORRECTION_UNIFORM_LOCAL_FRAME
+
+Theorem. For every fixed a>0, M>=0 and S>0 there exists
+c(a,M,S)>0 such that, for every h in the class of Section 2
+and every phi in L2([0,S]) extended by zero,
+
+ c(a,M,S)||phi||_2^2 <= Q_h(phi)
+                        <=(a+MS)||phi||_2^2.         (DF5)
+
+The lower constant is independent of h and phi.
+Proof of the lower estimate is by contradiction.
+
+If M=0 the identity Q_h=a||phi||_2^2 is exact.
+Assume M>0. If no uniform positive constant existed,
+choose admissible h_j and unit vectors phi_j supported
+on [0,S] with Q_(h_j)(phi_j)->0.
+
+Define their autocorrelations
+
+ A_j(s)=int_R conj(phi_j(x))phi_j(x+s)dx.
+
+They are supported in [-S,S], and
+ hat(A_j)(u)=|hat(phi_j)(u)|^2.
+Plancherel and ||phi_j||_2=1 give
+
+ ||A_j||_2
+   =(int |hat(phi_j)|^4 du)^(1/2)
+   <=||hat(phi_j)||_infty.
+
+The covariance perturbation is int h_j(s)A_j(s)ds.
+Its modulus is bounded by
+
+ M ||A_j||_1 <= M sqrt(2S)||hat(phi_j)||_infty.
+
+Since Q_(h_j)(phi_j) tends to zero and the diagonal
+contribution is a, for all large j the modulus of this
+perturbation is at least a/2. Hence
+
+ ||hat(phi_j)||_infty >= a/[2 M sqrt(2S)].             (DF6)
+
+Choose real frequencies xi_j with
+ |hat(phi_j)(xi_j)| >= a/[4 M sqrt(2S)].
+Define v_j(x)=z_j e(-xi_j x)phi_j(x) where |z_j|=1
+makes int v_j real and nonnegative. Then ||v_j||_2=1
+and
+
+ int_0^S v_j(x)dx >= a/[4 M sqrt(2S)].
+
+Set k_j(s)=e(xi_j s)h_j(s). Since
+phi_j=z_j^(-1)e(xi_j .)v_j, the form identity gives
+
+ Q_(k_j)(v_j)=Q_(h_j)(phi_j)->0.
+
+The k_j are still in the enlarged positive covariance
+class, since modulating h corresponds to translating
+the positive spectral measure (or equivalently
+Q_k(v)=Q_h(e(xi .)v) on every compact support).
+Their L-infinity bound remains M.
+
+By Hilbert-space weak compactness take a subsequence
+v_j weakly converging to v in L2([0,S]).
+Then int v >= a/[4 M sqrt(2S)], so v!=0.
+By Banach-Alaoglu and separability of L1(R), after
+another subsequence k_j converge weak-star in L-infinity(R)
+to some k with ||k||_infty<=M. Hermitian symmetry is
+preserved in the limit.
+
+The limiting distribution a delta_0+k(s)ds is still
+of positive type. For example, on any smooth compact
+test w the autocorrelation is integrable, so weak-star
+convergence gives Q_k(w)=lim Q_(k_j)(w)>=0.
+By the Bochner-Schwartz theorem this is the Fourier
+transform of a positive tempered measure. Alternatively,
+the Fourier-translated positive measures of k_j converge
+as tempered distributions by weak-star convergence and
+Fourier inversion; a positive distribution is a positive
+Radon measure. Thus k is admissible in Section 2.
+This step checks positivity on the whole line, not
+just the chosen support.
+
+For every fixed psi in L2([0,S]), Cauchy-Schwarz in
+the positive form and DF3 give
+
+ |Q_(k_j)(psi,v_j)|^2
+ <= Q_(k_j)(psi) Q_(k_j)(v_j)
+ <=(a+MS)||psi||_2^2 Q_(k_j)(v_j)->0.                (DF7)
+
+We must justify passage to the limit despite the two
+varying factors k_j and v_j. Put
+
+ B_j(s)=int_R conj(psi(x))v_j(x+s)dx,
+ B(s)=int_R conj(psi(x))v(x+s)dx.
+
+For each fixed s, this is a bounded linear functional
+of v_j in L2([0,S]), so B_j(s)->B(s).
+All B_j are supported in [-S,S] and
+ |B_j(s)|<=||psi||_2||v_j||_2=||psi||_2.
+Dominated convergence gives ||B_j-B||_1->0.
+Consequently
+
+ int k_j B_j -> int k B,
+
+by ||k_j||_infty<=M and weak-star convergence on the
+fixed L1 function B. The diagonal inner products
+<psi,v_j> also converge by weak convergence.
+Thus DF7 implies Q_k(psi,v)=0 for every fixed psi.
+Take psi=v to obtain Q_k(v)=0.
+
+This contradicts Lemma 2, because v is a nonzero
+compactly supported L2 function and k is globally
+admissible. Therefore a uniform positive lower constant
+c(a,M,S) exists, as claimed.
+
+The proof is nonquantitative. It does not give a closed
+formula for c, a computable lower estimate for c, or an
+effective arithmetic convergence threshold. It would be
+incorrect to replace the constant by a particular numerical
+value merely because all finite tested Grams are positive.
+
+Standard analytical inputs: Plancherel, Riemann-Lebesgue,
+weak Hilbert compactness, Banach-Alaoglu, Fourier positivity
+of tempered distributions (Bochner-Schwartz), Jensen's
+formula. For a textbook-style statement of Jensen's formula,
+see the section "Jensen's Formula" in Complex Methods for
+Bounds on the Number of Periodic Solutions with an Application
+to a Neural Model:
+https://www.tandfonline.com/doi/full/10.1080/00029890.2022.2005389
+The entire-function bound and its zero-count consequence
+are given directly above. No new external prime theorem
+is used in Sections 2-4.
+
+======================================================================
+5. ACTUAL CRITICAL-LOG RESIDUAL APPLICATION
+======================================================================
+
+INDEX:=OZI_UPSF_CRITICAL_LOG_DIMENSION_FREE_COERCIVITY
+
+Apply DF5 with a=1/2, M=7 and any fixed S>0. For every
+subsequential actual pair density g from P1-P2,
+
+ c(S)||phi||_2^2 <= Q_g(phi)
+                    <=(1/2+7S)||phi||_2^2,          (DF8)
+
+for all phi in L2([0,S]), where c(S)=c(1/2,7,S)>0
+is common to all such limiting densities.
+The restriction of Q_g is thus a bounded invertible
+positive operator on this fixed support space.
+
+This removes the dimension dependence of the previous
+TC16 lower constants in the limiting model. The TC
+constants remain useful for explicit fixed partitions,
+because DF8 does not provide an effective lower value.
+The uniformity is for fixed S, not S->infinity.
+
+Neither this theorem nor the global positivity alone
+implies g=1. The earlier point-process countermodels
+with nonflat g continue to satisfy DF8.
+The desired residual half-isometry remains Q_g=(1/2)I,
+which needs the actual pair-density cancellation.
+
+======================================================================
+6. UNCONDITIONAL HILBERT-SCHMIDT DEFECT BUDGET
+======================================================================
+
+INDEX:=OZI_UPSF_CRITICAL_LOG_COMPACT_DEFECT_BUDGET
+
+On L2([0,S]) write
+
+ G_g=(1/2)I+K_g,
+ (K_g psi)(x)=int_0^S [g(|y-x|)-1]psi(y)dy.
+
+The Hilbert-Schmidt norm of the correction is explicitly
+
+ ||K_g||_HS^2
+  =int_0^S int_0^S |g(|y-x|)-1|^2 dxdy
+  =2 int_0^S (S-u)|g(u)-1|^2du
+  <=49 S^2.                                        (DF9)
+
+This is unconditional and uniform over all admissible
+actual limiting pair densities. In particular K_g is
+compact and selfadjoint; the essential spectrum of G_g
+on the infinite-dimensional fixed-support Hilbert space
+is the singleton {1/2}. DF8 excludes zero from its
+spectrum. This does not exclude other eigenvalues
+accumulating at 1/2.
+
+For any fixed finite orthonormal family phi_1,...,phi_d
+in L2([0,S]), form the matrix
+ B_g(i,j)=Q_g(phi_i,phi_j).
+Orthogonal compression cannot increase the
+Hilbert-Schmidt norm of K_g. Therefore
+
+ sum_(i=1)^d (lambda_i(B_g)-1/2)^2
+    =||B_g-(1/2)I_d||_F^2 <=49S^2.                 (DF10)
+
+For every epsilon>0,
+
+ #{i:|lambda_i(B_g)-1/2|>epsilon}
+                     <=49S^2/epsilon^2.             (DF11)
+
+The right side is independent of d. The same conclusion
+holds for any fixed step partition after normalizing by
+its prescribed positive diagonal interval-length metric.
+It is an eigenvalue count, not a bound on the largest
+defect or on the identity of the exceptional eigenvectors.
+
+For a partition with interval lengths l_i and
+orthonormal indicators 1_(I_i)/sqrt(l_i), one also has
+
+ |B_g(i,j)-(1/2)delta_ij|<=7 sqrt(l_i l_j),
+ |tr B_g-d/2|<=7S.
+
+Indeed integrate the bounded correction on the rectangle
+I_i x I_j and divide by sqrt(l_i l_j). Summing the
+squared entry bounds gives another elementary proof
+of DF10 for these indicator families.
+
+For any sequence of larger finite compressions at fixed S,
+DF8 and DF10 imply that their empirical eigenvalue measures
+converge to delta_(1/2) uniformly in g. Equivalently,
+the normalized squared Frobenius defect of 2B_g from I
+is bounded by 196S^2/d. The exceptional modes need not
+disappear individually. This is a bulk spectral law,
+not the frozen master isometry.
+
+======================================================================
+7. ACTUAL COFINAL RATIONAL MULTIWINDOW GRAMS
+======================================================================
+
+INDEX:=OZI_UPSF_CRITICAL_LOG_COFINAL_BULK_HALF_ISOMETRY
+
+Fix rational S>0. For each k>=1 set d_k=2^k and use
+the equal partition of [0,S] with endpoints t_i=i S/d_k.
+Let D_k=(S/d_k) I_(d_k).
+For actual X let H=floor(log X) and Q as in Section 1.
+Retain the prescribed rational residual
+
+ g_X(n)=H 1_prime(n)-sum_(q<=Q) mu(q)c_q(n)/phi(q),
+ 1<=n<=X,
+
+extended by zero. Define the padded increment columns
+
+ x_(X,k,i)(n)
+   =sum_(floor(t_(i-1)H)<j<=floor(t_i H)) g_X(n+j),
+
+and rational raw Gram
+
+ M_(X,k)(i,j)=1/(X H^2) sum_(n in Z)
+                     x_(X,k,i)(n)x_(X,k,j)(n).
+
+Put B_(X,k)=D_k^(-1/2) M_(X,k) D_k^(-1/2).
+Because D_k is a scalar rational metric, B_(X,k) itself
+is a rational matrix (no square-root representation is
+needed). The exact finite positivity M_(X,k)>=0 follows
+from the actual analysis columns. Zero-length discrete
+windows at small X are not normalized by their observed
+lengths; take sufficiently large X at every fixed k.
+
+By P3 (the previous rational/log-weight comparison and
+fixed-partition spectral transfer), for each fixed k and
+any sequence of X there is a further subsequence where
+B_(X,k) converges entrywise to a compression B_g of the
+limit Q_g. This uses the same fixed arithmetic cutoff Q
+for all fixed partitions, since their maximum support S
+is fixed and the critical-log localization estimate
+covers every fixed finite set of windows. It does not
+assert an error estimate uniform in k.
+
+By DF8 and DF10, continuity of eigenvalues and finite
+Frobenius norms implies, for every fixed k,
+
+ liminf_X lambda_min(B_(X,k))>=c(S),
+ limsup_X lambda_max(B_(X,k))<=1/2+7S,
+ limsup_X ||B_(X,k)-(1/2)I_(d_k)||_F<=7S.            (DF12)
+
+Proof of each limsup or liminf: a contradicting sequence
+would have a pair-convergent subsequence, contradicting
+the uniform limiting bound. In particular the constants
+do not depend on the fixed partition index k.
+
+A cofinal schedule now follows by an ordinary diagonal
+choice, not by exchanging the X and dimension limits.
+Choose increasing integers N_k->infinity such that for
+all X>=N_k,
+
+ lambda_min(B_(X,k))>=c(S)/2,
+ lambda_max(B_(X,k))<=1/2+7S+1,
+ ||B_(X,k)-(1/2)I||_F<=7S+1/k,
+
+and H S/d_k>=2. Existence for each k follows from DF12
+and H->infinity; increase N_k further to make them
+strictly increasing. Define k(X)=max{k:N_k<=X} for
+X>=N_1, and d(X)=2^(k(X)). This is an existence schedule
+with d(X)->infinity. No effective N_k or explicit
+growth rate is furnished.
+
+For B_X=B_(X,k(X)) we obtain simultaneously
+
+ (c(S)/2) I <= B_X <= (3/2+7S) I,
+ ||B_X-(1/2)I||_F <=7S+o(1),
+
+ 1/d(X) ||2B_X-I||_F^2 ->0.                         (DF13)
+
+In particular, if lambda_(X,i) are its eigenvalues,
+
+ 1/d(X) sum_(i=1)^d(X) delta_(lambda_(X,i))
+                     ->delta_(1/2) weakly.            (DF14)
+
+For each fixed epsilon>0 the number of exceptional
+eigenvalues is bounded by (7S+o(1))^2/epsilon^2.
+Thus at most a bounded number, for fixed epsilon,
+remain outside the epsilon neighborhood of 1/2.
+
+The uniform positive lower bound and finite upper bound
+allow continuous logarithmic testing in DF14, so
+
+ (det B_X)^(1/d(X)) ->1/2,
+ (det (2B_X))^(1/d(X)) ->1.
+
+Equivalently the normalized log determinant of 2B_X
+tends to zero. This statement concerns the geometric
+mean of eigenvalues, not det(2B_X)->1.
+One also has normalized trace tr(B_X)/d(X)->1/2.
+No determinant or trace average establishes the operator
+norm target on a distinguished innovation channel.
+
+For every fixed epsilon the spectral projector of B_X
+onto eigenvalues within epsilon of 1/2 has codimension
+bounded by the preceding exceptional count, and its
+compression has operator-norm deviation at most epsilon.
+This projector depends on the actual Gram. It is an
+allowed diagnostic of the bulk statement, NOT an
+identification of the frozen source or a proof of
+isometry after discarding its prescribed channels.
+
+======================================================================
+8. EXACT ARITHMETIC READOUT AND LIMITATIONS
+======================================================================
+
+For each finite equal partition the input is the complete
+prime indicator, H,Q, the integer floor window endpoints,
+and the rational Selberg weight. Form the padded columns
+by prefix sums and compute M by its Gram factorization.
+Use the prescribed scalar reference metric S/d, not an
+empirical whitening.
+
+The finite readouts
+
+ B= (d/S) M,
+ T=tr B/d,
+ D_F=||2B-I||_F^2/d,
+ det B
+
+are rational except for roots or logarithms explicitly
+taken for display. In particular the squared Frobenius
+defect is the sum of squares of rational entries. The
+positive-definite admission at a given finite X may use
+exact factorization or rational inertia; the asymptotic
+argument does not certify a particular finite X.
+
+Finite synthetic check of the deterministic step-kernel
+Hilbert-Schmidt budget: on [0,1] with d equal intervals,
+take an even correction kernel whose value on
+j/d<=|u|<(j+1)/d is an integer k_j in [-7,7].
+For normalized indicator columns, the correction matrix
+has diagonal k_0/d and off-diagonal entry
+(k_(r-1)+k_r)/(2d) for r=|i-j|>=1, by the triangular
+overlap distribution. Multiplying by 2d yields an
+integer matrix with entries bounded by 14.
+The trace and Frobenius inequalities above can be
+checked entirely in integers. Such a synthetic kernel
+need not be globally positive; the HS and trace bounds
+do not require positivity.
+
+The bounded regression checked this deterministic
+entry/trace/Frobenius budget over 1<=d<=96 at 12
+different bounded integer lag profiles. These are
+finite arithmetic tests, not evidence of an actual
+prime-pair limit, the lower coercivity constant,
+or native C/HIP/Lean certification.
+
+======================================================================
+9. INDEX AND OPEN SPINE
+======================================================================
+
+DF01 OZI_UPSF_BOUNDED_CORRECTION_NO_COMPACT_SUPPORT_KERNEL
+  DERIVED: high-frequency translated spectrum tends locally
+  to a du; Jensen zero counting excludes compact-support
+  null vectors for globally positive bounded correction.
+
+DF02 OZI_UPSF_BOUNDED_CORRECTION_UNIFORM_LOCAL_FRAME
+  DERIVED: modulation and weak-star compactness prove
+  a dimension-free lower constant c(a,M,S)>0.
+
+DF03 OZI_UPSF_CRITICAL_LOG_DIMENSION_FREE_COERCIVITY
+  DERIVED from DF02 and prior actual arithmetic inputs:
+  uniform positive coercivity on all of L2([0,S]) for
+  every possible actual critical-log residual limit.
+
+DF04 OZI_UPSF_CRITICAL_LOG_COMPACT_DEFECT_BUDGET
+  DERIVED: correction HS norm <=7S, bounded exceptional
+  eigenvalue count for every finite compression.
+
+DF05 OZI_UPSF_CRITICAL_LOG_COFINAL_BULK_HALF_ISOMETRY
+  DERIVED: existence of a sufficiently slow actual
+  increasing dyadic partition schedule, uniformly
+  conditioned rational Gram, normalized Frobenius
+  half-isometry, empirical spectral concentration,
+  normalized determinant law.
+
+OPEN:
+ OZI_UPSF_CRITICAL_LOG_RATIONAL_MULTWINDOW_HALF_GRAM
+   full fixed-window target M_X -> D/2, equivalently
+   cancellation of the actual pair-density defect.
+ OZI_UPSF_CRITICAL_LOG_RATIONAL_RESIDUAL_HALF_RESPONSE
+   actual scalar target 1/2 at all determining parameters.
+ No arbitrary prescribed growing partition schedule
+ or effective coercivity constant has been established.
+ Polynomial-window law, universal OZI, canonical
+ W/e_0/R identification and full master closure remain
+ open. No promotion of bulk convergence into operator
+ norm or of local frames into the frozen master.
+
+The chosen comparison model, support S and cofinal
+partition schedule are subordinate auxiliary realizations.
+Existing master and branch preserved. Provider main
+patch notes observed; consumer pin not located or
+adopted. No native compiler, Lean/Lake/kernel run,
+CI request, explicit hashing, renderer admission,
+binary/database admission or final certification.
+B-Tier source publication only.
+
+FINITE_REGRESSION:=entry 3594432; Hilbert-Schmidt 1152; trace 1152.
+
+END_DOCUMENT

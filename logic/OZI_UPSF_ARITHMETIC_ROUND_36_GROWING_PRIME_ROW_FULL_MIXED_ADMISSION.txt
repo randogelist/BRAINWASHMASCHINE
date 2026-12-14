@@ -1,0 +1,198 @@
+DOCUMENT:=OZI_UPSF_ARITHMETIC_ROUND_36_GROWING_PRIME_ROW_FULL_MIXED_ADMISSION
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_FINITE_EXACT_MIXED_ADMISSION
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_ARITHMETIC_ROUND_35_MIXED_PRIME_SHELL_RANK_OBSTRUCTION.txt
+ENDPOINT:=OZI_UPSF_GROWING_PRIME_ROW_FULL_MIXED_ADMISSION
+
+======================================================================
+0. CLAIM BOUNDARY
+======================================================================
+
+Round 35 showed that five source columns cannot be isometric on three target
+rows. This round proves that the obstruction is sampling dimension rather than
+an intrinsic OZI/shell dependence: the same three OZI harmonics and two
+Ramanujan singleton-shell columns are linearly independent on five prime rows.
+
+This is a finite exact statement. It does not prove asymptotic OZI, shell
+approximation, innovation closure, receiver near-isometry, or the canonical
+master limit.
+
+======================================================================
+1. GENERAL ROW-BUDGET RULE
+======================================================================
+
+Let Omega be a finite target row set with n=|Omega| and positive row metric W.
+For a finite analysis matrix B with d source columns,
+
+  rank(B* W B)=rank(B)<=n.
+
+Thus n>=d is necessary for a nondegenerate d-dimensional source metric. It is
+not sufficient. A sufficient finite admission certificate is any nonzero d by
+d minor of B. If an admitted block A is invertible, adding a block D with cross
+block C is equivalent to nonvanishing of the Schur complement
+
+  S=D-C* A^(-1) C.
+
+A growing compression must therefore publish both
+
+  d(X)<=|Omega_X|
+
+and a rank or Schur certificate. Dimension counting alone is not admission.
+
+======================================================================
+2. FIVE PRIME ROWS
+======================================================================
+
+Use the ordered target rows
+
+  Omega_5=(2,3,5,7,11)
+
+with uniform weight 1/5. For k=1 the reduced actual OZI phases are
+
+  C_1(2)=2/7,
+  C_1(3)=51/91,
+  C_1(5)=2770/2821,
+  C_1(7)=6113/15314,
+  C_1(11)=121409/581932.
+
+Their least common denominator and residues are
+
+  D_5=4073524=2^2*7*13*19^2*31,
+
+  e=(1163864,2282964,3999880,1626058,849863) mod D_5.
+
+Let u denote the physical primitive D_5-th root. Take the OZI harmonic columns
+
+  v_0(p)=1,
+  v_1(p)=u^(e_p),
+  v_2(p)=u^(2e_p).
+
+For H=1 take the singleton Ramanujan reference columns
+
+  s_3(p)=mu(3)c_3(p)/phi(3),
+  s_5(p)=mu(5)c_5(p)/phi(5).
+
+On Omega_5 these are
+
+  s_3=(1/2,-1,1/2,1/2,1/2),
+  s_5=(1/4,1/4,-1,1/4,1/4).
+
+Define
+
+  B_5=[v_0 | v_1 | v_2 | s_3 | s_5].
+
+======================================================================
+3. EXACT SHELL SUBBLOCK
+======================================================================
+
+The shell Gram under the uniform five-row metric is
+
+  G_shell=
+  [ 2/5    -3/40
+   -3/40    1/4 ].
+
+Its determinant is
+
+  det(G_shell)=151/1600>0.
+
+The vacuum couplings are
+
+  <v_0,s_3>=1/5,
+  <v_0,s_5>=0.
+
+Thus enlarging the row set changes the finite shell geometry; the three-row
+values from Round 35 must not be reused under the five-row measure.
+
+======================================================================
+4. MODULAR FULL-RANK CERTIFICATE
+======================================================================
+
+Use
+
+  q_5=12220573=3 D_5+1,
+  omega_5=8.
+
+Direct integer trial division proves q_5 prime. Integer modular exponentiation
+checks
+
+  omega_5^D_5=1 mod q_5
+
+and, for every prime divisor ell of D_5,
+
+  omega_5^(D_5/ell) !=1 mod q_5.
+
+Hence omega_5 has exact order D_5. Evaluate u at omega_5 and rational shell
+entries through modular inverses. Exact modular elimination gives
+
+  det rho(B_5)=4848546 mod q_5 !=0.
+
+Evaluating the adjoint determinant at omega_5^(-1) gives
+
+  det rho(B_5^*)=3850853 mod q_5.
+
+For the normalized Gram G_5=(1/5)B_5^*B_5,
+
+  det rho(G_5)=6278579 mod q_5 !=0.
+
+The specialization is sound because q_5 does not divide the rational
+coefficient denominators and omega_5 is a root of the required cyclotomic
+relation. Therefore det(B_5) is nonzero in the characteristic-zero cyclotomic
+field. Under the physical embedding B_5 has full column rank and
+
+  G_5=(1/5)B_5^*B_5>0.
+
+Finite-field nonvanishing supplies rank. Positivity comes from the physical
+B_5^*B_5 factorization, not from an order on the finite field.
+
+======================================================================
+5. GROWING PRIME-ROW SCHEDULE
+======================================================================
+
+Let Omega_X be the first n(X) prime rows and let d_O(X), d_S(X), d_I(X) denote
+the selected OZI, shell and innovation column counts. Any proposed compression
+must satisfy
+
+  d_O(X)+d_S(X)+d_I(X)<=n(X).
+
+A canonical safe schedule may reserve a slack r(X)>=0:
+
+  n(X)=d_O(X)+d_S(X)+d_I(X)+r(X).
+
+Every increment must then provide one of:
+
+  a nonzero maximal minor;
+  a nonzero Schur residual;
+  an exact kernel witness showing rejection.
+
+The five-row certificate is the first accepted mixed OZI/shell stage:
+
+  n=5,
+  d_O=3,
+  d_S=2,
+  d_I=0,
+  rank B_5=5.
+
+======================================================================
+6. NEW ENDPOINTS
+======================================================================
+
+OZI_UPSF_GROWING_PRIME_ROW_BUDGET:
+  every finite compression publishes source dimension, row dimension and
+  slack.
+
+OZI_UPSF_FIVE_ROW_MIXED_FULL_RANK:
+  the explicit five-row OZI/shell matrix B_5 has rank five.
+
+OZI_UPSF_INCREMENTAL_SCHUR_ADMISSION:
+  each added source block is accepted only through an exact residual or minor
+  certificate.
+
+OZI_UPSF_PRIME_ROW_METRIC_NATURALITY:
+  shell energies and cross terms are recomputed whenever the row measure
+  changes.
+
+No asymptotic endpoint is promoted.
+
+END_DOCUMENT

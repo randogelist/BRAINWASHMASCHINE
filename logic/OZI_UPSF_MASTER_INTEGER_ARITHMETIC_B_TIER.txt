@@ -1,0 +1,444 @@
+DOCUMENT:=OZI_UPSF_MASTER_INTEGER_ARITHMETIC_B_TIER
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_DERIVED_IDENTITIES_AND_EXPLICIT_OPEN_TRANSFER
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+MASTER_REFERENCE:=logic/OZI_UPSF_MASTER_ISOMETRY_B_TIER.txt
+PRECEDING_ARITHMETIC_INDEX:=logic/OZI_UPSF_ALGEBRA_ROUNDS_19_21_INDEX.txt
+INSPECTED_BASE:=3020a6955a8961ab9ba1c6c2aae849c7e6427973
+SCOPE:=ON_PAPER_ARITHMETIC_REALIZATION; NOT_LEAN_CERTIFICATION
+
+======================================================================
+0. AUTHORITY AND EXACT TARGET
+======================================================================
+
+Retain the frozen source C Omega (+) H_1 (+) H_2 and the canonical
+master isometry A* A -> I. This text is a subordinate development.
+It does not replace the master, adopt a provider pin, admit a live
+renderer, or assert an unconditional OZI or Montgomery theorem.
+
+Main exact equivalence: universal irrationality of zeta(2k+1), k>=1,
+is equivalent to vanishing integer occupancy Gram defects for every
+fixed finite joint phase compression at a cofinal family of resolutions.
+A second unconditional identity computes the periodic Ramanujan-Fejer
+reference energy without evaluating complex exponentials.
+The actual prime-window and critical receiver transfer remains open.
+
+======================================================================
+1. EXACT OZI EULER-PRODUCT STATE
+======================================================================
+
+For prime p and k>=1 let s=2k+1 and let
+
+ U_k(p) = prod_{ell<=p, ell prime} ell^s,
+ V_k(p) = prod_{ell<=p, ell prime} (ell^s-1),
+ R_k(p) = (p^k U_k(p)) mod V_k(p),
+ C_k(p) = R_k(p)/V_k(p) in [0,1).
+
+Thus C_k(p) = {p^k prod_{ell<=p}(1-ell^(-s))^(-1)}.
+The residue is the Euclidean nonnegative remainder. All finite data
+are exact integers/rationals. Initial state U=V=1, followed by updates
+U <- q^s U, V <- (q^s-1)V at each successive prime q.
+
+For N>=2 define J_{k,N}(p)=floor(N R_k(p)/V_k(p)).
+It belongs to {0,...,N-1}, and
+ J_{k,N}/N <= C_k < (J_{k,N}+1)/N.
+This uses integer division with no rounding ambiguity.
+
+The truncated Euler product Z_k(p)=U_k(p)/V_k(p) includes exactly the
+Dirichlet series terms n^(-s) with all prime factors <=p. Every omitted
+integer n is >p. Consequently
+
+ 0 < zeta(s)-Z_k(p) <= sum_{n>p}n^(-s) <= p^(1-s)/(s-1).
+
+The strict inequality holds because a prime greater than p exists.
+In particular, on R/Z with circular distance d_T,
+
+ d_T(C_k(p), {p^k zeta(s)}) <= 1/(2k p^k).
+
+This improves the previous Euler-tail bound by omitting the unnecessary
+factor zeta(s). Quantization adds at most 1/N to circular distance.
+
+======================================================================
+2. EXACT FINITE JOINT OCCUPANCY GRAM
+======================================================================
+
+INDEX:=OZI_UPSF_INTEGER_OCCUPANCY_GRAM
+
+Fix K>=1, N>=2, X>=2, M=pi(X)>0. Write
+ J(p)=(J_{1,N}(p),...,J_{K,N}(p)) in C_N^K,
+ Q=N^K, n_j=#{p<=X: J(p)=j}, sum_j n_j=M.
+
+Let F be the Q-by-Q unitary Fourier matrix with row j and column h
+ F_{j,h}=Q^(-1/2) exp(2 pi i <j,h>/N).
+Let B_{p,h}=exp(2 pi i <J(p),h>/N), and define G=B*B/M.
+The h=0 column is the vacuum. All nonzero h represent selected
+finite joint phase channels. Then exactly
+
+ G = F* diag(Q n_j/M) F.
+ rank G = #{j:n_j>0}.
+ lambda_min(G) = Q min_j n_j/M.
+ lambda_max(G) = Q max_j n_j/M.
+ det G = prod_j (Q n_j/M).
+ ||G-I||_op = max_j |Q n_j-M|/M.
+ Q^(-1)||G-I||_F^2 = D_{K,N}(X)
+                    = Q sum_j n_j^2/M^2 - 1
+                    = sum_j (Q n_j-M)^2/(Q M^2).
+
+Proof: B is obtained by selecting and repeating rows of sqrt(Q) F.
+The resulting diagonal multiplicities are the n_j. Unitary conjugation
+gives the formulas. The equality for D follows by sum n_j=M.
+Cauchy-Schwarz gives D>=0; equality holds precisely at exact balance.
+Strict positivity holds precisely when every cell is occupied.
+If M<Q, rank is at most M, so the full compression cannot be an isometry.
+For the sparse implementation the sum of squares S updates by
+ S <- S+2 n_j+1, n_j <- n_j+1, M <- M+1.
+
+No dense Gram matrix, FFT, floating point, eigenvalue solver or
+cyclotomic sign oracle is needed for these spectral invariants.
+The characteristic-zero Fourier identity justifies the integer readout.
+The normalized Gram has a rational denominator M, not necessarily
+dyadic. Keep M explicitly or clear it before passing to the exact
+integer/group-ring VM of Rounds 13-21.
+
+For fixed Q:
+ D -> 0 iff ||G-I||_op -> 0 iff n_j/M -> 1/Q for every j.
+Also sqrt(D) <= ||G-I||_op <= sqrt(Q D).
+No uniform claim for growing Q without a separate estimate is made.
+
+======================================================================
+3. JOINT OZI EQUIVALENCE AND RATIONAL OBSTRUCTION
+======================================================================
+
+INDEX:=OZI_UPSF_JOINT_INTEGER_OCCUPANCY_EQUIVALENCE
+
+Theorem. The following are equivalent:
+ (i) For every k>=1, zeta(2k+1) is irrational.
+ (ii) For every fixed K, the vector (C_1(p),...,C_K(p)) is Haar
+      equidistributed on T^K as p ranges over primes <=X, X->infinity.
+ (iii) For every fixed K>=1 and a>=1,
+       D_{K,1080^a}(X) -> 0.
+ (iv) For every fixed K>=1 and a>=1,
+      G_{X,K,1080^a} -> I in finite-dimensional operator norm.
+
+Proof of (i)->(ii).
+For nonzero m in Z^K, the phase polynomial
+ P_m(x)=sum_{k=1}^K m_k zeta(2k+1)x^k
+has an irrational nonconstant coefficient: choose any nonzero m_k.
+Distinct powers prevent cross-coordinate coefficient cancellation.
+The classical theorem of Rhin on prime-polynomial equidistribution
+makes the prime average of exp(2 pi i P_m(p)) tend to zero.
+Section 1 makes the replacement of P_m(p) by sum m_k C_k(p)
+asymptotically harmless: the absolute character error is bounded by
+ 2 pi sum_k |m_k|/(2k p^k),
+whose prime average tends to zero.
+The multidimensional Weyl criterion gives (ii).
+No linear independence of different zeta values over Q is required.
+
+Proof of (ii)->(iii).
+Every fixed half-open grid cell has Haar-null boundary. Equidistribution
+gives n_j/M -> 1/Q. The exact finite formula gives D->0.
+Proof of (iii)<->(iv): Section 2.
+
+Proof of (iii)->(ii).
+The grids N=1080^a refine with mesh ->0. For a continuous f on T^K,
+replace f on each cell by its value at a chosen corner. At each fixed
+resolution the empirical and Haar averages of the step function
+converge to the same value by (iii). The two approximation errors
+are bounded by the modulus of continuity at mesh sqrt(K)/N.
+Take X->infinity first and a->infinity second. This proves weak
+Haar convergence; there is no exchange of these limits.
+
+Proof of (ii)->(i).
+Each marginal is equidistributed. If zeta(2k+1)=A/d in lowest terms,
+p^k zeta(2k+1) mod 1 lies in a fixed finite set of at most d points.
+By Section 1 the empirical measures of C_k(p) can have only weak
+limits supported on that set. They cannot converge to Haar.
+
+Quantitative converse for a rational channel. At fixed N, C_k(p)
+approaches one of at most d phases from the same (negative) circular
+direction because the Euler-product tail is strictly positive.
+For all sufficiently large p, its quantized index is the one cell
+immediately to the left of the limiting phase if it lies on a cell
+boundary, and otherwise its containing cell. Hence all but finitely
+many samples lie in at most d cells. Cauchy-Schwarz gives
+
+ liminf_X D_{1,N}^{(k)}(X) >= N/d - 1,
+
+where D_{1,N}^{(k)} denotes the single-channel version for index k.
+The bound is useful for N>d. In joint compression K>=k at most
+d N^(K-1) cells can eventually be occupied except for finitely many
+samples, so the same lower bound holds for D_{K,N}.
+This proves a quantitative obstruction, not a finite certificate of
+irrationality: unknown denominators and unknown convergence rates remain.
+
+Literature input: G. Rhin's prime-polynomial equidistribution theorem,
+as stated in V. Bergelson, G. Kolesnik and Y. Son, Uniform distribution
+of subpolynomial functions along primes and applications, Theorem 1.5
+and the following paragraph (p. 3):
+https://people.math.osu.edu/bergelson.1/BKS_Subpols.pdf
+The result used is the polynomial case with an irrational nonconstant
+coefficient. The theorem is classical; no new equidistribution theorem
+is being claimed here.
+
+======================================================================
+4. RADIAL-PHASE LINK: EXACT UNWEIGHTED REALIZATION
+======================================================================
+
+INDEX:=OZI_UPSF_INTEGER_RADIAL_PHASE_LINK
+
+This section fixes the specific realization r=p/X, unweighted primes,
+and sigma=Lebesgue probability on [0,1]. It is not a claim for arbitrary
+project weights or an arbitrary radial sigma.
+
+Assume the equivalent OZI conditions of Section 3.
+For 0<t<=1 and each fixed joint cell C,
+ #{p<=tX:J(p) in C}/pi(X)
+ = [pi(tX)/pi(X)] [#{p<=tX:J(p) in C}/pi(tX)]
+ -> t Haar(C),
+by the prime number theorem and joint equidistribution. Subtract the
+limits at two radial endpoints to obtain rectangle convergence.
+
+For integer X and L>=1 use the radial index
+ I_L(p,X)=min(L-1,floor(L p/X)).
+The endpoint convention at p=X changes at most one sample.
+For N as above let n_{i,j} count the joint radial-phase cells.
+The corresponding normalized indicator analysis on L*N^K orthonormal
+cell functions has Gram
+ diag(L*N^K n_{i,j}/pi(X)).
+Its exact normalized Frobenius defect is
+
+ D_rad = L*N^K sum_{i,j} n_{i,j}^2/pi(X)^2 - 1.
+
+For every fixed L,K,N this tends to zero under OZI. Conversely, taking
+L=1 recovers the joint OZI equivalence. Step approximation yields
+weak convergence of the unweighted radial-phase empirical law to
+dr times Haar, and fixed continuous-test inner product convergence.
+This is the grade-0/1 fixed-test realization for the chosen sigma.
+Other weights, KINGS identification and the irreducible grade-2
+receiver are separate obligations. Sampling point values on all of
+L^2 is not a well-defined bounded map on equivalence classes;
+use fixed continuous/cylinder tests or finite step compressions.
+No full infinite-dimensional operator-norm convergence is claimed.
+
+======================================================================
+5. EXACT PERIODIC RAMANUJAN-FEJER ARITHMETIC
+======================================================================
+
+INDEX:=OZI_UPSF_INTEGER_RAMANUJAN_FEJER
+
+For q,H positive integers, c_q(h)=sum_{d|gcd(q,h)} d mu(q/d).
+Set
+ K_q(H)=sum_{|h|<H}(H-|h|) c_q(h).
+
+For each d write H=a_d d+r_d with 0<=r_d<d. Count pairs
+(u,v) in {1,...,H}^2 with u=v mod d:
+ d a_d^2 + 2 a_d r_d + r_d = (H^2+r_d(d-r_d))/d.
+Substitute the divisor expression for c_q(u-v). This gives
+
+ K_q(H)= H^2 1_{q=1} + sum_{d|q} mu(q/d) r_d(d-r_d).
+
+In particular for q>1 only remainder terms survive, since
+sum_{d|q} mu(q/d)=0.
+By the primitive-character definition of Ramanujan sums,
+
+ K_q(H)=sum_{a mod q, gcd(a,q)=1}
+             |sum_{n=1}^H exp(2 pi i a n/q)|^2 >=0.
+
+The formula gives an exact nonnegative integer for every q,H.
+It vanishes for q>1 iff q divides H: the term for a=1 is
+nonzero whenever q does not divide H.
+
+Define W_q(n,H)=sum_{h=1}^H c_q(n+h). Over any common full period
+L divisible by q and q',
+
+ (1/L) sum_{n=0}^{L-1} W_q(n,H) W_{q'}(n,H)
+    = 1_{q=q'} K_q(H).
+
+Proof: expand in primitive reduced fractions a/q. Distinct reduced
+denominators have disjoint Fourier support, and equal denominator
+terms pair only with their complex conjugates. Since W_q is real
+the displayed inner product is ordinary multiplication.
+
+Let Q_j be finite, mutually disjoint sets of denominators q>1,
+and take W_j=sum_{q in Q_j} mu(q)/phi(q) W_q. Then
+
+ E_j(H) = sum_{q in Q_j} mu(q)^2/phi(q)^2 K_q(H),
+ (1/L) sum_n W_i(n,H) W_j(n,H) = delta_ij E_j(H),
+
+where L is a common multiple of every selected denominator. Empty or
+zero-energy shells must be removed before division by sqrt(E_j).
+All unnormalized shell Gram entries and energies are rational.
+After normalization the diagonal reference equals 1; general
+finite-window entries may involve algebraic square roots.
+
+For M consecutive integer anchors beginning at A, write M=bL+r.
+The finite averaging error satisfies
+
+ | M^(-1) sum_{n=A}^{A+M-1} W_i(n,H) W_j(n,H)
+              - delta_ij E_j(H) |
+ <= (2r/M) ||W_i||_infty ||W_j||_infty
+ <= (2L/M) ||W_i||_infty ||W_j||_infty.
+
+One may use ||W_j||_infty <= H sum_{q in Q_j}|mu(q)|
+from |c_q|<=phi(q). This is an exact fixed-period reference
+estimate; its usefulness for growing shells requires separate bounds
+on L, H, normalization, and the prescribed order of limits.
+Prime anchors are NOT uniform integer anchors: for fixed q and
+p not dividing q, c_q(p)=mu(q). Periodic reference orthogonality
+must not be transferred to prime anchors without proof.
+
+======================================================================
+6. EXACT FINITE PRIME-WINDOW RESIDUAL CERTIFICATE
+======================================================================
+
+INDEX:=OZI_UPSF_RATIONAL_PRIME_WINDOW_SCHUR_CERTIFICATE
+
+Select M integer anchors n and a rational density rho. Define the
+rational prime-indicator proxy y_n=sum_{h=1}^H (1_prime(n+h)-rho).
+This is actual prime-indicator data, but it is NOT automatically the
+project's von Mangoldt/log-weighted innovation. A logarithmic weight
+is not generally rational. The frozen receiver cannot be replaced
+by this proxy without a separately proved identification.
+
+Choose rational shell columns W_j(n,H) as in Section 5. Let W be the
+M-by-r matrix of columns. Define S=W^T W/M, b=W^T y/M, c=y^T y/M.
+These are rational. If S is nonsingular (otherwise restrict to an
+independent column basis), then
+
+ a=S^(-1)b,
+ r=y-W a,
+ W^T r=0,
+ eta=r^T r/M=c-b^T S^(-1)b>=0.
+
+Proof by expanding the square or by orthogonal projection. Equivalently
+eta=det([[S,b],[b^T,c]])/det S. Denominators can be cleared and Bareiss
+or the fraction-free verifier of Round 20 can check all exact
+identities; no numerical matrix inverse is necessary.
+
+For an externally prescribed coefficient vector a_0, the actual
+residual r_0=y-W a_0 instead has
+
+ W^T r_0/M=b-S a_0,
+ ||r_0||^2/M = eta+(a_0-a)^T S(a_0-a).
+
+These two exact quantities detect prescribed-coefficient mismatch.
+The empirically fitted residual has forced orthogonality; it cannot
+by itself prove arithmetic shell decorrelation or the innovation
+normalization. In particular whitening a finite Gram to I is not
+evidence that the original frozen Gram converges to I.
+
+The proxy Gram is an exact arithmetic data object for the existing
+certificate VM. Grade-2 identification, normalization and receiver
+transport remain explicitly open.
+
+======================================================================
+7. REDUCED OPEN MASTER TRANSFER
+======================================================================
+
+For a fixed finite grade-2 compression P, let W be the project's
+actual normalized shell-window map restricted to P, and R its
+prescribed critical receiver. Exact splitting gives
+
+ P(A* A-I)P = (W*W-I_P)+W*(R*R-I)W.
+
+Thus sufficient conditions on a fixed compression are
+ ||W*W-I_P|| -> 0 and
+ ||W*(R*R-I)W|| -> 0.
+The latter only requires the receiver defect on the actual analysis
+range. No global receiver isometry is needed. Conversely, master
+Gram closure alone does not force both terms to vanish separately,
+because defects can cancel.
+
+The periodic Ramanujan identities identify a reference model for the
+first term, not its convergence for actual primes. The minimal
+frozen unresolved coefficient is still
+ <e_0, W*R*R W e_0> -> 1.
+For the full master, all fixed grade-2 mixed entries must also converge.
+The common clock and multiplicative-domain closures remain additional
+requirements for the strengthened algebra, not consequences of
+finite occupancy or periodic Fejer energy.
+
+======================================================================
+8. EXACT MACHINE INTERFACE AND REGRESSION
+======================================================================
+
+Suggested integer VM operations, all with verified ranges:
+ PRIME_NEXT, POW_NAT, MUL_NAT, MOD_NAT, DIV_FLOOR,
+ COUNT_INCREMENT, SUM_SQUARES, GCD, DIVISORS, MOBIUS, PHI,
+ CLEAR_DENOMINATORS, FRACTION_FREE_SOLVE.
+These are proposed descriptors, not an implemented VM extension.
+
+Safe elementary bound: for integer X>=2, define b_l as the smallest
+integer b with l<2^b. Then U,V<2^(s sum_{l<=X} b_l) for nonempty
+prime support; numerator p^k U and N R need respectively the
+additional k b_p and b_N bits (conservative bounds).
+Allocate before multiplication; reject out-of-range data. This
+bound also documents why fixed binary64 arithmetic is insufficient.
+
+Sparse cell indices and count updates avoid allocating N^K cells.
+Count-squared sum <=M^2; the defect numerator Q*S-M^2 is nonnegative.
+Use exact powers and sufficiently wide signed or unsigned limbs.
+Do not collapse a general rational denominator to a dyadic one.
+
+Small exact phase regression at N=1080:
+ p    J_1  J_2  J_3
+ 2    308  139   68
+ 3    605  355  243
+ 5   1060  995   46
+ 7    431  873  932
+11    225  505  121
+13    666  259  370
+
+All six joint cells distinct: for K=3, Q=1080^3, M=6,
+sum n_j^2=6, rank=6, D=Q/6-1=209951999.
+This illustrates the finite rank barrier, not convergence.
+
+Fejer checks at H=4:
+ q       2   3   5   6
+ K_q     0   2   4   6
+ K_q/phi(q)^2 0 1/2 1/4 3/2
+
+Exact integer spot checks independently recomputed the phase table
+and compared the divisor-remainder and triangular Ramanujan formulas
+for all 1<=q,H<=40 (1600 comparisons including q=1).
+These are arithmetic regression checks, not native C/HIP or Lean
+compiler evidence.
+
+======================================================================
+9. INDEX AND STATUS
+======================================================================
+
+OZI_UPSF_INTEGER_OCCUPANCY_GRAM
+  B-TIER: unconditional exact finite Gram spectrum and defect.
+
+OZI_UPSF_JOINT_INTEGER_OCCUPANCY_EQUIVALENCE
+  B-TIER: equivalence using classical prime-polynomial equidistribution.
+  Neither side of the universal odd-zeta irrationality equivalence is
+  asserted unconditionally true.
+
+OZI_UPSF_INTEGER_RADIAL_PHASE_LINK
+  B-TIER: conditional on OZI, unweighted r=p/X, sigma=dr only.
+
+OZI_UPSF_INTEGER_RAMANUJAN_FEJER
+  B-TIER: unconditional finite periodic reference identities.
+
+OZI_UPSF_RATIONAL_PRIME_WINDOW_SCHUR_CERTIFICATE
+  B-TIER: unconditional finite rational proxy identities; not receiver
+  identification.
+
+OZI_UPSF_ACTUAL_PRIME_SHELL_TRANSFER
+  OPEN: actual log-weighted prime windows and prescribed innovations.
+
+OZI_UPSF_CRITICAL_RECEIVER_DEFECT_ZERO
+  OPEN: range-restricted quadratic critical receiver control.
+
+OZI_UPSF_MASTER_INTEGER_ARITHMETIC
+  B-TIER: arithmetic equivalence and exact finite reference/readout
+  package. Full master isometry is not closed.
+
+Publication of this text is source publication only. No compiler,
+CI request, hashing operation, provider adoption, runtime change,
+database admission, final certification, or renderer admission.
+
+END_DOCUMENT

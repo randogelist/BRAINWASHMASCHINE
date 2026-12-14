@@ -1,0 +1,704 @@
+DOCUMENT:=OZI_UPSF_ALGEBRA_ROUND_07_CORRESPONDENCE_CONNES_FUSION
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_ALGEBRA_DEVELOPMENT
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT_INDEX:=logic/OZI_UPSF_ALGEBRA_ROUNDS_04_06_INDEX.txt
+
+======================================================================
+0. AUTHORITY AND CLAIM BOUNDARY
+======================================================================
+
+The unique primitive umbrella identity remains
+
+\[
+\boxed{
+\mathcal A_{X,H,T}^*\mathcal A_{X,H,T}\longrightarrow I.
+}
+\]
+
+This round identifies the completely positive master pullback as a cyclic
+W*-correspondence and develops its composition by relative tensor product.
+It does not assert that the actual arithmetic receiver already supplies the
+normality, faithfulness, covariance, or fusion properties introduced below.
+
+The principal distinction is:
+
+- a completely positive map is an observable-level channel;
+- its GNS correspondence is the bimodule carrying that channel;
+- composition of channels becomes Connes fusion of correspondences;
+- multiplicativity becomes a centrality relation for the cyclic vector.
+
+This round is subordinate to the frozen master identity and does not rename
+or replace it.
+
+======================================================================
+1. NORMAL COMPLETELY POSITIVE PULLBACK
+======================================================================
+
+Let
+
+\[
+\Phi:\mathfrak N\to\mathfrak M
+\]
+
+be a normal unital completely positive map between von Neumann algebras. In
+the project, Phi is the polar-normalized master pullback on a selected finite
+or limiting compression:
+
+\[
+\Phi(B)=V^*BV,
+\qquad V^*V=I.
+\]
+
+The Hilbert-space Stinespring representation records Phi as a compression of
+a representation. The correspondence construction below records, in
+addition, the left and right module actions needed for composition.
+
+======================================================================
+2. GNS W*-CORRESPONDENCE OF A CP MAP
+======================================================================
+
+Form the algebraic tensor product
+
+\[
+\mathfrak N\odot\mathfrak M.
+\]
+
+Define an M-valued sesquilinear form by
+
+\[
+\boxed{
+\left\langle
+b_1\otimes m_1,
+ b_2\otimes m_2
+\right\rangle_{\mathfrak M}
+=
+m_1^*\Phi(b_1^*b_2)m_2.
+}
+\]
+
+Complete after quotienting the null space and taking the self-dual completion.
+The resulting W*-correspondence is denoted
+
+\[
+\boxed{
+\mathcal E_\Phi.
+}
+\]
+
+It is an N-M correspondence:
+
+LEFT ACTION
+
+\[
+b\cdot(c\otimes m)=(bc)\otimes m.
+\]
+
+RIGHT ACTION
+
+\[
+(c\otimes m)\cdot a=c\otimes(ma).
+\]
+
+CYCLIC VECTOR
+
+\[
+\boxed{
+\xi_\Phi=1_{\mathfrak N}\otimes1_{\mathfrak M}.
+}
+\]
+
+The channel is recovered from one matrix coefficient:
+
+\[
+\boxed{
+\Phi(b)
+=
+\langle\xi_\Phi,b\cdot\xi_\Phi\rangle_{\mathfrak M}.
+}
+\]
+
+Thus the pair
+
+\[
+(\mathcal E_\Phi,\xi_\Phi)
+\]
+
+is the correspondence form of the master pullback.
+
+======================================================================
+3. MINIMALITY AND UNIQUENESS
+======================================================================
+
+The cyclic correspondence is minimal when
+
+\[
+\overline{\operatorname{span}}^{\,\rm s}
+\left\{
+ b\cdot\xi_\Phi\cdot m:
+ b\in\mathfrak N,
+ m\in\mathfrak M
+\right\}
+=
+\mathcal E_\Phi.
+\]
+
+Any two minimal cyclic W*-correspondences implementing the same normal CP map
+are unitarily equivalent through the unique bimodule unitary sending one
+cyclic vector to the other.
+
+This is the correspondence analogue of uniqueness of the minimal
+Stinespring representation.
+
+For the project this gives a structural uniqueness statement stronger than a
+choice of finite Gram coordinates:
+
+\[
+\boxed{
+\text{the minimal cyclic correspondence of the master pullback is unique up
+ to bimodule unitary equivalence.}
+}
+\]
+
+======================================================================
+4. MULTIPLICATIVE DOMAIN AS CYCLIC CENTRALITY
+======================================================================
+
+For a unital completely positive map Phi, the multiplicative domain is
+
+\[
+\operatorname{MD}(\Phi)
+=
+\left\{
+ b\in\mathfrak N:
+ \Phi(b^*b)=\Phi(b)^*\Phi(b),
+ \Phi(bb^*)=\Phi(b)\Phi(b)^*
+\right\}.
+\]
+
+In the GNS correspondence,
+
+\[
+\boxed{
+b\in\operatorname{MD}(\Phi)
+\iff
+b\cdot\xi_\Phi
+=
+\xi_\Phi\cdot\Phi(b)
+\quad\text{and}
+\quad
+b^*\cdot\xi_\Phi
+=
+\xi_\Phi\cdot\Phi(b^*).
+}
+\]
+
+Indeed, the squared module norm of
+
+\[
+b\cdot\xi_\Phi-
+\xi_\Phi\cdot\Phi(b)
+\]
+
+is exactly the Kadison defect
+
+\[
+\Phi(b^*b)-\Phi(b)^*\Phi(b).
+\]
+
+Therefore Round 01 has a correspondence reformulation:
+
+\[
+\boxed{
+\text{receiver-range leakage zero}
+\iff
+\text{the cyclic vector becomes central for the determining algebra.}
+}
+\]
+
+The asymptotic endpoint is named
+
+OZI_UPSF_MASTER_CYCLIC_CENTRALITY.
+
+======================================================================
+5. COMPOSITION AS CONNES FUSION
+======================================================================
+
+Let
+
+\[
+\Psi:\mathfrak P\to\mathfrak N
+\]
+
+and
+
+\[
+\Phi:\mathfrak N\to\mathfrak M
+\]
+
+be normal unital completely positive maps.
+
+Their GNS correspondences have orientations
+
+\[
+\mathcal E_\Psi:
+\mathfrak P\text{-}\mathfrak N,
+\qquad
+\mathcal E_\Phi:
+\mathfrak N\text{-}\mathfrak M.
+\]
+
+The relative tensor product is
+
+\[
+\boxed{
+\mathcal E_\Psi
+\bar\otimes_{\mathfrak N}
+\mathcal E_\Phi.
+}
+\]
+
+The vector
+
+\[
+\xi_\Psi\otimes\xi_\Phi
+\]
+
+implements the composite channel:
+
+\[
+\boxed{
+\langle
+\xi_\Psi\otimes\xi_\Phi,
+ p\cdot(\xi_\Psi\otimes\xi_\Phi)
+\rangle_{\mathfrak M}
+=
+(\Phi\circ\Psi)(p).
+}
+\]
+
+The cyclic P-M subcorrespondence generated by this vector is canonically
+isomorphic to the minimal GNS correspondence of Phi composed with Psi:
+
+\[
+\boxed{
+\mathcal E_{\Phi\circ\Psi}
+\cong
+\overline{\mathfrak P
+ (\xi_\Psi\otimes\xi_\Phi)
+ \mathfrak M}^{\,\rm s}
+\subseteq
+\mathcal E_\Psi\bar\otimes_{\mathfrak N}\mathcal E_\Phi.
+}
+\]
+
+The fusion may be larger than the cyclic subcorrespondence. Equality requires
+an additional cyclicity/minimality condition.
+
+This distinction prevents the false identification
+
+\[
+\mathcal E_{\Phi\circ\Psi}
+=
+\mathcal E_\Psi\bar\otimes\mathcal E_\Phi
+\]
+
+without hypotheses.
+
+======================================================================
+6. MASTER RECEIVER FACTORIZATION
+======================================================================
+
+Suppose the project receiver is factored through an intermediate algebra:
+
+\[
+\mathfrak N_{\rm crit}
+\xrightarrow{\ \Psi\ }
+\mathfrak N_{\rm prime}
+\xrightarrow{\ \Phi\ }
+\mathfrak M_{\rm src}.
+\]
+
+Then the full prime-to-source channel has correspondence
+
+\[
+\mathcal E_{\Phi\circ\Psi}
+\subseteq
+\mathcal E_\Psi
+\bar\otimes_{\mathfrak N_{\rm prime}}
+\mathcal E_\Phi.
+\]
+
+The project may therefore separate:
+
+1. critical-to-prime reconstruction;
+2. prime-to-source sampling;
+3. the cyclicity defect of their fusion.
+
+The fusion-cyclicity defect is the orthogonal complement
+
+\[
+\boxed{
+\mathcal E_{\rm excess}
+=
+\left(
+\overline{
+\mathfrak N_{\rm crit}
+(\xi_\Psi\otimes\xi_\Phi)
+\mathfrak M_{\rm src}
+}^{\,\rm s}
+\right)^\perp
+}
+\]
+
+inside the fused correspondence.
+
+The endpoint
+
+OZI_UPSF_MASTER_FUSION_CYCLICITY
+
+requires this excess correspondence to vanish on the determining receiver
+family.
+
+======================================================================
+7. STANDARD-FORM / CONNES-FUSION REALIZATION
+======================================================================
+
+When faithful normal states or weights are fixed, correspondences may be
+realized on standard Hilbert spaces and composed by Connes relative tensor
+product.
+
+Let
+
+\[
+{}_\mathfrak N\mathscr K_\mathfrak M
+\]
+
+be a normal N-M correspondence. Relative bounded vectors with respect to the
+chosen standard form define the algebraic domain of
+
+\[
+\mathscr K
+\bar\otimes_{\mathfrak M}
+\mathscr L.
+\]
+
+The resulting fusion is independent, up to canonical unitary equivalence, of
+the auxiliary faithful weight used in its construction.
+
+This gives the correct standard-form meaning of channel composition from
+Round 04.
+
+Modular covariance of a correspondence means that the left and right modular
+flows are implemented compatibly on the bimodule. It is stronger than merely
+intertwining the Hilbert-space generators on one cyclic subspace.
+
+======================================================================
+8. KINGS AS CORRESPONDENCE EQUIVALENCE
+======================================================================
+
+Let
+
+\[
+U_K:\mathfrak M_1^{\rm OZI}\to\mathfrak M_1^{\rm KINGS}
+\]
+
+be a spatial isomorphism of the first-order source algebra, and let the
+receiver algebra be fixed.
+
+The OZI and KINGS correspondences are equivalent when there exists a
+bimodule unitary
+
+\[
+\boxed{
+\mathcal U_K:
+\mathcal E_{\Phi_{\rm OZI}}
+\to
+\mathcal E_{\Phi_{\rm KINGS}}
+}
+\]
+
+such that
+
+\[
+\mathcal U_K(b\cdot\eta\cdot m)
+=
+U_KbU_K^*\cdot
+\mathcal U_K(\eta)\cdot m
+\]
+
+and
+
+\[
+\mathcal U_K\xi_{\Phi_{\rm OZI}}
+=
+\xi_{\Phi_{\rm KINGS}}.
+\]
+
+This is stronger than equality of one scalar defect energy. It transports the
+entire bimodule realization of the first-order channel.
+
+The endpoint is named
+
+KINGS_MASTER_CORRESPONDENCE_EQUIVALENCE.
+
+A second-order version would require a correspondence equivalence on the
+irreducible pair algebra, not merely symmetric powers of the first-order
+correspondence.
+
+======================================================================
+9. COMMON-CLOCK COVARIANCE ON THE CORRESPONDENCE
+======================================================================
+
+Let
+
+\[
+\alpha_t^{\mathfrak N}
+\quad\text{and}\quad
+\alpha_t^{\mathfrak M}
+\]
+
+be automorphism groups generated by the common clock on the left and right
+algebras.
+
+A clock-covariant correspondence carries a strongly continuous unitary group
+
+\[
+W_t:\mathcal E_\Phi\to\mathcal E_\Phi
+\]
+
+such that
+
+\[
+\boxed{
+W_t(b\cdot\eta\cdot m)
+=
+\alpha_t^{\mathfrak N}(b)
+\cdot W_t\eta\cdot
+\alpha_t^{\mathfrak M}(m).
+}
+\]
+
+The cyclic vector is stationary when
+
+\[
+W_t\xi_\Phi=\xi_\Phi.
+\]
+
+Then the channel is covariant:
+
+\[
+\boxed{
+\Phi\circ\alpha_t^{\mathfrak N}
+=
+\alpha_t^{\mathfrak M}\circ\Phi.
+}
+\]
+
+Conversely, a covariant normal CP map admits a covariant minimal GNS
+correspondence under the standard continuity hypotheses.
+
+Fusion preserves covariance:
+
+\[
+W_t^{\Psi\otimes\Phi}
+=
+W_t^\Psi\otimes W_t^\Phi.
+\]
+
+This is the correspondence refinement of Round 02.
+
+The endpoint is named
+
+OZI_UPSF_MASTER_CORRESPONDENCE_CLOCK_COVARIANCE.
+
+======================================================================
+10. SHELL FILTRATION AS SUBCORRESPONDENCE FILTRATION
+======================================================================
+
+Let
+
+\[
+\mathfrak M_0\subseteq\mathfrak M_1\subseteq\cdots
+\]
+
+be the shell filtration from Round 06.
+
+Restricting the right module algebra or the cyclic generating family produces
+nested subcorrespondences
+
+\[
+\mathcal E_0\subseteq\mathcal E_1\subseteq\cdots\subseteq\mathcal E_\Phi.
+\]
+
+When state-preserving expectations exist and are compatible with Phi, the
+orthogonal shell differences may be lifted from L2 projections to
+correspondence summands.
+
+A true correspondence decomposition requires complemented self-dual
+submodules. Hilbert-space orthogonality alone does not guarantee such a
+W*-module direct sum.
+
+The endpoint
+
+OZI_UPSF_SHELL_CORRESPONDENCE_SPLITTING
+
+requires the shell and innovation projections to be adjointable bimodule
+projections on the relevant correspondence.
+
+======================================================================
+11. CUMULANT COMPOSITION
+======================================================================
+
+For primitive cumulant algebras, each correlation order n may carry a
+correspondence
+
+\[
+\mathcal E^{[n]}.
+\]
+
+Reducible occupations are formed by symmetric tensor products, while channel
+composition is formed by relative tensor products over intermediate
+algebras. These are different tensor operations:
+
+\[
+\boxed{
+\text{symmetric tensor}
+=\text{combine independent primitive occupations},
+}
+\]
+
+\[
+\boxed{
+\text{Connes fusion}
+=\text{compose channels through an intermediate algebra}.
+}
+\]
+
+Conflating them would duplicate lower-order structure or reverse channel
+orientation.
+
+The full algebra therefore has two monoidal directions:
+
+1. occupation multiplication in the cumulant Fock algebra;
+2. channel composition in the correspondence bicategory.
+
+Their compatibility requires interchange maps and coherence conditions; it
+is not automatic from the master Gram identity.
+
+======================================================================
+12. ROUND-07 STRUCTURAL PACKAGE
+======================================================================
+
+The object developed in this round is
+
+\[
+\boxed{
+(\mathfrak N,\mathfrak M,
+ \Phi,
+ \mathcal E_\Phi,
+ \xi_\Phi,
+ \bar\otimes,
+ W_t).
+}
+\]
+
+Its central exact identities are:
+
+CHANNEL COEFFICIENT
+
+\[
+\Phi(b)
+=
+\langle\xi_\Phi,b\xi_\Phi\rangle_{\mathfrak M}.
+\]
+
+MULTIPLICATIVE DOMAIN
+
+\[
+b\xi_\Phi=
+\xi_\Phi\Phi(b).
+\]
+
+COMPOSITION
+
+\[
+\mathcal E_{\Phi\circ\Psi}
+\cong
+\overline{
+\mathfrak P
+(\xi_\Psi\otimes\xi_\Phi)
+\mathfrak M
+}^{\,\rm s}.
+\]
+
+CLOCK COVARIANCE
+
+\[
+W_t(b\eta m)
+=
+\alpha_t^{\mathfrak N}(b)
+W_t(\eta)
+\alpha_t^{\mathfrak M}(m).
+\]
+
+======================================================================
+13. NEW OPEN ENDPOINTS
+======================================================================
+
+OZI_UPSF_MASTER_CORRESPONDENCE_REALIZATION
+
+The selected master pullback must admit the stated normal self-dual cyclic
+correspondence on the determining source/receiver algebras.
+
+OZI_UPSF_MASTER_CYCLIC_CENTRALITY
+
+The cyclic vector must become central for the determining receiver algebra,
+equivalently the multiplicative-domain defect must vanish.
+
+OZI_UPSF_MASTER_FUSION_CYCLICITY
+
+The fused prime/critical correspondence must be generated by the composite
+cyclic vector with no excess channel sector.
+
+KINGS_MASTER_CORRESPONDENCE_EQUIVALENCE
+
+KINGS must lift from first-order scalar equivalence to a bimodule-unitary
+correspondence equivalence.
+
+OZI_UPSF_MASTER_CORRESPONDENCE_CLOCK_COVARIANCE
+
+The common clock must act covariantly on both module actions and the cyclic
+vector.
+
+OZI_UPSF_SHELL_CORRESPONDENCE_SPLITTING
+
+The shell filtration must lift from Hilbert-space projections to adjointable
+bimodule summands.
+
+======================================================================
+14. STATUS
+======================================================================
+
+B-TIER CLOSED AS ALGEBRA:
+
+- the GNS correspondence construction of a normal CP map;
+- recovery of the channel from the cyclic vector;
+- multiplicative-domain centrality;
+- composition through the cyclic part of Connes fusion;
+- the distinction between symmetric occupation and channel fusion;
+- the abstract covariance identities.
+
+NOT ESTABLISHED FOR THE ACTUAL PROJECT RECEIVER:
+
+- correspondence faithfulness and self-dual realization on the chosen
+  arithmetic algebras;
+- cyclicity of the full prime/critical fusion;
+- second-order KINGS correspondence equivalence;
+- shell subcorrespondence splitting;
+- common-clock covariance of the actual arithmetic correspondence.
+
+No arithmetic endpoint is promoted by this round.
+
+END_DOCUMENT

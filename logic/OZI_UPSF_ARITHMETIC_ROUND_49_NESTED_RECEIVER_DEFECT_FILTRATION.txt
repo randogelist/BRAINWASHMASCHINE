@@ -1,0 +1,271 @@
+DOCUMENT:=OZI_UPSF_ARITHMETIC_ROUND_49_NESTED_RECEIVER_DEFECT_FILTRATION
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_EXACT_OUTPUT_FILTRATION
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_ARITHMETIC_ROUND_48_RELATIVE_DEFECT_PENCIL_RATIONAL_BOUNDS.txt
+ENDPOINT:=OZI_UPSF_NESTED_RECEIVER_DEFECT_FILTRATION
+
+======================================================================
+0. CLAIM BOUNDARY
+======================================================================
+
+The frozen master identity remains unchanged. Round 47 completed one finite
+contractive receiver by a positive missing-output channel. This round organizes
+such channels into a nested exact filtration and identifies the receiver
+closure problem with extinction of the positive tail.
+
+No actual critical receiver layers are constructed here. The filtration is an
+algebraic template for any finite or cofinal family that is later supplied by
+arithmetic or zero-side receiver data.
+
+======================================================================
+1. OUTPUT LAYERS
+======================================================================
+
+Let G=G^*>0 be a finite sample Gram on source V. Let
+
+  T_0:V->Y_0,
+  T_j:V->Y_j, j>=1,
+
+be output-coordinate maps with positive output metrics J_j. Define
+
+  H_j=T_j^* J_j T_j>=0.
+
+For m>=0 put
+
+  H_<=m=sum_(j=0)^m H_j,
+  D_m=G-H_<=m.
+
+Assume D_m>=0 for all admitted m. The direct-sum receiver
+
+  T_<=m=(T_0,T_1,...,T_m)^T
+
+with metric
+
+  J_<=m=J_0 direct_sum ... direct_sum J_m
+
+has Gram
+
+  T_<=m^* J_<=m T_<=m=H_<=m.
+
+The direct-sum output metric is essential: it records that the output layers
+are orthogonal receiver coordinates. If two proposed output blocks use a
+non-block-diagonal metric, their cross terms must be included before they are
+called separate layers.
+
+======================================================================
+2. POSITIVE TAIL AND TELESCOPING PYTHAGORAS
+======================================================================
+
+The residual defects satisfy
+
+  D_(m+1)=D_m-H_(m+1),
+
+hence
+
+  0<=D_(m+1)<=D_m<=G.
+
+For every v in V,
+
+  v^*Gv
+   =sum_(j=0)^m ||T_j v||_(J_j)^2+v^*D_m v.
+
+Thus the finite decomposition is
+
+  sample energy
+   = observed output-layer energy
+   + positive unobserved tail energy.
+
+If D_M=0 for some M, then
+
+  G=sum_(j=0)^M H_j
+
+is an exact finite decomposition of the sample metric. If D_m never vanishes,
+the family is still exact at every finite stage with D_m retained as one
+positive tail channel.
+
+The smallest possible output dimension of layer j is
+
+  rank(H_j)=rank(D_(j-1)-D_j).
+
+Any larger realization contains redundant output coordinates.
+
+======================================================================
+3. MONOTONE RELATIVE DEFECT
+======================================================================
+
+Let
+
+  eta_m=sup_(v!=0) (v^*D_m v)/(v^*Gv).
+
+Because D_(m+1)<=D_m,
+
+  0<=eta_(m+1)<=eta_m<=1.
+
+A rational upper certificate
+
+  a_m G-b_m D_m>=0
+
+therefore remains valid for every later stage if the same ratio a_m/b_m is
+used. Better layers may admit a smaller rational ratio.
+
+The receiver is lossless in the limit precisely when
+
+  eta_m ->0.
+
+Equivalently, the positive tail D_m tends to zero in the operator norm induced
+by G. Ordinary entrywise or trace decay is insufficient without a uniform
+frame comparison.
+
+======================================================================
+4. EXACT FINITE REGRESSION
+======================================================================
+
+Use
+
+  G=[3 2 1;
+     2 6 4;
+     1 4 10].
+
+The initial receiver is
+
+  T_0=[1 0 1;
+       0 1 1],
+  J_0=I_2,
+
+so
+
+  H_0=T_0^*T_0
+     =[1 0 1;
+       0 1 1;
+       1 1 2].
+
+Add the rank-one layers
+
+  f_1=(1,1,0), J_1=(2),
+  f_2=(0,1,1), J_2=(3),
+  f_3=(0,0,1), J_3=(5).
+
+Then
+
+  H_1=2 f_1^*f_1,
+  H_2=3 f_2^*f_2,
+  H_3=5 f_3^*f_3,
+
+and exactly
+
+  G=H_0+H_1+H_2+H_3.
+
+The positive tails are
+
+  D_0=[2 2 0;
+       2 5 3;
+       0 3 8],
+
+  D_1=[0 0 0;
+       0 3 3;
+       0 3 8],
+
+  D_2=[0 0 0;
+       0 0 0;
+       0 0 5],
+
+  D_3=0.
+
+Round 48 gives the exact relative sequence
+
+  eta_0=1,
+  eta_1=5/6,
+  eta_2=35/51,
+  eta_3=0.
+
+The example shows that positive output enlargement need not remove a fixed
+fraction of the remaining defect, but it can be certified monotonically and
+without numerical singular values.
+
+======================================================================
+5. TWO-PARAMETER COFINAL SCHEDULE
+======================================================================
+
+In the project there are two independent growth parameters:
+
+  n = source/sample compression level,
+  m = number or depth of admitted output layers.
+
+Write
+
+  G_n,
+  H_(n,j),
+  D_(n,m)=G_n-sum_(j<=m)H_(n,j),
+  eta_(n,m)=eta(G_n,D_(n,m)).
+
+A valid global receiver theorem requires one declared diagonal schedule m(n)
+with
+
+  eta_(n,m(n))->0.
+
+It is not enough that for each fixed n some arbitrarily large output completion
+can be manufactured: the layers must be compatible with row/source
+naturality, the actual receiver construction and the same normalization used
+by the sample Gram.
+
+If source inclusion J_n and receiver-layer inclusions are compatible, the
+finite tail family must satisfy the compression law
+
+  J_n^* D_(n+1,m(n+1)) J_n
+   = D_(n,m(n)) + declared normalization/update terms.
+
+Silent renormalization between levels invalidates monotonicity claims.
+
+======================================================================
+6. DECOMPOSITION-OF-UNITY FORM
+======================================================================
+
+Analytically whiten by G only for interpretation. Put
+
+  E_j=G^(-1/2)H_jG^(-1/2),
+  R_m=G^(-1/2)D_mG^(-1/2).
+
+Then
+
+  I=sum_(j=0)^m E_j+R_m,
+
+with all terms positive and
+
+  R_(m+1)<=R_m.
+
+This is a finite POVM/decomposition of unity. It becomes a PVM only if the
+effects are idempotent and mutually orthogonal, which is an additional
+condition and is not implied by positivity or by direct-sum output labels.
+
+The project should therefore call the general object a positive receiver
+resolution, not an orthogonal sector decomposition, unless the projection
+relations are separately verified.
+
+======================================================================
+7. ENDPOINTS
+======================================================================
+
+OZI_UPSF_NESTED_RECEIVER_DEFECT_FILTRATION:
+  the positive tail family D_m.
+
+OZI_UPSF_RECEIVER_OUTPUT_LAYER_PYTHAGORAS:
+  exact sample-energy decomposition into observed layers and tail.
+
+OZI_UPSF_MONOTONE_RELATIVE_RECEIVER_DEFECT:
+  eta_(m+1)<=eta_m.
+
+OZI_UPSF_MINIMAL_RECEIVER_LAYER_DIMENSION:
+  rank(D_(m-1)-D_m).
+
+OZI_UPSF_COFINAL_RECEIVER_LAYER_SCHEDULE:
+  a declared m(n) compatible with source growth.
+
+OZI_UPSF_RECEIVER_DEFECT_TAIL_EXTINCTION:
+  eta_(n,m(n))->0.
+
+No endpoint identifies the actual critical receiver layers or proves their tail
+extinction.
+
+END_DOCUMENT

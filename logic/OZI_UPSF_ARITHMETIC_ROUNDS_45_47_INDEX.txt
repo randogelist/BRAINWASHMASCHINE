@@ -1,0 +1,224 @@
+DOCUMENT:=OZI_UPSF_ARITHMETIC_ROUNDS_45_47_INDEX
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_SCHEDULE_MULTWINDOW_DEFECT_INDEX
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PRIMARY_MASTER_FILE:=logic/OZI_UPSF_MASTER_ISOMETRY_B_TIER.txt
+PARENT_INDEX:=logic/OZI_UPSF_ARITHMETIC_ROUNDS_42_44_INDEX.txt
+
+======================================================================
+0. AUTHORITY
+======================================================================
+
+The unique primitive umbrella identity remains
+
+  A_(X,H,T)^* A_(X,H,T) -> I_(C direct_sum H_1 direct_sum H_2).
+
+Rounds 45-47 specify the cofinal finite schedule, reduce cumulative prime
+windows to primitive increments, and complete every contractive finite receiver
+by an exact positive defect channel.
+
+No asymptotic arithmetic endpoint is promoted.
+
+======================================================================
+1. ROUND 45 — COFINAL ROW/SOURCE SCHEDULE
+======================================================================
+
+FILE:
+
+  logic/OZI_UPSF_ARITHMETIC_ROUND_45_COFINAL_ROW_SOURCE_SCHEDULE.txt
+
+PUBLISHED COMMIT:
+
+  c8c926c6801e2bf65fc5d9e0b8d2a8ac58f9a738
+
+CORE:
+
+- nested target rows with one fixed raw rational measure;
+- nested typed source labels and coefficient-domain embeddings;
+- exact row/source naturality condition;
+- raw and normalized Gram update distinction;
+- simultaneous row and source growth block formula;
+- residual row-slack budget;
+- finite schedule manifest and cofinality conditions.
+
+CENTRAL IDENTITIES:
+
+  R B_(n+1) J=iota(B_n),
+
+  J^*Gamma_(n+1)J=Gamma_n+E^*W_new E,
+
+  rank S<=row_count-structured_rank.
+
+NEW ENDPOINTS:
+
+- OZI_UPSF_COFINAL_ROW_SOURCE_SCHEDULE;
+- OZI_UPSF_RAW_GRAM_ROW_MONOTONICITY;
+- OZI_UPSF_NORMALIZED_GRAM_REWEIGHTING;
+- OZI_UPSF_RESIDUAL_ROW_SLACK_BUDGET;
+- OZI_UPSF_GRADED_COFINALITY_REQUIREMENT;
+- OZI_UPSF_SCHEDULE_NATURALITY_CERTIFICATE.
+
+======================================================================
+2. ROUND 46 — MULTIWINDOW INCREMENT FACTORIZATION
+======================================================================
+
+FILE:
+
+  logic/OZI_UPSF_ARITHMETIC_ROUND_46_MULTWINDOW_INCREMENT_INCIDENCE_FACTORIZATION.txt
+
+PUBLISHED COMMIT:
+
+  6dddc6cb74b21a7c160f5d5b16a72d76f6c71d34
+
+CORE:
+
+- formal increment columns x_h=Lambda_form(n+h)-1;
+- cumulative windows Y=XU through a zero-one incidence matrix;
+- unimodularity of the complete prefix matrix;
+- Gram and Schur congruence;
+- fraction-free residual naturality;
+- stability of the degree-two formal prime-log algebra;
+- commuting square between row growth and window formation.
+
+CENTRAL IDENTITIES:
+
+  Y=XU,
+
+  C_Y=U^*C_XU,
+
+  S_ff,Y=U^*S_ff,XU,
+
+  R_ff,Y=R_ff,XU.
+
+For H_j=j, det U=1, so complete cumulative windows and one-step increments
+have identical rank and determinant data.
+
+NEW ENDPOINTS:
+
+- OZI_UPSF_MULTWINDOW_INCREMENT_INCIDENCE_FACTORIZATION;
+- OZI_UPSF_PREFIX_WINDOW_UNIMODULARITY;
+- OZI_UPSF_MULTWINDOW_GRAM_CONGRUENCE;
+- OZI_UPSF_MULTWINDOW_SCHUR_CONGRUENCE;
+- OZI_UPSF_MULTWINDOW_RESIDUAL_NATURALITY;
+- OZI_UPSF_PRIME_LOG_DEGREE_TWO_STABILITY;
+- OZI_UPSF_ROW_WINDOW_COMMUTING_SQUARE.
+
+======================================================================
+3. ROUND 47 — RECEIVER DEFECT COMPLETION
+======================================================================
+
+FILE:
+
+  logic/OZI_UPSF_ARITHMETIC_ROUND_47_RECEIVER_DEFECT_COMPLETION.txt
+
+PUBLISHED COMMIT:
+
+  a08c8ab26c7b7542f64158446abf53e42dabfff8
+
+CORE:
+
+- finite receiver defect D=G-T^*JT;
+- positive missing-channel completion;
+- square-root-free LDL* realization;
+- minimal defect-output dimension;
+- exact rational relative-bound completions;
+- structured/innovation defect blocks;
+- monotonicity under positive output enlargement;
+- asymptotic defect-channel extinction criterion.
+
+CENTRAL IDENTITY:
+
+  G=T^*JT+F^*J_defF.
+
+FINITE INTEGER REGRESSION:
+
+  T=[1 0 1; 0 1 1],
+
+  F=[1 1 0; 0 1 1; 0 0 1],
+
+  J_def=diag(2,3,5),
+
+  D=F^*J_defF=[2 2 0;2 5 3;0 3 8],
+
+  G=[3 2 1;2 6 4;1 4 10],
+
+  det D=30,
+  det G=102.
+
+NEW ENDPOINTS:
+
+- OZI_UPSF_RECEIVER_DEFECT_COMPLETION;
+- OZI_UPSF_RECEIVER_DEFECT_LDL_REALIZATION;
+- OZI_UPSF_MINIMAL_DEFECT_OUTPUT_DIMENSION;
+- OZI_UPSF_RELATIVE_UPPER_DEFECT_COMPLETION;
+- OZI_UPSF_STRUCTURED_INNOVATION_DEFECT_BLOCK;
+- OZI_UPSF_MONOTONE_RECEIVER_OUTPUT_ENLARGEMENT;
+- OZI_UPSF_ASYMPTOTIC_DEFECT_CHANNEL_EXTINCTION.
+
+======================================================================
+4. STRICT-C17 REGRESSION
+======================================================================
+
+DIRECTORY:
+
+  candidates/ozi-upsf-prefix-defect-completion/
+
+PORTABLE RESULT:
+
+  PASS prefix/defect completion: triangular windows, residual congruence,
+       exact lossless receiver
+  prefix_det=1 defect_det=30 sample_det=102
+
+The reference verifies the Round 46 prefix and residual congruences and the
+Round 47 exact defect completion using signed integer arithmetic only.
+
+======================================================================
+5. NONDUPLICATE ADVANCE
+======================================================================
+
+Round 44 gave the abstract strong-closure theorem.
+
+Round 45 supplies the compatible finite schedule needed to state its
+hypotheses without changing old columns or row metrics silently.
+
+Round 46 proves that cumulative window lengths are not independent primitive
+log layers: they are a unimodular incidence transform of one-step increments.
+
+Round 47 turns receiver loss into an explicit positive missing-output channel.
+The difficult receiver statement becomes extinction of this defect channel on
+one cofinal schedule.
+
+The new chain is
+
+  cofinal schedule
+    -> primitive increment coordinates
+    -> exact multiwindow Schur data
+    -> observed receiver plus positive defect channel
+    -> open defect extinction.
+
+======================================================================
+6. NEXT NONDUPLICATE SPINE
+======================================================================
+
+The next substantive tasks are:
+
+1. choose and publish an actual arithmetic cofinal schedule;
+2. establish lower and upper bounds for the increment Schur matrices;
+3. derive compatible normalizations for growing multiwindow blocks;
+4. bind a concrete critical receiver coordinate matrix on the same schedule;
+5. factor and estimate its positive defect channel;
+6. prove sample and receiver defects vanish, then invoke Round 44.
+
+======================================================================
+7. REFERENCE RULE
+======================================================================
+
+For Rounds 45-47 cite:
+
+  logic/OZI_UPSF_ARITHMETIC_ROUNDS_45_47_INDEX.txt
+
+No round proves OZI, universal odd-zeta irrationality, RH, Montgomery, PLSI
+conservation, actual critical-receiver closure or the full master isometry.
+
+END_DOCUMENT

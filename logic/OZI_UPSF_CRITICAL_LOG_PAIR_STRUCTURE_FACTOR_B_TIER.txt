@@ -1,0 +1,595 @@
+DOCUMENT:=OZI_UPSF_CRITICAL_LOG_PAIR_STRUCTURE_FACTOR_B_TIER
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_UNCONDITIONAL_TAIL_CONTROL_AND_PRIME_PAIR_EQUIVALENCE
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PROJECT:=BRAINWASHMASCHINE
+BRANCH:=work/ozi-upsf-common-clock-notebook
+REVIEWED_BASE:=6b3ce1f56579914db2bea52c28d88f5e80af4e09
+PARENT:=logic/OZI_UPSF_SPECTRAL_HALF_MASS_RECOVERY_B_TIER.txt
+RELATED:=logic/OZI_UPSF_BOMBIERI_VINOGRADOV_SPECTRAL_LOWER_BOUND_B_TIER.txt
+RELATED:=logic/OZI_UPSF_POISSON_INNOVATION_INDEX.txt
+
+======================================================================
+0. LOCKED STATEMENT AND CLAIM BOUNDARY
+======================================================================
+
+Retain the frozen OZI_UPSF_MASTER_ISOMETRY, A* A -> I on
+C (+) H_1 (+) H_2. This is a separate subordinate arithmetic
+derivation, not a renumbering of the concurrent algebra rounds.
+
+We close the positive weighted spectral tail condition
+unconditionally for H=O(log X), using a classical upper-bound
+sieve for prime pairs. At the critical scale H=floor(log X)
+we prove that the local half-density of the prescribed residual
+is equivalent to a positive unweighted prime-pair gap law.
+We also derive an exact structure-factor relation between
+subsequential pair limits and residual spectral limits, and
+a convex finite-difference recovery estimate.
+
+The prime-pair law at H=floor(log X) remains OPEN. Neither
+Poisson point-process convergence nor a two-prime asymptotic
+has been proved here. The polynomial-window regime and the
+frozen W, e_0 and critical receiver R remain open.
+
+======================================================================
+1. LITERATURE PROVENANCE AND SIEVE WEIGHT IDENTIFICATION
+======================================================================
+
+The earlier BV one-half lower variance bound for windows
+h<=log(X)^A is classical: D. A. Goldston, A lower bound for
+the second moment of primes in short intervals (1995).
+Arne Lutz Juhas, Lower bound estimates related to primes
+in short intervals, dissertation, Munster, 2016, p. 29,
+Theorem 2, extends the same lower bound to
+
+ 1<=h<=exp(c (log X)^(3/5) (log log X)^(-1/5))
+
+for a suitable constant c>0. This source explicitly
+attributes the log-power bound to Goldston, and proves
+the stronger window range:
+ https://noah.nrw/ulbmshsnoah/download/pdf/4294054#page=37
+
+The theorem and its normalization were inspected on the
+original page. The earlier project result is NOT an
+improvement over this literature. The particular positive
+local spectral decomposition of HM is the project-specific
+construction, with no novelty claim over all literature.
+
+There is also an exact identification of the prescribed
+arithmetic approximation with the classical Selberg sieve
+weight. With q=1 included, define
+
+ lambda_Q(n)=1+t_Q(n)=sum_(q<=Q) mu(q)c_q(n)/phi(q).
+
+Expanding the Ramanujan sum and writing q=d m squarefree,
+
+ lambda_Q(n)=sum_(d|n,d<=Q) rho_(Q,d),
+ rho_(Q,d)=d mu(d)/phi(d)
+               sum_(m<=Q/d,(m,d)=1) mu(m)^2/phi(m).  (CL1)
+
+This is the classical Goldston-Yildirim lambda_Q weight,
+also used in A. Walker, Correlations of sieve weights and
+distributions of zeros, International Journal of Number
+Theory 19 (2023), 139-167,
+ https://arxiv.org/abs/2101.04418
+ doi:10.1142/S1793042123500069.
+
+Proof of CL1: in mu(q)c_q(n), expand c_q(n) by the divisors
+of gcd(n,q). For q=d m, the term is
+ d mu(d) mu(m)^2; use phi(dm)=phi(d)phi(m) on squarefree
+coprime d,m. Thus the remainder Lambda-lambda_Q in HM is
+the classical sieve-weight residual, not an unrelated
+random model. Walker's stronger variance lower-bound route
+has conditional inputs and is not invoked as unconditional.
+
+======================================================================
+2. EXACT HARD-CUTOFF SIGNALS AND RESCALING
+======================================================================
+
+Write ell=log X and e(a)=exp(2 pi i a). Take X integer.
+Set f(n)=Lambda(n)-1 on n>=1, and f_X(n)=f(n) for
+1<=n<=X, zero otherwise.
+
+ P_X(alpha)=sum_(n=1)^X f(n)e(n alpha),
+ dp_X=|P_X|^2 d alpha/X,
+ T_Q(alpha)=sum_(n=1)^X t_Q(n)e(n alpha),
+ R_Q=P_X-T_Q,
+ dr_X,Q=|R_Q|^2 d alpha/X.
+
+As in HM fix Q=floor(sqrt(X)/ell^B), with B a sufficiently
+large fixed constant for all the logarithmic tests below.
+Write D_h(alpha)=sum_(j=1)^h e(j alpha).
+For zero-padded signals use
+
+ V_X^0(h)=integral_T |D_h|^2 dp_X,
+ V_res^0(X,h)=integral_T |D_h|^2 dr_X,Q.
+
+The actual prime-window variance is
+
+ V_X(h)=X^(-1)sum_(n=1)^X |sum_(j=1)^h f(n+j)|^2.
+
+The parent bound SM6 gives
+ |V_X(h)-V_X^0(h)|<<h^3 log(2X)^2/X for h<=X.
+For h<=C ell this is o(1), uniformly for fixed C.
+The uniform weighted error HM8-HM9 gives, at these h,
+
+ V_X^0(h)=V_res^0(X,h)+E_(Q,h)+o(ell),               (CL2)
+
+where E_(Q,h)=integral |D_h|^2 dm_Q>=0.
+This follows by testing HM9 with |D_h/h|^2 and using the
+uniform error o(ell/H0^2) at H0=floor(ell), with a
+fixed exponent large enough to include h<=C ell.
+The error is uniform for each fixed C. The reference law
+MV7 gives E_(Q,h)=(1/2+o(1))h ell in this range.
+
+For any H=H(X)->infinity, H<=C ell, put L=log(X/H).
+Use the rescaled positive measures on R, with symmetric
+torus representatives,
+
+ nu_p,X=(H/L)(alpha->H alpha)_* p_X,
+ nu_r,X=(H/L)(alpha->H alpha)_* r_X,Q.
+
+Here H is an integer; later specialize H=floor(ell).
+The comparison cutoff and this particular signal model
+do not assert an identification with the frozen receiver.
+
+======================================================================
+3. UNCONDITIONAL CRITICAL-SCALE TAIL CLOSURE
+======================================================================
+
+INDEX:=OZI_UPSF_CRITICAL_LOG_SPECTRAL_TAIL_CLOSURE
+
+The standard dimension-two upper-bound sieve gives, for
+fixed C and 1<=d<=C ell,
+
+ A_X(d):=X^(-1)sum_(1<=n<=X-d)Lambda(n)Lambda(n+d)
+              << S(d)+o(1),                           (CL3)
+
+uniformly, with a nonnegative uniform o(1) bound.
+S(d) is the usual two-prime singular series, zero for odd d.
+To justify the weight: restrict first to prime pairs and
+use the uniform upper-bound sieve
+ # pairs << X S(d)/ell^2 + O(1).
+Each log weight is at most ell. Pairs involving a higher
+prime power contribute O(X^(-1/2)ell^3) for each d.
+Odd shifts involving the prime 2 contribute at most
+O(ell^2/X). These errors are uniform in this range.
+The same reasoning applies to endpoints up to 2X.
+This is the classical unconditional upper-bound sieve
+used in PT8; no Hardy-Littlewood asymptotic is supplied.
+
+Elementary singular-series estimate:
+ for every real U>=1, sum_(1<=d<=U) S(d)<<U.
+Indeed write for even d
+ S(d)=2 C_2 sum_(r|d/2, r odd squarefree) a(r),
+ a(r)=prod_(p|r)1/(p-2).
+Here a(1)=1 and C_2=prod_(p>2)(1-1/(p-1)^2)>0.
+The sum of a(r)/r converges by its Euler product. Counting
+multiples of 2r gives the estimate.
+
+By PNT the diagonal moment
+ X^(-1)sum_(n<=X) f(n)^2 = (1+o(1))ell.
+Expanding a window and bounding its uncentered Lambda
+second moment by the diagonal plus (CL3) yields
+
+ V_X(h)<< h ell+h^2,  1<=h<=C ell.                    (CL4)
+
+For instance use (S_h-h)^2<=2 S_h^2+2 h^2, where
+S_h(n)=sum_(j<=h)Lambda(n+j); its off-diagonal term is
+bounded by O(h sum_(d<h) S(d))=O(h^2), and uniform
+prime-power and endpoint errors are negligible.
+This proves CL4 also for V_X^0 by the boundary estimate.
+Since E_(Q,h)>=0, CL2 yields the same upper bound for
+the padded positive residual variance, with an added
+o(ell) absorbed by h ell for h>=1.
+
+For 1/H<=xi<=1/2, choose
+ h=max(1,floor(1/(2xi))) <=H.
+Then |D_h(alpha)|>=2h/pi for |alpha|<=xi; h~1/xi.
+The h=1 case satisfies the bound directly.
+Positivity and CL4 therefore imply uniformly
+
+ p_X([-xi,xi])<<_C xi ell,
+ r_X,Q([-xi,xi])<<_C xi ell.                          (CL5)
+
+Both total masses are O(ell) (HM10 and PNT). As H<=C ell,
+L~ell. It follows that for each of the rescaled positive
+measures nu=nu_p,X or nu_r,X,
+
+ nu([-t,t])<<_C t  (t>=1),
+
+using CL5 for t<=H/2 and total mass for larger t.
+A dyadic decomposition now gives
+
+ integral_(|u|>M) u^(-2) dnu(u)<<_C 1/M, M>=1.        (CL6)
+
+This is the unconditional spectral tail closure at the
+mean-prime-spacing scale, and at smaller H->infinity.
+It also implies local vague sequential compactness.
+It does NOT cover arbitrary H=(log X)^A with A>1:
+CL4 then only gives O(h ell+h^2), insufficient for the
+required upper envelope at h comparable to H.
+
+======================================================================
+4. POSITIVE CRITICAL PRIME-PAIR COUNTING MEASURE
+======================================================================
+
+INDEX:=OZI_UPSF_CRITICAL_LOG_PAIR_MEASURE
+
+From now on H=floor(ell), L=log(X/H), so H/L->1 and
+HL/H^2->1. Define on [0,infinity)
+
+ Gamma_X = (H/X) sum_(p<p'<=X, both prime)
+                              delta_((p'-p)/H).
+
+Pairs are all unordered increasing pairs, not just
+consecutive primes. The count retains multiplicity
+of every difference. For comparison define the positive
+log-weighted pair measure
+
+ Gamma_X^Lambda
+    = (1/(X H)) sum_(1<=n<m<=X)
+                   Lambda(n)Lambda(m) delta_((m-n)/H)
+    = H^(-1)sum_(d=1)^(X-1) A_X(d) delta_(d/H).
+
+For every fixed T>0, the dimension-two upper-bound sieve
+and the singular-series estimate imply bounded masses on
+[0,T] for both measures.
+
+Moreover Gamma_X and Gamma_X^Lambda differ by o(1) in
+total variation on every fixed [0,T]. Proof:
+ - Higher prime powers number O(sqrt(X) ell) up to X.
+   Each can be paired with at most O_T(H) other integers
+   of relevant distance. Their log-weighted total after
+   normalization 1/(XH) is O_T(X^(-1/2)ell^3)=o(1).
+ - For pairs containing a prime <=X/ell^4, both measures
+   are bounded by O_T(ell^2/ell^4) using the trivial
+   number O((X/ell^4)H) of such pairs and the maximum
+   weights H/X or ell^2/(XH).
+ - For the remaining pairs, log p and log p' are
+   ell+O(log ell). Hence their normalized weights have
+   ratio log p log p'/H^2=1+o(1) uniformly. Use the
+   bounded local pair mass.
+
+All these estimates are for fixed T. They do not assert
+that the total mass on the entire half-line differs by o(1).
+
+A refined interval bound supplies absolute continuity
+of every local limit. For any interval I of integers
+contained in [1,T H], expand S(d) as above. The number
+of multiples of 2r in I is at most |I|/(2r)+1.
+Thus
+
+ sum_(d in I) S(d) << |I|+sum_(r<=T H)a(r).
+
+Since sum a(r)/r converges, sum_(r<=U)a(r)=o(U):
+split at fixed R, and bound the remaining sum divided
+by U by sum_(r>R)a(r)/r, then let R->infinity.
+Consequently any fixed 0<=b<c<=T satisfies
+
+ limsup_X Gamma_X([b,c]) << c-b.                      (CL7)
+
+More explicitly the prelimit bound is C_0(c-b)+o_T(1)
+with an absolute constant C_0 from the sieve. By testing
+slightly larger open intervals and passing to a limit,
+any vague subsequential limit Gamma has a bounded
+density on compact intervals (in fact the same constant
+works for every fixed finite interval). In particular
+there is no atom at zero. This argument uses a sieve
+upper bound, not an equality of pair correlations.
+
+======================================================================
+5. EXACT TRIANGULAR VARIANCE AND POSITIVE PAIR EQUIVALENCE
+======================================================================
+
+INDEX:=OZI_UPSF_CRITICAL_LOG_PAIR_VARIANCE_EQUIVALENCE
+
+For zero-extended f_X define
+ C_f,X(d)=X^(-1)sum_n f_X(n) f_X(n+d), d integer.
+Finite expansion gives
+
+ V_X^0(h)=h C_f,X(0)
+             +2 sum_(1<=d<h)(h-d) C_f,X(d).           (CL8)
+
+For d<=T H, expand f=Lambda-1 on the overlapping
+interval 1<=n<=X-d. Ordinary PNT and the shift bound
+O(d ell) imply
+
+ C_f,X(d)=A_X(d)-1+o(1)                              (CL9)
+
+uniformly. Indeed the two partial sums of Lambda each
+divided by X tend to 1 uniformly; (X-d)/X->1.
+The diagonal C_f,X(0)~ell.
+
+Take h=floor(sH) with s in any fixed compact subinterval
+of [0,infinity) (define variance at h=0 as zero).
+Substitute CL9 into CL8 and divide by H^2.
+The uniform o(1) error summed over O_T(H^2) weights
+remains o(1) after normalization. The centering term is
+-h(h-1)/H^2->-s^2 uniformly. The diagonal tends to s.
+The positive pair term equals
+ 2 int (h/H-u)_+ dGamma_X^Lambda(u).
+Replacing h/H by s costs at most 2/H times the
+uniform bounded local mass. The pair-measure comparison
+of Section 4 allows replacement by Gamma_X.
+Use the padded endpoint error to return to actual V_X.
+
+Hence, uniformly for s in every fixed [0,T],
+
+ V_X(floor(sH))/H^2
+       = s-s^2+2 int_(0)^infinity (s-u)_+ dGamma_X(u)
+                      +o_T(1).                      (CL10)
+
+The notation (x)_+ means max(x,0). All pair distances
+are positive; if a measure charges zero, the endpoint
+convention is included in this integral. Here limiting
+zero mass is ensured by CL7.
+
+Claim. The following conditions are equivalent:
+ (A) Gamma_X -> du vaguely on [0,infinity).
+ (B) V_X(floor(sH))/H^2 -> s for every fixed s>0.
+ (C) The same variance convergence holds uniformly for
+     s on every compact subinterval of [0,infinity).
+ (D) nu_p,X -> du vaguely on R.
+ (E) nu_r,X -> (1/2)du vaguely on R.
+
+Proof A->C: the test (s-u)_+ is compactly supported,
+continuous on the half-line. The limiting integral is
+s^2/2. Uniformity follows from equicontinuity in s and
+bounded mass on each [0,T], or a finite net argument.
+Use CL10. C->B is immediate.
+
+Proof B->A: take any vague subsequential limit Gamma,
+which exists by local boundedness. CL10 gives
+ F_Gamma(s)=int(s-u)_+ dGamma(u)=s^2/2, every s>0.
+The second derivative in distributions on (0,infinity)
+is Gamma, so Gamma=du there. CL7 excludes an atom at
+zero. Equivalently differentiate the convex primitive
+from the left and right to recover its cumulative mass.
+The limit is unique; hence the entire family converges.
+Only positive rational s are needed in B, since CL10
+and the local mass bounds give equicontinuity and extend
+the limit to all fixed real s>0.
+
+Proof B<->D: H^2/(HL)->1. CL6 provides the positive
+spectral tail bound and the linear envelope needed by
+the parent SM7-SM8 dilation theorem, so all-dilation
+variance convergence is equivalent to local spectral
+flatness. The square-root boundary restriction holds
+since H~log X. This implication also follows directly
+from the sinc-kernel and Fourier uniqueness argument.
+
+Proof D<->E: use HM14-HM15 on fixed rescaled intervals;
+CL5 gives uniform local masses of both positive measures,
+so the signed difference converges vaguely to half
+Lebesgue for all compact continuous tests, not just
+Lipschitz tests. This is the local spectral Pythagoras.
+
+Thus the residual half-density at this critical scale
+is equivalent to the following purely counting law:
+ for every fixed t>0,
+
+ (H/X) #{p<p'<=X : p'-p<=t H} -> t.                  (CL11)
+
+This is the second-order Poisson pair law at the mean
+prime spacing. It does NOT assert the full Poisson
+process law, or a pointwise Hardy-Littlewood asymptotic
+for any fixed even difference. The law (CL11) remains open.
+
+======================================================================
+6. EXACT STRUCTURE-FACTOR RELATION FOR SUBSEQUENCES
+======================================================================
+
+INDEX:=OZI_UPSF_RESIDUAL_HALF_SHOT_NOISE_STRUCTURE_FACTOR
+
+The preceding statements give more than equivalence of
+flat limiting measures. Every local prime-pair limit
+determines a corresponding residual spectral limit.
+
+Along any subsequence on which Gamma_X -> Gamma,
+local boundedness and CL6 allow further subsequential
+vague limits nu_p,X -> nu_p, nu_r,X -> nu_r.
+These are positive, even, tempered measures with
+mass on [-t,t] bounded by O(1+t). HM15 and local
+boundedness give nu_p=nu_r+(1/2)du. The reference
+half is thus a proved additive positive component of
+every subsequential actual limit.
+
+Let Gamma_sym be Gamma on the positive half-line plus
+its reflection on the negative half-line; Gamma has
+no atom at zero. The bounded-density property CL7
+makes Gamma_sym a tempered measure. Use
+ Fourier transform with kernel e(-s u), interpreted
+ on Schwartz functions and tempered distributions.
+
+For all s>=0, the compact/tail passage in SM8 and CL10
+gives
+
+ integral_R k_s(u) dnu_p(u)
+      = s-s^2+2 int_(0)^infinity(s-v)_+ dGamma(v),
+ k_s(u)=(sin(pi s u)/(pi u))^2, k_s(0)=s^2.
+
+Extend the identity evenly to negative s. Differentiating
+twice in s in distributions gives
+
+ Fourier(nu_p) = delta_0 + Gamma_sym - ds,            (CL12)
+ Fourier(nu_r) = (1/2)delta_0 + Gamma_sym - ds.        (CL13)
+
+Justification: the second derivative of |s| is 2 delta_0;
+that of -s^2 is -2 ds; that of the even positive
+triangular primitive is 2 Gamma_sym since Gamma has
+no atom at zero. For the left side use
+ partial_s^2 k_s(u)=2 cos(2 pi s u).
+For a compactly supported smooth s test, Fubini before
+differentiation is valid by CL6 and bounded kernel on
+compacts; after integrating twice by parts, the inner
+cosine transform is Schwartz, so its integral against
+the linearly growing measure is absolutely convergent.
+Evenness removes the sine part. This gives the equality
+of tempered distributions (compact smooth tests suffice
+by density and continuity).
+
+In particular, Fourier injectivity identifies nu_r
+uniquely from Gamma. Therefore once a pair subsequence
+is fixed with Gamma_X->Gamma, every spectral
+subsequential limit along it is the same. Local
+compactness gives convergence along that subsequence.
+
+Positivity of the residual imposes an unconditional
+constraint on every possible prime-pair limit.
+For any complex Schwartz test phi on R, with
+ tilde_phi(s)=conj(phi(-s)), positive definiteness of
+the Fourier transform of nu_r gives
+
+ (1/2)||phi||_2^2
+  + int (phi*tilde_phi)(s) dGamma_sym(s)
+                 >= |int phi(s)ds|^2.                (CL14)
+
+The integrals are well-defined since Gamma_sym has
+bounded density. This follows by testing CL13 with
+phi*tilde_phi: its Fourier transform is |Fourier(phi)|^2,
+which is nonnegative. CL14 is a limiting necessary
+constraint, not a proof of equality of Gamma_sym with
+Lebesgue measure.
+
+For example, at the abstract measure level a density
+Gamma_sym(s)=1+c cos(2 pi a s), 0<c<1, a>0, satisfies
+the nonnegative-density condition and CL13 positivity:
+nu_r=(1/2)du+(c/2)(delta_a+delta_-a).
+It is not the Poisson pair law. This shows why even the
+new positive structure-factor constraint alone is
+insufficient. It is not a construction involving actual
+prime-pair limits.
+
+======================================================================
+7. CONVEX COUNT RECOVERY AND EXACT ARITHMETIC READOUT
+======================================================================
+
+INDEX:=OZI_UPSF_CONVEX_PAIR_COUNT_CERTIFICATE
+
+For a fixed finite X define the convex function
+
+ F_X(s)=int (s-u)_+ dGamma_X(u)
+       =(H/X)sum_(p<p'<=X) (s-(p'-p)/H)_+.
+
+For s>=eta>0 and s+eta finite, positivity gives the exact
+finite difference inequalities
+
+ [F_X(s)-F_X(s-eta)]/eta
+      <= Gamma_X([0,s])
+      <= [F_X(s+eta)-F_X(s)]/eta.                     (CL15)
+
+Each atom contributes a slope between zero and one;
+the lower difference counts only atoms <=s, and the
+upper difference includes every atom <=s with full
+slope one, plus any in the next interval. This also
+follows from convexity and the right derivative.
+
+Suppose |F_X(t)-t^2/2|<=eps on [s-eta,s+eta].
+Then CL15 gives the explicit estimate
+
+ |Gamma_X([0,s])-s| <= eta/2+2 eps/eta.               (CL16)
+
+Choose eta=2 sqrt(eps) when allowed by the interval to
+obtain 2 sqrt(eps). This recovers the pair-count law
+from a controlled window-variance approximation, not
+just from an abstract uniqueness argument. By CL10
+a uniform variance error supplies an F_X error plus
+the explicit proof's o_T(1) terms. Conversely cumulative
+count control integrates to variance control, since
+ F_X(s)=int_0^s Gamma_X([0,u])du.
+
+Finite arithmetic interface:
+ Let s=a/b rational with b>0, H an integer.
+ Then
+
+ F_X(a/b)=(1/(bX)) sum_(p<p'<=X)
+                                  max(0,a H-b(p'-p)),
+ Gamma_X([0,a/b])=(H/X) #{p<p'<=X: b(p'-p)<=a H}.
+
+Both use integer arithmetic only; no logarithmic weight
+or cyclotomic scalar is needed for these finite readouts.
+For any finite sorted prime list and positive gap
+threshold K, the pair count and sum of gaps <=K can
+be obtained in one sweep using two pointers and prefix
+sums. For each right endpoint p_j, advance the left
+index i to the first p_i>=p_j-K, count j-i predecessors,
+and sum their gaps as (j-i)p_j-(prefix_j-prefix_i),
+with prefix_j the sum of indices strictly below j.
+If K=aH/b rational, compare b gaps to aH exactly.
+Thus the triangular numerator follows by a single
+integer weighted count, without enumerating all pairs.
+Completeness of the input prime list and sufficient
+integer widths must be checked before native admission.
+The scale H=floor(log X) is the mathematical choice;
+a supplied integer H~log X gives the same limiting
+proof and avoids a finite rounding issue when desired.
+
+======================================================================
+8. CURRENT ENDPOINTS AND LITERATURE BOUNDARY
+======================================================================
+
+CL01 OZI_UPSF_SELBERG_WEIGHT_IDENTIFICATION
+ DERIVED: exact finite equivalence to classical lambda_Q.
+
+CL02 OZI_UPSF_CRITICAL_LOG_SPECTRAL_TAIL_CLOSURE
+ DERIVED UNCONDITIONALLY: for H<=C log X the actual and
+ residual weighted spectral tails are O_C(1/M).
+
+CL03 OZI_UPSF_CRITICAL_LOG_PAIR_MEASURE
+ DERIVED: positive unweighted gap count measure and
+ local weighted-to-unweighted comparison; bounded
+ density of all possible limits.
+
+CL04 OZI_UPSF_CRITICAL_LOG_PAIR_VARIANCE_EQUIVALENCE
+ DERIVED: local Poisson pair law iff all critical-scale
+ variance limits iff actual spectral flatness iff
+ prescribed positive residual half-density.
+
+CL05 OZI_UPSF_RESIDUAL_HALF_SHOT_NOISE_STRUCTURE_FACTOR
+ DERIVED: subsequential identity CL13 and necessary
+ positive-definiteness inequality CL14.
+
+CL06 OZI_UPSF_CONVEX_PAIR_COUNT_CERTIFICATE
+ DERIVED: exact integer triangular arithmetic and
+ finite-difference recovery bound CL16.
+
+OPEN LOCAL ROOT:
+ OZI_UPSF_CRITICAL_LOG_PRIME_PAIR_POISSON_LAW:
+ (H/X) #{p<p'<=X : p'-p<=t H}->t, all fixed t>0,
+ H=floor(log X).
+ No separate spectral tail hypothesis is required at
+ this scale. This is a prime second-moment law, not
+ a claim about all higher Poisson moments.
+
+OPEN BEYOND THIS ROOT:
+ full logarithmic-power and polynomial-window matching,
+ canonical W/e_0 identification and critical receiver,
+ universal OZI and full master closure.
+ The separate exponential/Poisson moment track remains
+ applicable as a conditional transfer route at larger
+ scales; its arithmetic response limits remain open.
+
+The proof uses PNT, classical upper-bound sieve, and
+the parent's Bombieri-Vinogradov weighted pairing.
+No RH, GRH, Hardy-Littlewood asymptotic or OZI assumption
+enters the unconditional derived identities and equivalences.
+The one-half lower bound provenance has been corrected
+in Section 1; no literature novelty is asserted for the
+new project-specific equivalent formulations.
+
+Finite exact regression: cleared Selberg coefficient
+identity CL1 on bounded Q,n; integer triangular expansion
+CL8 on nontrivial indicator test sequences; convex count
+bracket CL15 over integer endpoints. These are bounded
+arithmetic checks, not prime-limit evidence.
+FINITE_REGRESSION:=CL1 6144; CL8 2627; CL15 31746.
+
+Existing branch and master retained. Provider main patch
+notes observed; consumer pin not located or adopted.
+No Lean/Lake/kernel run, CI request, native C/HIP build,
+explicit hashing, renderer change, binary/database
+admission or final certification. B-Tier source only.
+
+END_DOCUMENT

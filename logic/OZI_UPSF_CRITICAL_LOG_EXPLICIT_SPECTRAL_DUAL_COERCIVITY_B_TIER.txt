@@ -1,0 +1,295 @@
+DOCUMENT:=OZI_UPSF_CRITICAL_LOG_EXPLICIT_SPECTRAL_DUAL_COERCIVITY_B_TIER
+DATE:=2026-12-11
+STATUS:=B_TIER_UNCONDITIONAL_EXPLICIT_LAPLACE_EXCESS_AND_JOINT_GRAM_COERCIVITY
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_CRITICAL_LOG_LAPLACE_COERCIVITY_B_TIER.txt
+RELATED:=logic/OZI_UPSF_CRITICAL_LOG_PAIR_STRUCTURE_FACTOR_B_TIER.txt
+RELATED:=logic/OZI_UPSF_LOG_LOCAL_COVARIANCE_OPERATOR_B_TIER.txt
+INSPECTED_PARENT_REVISION:=6dddc6cb74b21a7c160f5d5b16a72d76f6c71d34
+
+0. CLAIM BOUNDARY
+Use the actual initial-interval critical-log prime-pair Laplace model of
+the parent (not a dyadic anchor substitution). The parent derives
+unconditional positive residual spectral measure, a density cap 8,
+and the scalar least integrated profile F_*; it excludes equality
+with that scalar extremizer qualitatively. Here obtain an explicit
+positive gap by a compact positive-definite Fourier test with an
+exact rational sign certificate. Then derive joint completely
+monotone excess constraints and explicit fixed-size positive Gram
+bounds for the actual limiting responses. These are inequalities, not
+the conjectured pair law. No novelty over all prior literature is
+asserted. The master, canonical receiver, and actual variance targets
+are unchanged.
+
+1. INPUTS AND NOTATION
+Keep X integer tending to infinity, H=floor(log X),
+ Gamma_X=(H/X) sum_(p<p'<=X) delta_((p'-p)/H),
+ L_X(a)=integral r^(H s) dGamma_X(s), r=H/(H+a), a>0.
+The sum is over distinct positive primes with p<p'<=X.
+Use the compactness and uniform exponential tails proved in
+the parent and its successor-Laplace/structure-factor donors.
+Every sequence of X has a subsequence with vague limit
+Gamma=g(s)ds on [0,infinity), satisfying, simultaneously
+for fixed a>0,
+  L_X(a)->L_g(a)=int_0^infty exp(-a s) g(s) ds.
+The parent proves 0<=g<=8 a.e. and residual positivity:
+  K_g=(1/2)delta_0+[g(|s|)-1]ds
+is a positive-definite tempered distribution (its Fourier transform
+is a positive measure). These inputs use the established classical
+upper-bound sieve, averaged singular series and Bombieri-Vinogradov
+arithmetic separation, not a prime-pair asymptotic. We invoke their
+on-paper derivations as inputs; we do not assert new literature
+estimates here.
+
+Define F(s)=int_0^s(s-u)g(u)du. Then F(0)=F'(0)=0, 0<=F''<=8,
+and F(s)>=max(0,s^2/2-s/4) from the parent half-variance bound.
+
+With rho=sqrt(7/8), set
+ t_-=(1+rho)/4, t_+=(1+1/rho)/4.
+The parent proves pointwise F>=F_*, where
+ F_*(s)=0                               for 0<=s<=t_-,
+        4(s-t_-)^2                      for t_-<=s<=t_+,
+        s^2/2-s/4                       for s>=t_+.
+It is C^1 and g_*=F_*'' is respectively 0,8,1 a.e.
+Write D=F-F_*. Then D>=0, D(0)=D'(0)=0, D is C^1 with
+locally Lipschitz derivative and 0<=D(s)<=4s^2 for s>=0.
+The upper bound follows from F<=4s^2 and F_*>=0.
+The baseline is
+ B_8(a)=int exp(-a s)g_*(s)ds
+       =[8 exp(-a t_-)-7 exp(-a t_+)]/a.
+By Tonelli/integration by parts,
+ L_g(a)-B_8(a)=a^2 int_0^infty exp(-a s)D(s)ds.       (DS1)
+Both F and F_* have at most quadratic growth, so no
+endpoint contribution at infinity is omitted.
+
+2. A COMPACT POSITIVE-DEFINITE TEST
+For real s put
+ w(s)=(1-|s|/2)_+^2 cos(3s).
+The triangular function (1-|s|/2)_+ is an autocorrelation
+of a normalized interval indicator, and is positive definite.
+Its square remains positive definite by the product rule for
+Fourier-positive functions (convolution of positive measures).
+cos(3s) is the mean of two complex characters; multiplication
+shifts and averages the positive Fourier measure. Thus w
+is real, even, continuous, compactly supported, and
+has a nonnegative Fourier transform.
+To pair it with the tempered distribution K_g, one may
+convolve w with a smooth compactly supported autocorrelation
+approximate identity of integral one. Its Fourier transform
+is nonnegative; the convolution is smooth compactly supported
+with nonnegative Fourier transform. The distributional
+pairing is nonnegative by residual spectral positivity.
+Let the approximate identity tend to a delta: w converges
+uniformly and its supports remain in a fixed bounded interval.
+Since K_g is a delta plus bounded density, the pairings
+converge. Therefore
+ 0 <= K_g(w)=1/2+2 int_0^2 w(s)[g(s)-1]ds.            (DS2)
+This argument avoids assuming that an arbitrary test with
+a signed Fourier transform is allowed.
+
+3. EXACT SIGN CERTIFICATE FOR THE SCALAR EXTREMIZER
+Because g_*-1=-1 on (0,t_-), 7 on (t_-,t_+), and zero
+thereafter, define I(t)=int_0^t (1-s/2)^2 cos(3s)ds.
+Then
+ K_*(w)=1/2+2[7 I(t_+)-8 I(t_-)].                    (DS3)
+We prove the exact strict inequality
+ K_*(w)<-1/40.
+
+All bounds below use rational arithmetic. Put
+ x=483853/1000000, y=517261/1000000, d=1/1000000.
+Verify the four strict squared inequalities
+ (4x-1)^2<7/8<(4(x+d)-1)^2,
+ (4y-1)^2<8/7<(4(y+d)-1)^2.
+All the quantities being squared before comparison are
+positive. Hence x<t_-<x+d and y<t_+<y+d.
+
+For integer N>=0 define the rational polynomial integral
+ J_N(t)=sum_(k=0)^N (-1)^k 3^(2k)/(2k)!
+    *[ t^(2k+1)/(2k+1)
+      -t^(2k+2)/(2k+2)+t^(2k+3)/(4(2k+3)) ].
+This is the integral of (1-s/2)^2 times the cosine Taylor
+polynomial through degree 2N. On 0<=s<=y+d<0.518,
+3s<2. The alternating cosine tail gives
+ J_7(t)<=I(t)<=J_6(t), 0<=t<=y+d.
+Indeed the absolute series terms in each of the relevant
+remainders decrease, with the first omitted term fixing
+the sign; (1-s/2)^2 is nonnegative. Also |I'(t)|<=1
+throughout this interval. Therefore
+ K_*(w)
+ <= 1/2+2[7(J_6(y)+d)-8(J_7(x)-d)]
+ =: U.
+Direct integer/rational arithmetic verifies U<-1/40.
+For replayable compact certificate, evaluate the displayed
+polynomials as fractions using exact powers and factorials;
+clear denominators and compare 40*numerator(U)+denominator(U)<0.
+An independent exact rational check of the four squared
+inequalities and this strict comparison succeeded. A
+lower enclosure obtained analogously from J_7(y)-d and
+J_6(x)+d is greater than -28/1000; thus the approximate
+interval (-0.028,-0.025) is also certified. Decimal
+evaluation is not used to decide the sign.
+END OF FINITE SIGN CERTIFICATE.
+
+4. QUANTITATIVE SPECTRAL SEPARATION
+Subtract (DS3) from (DS2). Since D''=g-g_* a.e.,
+ 2 int_0^2 w(s)D''(s)ds >1/40.
+On [0,2] w is the ordinary smooth polynomial times cosine
+using the nonnegative half-line. At s=2, w=w'=0.
+At s=0, D=D'=0. Integration by parts twice (valid since
+D' is absolutely continuous) gives
+ 2 int_0^2 w''(s)D(s)ds >1/40.                       (DS4)
+No singular derivative at the origin or cutoff is dropped:
+the integration is over the positive interval and the
+listed endpoint terms vanish.
+Write v=1-s/2 in [0,1]. Then
+ w''(s)=(1/2-9v^2)cos(3s)+6v sin(3s).
+By Cauchy-Schwarz,
+ |w''(s)|^2 <= (1/2-9v^2)^2+36v^2
+             =81v^4+27v^2+1/4
+             <=433/4<441/4.
+Thus |w''|<=21/2. With D>=0, (DS4) yields
+ int_0^2 D(s)ds >= m,  m=1/840.                     (DS5)
+In fact the inequality is strict; we retain the weaker
+closed bound for convenient uniform conclusions.
+
+By (DS1), for every fixed a>0,
+ L_g(a)-B_8(a)
+    >= a^2 exp(-2a) int_0^2 D(s)ds
+    >= a^2 exp(-2a)/840.
+All subsequential actual limits satisfy the same inequality.
+The compactness and exponential-tail theorem in the
+parent therefore gives the unconditional explicit bound
+ liminf_(X->infty) L_X(a)
+    >= B_8(a)+a^2 exp(-2a)/840.                       (DS6)
+No unknown small-prime-gap constants occur in this margin.
+This is not asserted to be optimal. In the example a=2
+the increment is 4 exp(-4)/840, approximately 0.0000872.
+It is an improvement to a lower bound, not a proof of
+the target 1/a or a proof percentage.
+Also max_(0<=s<=2) D(s)>=1/1680, so the limiting variance
+v(s)=s-s^2+2F(s) exceeds the scalar variance envelope by
+at least 1/840 at some s in [0,2]. The location can depend
+on the subsequential limit.
+
+5. JOINT LAPLACE EXCESS IS A POSITIVE GRAM
+For each subsequential limit define
+ M_g(a)=[L_g(a)-B_8(a)]/a^2.
+Equation (DS1) gives a positive Laplace transform
+ M_g(a)=int_0^infty exp(-a s)D(s)ds.
+Differentiation is legitimate for every fixed positive a:
+ D<=4s^2 and exponential decay dominate all fixed
+derivatives locally in a. Hence
+ (-1)^k M_g^(k)(a)=int_0^infty s^k exp(-a s)D(s)ds>=0
+for every k>=0. This is a joint completely monotone
+constraint, stronger than isolated pointwise excess bounds.
+
+For fixed positive parameters a_0,...,a_(d-1), define
+ J_g=[M_g(a_i+a_j)]_(i,j=0)^(d-1).
+Then J_g is the Gram matrix of s->exp(-a_i s)
+in L^2(D(s)ds). It is positive semidefinite exactly.
+For distinct parameters it is positive definite:
+a nonzero exponential polynomial with distinct real
+exponents is not identically zero (differentiate at zero
+and use Vandermonde). Its real-analytic zero set has
+Lebesgue measure zero. By (DS5) D(s)ds is nonzero and
+absolutely continuous. Hence every nonzero vector has
+strictly positive quadratic form.
+Do not infer finite exact positivity for the prelimit
+matrix constructed from L_X(a)-B_8(a); it is the limiting
+constraint that is proved.
+
+6. EXPLICIT FIXED-FAMILY LOWER FRAME
+The positivity can be made quantitative for an arithmetic
+progression of fixed parameters. Let d>=1, a0>0, delta>0,
+a_i=a0+i delta for i=0,...,d-1. Set
+ q=m/(2d-1), m=1/840,
+ b=delta exp(-2 delta) q/16.
+On [0,2] the measure D(s)ds has mass at least m,
+and density at most 16 since D<=4s^2.
+By continuity of its cumulative mass choose 2d-1
+ordered consecutive subintervals of [0,2], each of
+mass q, discarding any remaining mass. Choose the
+odd-numbered subintervals. Each chosen interval
+has mass q; between successive chosen intervals
+there is an omitted interval of mass q, hence
+length >=q/16. Endpoint overlaps have zero mass.
+For ordered s_i, one from each chosen interval,
+  |e^(-delta s_j)-e^(-delta s_i)|
+      >=delta exp(-2 delta) (s_j-s_i)>=b, i<j.
+The evaluation determinant of the d functions is a
+Vandermonde determinant with the row factors e^(-a0 s_i):
+ |det [exp(-(a0+j delta)s_i)]|
+   =prod_i exp(-a0 s_i)
+       prod_(i<j)|exp(-delta s_j)-exp(-delta s_i)|
+   >= exp(-2a0 d) b^(d(d-1)/2).
+The integral Cauchy-Binet identity
+ det J_g=(1/d!) int ... int |det[e^(-a_j s_i)]|^2
+                                  prod_i D(s_i)ds_i
+follows by expanding the determinant and applying Fubini.
+Absolute integrability follows from the exponential factors
+and D<=4s^2. Restrict to one point in each chosen interval
+and sum over the d! permuted assignments. This yields
+ det J_g >= q^d exp(-4a0 d) b^(d(d-1)).
+Furthermore
+ trace J_g =sum_i int exp(-2a_i s)D(s)ds
+            <=sum_i 1/a_i^3 <=d/a0^3.
+For d>=2, the product of all but the smallest positive
+eigenvalue is bounded by (trace J_g)^(d-1); the same
+determinant-to-eigenvalue bound with exponent zero
+is valid for d=1. Hence uniformly over all actual
+subsequential profiles,
+ J_g >= c(d,a0,delta) I_d, where
+ c=q^d exp(-4a0 d) b^(d(d-1)) (a0^3/d)^(d-1)>0.     (DS7)
+The constant is conservative and not uniform in growing d.
+For actual finite matrices
+ J_X(i,j)=[L_X(a_i+a_j)-B_8(a_i+a_j)]/(a_i+a_j)^2,
+the compactness/tail limit argument and continuity of
+the finite eigenvalues give
+ liminf_X lambda_min(J_X)>=c(d,a0,delta).
+This is an unconditional actual-prime joint-response
+lower frame in a new auxiliary metric, not a unit
+Gram identity or a canonical critical receiver admission.
+
+7. GENERAL DUAL CERTIFICATE SCHEME
+Any real even compactly supported positive-definite w,
+smooth on [0,R], with w(R)=w'(R)=0, can replace Section 2's
+test. If K_*(w)<=-sigma<0 and sup_(0<=s<=R) w''(s)<=M
+with M>0, the same integration gives
+ int_0^R D(s)ds>=sigma/(2M),
+ L_g(a)>=B_8(a)+ a^2 exp(-aR) sigma/(2M).
+Nonnegative linear combinations of positive-definite
+tests are also admissible. Exact rational or interval
+bounds on the sign and the derivative give finite
+certificate data for improving the bound. The present
+specific test supplies sigma=1/40, M=21/2, R=2.
+An optimization of all such tests is not performed.
+Even a sequence of improved lower bounds does not prove
+the target without matching asymptotics. This dual
+method supplies quantitative necessary constraints on
+actual limiting profiles, not an independent assumed
+arithmetic law.
+
+8. STATUS AND EVIDENCE BOUNDARY
+DS01 OZI_UPSF_EXPLICIT_SPECTRAL_DUAL_TEST
+  Derived: rational negative-sign certificate for the
+  excluded scalar extremizer.
+DS02 OZI_UPSF_CRITICAL_LOG_EXPLICIT_LAPLACE_MARGIN
+  Derived unconditionally from parent inputs: DS5, DS6.
+DS03 OZI_UPSF_LAPLACE_EXCESS_COMPLETE_MONOTONICITY
+  Derived: joint positive Laplace transform constraint.
+DS04 OZI_UPSF_CRITICAL_LOG_JOINT_EXCESS_GRAM_FRAME
+  Derived: explicit fixed-family lower bound DS7.
+OPEN: OZI_UPSF_LOG_PAIR_INTENSITY_ONE, equivalently
+the critical-log pair Laplace law L_X(a)->1/a for the
+countable determining family in the parent. Polynomial
+windows, universal OZI, identification of canonical W,
+e_0 and R, and the full master isometry remain open.
+This is source-only B-Tier derivation. The explicit test,
+auxiliary excess Gram and selected arithmetic progression
+are new comparison constructions, not newly recovered
+definitions of the frozen receiver. No native compiler,
+Lean/Lake/kernel run, CI request, hashing, provider pin
+adoption, runtime, renderer, database or theorem-binary
+admission is performed. No final certification.
+
+END_DOCUMENT

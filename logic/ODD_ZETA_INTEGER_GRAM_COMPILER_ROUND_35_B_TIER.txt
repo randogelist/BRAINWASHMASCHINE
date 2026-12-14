@@ -1,0 +1,285 @@
+ODD-ZETA INTEGER GRAM COMPILER — ROUND 35 B-TIER
+=================================================
+Branch scope: work/ozi-upsf-common-clock-notebook
+Mode: B-Tier
+Status: B-TIER COMPLETE (on-paper derivation; not Lean-verified here)
+Date: 2026-12-12
+
+TARGET
+------
+Turn the finite atomic truncations of the compact odd-zeta receiver into exact
+integer Gram certificates. Derive the scaling law, positive integer
+determinants, rational lower bounds for the infinite Hankel determinants, and
+certified truncation-error intervals.
+
+No local compiler or Lean execution is performed here. The result is a static
+certificate specification suitable for the existing proof-carrying arithmetic
+machinery.
+
+
+0. FINITE RECEIVER
+==================
+
+Fix M>=2 and define
+
+  b_j^(M):=sum_{n=2}^M n^{-2j-3},             j>=0.    (IG-1)
+
+For N>=0 define the d x d Hankel block, d=N+1,
+
+  H_N^(M):=[b_{a+b}^(M)]_{0<=a,b<=N}.                   (IG-2)
+
+If M>=N+2, the moment measure has at least d distinct positive atoms, so
+H_N^(M) is positive definite.
+
+Let
+
+  L_M:=lcm(2,3,...,M).                                  (IG-3)
+
+Then s_n:=L_M/n is a positive integer for every 2<=n<=M.
+
+
+1. INTEGER GRAM MATRIX  [!!]
+================================
+
+Let
+
+  D_N:=diag(1,L_M^2,L_M^4,...,L_M^{2N})
+
+and define
+
+  G_N^(M):=L_M^3 D_N H_N^(M) D_N.                      (IG-4)
+
+Its entries are
+
+  (G_N^(M))_{ab}
+    =sum_{n=2}^M (L_M/n)^{2(a+b)+3}
+    =sum_{n=2}^M s_n^3(s_n^2)^a(s_n^2)^b.              (IG-5)
+
+Therefore every entry is an integer and
+
+  G_N^(M)=V^T W V,                                     (IG-6)
+
+where
+
+  V_{n,a}:=(s_n^2)^a,
+  W:=diag(s_n^3),                 2<=n<=M.
+
+Thus G_N^(M) is an exact integer Gram matrix. If M>=N+2, the Vandermonde
+columns have full rank, so
+
+  G_N^(M) is positive definite,
+  det G_N^(M) is a positive integer.                    (IG-7)
+
+In particular,
+
+  det G_N^(M)>=1.                                       (IG-8)
+
+Signal: !! every finite odd-zeta moment block has a denominator-free positive
+integer Gram certificate.
+
+
+2. EXACT DETERMINANT SCALING
+============================
+
+Since
+
+  det D_N
+    =L_M^{2 sum_{a=0}^N a}
+    =L_M^{N(N+1)},
+
+we obtain from (IG-4)
+
+  det G_N^(M)
+    =L_M^{3(N+1)}(det D_N)^2 det H_N^(M)
+
+    =L_M^{(N+1)(2N+3)} det H_N^(M).                    (IG-9)
+
+Hence
+
+  det H_N^(M)
+    = det G_N^(M)/L_M^{(N+1)(2N+3)}.                   (IG-10)
+
+Combining with (IG-8),
+
+  det H_N^(M)
+    >=L_M^{-(N+1)(2N+3)}.                              (IG-11)
+
+This is a coarse but fully explicit rational lower bound requiring only an
+LCM and a positive integer determinant check.
+
+
+3. EXACT CAUCHY–BINET CERTIFICATE
+=================================
+
+Equation (IG-6) gives
+
+  det G_N^(M)
+    =sum_{2<=n_0<...<n_N<=M}
+       [prod_{r=0}^N s_{n_r}^3]
+       prod_{0<=r<t<=N}
+          (s_{n_t}^2-s_{n_r}^2)^2.                     (IG-12)
+
+Every summand is a nonnegative integer and every summand is positive because
+the s_n are distinct. Thus (IG-12) is a direct integer sum-of-squares style
+certificate for positivity.
+
+It is equivalent under the scaling (IG-9) to the rational Vandermonde
+expansion of Round 33.
+
+
+4. MOMENT TAIL BOUNDS
+=====================
+
+Let
+
+  b_j:=zeta(2j+3)-1
+      =sum_{n>=2}n^{-2j-3},
+
+  e_j^(M):=b_j-b_j^(M)
+          =sum_{n=M+1}^infinity n^{-2j-3}.
+
+Since x^(-2j-3) is positive decreasing,
+
+  1/[(2j+2)(M+1)^{2j+2}]
+    <=e_j^(M)
+    <=1/[(2j+2)M^{2j+2}].                              (IG-13)
+
+The upper bound is sufficient for a certified enclosure of every infinite
+moment by a rational interval.
+
+For the infinite Hankel block
+
+  H_N:=[b_{a+b}]_{0<=a,b<=N},
+
+write
+
+  H_N=H_N^(M)+R_N^(M),                                  (IG-14)
+
+where R_N^(M) is itself a positive Hankel moment matrix. Therefore
+
+  R_N^(M)>=0                                            (IG-15)
+
+in Loewner order.
+
+Every entry is at most e_0^(M)<=1/(2M^2), so for d=N+1,
+
+  ||R_N^(M)||_2
+    <= d/(2M^2)=:epsilon_{N,M}.                         (IG-16)
+
+
+5. CERTIFIED INFINITE DETERMINANT INTERVAL
+==========================================
+
+Because H_N^(M)>0 and R_N^(M)>=0,
+
+  det H_N >= det H_N^(M).                               (IG-17)
+
+Also
+
+  b_0^(M)<b_0=zeta(3)-1<1/4,
+
+where the last inequality follows from
+
+  sum_{n>=2}n^{-3}
+    <1/8+integral_2^infinity x^{-3}dx
+    =1/4.
+
+Hence
+
+  ||H_N^(M)||_2<d/4.                                    (IG-18)
+
+For d x d matrices, the determinant Lipschitz estimate
+
+  |det(A+E)-det A|
+    <=d ||E||_2 (||A||_2+||E||_2)^{d-1}                (IG-19)
+
+follows by integrating the Fréchet derivative of det along A+tE.
+Using (IG-16/18),
+
+  0<=det H_N-det H_N^(M)
+
+    <= d epsilon_{N,M}
+       (d/4+epsilon_{N,M})^{d-1}.                       (IG-20)
+
+Therefore the exact integer certificate det G_N^(M), together with M,N and
+L_M, yields the rationally checkable enclosure
+
+  det G_N^(M)/L_M^{d(2N+3)}
+
+    <=det H_N
+
+    <=det G_N^(M)/L_M^{d(2N+3)}
+      +d epsilon_{N,M}(d/4+epsilon_{N,M})^{d-1}.        (IG-21)
+
+The interval shrinks to the infinite determinant as M->infinity.
+
+
+6. INTEGER MOMENT PACKETS
+=========================
+
+For every j>=0 define
+
+  A_j^(M):=sum_{n=2}^M (L_M/n)^{2j+3} in N.            (IG-22)
+
+Then
+
+  b_j^(M)=A_j^(M)/L_M^{2j+3}.                           (IG-23)
+
+Thus a finite packet
+
+  (M,L_M,A_0^(M),...,A_{2N}^(M))
+
+reconstructs H_N^(M) exactly. No floating-point zeta evaluation is needed.
+
+The matrix certificate can be checked in either of two equivalent ways:
+
+  1. reconstruct G_N^(M) from (IG-5) and verify det G_N^(M)>0;
+
+  2. use the Vandermonde sum (IG-12), whose terms are manifestly positive.
+
+
+7. STATIC CERTIFICATE CONTRACT
+==============================
+
+A proof-carrying receiver certificate may contain
+
+  M,
+  N,
+  L,
+  integer moment packet A_0,...,A_{2N},
+  integer Gram matrix G,
+  integer determinant delta.
+
+The checker verifies:
+
+  C1. L is divisible by every n in [2,M];
+  C2. A_j=sum_{n=2}^M(L/n)^{2j+3};
+  C3. G_ab=A_{a+b};
+  C4. delta=det G by fraction-free elimination;
+  C5. delta>0;
+  C6. the scaling exponent is (N+1)(2N+3);
+  C7. the tail enclosure is (IG-21).
+
+Successful verification proves a positive rational lower bound and a
+certified interval for the corresponding infinite odd-zeta Hankel
+determinant. It does not prove irrationality of any entry.
+
+
+8. ENDPOINT REGISTER
+=====================
+
+AX-IG01  Finite receiver moments (IG-1/2).
+BX-IG02  Integer Gram scaling and factorization (IG-4--7). [!!]
+BX-IG03  Positive integer determinant and exact scaling (IG-8--11).
+BX-IG04  Integer Cauchy–Binet certificate (IG-12).
+BX-IG05  Explicit moment-tail bounds (IG-13--16).
+BX-IG06  Infinite determinant enclosure (IG-17--21).
+BX-IG07  Integer moment packet reconstruction (IG-22/23).
+BX-IG08  Static certificate contract C1--C7.
+CX: none.
+
+No active mathematical gap remains inside this target. The certificate format
+has not been compiled or Lean-verified in this notebook round.
+
+Remaining WX endpoints: 0
+A-Tierability ready

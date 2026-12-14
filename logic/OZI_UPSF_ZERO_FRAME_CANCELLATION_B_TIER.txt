@@ -1,0 +1,502 @@
+DOCUMENT:=OZI_UPSF_ZERO_FRAME_CANCELLATION_B_TIER
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_RH_CONDITIONAL_EXPLICIT_ZERO_GRAM_AND_DIAGONAL_LAW
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_ZERO_DENSITY_POISSON_TRANSFER_B_TIER.txt
+RELATED:=logic/OZI_UPSF_POISSON_MOMENT_ISOMETRY_B_TIER.txt
+RELATED:=logic/OZI_UPSF_EXPONENTIAL_SPECTRAL_TRANSFER_B_TIER.txt
+OBSERVED_BASE:=2d8a086eb18965d50ee52e9abee2a6ede700248d
+
+======================================================================
+0. LOCKED STATEMENT AND CLAIM BOUNDARY
+======================================================================
+
+Retain the frozen master A* A -> I. The actual-prime moments are
+exactly the rational filter moments PM01/PM06, AM01 and ZD01.
+The window remains H=floor(X^theta), fixed 0<theta<1.
+
+This supplement constructs a concrete additive gamma-window
+zero-side Gram for EVERY fixed filter order p=k+1. Under RH:
+  (i) its diagonal sum converges to the exact arcsine target;
+  (ii) a finite growing height cutoff suffices with o(1) energy
+       error, including actual prime data and the filter tail;
+  (iii) the remaining moment defect is exactly the normalized
+        signed off-diagonal zero-frame energy, up to o(1).
+
+RH is an explicit hypothesis of the diagonal/transfer theorem,
+not a new admitted axiom of the project. Off-diagonal cancellation
+is NOT proved. No identification with the canonical UPSF W,
+e_0 or critical receiver R is inferred. This is a donor receiver
+for the actual auxiliary Poisson filter; the original master
+goal remains unchanged.
+
+Classical inputs: von Mangoldt explicit formula, Riemann-von
+Mangoldt zero counting formula, and the RH pointwise PNT bound.
+Sources:
+ https://mathworld.wolfram.com/MangoldtSummatoryFunction.html
+ https://mathworld.wolfram.com/Riemann-vonMangoldtFormula.html
+ A. Strombergsson, Analytic Number Theory, Theorem 13.1:
+ https://www2.math.uu.se/~ast10761/analtalt08/www_notes.pdf
+The weighted local zero-frame estimate is already proved in
+ZD02. The RH conditional filter upper bound needed here follows
+also from ZD05; it is not the conjectural variance asymptotic.
+No novelty over all explicit-formula or pair-correlation literature
+is asserted.
+
+======================================================================
+1. ZF01: EXACT RATIONAL FILTER AND GAMMA-WINDOW REFERENCE
+======================================================================
+
+Let X->infinity through integers, H=floor(X^theta) for a fixed
+0<theta<1, L=log(X/H), r_X=X/(X+1), r=H/(H+1), R=r/r_X.
+Use f(n)=Lambda(n)-1 on n>=1 and f(n)=0 on n<=0.
+Let N=16X ceil(log_2(2X)), g_n=r_X^n f(n) on 1<=n<=N,
+zero otherwise. The infinite damped input g_inf is defined
+by the same formula for every n>=1.
+
+For the causal shift U and fixed p>=1, the actual moment is
+ m_(p-1)(X,H)=H/(XL)||[(1-R)(I-RU)^(-1)]^p g||_2^2.
+The corresponding infinite-input moment is denoted m_inf.
+
+Set lambda=log(1+1/H), h=1/lambda, so h=H+O(1).
+Define
+ a_(p,H)(j)=H^(1-p) binom(j+p-1,p-1) r^j, j>=0,
+ B_(p,H)(n)=sum_(j>=0) a_(p,H)(j) f(n+j).
+
+By the exact geometric expansion of the anticausal filter
+and Plancherel, its squared norm equals the causal filter norm.
+The anticausal output is
+ (1-R)^p H^(p-1) r_X^n B_(p,H)(n).
+Therefore, EXACTLY,
+ m_inf=(H(1-R))^(2p)/(XHL)
+              sum_(n in Z) r_X^(2n)|B_(p,H)(n)|^2.       (ZF1)
+
+No cyclic extension or finite anchor cutoff enters this identity.
+The infinite filter output is square summable, since the anticausal
+filter is bounded on l2 for R<1.
+
+Define the continuous shape
+ w_(p,h)(u)=(u/h)^(p-1) exp(-u/h)/(p-1)!, u>=0.
+It has integral h. Write E(x)=psi(x)-x for x>=0
+with the ordinary right-continuous convention for psi.
+For x>=2 define
+ P_(p,h)(x)=int_(0,infinity) w_(p,h)(u) dE(x+u).
+The left endpoint is excluded. Thus at x=n+v, 0<=v<1,
+ n integer>=2,
+ P_(p,h)(x)=sum_(j>=1) Lambda(n+j) w_(p,h)(j-v)-h.
+
+This is a gamma-shaped prime window, not a prime-counting proxy
+with rational replacements for the logarithms.
+
+======================================================================
+2. ZF02: QUANTIFIED DISCRETE-TO-CONTINUOUS TRANSFER
+======================================================================
+
+First, uniformly for j>=1 and 0<=v<1,
+ |a_(p,H)(j)-w_(p,h)(j-v)|
+   <<_p H^(-1)(1+j/H)^(p-1) exp(-j/(2H)).
+To verify this, use the fixed polynomial formula for the
+binomial coefficient, h=H+O(1), r^j=exp(-j/h), and the
+derivative bound for the gamma shape under a shift of at
+most one. For p=1 the polynomial error is zero and the
+same estimate follows directly from the exponential.
+Also sum_(j>=0)a_(p,H)(j)=(H+1)^p/H^(p-1)=H+O_p(1).
+The j=0 prime weight, which has no continuous counterpart,
+is O(log(2+n)). From |Lambda(n+j)|<=log(n+j) it follows that
+ |B_(p,H)(n)-P_(p,h)(n+v)|<<_p log(2+n+H).             (ZF2)
+Indeed summing the exponential-polynomial error with this
+logarithmic factor costs O_p(log(2+n+H)). The two centered
+constant terms differ by O_p(1).
+
+We record also the discrete derivative bound
+ |a_(p,H)(j+1)-a_(p,H)(j)|
+    <<_p H^(-1)(1+j/H)^(p-1) exp(-j/(2H)), j>=0.      (ZF3)
+It follows by subtracting the fixed-degree polynomial
+times the geometric weight (also valid at j=0).
+
+For the remainder of this section assume RH.
+By ZD05, with all beta=1/2 and T=X/H, the zero sum in that
+estimate is O(X T log^2(2T)). Hence the actual m_0 is
+O_theta((log X)^13), and every m_(p-1)<=m_0 by contraction.
+This loose logarithmic bound suffices for all o(1) energy
+comparisons below. It is not a boundedness assertion.
+
+Truncation: by the exponential damping estimate in ZD05,
+ ||g_inf-g||^2/X << log^2(2X) exp(-N/(2X)).
+The normalized squared filter error H||g_inf-g||^2/(XL)
+is a negative power of X. By contraction, triangle inequality
+and the preceding polylogarithmic moment bound,
+ m_inf-m_(p-1)(X,H)=o(1).
+
+For n=-b<=0, B(n)=sum_(l>=1) a_(p,H)(b+l) f(l).
+Use summation by parts against
+ sum_(j<=l) f(j)=E(l)=O(sqrt(l) log^2(2l)) under RH.
+ZF3 gives
+ |B(-b)|<<_p exp(-c b/H) sqrt(H) log^2(2H)
+with c>0 (absorb the fixed polynomial factor into a smaller
+exponential rate). More explicitly, the absolute value
+is bounded by the sum of |E(l)| times the coefficient
+differences, and the terminal boundary term is zero.
+Thus
+ sum_(n<=0) r_X^(2n)|B(n)|^2 <<_p H^2 log^4(2H).
+After division by XHL this is o(1) for the stated fixed
+power exponent. At n=1, use |B(1)|<<_p H log(2H);
+its contribution is also o(1).
+
+For n>=2 the elementary coefficient bound gives
+ |B(n)|+sup_(0<=v<1)|P(n+v)|<<_p H log(2+n+H).
+The region n>X log^2(2X) is negligible at every fixed
+power of X in the normalized exponentially weighted energy,
+by extracting half of the exponential damping.
+On the remaining cells [n,n+1), the weight ratio
+ e^(-2x/X)/r_X^(2n)=1+O(log^2(2X)/X)
+uniformly. Hence the weight conversion in (ZF1) costs o(1),
+by the polylogarithmic bound for the moment.
+The prefactor (H(1-R))^(2p)=1+O_p(H/X+1/H)
+also changes that energy by o(1).
+
+Finally, (ZF2) shows that the normalized squared norm
+of the pointwise replacement error is
+ O_p(log^2(2X)/(H L)).
+Since H is a fixed positive power of X, this decays
+faster than any fixed negative power of log X.
+The triangle inequality and Cauchy-Schwarz, with the
+polylogarithmic bound above, make the resulting squared
+energy difference o(1).
+
+We obtain, under RH, for every fixed p>=1,
+ m_(p-1)(X,H)
+  =1/(XHL) int_2^infinity e^(-2x/X)|P_(p,h)(x)|^2 dx
+    +o(1).                                             (ZF4)
+
+This proof retains all negative anchors, actual prime data,
+and infinite filter tails. The step from a discrete rational
+filter to a continuous shape is an ESTIMATE, not an exact
+identification of finite values. The proof here is stated
+for fixed theta, not arbitrary near-linear or sparse scales.
+
+======================================================================
+3. ZF03: EXACT ZERO-SIDE ANALYSIS FAMILY
+======================================================================
+
+For each nontrivial zero rho counted with multiplicity set
+ K_(rho,p)(x)=int_0^infinity w_(p,h)(u)(x+u)^(rho-1)du,
+ x>=2.
+The power is defined using the real log of x+u.
+
+The Stieltjes integration by parts identity for P is
+ P(x)=-w_(p,h)(0) E(x)-int_0^infinity w'_(p,h)(u) E(x+u)du
+at all x outside the discontinuity set. The right boundary
+term vanishes by the exponential factor and elementary E(x)
+growth. Write this bounded linear operation as D_p E.
+
+In the Hilbert space with norm
+ ||F||_X^2=int_2^infinity e^(-2x/X)|F(x)|^2 dx,
+one has
+ ||D_p|| <= |w_(p,h)(0)|+
+               int_0^infinity |w'_(p,h)(u)|e^(u/X)du
+            <<_p 1
+for H=o(X). For the shift inequality, substitute x+u=y
+and bound the shortened interval by the whole interval.
+The final estimate follows from the fixed gamma shape and
+h/X->0. For a single zero,
+ D_p(x^rho/rho)=K_(rho,p)(x)
+by ordinary integration by parts in u.
+
+The von Mangoldt formula at x>=2 almost everywhere is
+ E(x)=-sum_rho x^rho/rho-log(2pi)
+                       -(1/2)log(1-x^(-2)).
+The sum is in symmetric height order. The constant term
+is killed by D_p, because int w'=-w(0). For the last term,
+its derivative is -1/[x(x^2-1)]. Thus
+ P(x)=-sum_rho K_(rho,p)(x) + C_(p,h)(x),
+ C_(p,h)(x)=-int_0^infinity w_(p,h)(u)
+                         /[(x+u)((x+u)^2-1)] du.       (ZF5)
+The correction has absolute value O_p(x^(-2)),
+using the bounded gamma shape, and hence bounded norm
+in the weighted space independently of X and H.
+In the scale of (ZF4) its squared norm is O_p(1/(XHL)).
+
+To justify (ZF5) as a Hilbert-space statement, use ZD1
+on each dyadic x block. For finite zero sums, it gives
+ (1/Y)int_Y^(2Y)|sum c_rho(x/Y)^rho|^2 dx
+      << sum |c_rho|^2 log(2+|gamma|).
+The proof uses smooth log-coordinate localization, two
+integrations by parts and the unit-interval zero count.
+It includes multiplicities and does not assume spacing.
+
+Under RH apply this estimate to c_rho=Y^rho/rho
+for a finite height tail |gamma|>T. The zero count gives
+ sum_(|gamma|>T) log(2+|gamma|)/|rho|^2
+       << log^2(2T)/T, T>=2.
+Consequently
+ ||sum_(|gamma|>T) x^rho/rho||_X^2
+     << X^2 log^2(2T)/T.                              (ZF6)
+To see the factor X^2, sum Y^2 exp(-2Y/X) over dyadic
+Y>=2. The same bound first holds for finite sub-tails,
+so the zero series is Cauchy in the weighted space.
+Its almost-everywhere explicit-formula limit identifies
+the Hilbert-space limit.
+
+Apply the bounded operator D_p to obtain
+ ||sum_(|gamma|>T) K_(rho,p)||_X^2
+     <<_p X^2 log^2(2T)/T.                             (ZF7)
+This is a norm bound on the COHERENT height tail, not
+just the sum of the individual column norms. No exchange
+with an unconditionally absolutely convergent double
+zero sum is required.
+
+For fixed X,H these formulas are well-defined even
+without RH, using Y^(2 beta_*) in the dyadic estimate
+in place of Y. The quantitative tail and diagonal law
+used in this supplement assume RH explicitly.
+
+======================================================================
+4. ZF04: FINITE ZERO GRAM AND SAFE HEIGHT CUTOFF
+======================================================================
+
+Define the zero-side Gram entries
+ G_(rho,rho')^(p)
+   =1/(XHL) int_2^infinity e^(-2x/X)
+                         K_(rho,p)(x) conj(K_(rho',p)(x)) dx.
+
+For any finite zero set this matrix is Hermitian positive
+semidefinite, since its quadratic form (with the stated
+index convention) is a squared norm. One may transpose
+the convention to the usual conjugate-first Gram without
+changing the all-ones energy used below.
+If an ordinate is repeated, keep its copies distinct by
+multiplicity. Their cross terms are not discarded.
+
+Put T_X=(X/H)(log(2X))^40.
+From ZF7 the normalized squared error beyond T_X is
+ O_p(X log^2(2T_X)/(HL T_X))=O_theta,p((log X)^(-39)).
+The earlier moment bound is O_theta(log^13 X), so the
+difference between truncated and full SQUARED norms tends
+to zero, by Cauchy-Schwarz (or the reverse triangle
+inequality followed by the sum of norms).
+The trivial-zero correction also costs o(1) in squared
+energy by its bound in ZF03. Using (ZF4) gives
+ m_(p-1)(X,H)
+   =sum_(|gamma|,|gamma'|<=T_X) G_(rho,rho')^(p)+o(1).
+                                                               (ZF8)
+
+The height cutoff is a deterministic sufficient one,
+not a sharp optimized cutoff. The symmetric finite sum
+uses all zeros in that range and is defined independently
+of observed moments. If a concrete height is a zero
+ordinate, choose the inclusive convention as written.
+The norm estimate applies to the complementary strict tail.
+
+This is an analytical finite-to-limit statement. It does
+not supply a complete list or certified numerical enclosures
+of the required zeros. In particular it is not an implemented
+native receiver. Exact Gram arithmetic in a real embedding
+requires additional certified analytic scalar inputs.
+
+======================================================================
+5. ZF05: INDIVIDUAL GAMMA-WINDOW COLUMN ESTIMATES
+======================================================================
+
+Assume RH, so rho=1/2+i gamma.
+Set tau=h/x, t=gamma h/x. With u=h v,
+ K_(rho,p)(x)=h x^(rho-1) F_(p,tau)(t),
+ F_(p,tau)(t)=1/(p-1)! int_0^infinity
+    v^(p-1)e^(-v)(1+tau v)^(-1/2)
+          exp(i t log(1+tau v)/tau) dv.
+
+As tau->0, uniformly for t on a fixed compact set,
+ F_(p,tau)(t)->(1-i t)^(-p).
+Indeed log(1+tau v)/tau->v, the other factor tends to
+one, and v^(p-1)e^(-v)/(p-1)! is an integrable majorant.
+Uniformity follows by first cutting off large v and
+then taking the uniform limit on a compact rectangle.
+The limiting integral is the elementary gamma integral.
+
+For all gamma and x>=h,
+ |K_(rho,p)(x)| <<_p min(h/sqrt(x),sqrt(x)/(1+|gamma|)).
+                                                               (ZF9)
+The first bound is the integral of the nonnegative gamma
+shape times x^(-1/2). For the second, integrate using the
+primitive (x+u)^rho/rho. The boundary term is at most
+|w(0)|sqrt(x)/|rho| and the remaining integral is at most
+ |rho|^(-1) int |w'(u)|sqrt(x+u)du <<_p sqrt(x)/|rho|.
+Here x>=h, and |rho| is comparable to 1+|gamma| under RH.
+
+For 2<=x<=h, the same integration gives the second bound
+with sqrt(h) instead of sqrt(x); the first bound follows
+by integrating w(u) u^(-1/2), which is O_p(sqrt(h)).
+In particular
+ |K_(rho,p)(x)| <<_p sqrt(h)/(1+|gamma|), 2<=x<=h.
+For x>=h, (ZF9) implies
+ |F_(p,tau)(t)| <<_p min(1,1/|t|)
+with the value 1 understood at t=0.
+
+These bounds suffice for all diagonal sums; no uniform
+pointwise approximation in unbounded gamma is used.
+
+======================================================================
+6. ZF06: ZERO-COUNT DIAGONAL ASYMPTOTIC
+======================================================================
+
+Let T=x/h and suppose T->infinity. Riemann-von Mangoldt
+counting with positive and negative ordinates and all
+multiplicities gives
+ (1/(T log T)) sum_rho delta_(gamma/T)
+       -> dt/(2pi) vaguely on R.                      (ZF10)
+For fixed positive t this follows from N(tT)/(T log T)
+->t/(2pi), with symmetry for the other half-line and
+interval approximation. There is no assumption of zero
+simplicity or pair correlation.
+
+By the zero count and dyadic summation,
+ (1/(T log T)) sum_(|gamma|>A T) T^2/gamma^2
+     << (1+log(2A)/log T)/A, A>=1, T sufficiently large.
+Taking T->infinity and then A->infinity makes this
+tail vanish. The estimates ZF09 provide exactly this
+weighted tail for |F_(p,1/T)(gamma/T)|^2.
+On a fixed compact set use its uniform limit from ZF05
+and local boundedness from ZF10. Thus
+ (1/(T log T)) sum_rho |F_(p,1/T)(gamma/T)|^2
+   -> (1/(2pi)) int_R (1+t^2)^(-p)dt
+   = a_p/2,
+ a_p=binom(2p-2,p-1)/4^(p-1).                          (ZF11)
+
+The last identity follows by the beta integral (or the
+usual reduction formula for powers of the Cauchy kernel).
+Multiplying by h^2/x gives
+ sum_rho |K_(rho,p)(x)|^2
+       =(a_p/2+o(1)) h log(x/h), x/h->infinity.        (ZF12)
+All dependence here after scaling is through T=x/h;
+the error is therefore uniform on bulk ranges
+epsilon X<=x<=M X for fixed 0<epsilon<M<infinity
+when H=floor(X^theta).
+
+The global diagonal bound follows directly from ZF09
+and zero counting:
+ sum_rho |K_(rho,p)(x)|^2
+   <<_p h(1+log^+(x/h)), x>=2.                         (ZF13)
+For x<=h use sum(1+|gamma|)^(-2)<infinity.
+For x>=h split at |gamma|=x/h and apply the zero count
+to the low range and the inverse-square tail to the
+high range. This argument also covers T near one.
+
+======================================================================
+7. ZF07: EXACT ARCSINE DIAGONAL NORMALIZATION
+======================================================================
+
+Since the diagonal is nonnegative, Tonelli applies:
+ sum_rho G_(rho,rho)^(p)
+   =1/(XHL) int_2^infinity e^(-2x/X)
+                         sum_rho |K_(rho,p)(x)|^2 dx.
+
+For each fixed y=x/X>0, h/H->1 and
+ log(x/h)/L=1+log(y)/L+o(1)->1.
+Thus ZF12 gives the pointwise limit a_p/2 for
+ the diagonal integrand divided by H L.
+The bound ZF13 supplies a dominating function after
+x=X y:
+ [sum |K|^2]/(H L) <= C_p(1+log^+ y)
+for all sufficiently large X, since log(X/h)~L and L->infinity.
+Multiply by e^(-2y); the function is integrable.
+Set the integrand to zero for y<2/X and apply dominated
+convergence. As int_0^infinity e^(-2y)dy=1/2,
+ sum_rho G_(rho,rho)^(p)
+    -> a_p/4
+     = binom(2p-2,p-1)/4^p.                           (ZF14)
+
+This is the exact reference moment m_(p-1)^* of PM02.
+It is obtained from the classical ONE-POINT zero density
+under RH. It is not an orthogonality theorem.
+
+The omitted diagonal beyond T_X also tends to zero:
+the primitive integration-by-parts bound in ZF05 gives
+ |K_(rho,p)(x)|^2 <<_p (x+h)/(1+|gamma|)^2
+for all x>=2. Therefore its weighted normalized integral
+summed over |gamma|>T_X is
+ O_p(X log(2T_X)/(HL T_X))=o(1).
+So the same limit holds for the finite height cutoff in ZF8.
+This diagonal tail bound differs from the coherent tail
+ZF7; both have been checked.
+
+======================================================================
+8. ZF08: EXACT REDUCED OFF-DIAGONAL ENDPOINT
+======================================================================
+
+With the finite height cutoff T_X of ZF04 define the
+signed real scalar
+ O_p(X,H)=sum_(|gamma|,|gamma'|<=T_X, rho != rho')
+                                  G_(rho,rho')^(p).
+It is real by Hermitian symmetry (including all ordered
+pairs). Distinct labels of repeated zeros are off-diagonal.
+No positivity of O_p is asserted.
+
+Combining ZF8 and ZF14 gives under RH
+ m_(p-1)(X,H)
+   = binom(2p-2,p-1)/4^p + O_p(X,H)+o(1).              (ZF15)
+
+Therefore for each fixed p>=1 and fixed theta in (0,1),
+ m_(p-1)(X,H)->m_(p-1)^*
+        iff O_p(X,H)->0.
+For all p>=1 simultaneously, this is equivalent by PM03
+and PM09 to the compact arcsine moment law and the cofinal
+positive Poisson defect convergence on that scale.
+By ET05, those imply the sharp all-dilation actual
+prime-window variance law, without the old square-root
+boundary restriction. By IV06 they also imply the explicit
+local pre-receiver innovation-plus-logarithmic-shell Gram.
+
+The implication to the FROZEN master remains conditional
+on canonical W/e_0/R identification and receiver transport.
+The family O_p(X,H)->0 is an OPEN cancellation condition,
+not a consequence of RH and zero counting supplied here.
+A single p alone does not determine the full moment law.
+The ordinary Montgomery pair-correlation conjecture is
+closely related to such short-interval variance questions
+under RH, but no equivalence to the original project
+receiver or maximal-PNT conjecture is inferred.
+
+For finite coefficient storage one can alternatively express
+K using upper incomplete gamma functions. For p=1,
+ K_(rho,1)(x)=e^(x/h) h^rho Gamma(rho,x/h).
+For p>1 expand (y-x)^(p-1) after y=x+u:
+ K_(rho,p)(x)
+  =e^(x/h) h^(1-p)/(p-1)!
+      sum_(j=0)^(p-1) binom(p-1,j)(-x)^(p-1-j)
+                      h^(rho+j) Gamma(rho+j,x/h).
+This is an analytic coordinate identity, not a rational
+VM implementation or a numerical stability recommendation.
+The integral factorization is preferred for positivity.
+
+======================================================================
+9. INDEX AND REMAINING SPINE
+======================================================================
+
+ZF01 OZI_UPSF_RATIONAL_GAMMA_WINDOW_REFERENCE
+ZF02 OZI_UPSF_DISCRETE_GAMMA_WINDOW_TRANSFER
+ZF03 OZI_UPSF_EXPLICIT_ZERO_GAMMA_RECEIVER
+ZF04 OZI_UPSF_COHERENT_ZERO_HEIGHT_CUTOFF
+ZF05 OZI_UPSF_ZERO_COLUMN_CAUCHY_POWER_PROFILE
+ZF06 OZI_UPSF_ZERO_COUNT_DIAGONAL_ASYMPTOTIC
+ZF07 OZI_UPSF_ZERO_FRAME_ARCSINE_DIAGONAL_LAW
+ZF08 OZI_UPSF_ZERO_FRAME_CANCELLATION
+
+DERIVED: exact finite filter and explicit-formula identities;
+under RH the stated actual filter transfer, coherent height
+tail estimate, diagonal limit for every fixed moment, and
+off-diagonal cancellation equivalence.
+OPEN: O_p(X,H)->0 for all fixed p at polynomial windows;
+the actual arcsine moments there, canonical receiver
+identification and the full frozen master.
+
+The auxiliary gamma-window receiver and chosen height
+cutoff are new working constructions, not changes to
+the project goal. Provider main patch notes observed;
+no consumer pin adoption or evidence promotion.
+No Lean, Lake, kernel audit, C/HIP build, numerical
+zero computation, CI execution, hashing, renderer
+admission, binary/database admission, or certification.
+Source-only B-Tier publication.
+
+END_DOCUMENT

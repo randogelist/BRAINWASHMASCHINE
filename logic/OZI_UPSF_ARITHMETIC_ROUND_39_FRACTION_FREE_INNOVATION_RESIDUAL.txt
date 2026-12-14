@@ -1,0 +1,236 @@
+DOCUMENT:=OZI_UPSF_ARITHMETIC_ROUND_39_FRACTION_FREE_INNOVATION_RESIDUAL
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_EXACT_SCHUR_PYTHAGORAS
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENTS:={logic/OZI_UPSF_ARITHMETIC_ROUND_34_TYPED_COMMON_ANALYSIS_MATRIX.txt,logic/OZI_UPSF_ARITHMETIC_ROUND_38_BAKER_CERTIFIED_FINITE_INNOVATION_ADMISSION.txt}
+ENDPOINT:=OZI_UPSF_FRACTION_FREE_INNOVATION_RESIDUAL
+
+======================================================================
+0. CLAIM BOUNDARY
+======================================================================
+
+Preserve the unique primitive umbrella identity
+
+  A_(X,H,T)^* A_(X,H,T) -> I_(C direct_sum H_1 direct_sum H_2).
+
+This round gives an exact algebraic residualization of one innovation column
+against an already admitted structured block. It is valid on every finite
+compression for which the structured Gram is invertible. It does not prove a
+growing-row limit, identify the canonical infinite-dimensional innovation,
+or bind the critical receiver.
+
+======================================================================
+1. TYPED FINITE SETUP
+======================================================================
+
+Let Omega be a finite target row set with positive diagonal target metric W.
+Let B be the matrix of already admitted structured columns and let z be one
+new column. Work first in a physical *-field K, or in a split specialization
+where all displayed inverses exist. Put
+
+  A = B^* W B,
+  c = B^* W z,
+  d = z^* W z,
+
+and
+
+  G_aug = [ A  c
+            c* d ].
+
+Assume A is invertible. Define the Schur scalar
+
+  s = d-c^* A^(-1)c.
+
+The orthogonal residual is
+
+  r = z-B A^(-1)c.
+
+Direct multiplication gives
+
+  B^* W r = 0,
+  r^* W r = s.
+
+Thus the column change
+
+  [B z] -> [B r]
+
+is triangular and converts the augmented Gram exactly to
+
+  diag(A,s).
+
+Consequently
+
+  det G_aug = det(A) s.
+
+This is the finite innovation Pythagoras identity. The scalar s measures the
+part of z not already represented by the structured target range.
+
+======================================================================
+2. FRACTION-FREE RESIDUAL
+======================================================================
+
+Let
+
+  Delta = det A,
+  q = adj(A)c.
+
+Define
+
+  r_ff = Delta z-B q,
+
+and
+
+  S_tilde = Delta d-c^* adj(A)c.
+
+Since A adj(A)=Delta I,
+
+  B^* W r_ff
+    =Delta c-A adj(A)c
+    =0.
+
+A second exact expansion gives
+
+  r_ff^* W r_ff
+    =Delta S_tilde.
+
+The block determinant identity gives
+
+  S_tilde = det G_aug.
+
+Therefore
+
+  [B r_ff]^* W [B r_ff]
+    =diag(A,Delta det G_aug).
+
+No square root, numerical orthogonalization, floating-point division or
+approximate eigensolver occurs. The exact innovation direction can be stored
+by the pair
+
+  (Delta,q)
+
+relative to the declared columns (B,z).
+
+The physical normalized residual r/sqrt(s) is a presentation or downstream
+analytic object. It is not required by the authoritative arithmetic core.
+
+======================================================================
+3. POSITIVITY AND DEPENDENCE
+======================================================================
+
+Because W is positive,
+
+  s>=0.
+
+Moreover
+
+  s=0 iff z lies in the target span of B,
+
+and
+
+  s>0 iff the augmented column family has one additional physical rank.
+
+Equivalent finite certificates are:
+
+  det G_aug !=0;
+
+  r_ff !=0 in the physical target;
+
+  S_tilde !=0;
+
+  rank[B z]=rank B+1.
+
+A modular nonzero specialization of det G_aug is a sound nonvanishing witness
+in characteristic zero after coefficient denominators are cleared. Positivity
+itself comes from the physical B^* W B factorization, not from an ordering of
+the finite field.
+
+======================================================================
+4. FORMAL PRIME-LOG DOMAIN
+======================================================================
+
+In Round 37, the innovation column lies in the formal prime-log algebra and
+its Gram entries lie in the degree-two phase/log algebra. The fraction-free
+objects above remain meaningful without dividing inside that algebra:
+
+  Delta belongs to the structured cyclotomic coefficient field;
+
+  q is linear in the prime-log symbols;
+
+  r_ff is linear in those symbols;
+
+  det G_aug is quadratic in the prime-log symbols.
+
+Physical evaluation X_p -> log p may be postponed until the final sign or
+nonvanishing certificate. This keeps formal equality, modular coefficient
+checks and physical positivity logically separate.
+
+======================================================================
+5. SIX-ROW FINITE SAMPLE
+======================================================================
+
+Use the Round 38 target rows
+
+  Omega_6=(2,3,5,7,11,13),
+
+structured columns
+
+  B=(OZI harmonics 0,1,2; singleton shells q=3,q=5),
+
+and H=1 centered von Mangoldt innovation z. Round 38 proves the physical
+six-column determinant is nonzero by Baker's theorem. Hence the physical
+Schur scalar is strictly positive.
+
+For the regression evaluation
+
+  X_2=2,
+  X_3=3,
+  q=11927278273,
+  root=10000,
+
+one obtains
+
+  det A_6 = 2517278601 mod q,
+
+  s_6 = 4316532376 mod q,
+
+  det G_6 = 2285562588 mod q.
+
+These residues verify the exact block determinant relation in the selected
+specialization. They are regression data, not ordered lower bounds.
+
+On the first five rows the same five structured columns already span the
+entire target row space. Therefore the five-row residual vanishes exactly:
+
+  s_5=0.
+
+The transition s_5=0 to s_6!=0 is developed incrementally in Round 40.
+
+======================================================================
+6. NEW ENDPOINTS
+======================================================================
+
+OZI_UPSF_FRACTION_FREE_INNOVATION_RESIDUAL:
+  the pair (Delta,adj(A)c) defining r_ff.
+
+OZI_UPSF_FINITE_INNOVATION_PYTHAGORAS:
+  r_ff^* W r_ff=Delta det G_aug.
+
+OZI_UPSF_EXACT_RESIDUALIZED_SOURCE_METRIC:
+  [B r_ff]^*W[B r_ff]=diag(A,Delta det G_aug).
+
+OZI_UPSF_PHYSICAL_INNOVATION_SCHUR_POSITIVITY:
+  det G_aug>0 under a supplied physical nonvanishing certificate.
+
+OZI_UPSF_GROWING_INNOVATION_RESIDUAL:
+  open uniformly over a declared growing compression schedule.
+
+======================================================================
+7. NONCLAIMS
+======================================================================
+
+No OZI prime-limit theorem, universal odd-zeta irrationality, RH, Montgomery,
+critical receiver closure, uniform innovation variance, global operator-norm
+isometry, Windows/HIP admission or final master closure is claimed.
+
+END_DOCUMENT

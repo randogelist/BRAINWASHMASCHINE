@@ -1,0 +1,53 @@
+DOCUMENT:=OZI_UPSF_CRITICAL_LOG_EXPLICIT_SPECTRAL_DUAL_INDEX
+DATE:=2026-12-11
+STATUS:=B_TIER_UNCONDITIONAL_QUANTITATIVE_COERCIVITY
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_CRITICAL_LOG_LAPLACE_COERCIVITY_B_TIER.txt
+PRIMARY:=logic/OZI_UPSF_CRITICAL_LOG_EXPLICIT_SPECTRAL_DUAL_COERCIVITY_B_TIER.txt
+TRACK:=ACTUAL_CRITICAL_LOG_PAIR_LAPLACE
+
+Inputs retained from the parent: actual critical-log pair
+compactness/tails, density cap 8, residual positive spectral
+form K_g=(1/2)delta_0+[g(|s|)-1]ds, scalar least integrated
+profile F_*. No conjectural prime-pair asymptotic is supplied.
+
+DS01 OZI_UPSF_EXPLICIT_SPECTRAL_DUAL_TEST
+ w(s)=(1-|s|/2)_+^2 cos(3s) is positive definite.
+ On the scalar extremizer, K_*(w)<-1/40.
+ Four squared rational endpoint checks and the exact
+ Taylor integral sign comparison certify this inequality.
+
+DS02 OZI_UPSF_CRITICAL_LOG_EXPLICIT_LAPLACE_MARGIN
+ D=F-F_*>=0, int_0^2 D>=1/840.
+ For every fixed a>0,
+ liminf L_X(a)>=B_8(a)+a^2 exp(-2a)/840,
+ B_8(a)=[8 exp(-a t_-)-7 exp(-a t_+)]/a.
+ This quantifies the previously qualitative strict exclusion
+ using only the already-derived spectral positivity.
+
+DS03 OZI_UPSF_LAPLACE_EXCESS_COMPLETE_MONOTONICITY
+ For every actual limit g,
+ M_g(a)=(L_g(a)-B_8(a))/a^2
+       =int_0^infty exp(-a s)D(s)ds.
+ All alternating derivatives are nonnegative.
+ Joint response matrices [M_g(a_i+a_j)] are Gram matrices.
+
+DS04 OZI_UPSF_CRITICAL_LOG_JOINT_EXCESS_GRAM_FRAME
+ For fixed d>=1, a_i=a0+i delta, a0,delta>0,
+ set q=1/[840(2d-1)], b=delta exp(-2 delta) q/16.
+ The actual prelimit excess matrix J_X has
+ liminf lambda_min(J_X)>=
+ q^d exp(-4a0 d) b^(d(d-1)) (a0^3/d)^(d-1)>0.
+ Proof: positive density mass, separated ordered bands,
+ integral Cauchy-Binet, Vandermonde and trace bound.
+ This is a fixed-size auxiliary Gram, not an identity
+ and not the original canonical UPSF grade-2 Gram.
+
+OPEN: actual critical-log pair law L_X(a)->1/a,
+the polynomial-window law, universal OZI, canonical
+W/e_0/R identification, and full master closure.
+No novelty or optimality claimed. No compiler execution,
+CI request, provider-pin adoption, hashing, renderer
+admission, database admission or final certification.
+Preserve existing tracks and the frozen master.
+END_DOCUMENT

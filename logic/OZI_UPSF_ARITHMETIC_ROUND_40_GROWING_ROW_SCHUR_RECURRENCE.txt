@@ -1,0 +1,235 @@
+DOCUMENT:=OZI_UPSF_ARITHMETIC_ROUND_40_GROWING_ROW_SCHUR_RECURRENCE
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_EXACT_ROW_ADMISSION_RECURRENCE
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_ARITHMETIC_ROUND_39_FRACTION_FREE_INNOVATION_RESIDUAL.txt
+ENDPOINT:=OZI_UPSF_GROWING_ROW_SCHUR_RECURRENCE
+
+======================================================================
+0. PURPOSE
+======================================================================
+
+Round 35 showed that too few target rows force a mixed Gram singularity.
+Round 36 restored finite full rank by enlarging the row set. Round 39 gave the
+innovation Schur residual on one fixed compression. This round identifies the
+exact update law when one target row is appended.
+
+The result is a deterministic row-admission rule. It is not an asymptotic
+prime theorem and does not choose the canonical infinite row schedule.
+
+======================================================================
+1. ONE-ROW UPDATE
+======================================================================
+
+Let B_m be an m-row structured analysis matrix, z_m an innovation column, and
+use the unnormalized positive counting metric. Put
+
+  A_m=B_m^*B_m,
+  c_m=B_m^*z_m,
+  d_m=z_m^*z_m,
+  s_m=d_m-c_m^*A_m^(-1)c_m.
+
+Assume A_m is invertible. Append a structured row b and innovation value xi:
+
+  B_(m+1)=[B_m;b],
+  z_(m+1)=[z_m;xi].
+
+Then
+
+  A_(m+1)=A_m+b^*b,
+  c_(m+1)=c_m+b^*xi,
+  d_(m+1)=d_m+|xi|^2.
+
+Define the leverage and prediction error
+
+  ell_m=b A_m^(-1)b^*,
+  epsilon_m=xi-b A_m^(-1)c_m.
+
+Sherman-Morrison substitution gives the exact recurrence
+
+  s_(m+1)
+    =s_m+|epsilon_m|^2/(1+ell_m).
+
+For a new row of positive rational weight w, replace the increment by
+
+  w |epsilon_m|^2/(1+w ell_m).
+
+Because ell_m>=0 in the physical metric, the residual energy is monotone:
+
+  s_(m+1)>=s_m.
+
+A row adds genuinely new innovation information exactly when its prediction
+error is nonzero.
+
+======================================================================
+2. DETERMINANT UPDATE
+======================================================================
+
+Let
+
+  Delta_m=det A_m,
+  S_m=det [A_m c_m;c_m^* d_m]=Delta_m s_m.
+
+The structured determinant update is
+
+  Delta_(m+1)=Delta_m(1+ell_m).
+
+Put
+
+  L_m=Delta_m+b adj(A_m)b^*,
+
+  E_m=Delta_m xi-b adj(A_m)c_m.
+
+Then
+
+  L_m=Delta_(m+1),
+
+and the fraction-free Pythagorean recurrence is
+
+  Delta_m S_(m+1)=L_m S_m+E_m^*E_m.
+
+For row weight w the final term is w E_m^*E_m and L_m is replaced by
+Delta_m+w b adj(A_m)b^*.
+
+The right side contains only products, sums, involution and exact determinant
+objects. No matrix inverse is required by the authoritative verifier.
+
+======================================================================
+3. ROW-ADMISSION CONSEQUENCES
+======================================================================
+
+If S_m=0, then
+
+  S_(m+1)!=0 iff E_m!=0.
+
+Thus a row-saturated innovation can become admissible at the next row by one
+nonzero prediction-error certificate.
+
+If S_m>0 physically, every appended row preserves strict positivity. The new
+row may still be redundant for the innovation if E_m=0, but it cannot destroy
+an already positive residual.
+
+For a growing exact compiler, the row selection certificate may therefore be
+stored as
+
+  (Delta_m,L_m,E_m,S_m,S_(m+1)).
+
+A complete verifier checks
+
+  Delta_m S_(m+1)=L_m S_m+E_m^*E_m
+
+and the declared nonvanishing witness. This avoids recomputing the full
+augmented determinant at every stage.
+
+======================================================================
+4. SIXTH-ROW REGRESSION CERTIFICATE
+======================================================================
+
+Use the Round 38 phase modulus and split specialization
+
+  D=2981819568,
+  q=11927278273,
+  root=10000,
+
+with structured columns
+
+  OZI harmonics 0,1,2 and shells q=3,5.
+
+Use the physical-log regression values X_2=2, X_3=3. On rows
+
+  (2,3,5,7,11)
+
+the structured block is square and invertible, so every five-row innovation
+lies in its span:
+
+  s_5=0.
+
+Append row 13. Exact modular arithmetic gives
+
+  Delta_5=1702495825,
+
+  ell_5=352132391,
+  1+ell_5=352132392,
+
+  epsilon_right=6373241329,
+  epsilon_left =7677368939,
+
+  Delta_6=2517278601,
+
+  s_6=4316532376.
+
+The fraction-free errors are
+
+  E_right=4293833317,
+  E_left =7681128544.
+
+The augmented six-column Gram determinant is
+
+  S_6=2285562588.
+
+The verifier checks
+
+  Delta_5 S_6
+    =E_left E_right
+    =1587391247 mod q,
+
+because S_5=0. It also checks
+
+  s_6=epsilon_left epsilon_right/(1+ell_5) mod q.
+
+This is the exact finite transition from row saturation to a nonzero
+innovation direction.
+
+======================================================================
+5. GROWING COMPRESSION SCHEDULE
+======================================================================
+
+A proposed source schedule d(X) and row schedule m(X) must satisfy
+
+  d(X)<=m(X).
+
+That condition only prevents a dimension obstruction. A valid incremental
+schedule additionally supplies, at every source admission step, either
+
+  E_m!=0,
+
+or a higher-rank Schur/minor certificate when several columns are admitted at
+once.
+
+The recurrence separates three questions:
+
+  row budget:        m(X)>=d(X);
+  structured rank:   Delta_m!=0;
+  innovation gain:   E_m!=0 or a positive accumulated S_m.
+
+No one of these conditions implies the other two.
+
+======================================================================
+6. NEW ENDPOINTS
+======================================================================
+
+OZI_UPSF_GROWING_ROW_SCHUR_RECURRENCE:
+  s_(m+1)=s_m+|epsilon_m|^2/(1+ell_m).
+
+OZI_UPSF_FRACTION_FREE_ROW_ADMISSION:
+  Delta_m S_(m+1)=L_m S_m+E_m^*E_m.
+
+OZI_UPSF_ROW_PREDICTION_ERROR_CERTIFICATE:
+  E_m as the exact witness for new innovation information.
+
+OZI_UPSF_MONOTONE_INNOVATION_ENERGY:
+  s_(m+1)>=s_m in the physical positive metric.
+
+OZI_UPSF_UNIFORM_GROWING_ROW_GAIN:
+  open; requires quantitative lower control on the admitted increments.
+
+======================================================================
+7. NONCLAIMS
+======================================================================
+
+No uniform lower bound for s_m, prime-window variance asymptotic, OZI limit,
+Montgomery theorem, critical receiver estimate, global master isometry or
+Windows/HIP admission is claimed.
+
+END_DOCUMENT

@@ -1,0 +1,92 @@
+DOCUMENT:=OZI_UPSF_ALGEBRA_ROUNDS_22_25_INDEX
+DATE:=2026-12-11
+STATUS:=B_TIER_ARITHMETIC_CONTINUATION_INDEX
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PRIMARY_MASTER_FILE:=logic/OZI_UPSF_MASTER_ISOMETRY_B_TIER.txt
+EARLIER_INDEX:=logic/OZI_UPSF_ALGEBRA_ROUNDS_19_21_INDEX.txt
+
+The canonical master remains
+  A_{X,H,T}* A_{X,H,T} -> I_{C direct_sum H_1 direct_sum H_2}.
+Rounds 22-25 extend the clock arithmetic to actual finite prime phases
+and a rigorous periodic/interval Ramanujan shell reference. They do
+not replace the master, solve odd-zeta irrationality, or certify Montgomery.
+
+22. OZI_UPSF_RATIONAL_PHASE_DIRECT_LIMIT
+FILE:=logic/OZI_UPSF_ALGEBRA_ROUND_22_RATIONAL_PHASE_DIRECT_LIMIT.txt
+DERIVED:
+  C_k(p)=((p^k U_k(p)) mod V_k(p))/V_k(p).
+  p^k(zeta(2k+1)-U_k(p)/V_k(p)) <= p^(-k)/(2k).
+  Q[Q/Z]=direct_limit Q[C_D].
+The rational obstruction to OZI is unconditional; the prime phase
+vanishing estimates remain separate. Distinguish the cyclotomic quotient
+from the faithful regular representation. Use all-character or
+coefficientwise CRT for reconstruction. Specify fixed compression topology.
+
+23. OZI_UPSF_ACTUAL_PRIME_GRAM_ARITHMETIC
+FILE:=logic/OZI_UPSF_ALGEBRA_ROUND_23_ACTUAL_PRIME_GRAM_ARITHMETIC.txt
+DERIVED:
+  G_{m,j}=a_{j-m}, G=(1/n)B*B.
+  ||G-I||_HS^2=sum_{h!=0}N_F(h)|alpha_h|^2 at the physical embedding.
+EXACT ACTUAL OZI EXAMPLE:
+  k=1; primes=2,3,5; harmonics=0,1,2; denominator=2821.
+  modulus=16927; exact-order root=64;
+  det B mod q=15979; det G mod q=15312.
+  G >= (1/12) I_3 in the physical complex embedding.
+These are finite nonvanishing and lower-frame certificates, not
+asymptotic equidistribution. Trivial-character regular rank fails.
+
+24. OZI_UPSF_RAMANUJAN_WINDOW_EXACT_GRAM
+FILE:=logic/OZI_UPSF_ALGEBRA_ROUND_24_RAMANUJAN_WINDOW_EXACT_GRAM.txt
+DERIVED:
+  D_{q,H}=H phi(q)+2 sum_{d=1}^{H-1}(H-d)c_q(d).
+  Complete-period disjoint-shell Gram=diag(E_i).
+  ||T_M*T_M-I|| <= Q^2 H_J/M for positive-energy normalized shells,
+  J<=Q(Q+1)/2, any consecutive M integer centers.
+  Q^2 log(2Q)=o(M) suffices for interval shell closure.
+Do not normalize zero-energy columns. The prime-center counterexample
+shows why the integer measure cannot be replaced without a theorem.
+
+25. OZI_UPSF_ARITHMETIC_RECEIVER_TRANSFER
+FILE:=logic/OZI_UPSF_ALGEBRA_ROUND_25_ARITHMETIC_RECEIVER_TRANSFER.txt
+CONDITIONAL DERIVATION:
+  ||W*R*R W-I|| <= delta+2 sqrt(1+delta)epsilon+epsilon^2+eta,
+  epsilon=||W-T||, eta=||W*(R*R-I)W||.
+  With near-isometry kappa on ran W,
+  eta <= kappa(sqrt(1+delta)+epsilon)^2.
+A separate augmented block criterion isolates innovation energy,
+innovation-shell cross terms and ordinary shell closure.
+OPEN:
+  actual prime shell approximation;
+  critical receiver near-isometry;
+  base innovation isometry (weak Montgomery coefficient);
+  innovation-shell decorrelation.
+The actual receiver formulas and normalization must be recovered and
+bound to the project before any full-grade certificate. Logarithmic
+Lambda coefficients are not silently treated as rational.
+
+RELATED CONCURRENT DEVELOPMENTS (preserved unchanged)
+  logic/OZI_UPSF_MASTER_INTEGER_ARITHMETIC_B_TIER.txt
+  logic/OZI_UPSF_NATIVE_ARITHMETIC_REALIZATION_B_TIER.txt
+These contain the joint occupancy/Rhin equivalence, radial LINK, divisor
+Fejer formula, rational Schur residual, binary geometric clock evaluation
+and local unit-pair/gap reference. The present rounds are complementary:
+unquantized harmonic Gram and explicit lower-frame certificate,
+the Q^2 log Q / M uniform interval estimate (rather than a full-period
+length estimate), and quantitative reference-to-receiver perturbation
+and innovation block criteria. Different quantization conventions
+(floor occupancy versus nearest raster) are not interchanged.
+No local-unit prime-gap reference is identified with the frozen receiver.
+
+PUBLICATION AND EVIDENCE BOUNDARY
+Initial derivation base:
+  b71efc7da136b5532257a068b31f1d04205b9b35
+Reconciled publication parent:
+  a267cddbe2936a69a20fc3659b231ff26c91b4a4
+Working branch: work/ozi-upsf-common-clock-notebook.
+Only on-paper B-Tier text and finite integer derivations are added.
+No provider-pin adoption, Lean or Lake execution, CI scheduling,
+native C/HIP compilation, runtime admission, database admission,
+or published theorem-binary is claimed. No existing renderer or
+frozen clock semantics are modified. No open asymptotic endpoint
+is promoted. Use this index for the new arithmetic spine.
+END_DOCUMENT

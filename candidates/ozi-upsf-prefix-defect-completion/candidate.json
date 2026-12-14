@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "candidate": "ozi-upsf-prefix-defect-completion",
+  "label": "OZI_UPSF_PREFIX_DEFECT_COMPLETION",
+  "operator_revision": "ozi-upsf-prefix-defect-completion-v1",
+  "tier": "B-Tier",
+  "status": "portable_cpu_compiled_and_tested",
+  "canonical_master": "OZI_UPSF_MASTER_ISOMETRY",
+  "rounds": [46, 47],
+  "source": "test_prefix_defect.c",
+  "prefix_incidence_determinant": 1,
+  "defect_determinant": 30,
+  "sample_determinant": 102,
+  "portable_c17_compile_passed": true,
+  "portable_cpu_tests_passed": true,
+  "windows_native_compile_passed": false,
+  "hip_equivalence_passed": false,
+  "actual_prime_window_data": false,
+  "actual_critical_receiver_bound": false,
+  "proof_or_certification_claim": false,
+  "forbidden_dependencies": [
+    "math.h",
+    "complex.h",
+    "floating_point",
+    "fft_package",
+    "arbitrary_precision_package",
+    "quadrature",
+    "numerical_differentiation",
+    "tolerance_comparison"
+  ]
+}

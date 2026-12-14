@@ -1,0 +1,244 @@
+DOCUMENT:=OZI_UPSF_ARITHMETIC_ROUND_41_RANGE_LOCALIZED_RECEIVER_CERTIFICATE
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_FINITE_RECEIVER_CERTIFICATE_CONTRACT
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENTS:={logic/OZI_UPSF_ARITHMETIC_ROUND_34_TYPED_COMMON_ANALYSIS_MATRIX.txt,logic/OZI_UPSF_ARITHMETIC_ROUND_39_FRACTION_FREE_INNOVATION_RESIDUAL.txt}
+ENDPOINT:=OZI_UPSF_RANGE_LOCALIZED_RECEIVER_CERTIFICATE
+
+======================================================================
+0. PURPOSE AND CLAIM BOUNDARY
+======================================================================
+
+The preceding rounds construct exact source-to-sample analysis matrices. The
+frozen project also contains a critical receiver after the arithmetic sample
+space. This round identifies the exact finite certificate required from that
+receiver.
+
+No actual critical receiver matrix is supplied here. The result is a contract
+that prevents source Gram closure from being confused with receiver
+near-isometry.
+
+======================================================================
+1. SOURCE, SAMPLE AND RECEIVER METRICS
+======================================================================
+
+Let
+
+  B: H_src -> K_sample
+
+be a finite exact analysis matrix. Let W be the positive target-row metric and
+let J be the positive output metric. Let
+
+  R: K_sample -> Y_out
+
+be a finite receiver matrix. Define
+
+  G_sample = B^* W B,
+
+  G_recv = B^* R^* J R B.
+
+The receiver contribution to the source Gram is exactly
+
+  D_recv = G_recv-G_sample
+         = B^*(R^* J R-W)B.
+
+Only the compression of R^*JR-W to the finite analysis range of B affects the
+source. The receiver need not be a global isometry on the whole sample space.
+
+======================================================================
+2. RANGE-LOCALIZED EXACT ISOMETRY
+======================================================================
+
+The finite receiver is an exact isometry on the selected source compression
+iff
+
+  B^*(R^*JR-W)B=0.
+
+If B has full column rank, this is equivalent to equality of the two
+sesquilinear forms on ran(B):
+
+  <Rx,Ry>_J=<x,y>_W
+
+for all x,y in ran(B).
+
+This condition is weaker than
+
+  R^*JR=W
+
+on the complete sample space. Requiring the latter would introduce an
+unnecessary global receiver claim.
+
+======================================================================
+3. RELATIVE NEAR-ISOMETRY WITHOUT SQUARE ROOTS
+======================================================================
+
+Let epsilon=a/b with integers 0<=a<b. The exact relative receiver bound on the
+selected source is
+
+  -epsilon G_sample <=D_recv<=epsilon G_sample.
+
+Equivalently,
+
+  (1-epsilon)G_sample<=G_recv<=(1+epsilon)G_sample.
+
+Clear the rational denominator b. The certificate consists of the two positive
+semidefinite matrices
+
+  C_minus = b G_recv-(b-a)G_sample,
+
+  C_plus  = (b+a)G_sample-b G_recv.
+
+Thus no inverse square root of G_sample is needed. Positivity may be verified
+by one of the exact methods already present in the branch:
+
+  explicit Gram/sum-of-squares factorization;
+  exact LDL or Schur recursion;
+  complete principal-minor certificate;
+  split-character full-rank plus characteristic-zero factorization;
+  interval-certified ordered evaluation when logarithmic symbols remain.
+
+A finite-field nonzero determinant alone does not establish an ordered
+receiver inequality.
+
+======================================================================
+4. RESIDUALIZED STRUCTURED/INNOVATION BLOCK
+======================================================================
+
+Apply the Round 39 triangular column transformation and write the exact sample
+analysis as
+
+  B_res=[B_struct r_ff].
+
+Its sample Gram is block diagonal:
+
+  G_sample,res=diag(A,Delta det G_aug).
+
+The receiver Gram decomposes as
+
+  G_recv,res=
+    [ A_R       h_R
+      h_R^*     s_R ].
+
+The finite receiver problem is therefore separated into three independent
+defects:
+
+  structured receiver defect:
+    A_R-A;
+
+  receiver leakage between structured and innovation sectors:
+    h_R;
+
+  innovation receiver defect:
+    s_R-Delta det G_aug.
+
+The exact master receiver certificate requires simultaneous control of all
+three. A correct innovation diagonal alone does not control leakage, and a
+small structured defect does not control the innovation channel.
+
+======================================================================
+5. RANGE PROJECTOR FORM
+======================================================================
+
+When G_sample is invertible, the W-orthogonal projector onto ran(B) is
+
+  P_B=B G_sample^(-1) B^* W.
+
+The source receiver defect depends only on
+
+  P_B W^(-1)(R^*JR-W) P_B
+
+under the natural identification of the weighted target space. In exact
+arithmetic, the inverse may be avoided by using adj(G_sample) and det
+G_sample. The corresponding fraction-free range operator is
+
+  Q_B=B adj(G_sample) B^* W.
+
+It satisfies
+
+  Q_B^2=det(G_sample) Q_B
+
+on the finite sample space. This scaled-projector identity is an exact raw-C
+check for the declared analysis range.
+
+======================================================================
+6. RECEIVER COMPOSITION AND DEFECT ADDITION
+======================================================================
+
+Suppose two receiver stages are composed:
+
+  R_1: K_sample -> Y_1,
+  R_2: Y_1 -> Y_2.
+
+Let the intermediate metric be J_1 and final metric J_2. Then
+
+  R_1^*R_2^*J_2R_2R_1-W
+
+splits exactly as
+
+  R_1^*(R_2^*J_2R_2-J_1)R_1
+  +(R_1^*J_1R_1-W).
+
+After compression through B, the source receiver defect is the sum of the
+pulled-back second-stage defect and the first-stage defect. This is the finite
+matrix form of the Stinespring/channel composition distinction developed in
+earlier algebra rounds.
+
+It prevents a successful first receiver from being silently treated as a
+certificate for the complete receiver chain.
+
+======================================================================
+7. CERTIFICATE MANIFEST
+======================================================================
+
+A proof-carrying finite receiver record declares:
+
+  source basis and source metric;
+  ordered sample rows and W;
+  exact analysis matrix B;
+  output basis and J;
+  exact receiver matrix R;
+  coefficient domain and involution;
+  rational epsilon=a/b;
+  exact construction of G_sample and G_recv;
+  positivity certificates for C_minus and C_plus;
+  optional residualized block and leakage certificate;
+  all fixed-width range bounds and explicit safe-stop codes.
+
+The verifier reconstructs every matrix. Presentation data and plots are not
+part of the receiver authority.
+
+======================================================================
+8. NEW ENDPOINTS
+======================================================================
+
+OZI_UPSF_RANGE_LOCALIZED_RECEIVER_ISOMETRY:
+  B^*(R^*JR-W)B=0.
+
+OZI_UPSF_RANGE_LOCALIZED_RECEIVER_EPSILON:
+  (1-epsilon)G_sample<=G_recv<=(1+epsilon)G_sample.
+
+OZI_UPSF_RECEIVER_STRUCTURED_DEFECT:
+  exact control of A_R-A.
+
+OZI_UPSF_RECEIVER_INNOVATION_LEAKAGE:
+  exact control of h_R.
+
+OZI_UPSF_RECEIVER_INNOVATION_DIAGONAL:
+  exact control of s_R-Delta det G_aug.
+
+OZI_UPSF_FRACTION_FREE_RANGE_PROJECTOR:
+  Q_B^2=det(G_sample)Q_B.
+
+OZI_UPSF_ACTUAL_CRITICAL_RECEIVER_CERTIFICATE:
+  open; requires the project's actual receiver and its coefficient domain.
+
+======================================================================
+9. NONCLAIMS
+======================================================================
+
+No actual critical-zero receiver, RH statement, Montgomery theorem, PLSI
+conservation law, OZI limit, source/receiver asymptotic identification,
+Windows/HIP admission or full master closure is claimed.
+
+END_DOCUMENT

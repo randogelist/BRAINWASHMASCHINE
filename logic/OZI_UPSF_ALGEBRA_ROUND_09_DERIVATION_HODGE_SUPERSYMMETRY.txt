@@ -1,0 +1,933 @@
+DOCUMENT:=OZI_UPSF_ALGEBRA_ROUND_09_DERIVATION_HODGE_SUPERSYMMETRY
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_ALGEBRA_DEVELOPMENT
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT_ROUND:=OZI_UPSF_ALGEBRA_ROUND_08_PRODUCT_SYSTEM_E0_DILATION
+
+======================================================================
+0. AUTHORITY AND CLAIM BOUNDARY
+======================================================================
+
+The unique primitive umbrella identity remains
+
+\[
+\boxed{
+\mathcal A_{X,H,T}^*\mathcal A_{X,H,T}\longrightarrow I.
+}
+\]
+
+This round develops a differential and cohomological algebra around the
+Markov/Dirichlet structure of Rounds 04-06. It identifies when the common
+clock generator can be factored through a closable derivation, when a Hodge
+complex exists, and how source/receiver transport should preserve exact,
+coexact, and harmonic sectors.
+
+No claim is made that the actual arithmetic OZI/UPSF receiver already admits
+the derivation module, higher differential calculus, closed ranges, Hodge
+splitting, or supersymmetric clock introduced below.
+
+The differential degree introduced here is independent of correlation order
+and independent of Ramanujan shell depth.
+
+======================================================================
+1. COMPLETELY DIRICHLET FORM AND GRADIENT MODULE
+======================================================================
+
+Let M be a von Neumann algebra with faithful normal state or trace omega, and
+let
+
+\[
+\mathcal E
+\]
+
+be a closed Markovian quadratic form on L^2(M,omega) with positive self-adjoint
+generator
+
+\[
+\mathscr L\ge0.
+\]
+
+Under the standard complete-Dirichlet and regularity hypotheses, the form can
+be represented by:
+
+- an M-M correspondence H_nabla;
+- a densely defined closable derivation
+
+\[
+\delta:\mathcal A\to\mathscr H_\nabla
+\]
+
+on a weak-star dense *-subalgebra A of M;
+
+such that
+
+\[
+\boxed{
+\delta(ab)=a\cdot\delta(b)+\delta(a)\cdot b
+}
+\]
+
+and
+
+\[
+\boxed{
+\mathcal E(a,b)
+=
+\langle\delta(a),\delta(b)\rangle_{\mathscr H_\nabla}.
+}
+\]
+
+The correspondence H_nabla is the gradient module.
+
+The representation is unique only after an appropriate minimality condition:
+
+\[
+\overline{\operatorname{span}}
+\{a\delta(b)c:a,b,c\in\mathcal A\}
+=
+\mathscr H_\nabla.
+\]
+
+This is the differential analogue of minimal Stinespring cyclicity.
+
+======================================================================
+2. GENERATOR FACTORIZATION
+======================================================================
+
+Let
+
+\[
+\delta:
+L^2(M,\omega)\supseteq\operatorname{Dom}(\delta)
+\to\mathscr H_\nabla
+\]
+
+be the closed extension. Then
+
+\[
+\boxed{
+\mathscr L=\delta^*\delta
+}
+\]
+
+on the natural operator domain.
+
+Consequently,
+
+\[
+\operatorname{Dom}(\mathscr L^{1/2})
+=
+\operatorname{Dom}(\delta),
+\]
+
+and
+
+\[
+\boxed{
+\|\mathscr L^{1/2}\xi\|_2
+=
+\|\delta\xi\|_{\mathscr H_\nabla}.
+}
+\]
+
+The fixed-point/harmonic zero-form space is
+
+\[
+\boxed{
+\ker\mathscr L
+=
+\ker\delta.
+}
+\]
+
+Thus the PLSI/Markov fixed projection is
+
+\[
+P_0=P_{\ker\delta}.
+\]
+
+This factorization is stronger than knowing only the spectrum of L. It
+provides a first-order differential operator whose square is the clock.
+
+The endpoint is named
+
+OZI_UPSF_COMMON_CLOCK_DERIVATION_FACTORISATION.
+
+======================================================================
+3. CARRE DU CHAMP FROM THE DERIVATION
+======================================================================
+
+For elements in the derivation core, define the module-valued pairing
+
+\[
+\langle\delta(a),\delta(b)\rangle_M.
+\]
+
+Under the chosen convention, the scalar carré du champ from Round 05 is
+recovered by
+
+\[
+\boxed{
+\Gamma(a,b)
+=
+\langle\delta(a),\delta(b)\rangle_M
+}
+\]
+
+or by its symmetrized/state-evaluated version in the nontracial setting.
+
+The exact convention depends on the left/right module realization and the
+selected KMS embedding. It must be fixed before identifying Gamma as an
+M-valued object.
+
+The derivation automatically supplies the Leibniz geometry that was missing
+from a bare vector semigroup.
+
+======================================================================
+4. FIRST-ORDER DIRAC OPERATOR
+======================================================================
+
+On
+
+\[
+L^2(M,\omega)\oplus\mathscr H_\nabla
+\]
+
+define the formal supersymmetric Dirac operator
+
+\[
+\boxed{
+\mathcal D
+=
+\begin{pmatrix}
+0&\delta^*\\
+\delta&0
+\end{pmatrix}.
+}
+\]
+
+On its natural self-adjoint domain,
+
+\[
+\boxed{
+\mathcal D^2
+=
+\begin{pmatrix}
+\delta^*\delta&0\\
+0&\delta\delta^*
+\end{pmatrix}
+=
+\begin{pmatrix}
+\mathscr L_0&0\\
+0&\mathscr L_1
+\end{pmatrix}.
+}
+\]
+
+Here L_0 is the clock on zero-forms and L_1 is the induced clock on one-forms.
+
+The grading operator
+
+\[
+\varepsilon
+=
+\begin{pmatrix}
+I&0\\
+0&-I
+\end{pmatrix}
+\]
+
+satisfies
+
+\[
+\varepsilon\mathcal D+
+\mathcal D\varepsilon=0.
+\]
+
+This is the supersymmetric algebraic origin of paired positive spectra of
+zero- and one-form Laplacians, subject to domain and multiplicity conditions.
+
+The common positive clock may be chosen as
+
+\[
+|\mathcal D|
+\]
+
+or
+
+\[
+\mathcal D^2.
+\]
+
+These choices generate different parametrizations and must not be identified
+without explicit rescaling.
+
+======================================================================
+5. HIGHER DIFFERENTIAL COMPLEX
+======================================================================
+
+A full Hodge theory requires more than one derivation. One needs Hilbert
+spaces or correspondences of p-forms
+
+\[
+\mathscr H^{(p)},
+\qquad p\ge0,
+\]
+
+and closed differentials
+
+\[
+\boxed{
+d_p:\mathscr H^{(p)}\to\mathscr H^{(p+1)}
+}
+\]
+
+satisfying
+
+\[
+\boxed{
+d_{p+1}d_p=0.
+}
+\]
+
+The zero-form differential is
+
+\[
+d_0=\delta.
+\]
+
+The existence of a first-order gradient module does not automatically produce
+higher forms or d^2=0. A universal differential envelope can always be written
+algebraically, but obtaining a closed Hilbert complex compatible with the
+Dirichlet form requires additional quotient, closability, and completion data.
+
+The endpoint is named
+
+OZI_UPSF_MASTER_CLOSED_DIFFERENTIAL_COMPLEX.
+
+======================================================================
+6. HODGE LAPLACIANS
+======================================================================
+
+For a closed Hilbert complex, define
+
+\[
+\boxed{
+\Delta_p
+=
+d_{p-1}d_{p-1}^*
++
+d_p^*d_p.
+}
+\]
+
+The harmonic p-form space is
+
+\[
+\boxed{
+\mathcal H^p
+=
+\ker\Delta_p
+=
+\ker d_p\cap\ker d_{p-1}^*.
+}
+\]
+
+The reduced cohomology is
+
+\[
+\boxed{
+\overline H^p
+=
+\ker d_p/
+\overline{\operatorname{Ran}d_{p-1}}.
+}
+\]
+
+It is canonically represented by harmonic forms:
+
+\[
+\overline H^p\cong\mathcal H^p.
+\]
+
+Without closed-range assumptions, the closures in the Hodge decomposition are
+essential.
+
+======================================================================
+7. HODGE DECOMPOSITION OF UNITY
+======================================================================
+
+For every p,
+
+\[
+\boxed{
+\mathscr H^{(p)}
+=
+\overline{\operatorname{Ran}d_{p-1}}
+\oplus
+\mathcal H^p
+\oplus
+\overline{\operatorname{Ran}d_p^*}.
+}
+\]
+
+Let
+
+\[
+P_p^{\rm ex},
+\quad
+P_p^{\rm har},
+\quad
+P_p^{\rm coex}
+\]
+
+be the corresponding orthogonal projections. Then
+
+\[
+\boxed{
+I_{\mathscr H^{(p)}}
+=
+P_p^{\rm ex}
++
+P_p^{\rm har}
++
+P_p^{\rm coex}.
+}
+\]
+
+This is a new decomposition of unity by differential type:
+
+- exact;
+- harmonic;
+- coexact.
+
+It is independent of the correlation-order decomposition and the shell
+filtration. A joint PVM exists only if the corresponding projections commute.
+
+======================================================================
+8. THREE INDEPENDENT GRADINGS
+======================================================================
+
+The developed project now has three conceptually distinct gradings:
+
+CORRELATION ORDER
+
+\[
+n=0,1,2,\ldots
+\]
+
+from cumulant Fock space.
+
+SHELL DEPTH
+
+\[
+j=\mathrm{innovation},0,1,2,\ldots
+\]
+
+from the Ramanujan martingale filtration.
+
+DIFFERENTIAL DEGREE
+
+\[
+p=0,1,2,\ldots
+\]
+
+from the Hodge complex.
+
+These indices must not be conflated.
+
+If all projection families commute, one obtains joint projections
+
+\[
+\boxed{
+P_{n,j,p,\tau}
+=
+P^{[n]}D_jP_p^\tau,
+\qquad
+\tau\in\{\mathrm{ex},\mathrm{har},\mathrm{coex}\}.
+}
+\]
+
+Then
+
+\[
+I
+=
+\sum_{n,j,p,\tau}P_{n,j,p,\tau}
+\]
+
+with the appropriate innovation and tail conventions.
+
+Without commuting squares, the generated algebra is noncommutative and no
+single rectangular PVM exists.
+
+The endpoint is named
+
+OZI_UPSF_CUMULANT_SHELL_HODGE_COMMUTING_CUBE.
+
+======================================================================
+9. MASTER TRANSPORT OF DERIVATIONS
+======================================================================
+
+Let
+
+\[
+\Phi:\mathfrak N_{\rm out}\to\mathfrak M_{\rm src}
+\]
+
+be the polar-normalized master pullback.
+
+Let
+
+\[
+\delta_{\rm out}:\mathfrak N_{\rm out}\to\mathscr H_{\nabla,\rm out}
+\]
+
+and
+
+\[
+\delta_{\rm src}:\mathfrak M_{\rm src}\to\mathscr H_{\nabla,\rm src}
+\]
+
+be derivations.
+
+Exact derivation transport consists of a bimodule isometry
+
+\[
+W_\nabla:
+\mathscr H_{\nabla,\rm out}
+\to
+\mathscr H_{\nabla,\rm src}
+\]
+
+such that
+
+\[
+\boxed{
+\delta_{\rm src}(\Phi(B))
+=
+W_\nabla\delta_{\rm out}(B).
+}
+\]
+
+The module actions must be compatible:
+
+\[
+W_\nabla(B_1\cdot\eta\cdot B_2)
+=
+\Phi(B_1)\cdot W_\nabla(\eta)\cdot\Phi(B_2).
+\]
+
+This condition requires multiplicativity of Phi on the determining core. If
+Phi is merely CP, the expression on the right may fail to define a bimodule
+representation.
+
+Therefore derivation transport couples Round 09 back to the multiplicative
+domain of Round 01.
+
+The endpoint is named
+
+OZI_UPSF_MASTER_DERIVATION_INTERTWINING.
+
+======================================================================
+10. DIRICHLET ISOMETRY VERSUS DERIVATION INTERTWINING
+======================================================================
+
+Derivation intertwining implies Dirichlet isometry:
+
+\[
+\begin{aligned}
+\mathcal E_{\rm src}(\Phi(B),\Phi(C))
+&=
+\langle
+\delta_{\rm src}\Phi(B),
+\delta_{\rm src}\Phi(C)
+\rangle
+\\
+&=
+\langle
+W_\nabla\delta_{\rm out}(B),
+W_\nabla\delta_{\rm out}(C)
+\rangle
+\\
+&=
+\mathcal E_{\rm out}(B,C).
+\end{aligned}
+\]
+
+The converse is weaker. Equality of scalar Dirichlet forms determines an
+isometry only after quotienting null vectors and completing the generated
+gradient modules. It does not automatically preserve left/right module
+actions.
+
+Thus:
+
+\[
+\boxed{
+\text{derivation intertwining}
+\Longrightarrow
+\text{Dirichlet isometry},
+}
+\]
+
+but the reverse requires minimality and bimodule compatibility.
+
+======================================================================
+11. HODGE TRANSPORT
+======================================================================
+
+Suppose for every p there is an isometry
+
+\[
+W_p:\mathscr H_{\rm out}^{(p)}
+\to
+\mathscr H_{\rm src}^{(p)}
+\]
+
+satisfying
+
+\[
+\boxed{
+W_{p+1}d_p^{\rm out}
+=
+d_p^{\rm src}W_p.
+}
+\]
+
+Then, under the corresponding adjoint-domain compatibility,
+
+\[
+W_p\Delta_p^{\rm out}
+=
+\Delta_p^{\rm src}W_p.
+\]
+
+Consequently W_p preserves:
+
+- exact subspaces;
+- coexact subspaces;
+- harmonic subspaces;
+- reduced cohomology classes.
+
+The endpoint is named
+
+OZI_UPSF_MASTER_HODGE_INTERTWINING.
+
+This is stronger than preserving only the zero-form clock.
+
+======================================================================
+12. KINGS AS A GAUGE TRANSFORM OF THE DIFFERENTIAL CALCULUS
+======================================================================
+
+Let
+
+\[
+U_K:L^2(M_{\rm OZI})\to L^2(M_{\rm KINGS})
+\]
+
+be the first-order KINGS unitary, and let
+
+\[
+U_{K,1}:\mathscr H_{\nabla,\rm OZI}
+\to\mathscr H_{\nabla,\rm KINGS}
+\]
+
+be a candidate one-form unitary.
+
+Exact differential equivalence is
+
+\[
+\boxed{
+U_{K,1}\delta_{\rm OZI}
+=
+\delta_{\rm KINGS}U_K.
+}
+\]
+
+The differential mismatch is the connection defect
+
+\[
+\boxed{
+\mathcal C_K
+=
+U_{K,1}\delta_{\rm OZI}U_K^*
+-
+\delta_{\rm KINGS}.
+}
+\]
+
+If C_K=0, KINGS is a gauge-equivalent coordinate form of the same differential
+calculus.
+
+If C_K is inner, for example
+
+\[
+\mathcal C_K(a)
+=\omega_Ka-a\omega_K
+\]
+
+for a one-form omega_K, then KINGS differs by a gauge connection rather than a
+strict differential conjugacy.
+
+The endpoint is named
+
+KINGS_DIFFERENTIAL_CONNECTION_ZERO.
+
+No first-order scalar KINGS equivalence implies this endpoint automatically.
+
+======================================================================
+13. SHELLWISE HODGE THEORY
+======================================================================
+
+Let D_j be shell martingale projections. A shellwise differential calculus
+requires
+
+\[
+\boxed{
+D_j^{(p+1)}d_p
+=
+d_pD_j^{(p)}.
+}
+\]
+
+Then every shell is a subcomplex and has its own cohomology and Hodge
+Laplacian.
+
+The innovation projection P_inn must satisfy the same relation to define an
+innovation subcomplex.
+
+If the shell and Hodge projections commute, the total Hodge energy splits:
+
+\[
+\mathcal E_p(\xi)
+=
+\mathcal E_p(P_{\rm inn}\xi)
++
+\sum_j\mathcal E_p(D_j\xi).
+\]
+
+The endpoint is named
+
+OZI_UPSF_SHELL_HODGE_INTERTWINING.
+
+This is stronger than shell preservation by the zero-form Markov semigroup.
+
+======================================================================
+14. COHOMOLOGICAL OBSTRUCTIONS
+======================================================================
+
+A nonzero harmonic class
+
+\[
+0\ne[\eta]\in\overline H^p
+\]
+
+is invisible to exact and coexact dissipation:
+
+\[
+\Delta_p\eta=0.
+\]
+
+Therefore convergence of dissipative dynamics to a scalar vacuum requires
+identification of the complete harmonic algebra. If harmonic sectors beyond
+the intended vacuum exist, the large-time limit is the projection onto that
+larger space.
+
+For the project this gives a precise warning:
+
+\[
+\boxed{
+\text{Poisson/Markov flattening reaches the full harmonic sector, not
+ automatically the one-dimensional constant sector.}
+}
+\]
+
+The endpoint
+
+OZI_UPSF_HARMONIC_SECTOR_IDENTIFICATION
+
+requires the project to identify which OZI, KINGS, shell, or receiver channels
+belong to ker Delta.
+
+======================================================================
+15. SUPERSYMMETRIC COMMON CLOCK
+======================================================================
+
+On the full form complex define
+
+\[
+\boxed{
+\mathcal D=d+d^*.
+}
+\]
+
+Then
+
+\[
+\boxed{
+\mathcal D^2=\Delta
+}
+\]
+
+blockwise by form degree.
+
+The holomorphic flow may be written as
+
+\[
+e^{-z|\mathcal D|}
+\]
+
+or the heat/Markov flow as
+
+\[
+e^{-t\mathcal D^2}.
+\]
+
+The unitary boundary is
+
+\[
+e^{-is\mathcal D}
+\]
+
+for the signed Dirac evolution, which is not the same as e^{-is|D|} unless the
+spectral sign has been discarded deliberately.
+
+The relation between:
+
+- the original PLSI clock L;
+- the Dirichlet generator mathscr L;
+- the Hodge Laplacian Delta;
+- the absolute Dirac operator |D|;
+
+must be fixed explicitly. A common notation does not establish equality.
+
+The endpoint is named
+
+OZI_UPSF_SUPERSYMMETRIC_CLOCK_REALIZATION.
+
+======================================================================
+16. ROUND-09 STRUCTURAL PACKAGE
+======================================================================
+
+The object developed in this round is
+
+\[
+\boxed{
+(\mathscr H^{(p)},
+ d_p,
+ \Delta_p,
+ \mathcal H^p,
+ \mathcal D,
+ \mathscr H_\nabla,
+ \delta).
+}
+\]
+
+Its central exact identities are:
+
+LEIBNIZ RULE
+
+\[
+\delta(ab)=a\delta(b)+\delta(a)b.
+\]
+
+GENERATOR FACTORIZATION
+
+\[
+\mathscr L=\delta^*\delta.
+\]
+
+HODGE LAPLACIAN
+
+\[
+\Delta_p
+=d_{p-1}d_{p-1}^*+d_p^*d_p.
+\]
+
+HODGE UNITY
+
+\[
+I=P_p^{\rm ex}+P_p^{\rm har}+P_p^{\rm coex}.
+\]
+
+SUPERSYMMETRY
+
+\[
+\mathcal D=d+d^*,
+\qquad
+\mathcal D^2=\Delta.
+\]
+
+======================================================================
+17. NEW OPEN ENDPOINTS
+======================================================================
+
+OZI_UPSF_COMMON_CLOCK_DERIVATION_FACTORISATION
+
+The actual common Markov clock must arise from a minimal closable derivation on
+the determining arithmetic algebra.
+
+OZI_UPSF_MASTER_CLOSED_DIFFERENTIAL_COMPLEX
+
+The gradient module must extend to a closed higher differential complex.
+
+OZI_UPSF_MASTER_DERIVATION_INTERTWINING
+
+The source and receiver derivations must be related by a bimodule isometry.
+
+OZI_UPSF_MASTER_HODGE_INTERTWINING
+
+The master receiver must preserve exact, harmonic, and coexact sectors in all
+constructed form degrees.
+
+OZI_UPSF_CUMULANT_SHELL_HODGE_COMMUTING_CUBE
+
+Correlation order, shell depth, and differential degree must admit a joint
+commuting projection system.
+
+KINGS_DIFFERENTIAL_CONNECTION_ZERO
+
+KINGS must preserve the differential calculus without a residual connection
+defect.
+
+OZI_UPSF_SHELL_HODGE_INTERTWINING
+
+Each log shell and the innovation must be a differential subcomplex.
+
+OZI_UPSF_HARMONIC_SECTOR_IDENTIFICATION
+
+The complete harmonic/fixed-point algebra must be identified.
+
+OZI_UPSF_SUPERSYMMETRIC_CLOCK_REALIZATION
+
+The project clock must be realized consistently as an absolute Dirac or Hodge
+functional calculus.
+
+======================================================================
+18. STATUS
+======================================================================
+
+B-TIER CLOSED AS ALGEBRA:
+
+- the derivation realization of a completely Dirichlet form under its standard
+  hypotheses;
+- generator factorization and the first-order Dirac matrix;
+- the abstract closed Hilbert-complex and Hodge decomposition;
+- the distinction between correlation order, shell depth, and differential
+  degree;
+- the exact forms of derivation, Hodge, KINGS-gauge, and shell transport.
+
+NOT ESTABLISHED FOR THE ACTUAL PROJECT:
+
+- a concrete derivation on the prime/receiver algebra;
+- higher differential forms and d squared equals zero;
+- closed-range or cohomological finiteness;
+- KINGS differential equivalence;
+- shellwise differential subcomplexes;
+- supersymmetric identification of the project clock;
+- the harmonic algebra of the actual arithmetic system.
+
+No arithmetic endpoint is promoted by this round.
+
+END_DOCUMENT

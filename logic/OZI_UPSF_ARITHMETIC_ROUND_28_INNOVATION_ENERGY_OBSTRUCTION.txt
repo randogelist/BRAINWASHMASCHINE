@@ -1,0 +1,127 @@
+DOCUMENT:=OZI_UPSF_ARITHMETIC_ROUND_28_INNOVATION_ENERGY_OBSTRUCTION
+DATE:=2026-12-11
+STATUS:=B_TIER_UNCONDITIONAL_RESIDUAL_OBSTRUCTION_AND_CONDITIONAL_RECEIVER
+ENDPOINT:=OZI_UPSF_RAW_INNOVATION_ENERGY_SEPARATION
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_ARITHMETIC_ROUND_27_MESOSCOPIC_PRIME_WINDOW_ISOMETRY.txt
+
+1. EXACT PROJECTION AND SCHUR ENERGY
+Use the fixed rational-frequency comparison space of Rounds 26-27.
+Let P=V F^(-1)V* be the empirical orthogonal projection on ran V,
+Y_H the actual centered prime window, and r_H=(I-P)Y_H.
+Then exactly
+  ||Y_H||_X^2 = b_H* F^(-1)b_H + ||r_H||_X^2.
+For a prescribed coefficient vector c (not chosen by least squares),
+  ||Y_H-Vc||_X^2
+    = ||r_H||_X^2 + (alpha_H-c)*F(alpha_H-c).
+The cross term vanishes by normal equations. The least-squares
+orthogonality is a geometric identity, not an arithmetic theorem
+of decorrelation for a differently prescribed innovation.
+In particular small coefficient approximation does not imply
+small raw residual. The variance/Schur complement contains the
+unresolved second-order information.
+
+2. UNCONDITIONAL RAW RESIDUAL OBSTRUCTION FOR FIXED H,Q
+Take fixed integers H>=1,Q>=2, and any fixed nonempty Theta as in
+Round 26. Put P_H(n)=sum_(h=1)^H Lambda(n+h), so Y_H=P_H-H.
+Because Lambda>=0,
+  ||Y_H||_X^2
+    = X^(-1)sum_n P_H(n)^2
+      -2H X^(-1)sum_n P_H(n)+H^2
+    >= sum_(h=1)^H X^(-1)sum_n Lambda(n+h)^2
+      -2H X^(-1)sum_n P_H(n)+H^2.
+The ordinary PNT gives X^(-1)sum_n Lambda(n+h)->1 for fixed h.
+For the second moment, even restricting to prime arguments,
+  sum_(X+h<p<=2X+h) (log p)^2
+    >= log X [theta(2X+h)-theta(X+h)].
+Here theta(t)=sum_(p<=t) log p; the PNT theta(t)~t implies
+the bracket is X(1+o(1)) for fixed h. Hence
+  ||Y_H||_X^2 >= H(1+o(1))log X - H^2+o(1).
+In particular its norm diverges.
+
+On the other hand, Round 27 implies bounded alpha_H and
+bounded ||P Y_H||_X for fixed H,Q: F tends to I and the
+reference coefficients P_i D_H a^0 are bounded. This conclusion
+also follows directly from the estimates for alpha_H in Round 27
+even if all shell reference energies are zero.
+By the exact orthogonal splitting,
+  liminf_(X->infty) ||r_H||_X^2/log X >= H.
+More generally any uniformly bounded periodic reference v_X in
+this fixed span satisfies ||Y_H-v_X||_X >= ||r_H||_X.
+Thus one cannot deduce a vanishing unnormalized L2 residual
+for the actual prime window from finite rational-frequency
+coefficient convergence. This is a fixed-H,Q theorem; it does not
+assert an obstruction for an independently normalized moving H,Q
+innovation in the canonical master.
+
+3. EXACT QUADRATIC CONTENT OF THE RESIDUAL
+Expand the centered raw energy:
+  ||Y_H||_X^2 =
+    sum_(h,j=1)^H X^(-1) sum_(n in I_X)
+      (Lambda(n+h)-1)(Lambda(n+j)-1).
+Separating h=j from h!=j yields the diagonal prime-power energy
+and the genuine off-diagonal shifted prime-pair aggregate.
+Subtracting b_H*F^(-1)b_H removes the exactly fitted rational
+frequency energy, not the off-diagonal aggregate by assumption.
+The quantity ||r_H||_X^2 is nonnegative, but its prescribed
+normalized limit in moving windows is not determined by the
+linear prime coefficient theorem. A rational prime indicator
+proxy has a different diagonal and cannot silently replace Lambda.
+
+4. CONDITIONAL BRIDGE TO THE FROZEN GRADE 2
+Round 27 supplies a concrete family W_proj with
+||W_proj*W_proj-I||->0 in the specified regime. For a fixed
+selected canonical non-innovation shell domain, suppose that
+one proves an exact or asymptotically isometric identification
+with these projected columns, in the same normalization, window
+measure and X,H path. In a common target space, write
+  ||W-W_proj||<=kappa_X, kappa_X->0.
+Then
+  ||W*W-I|| <= ||W_proj*W_proj-I||
+               +2||W_proj|| kappa_X+kappa_X^2 ->0.
+This is a derived bridge, not evidence for the identification.
+For the critical receiver R the additional range-restricted
+defect is
+  eta=||W*(R*R-I)W||,
+and eta->0 suffices to transfer this shell block to the receiver.
+
+The base innovation is not one of these projected shell columns.
+For a received innovation v_0 and received shell columns V_s
+the augmented defect has blocks
+  [[||v_0||^2-1, (V_s*v_0)*],
+   [V_s*v_0, V_s*V_s-I]].
+The two additional independent convergence obligations are
+  ||v_0||^2->1 and ||V_s*v_0||->0.
+If the prescribed e_0 is a normalized r_H, its actual reference
+scale must be independently specified and the normalized raw
+energy and receiver transport proved. Setting the scale equal
+to the observed norm or fitting away the cross terms would
+change the theorem and does not supply these limits.
+
+5. RECOVERED PROJECT CONTEXT AND NONIDENTIFICATION
+The canonical master in this repository records e_0 as a main
+Ramanujan innovation/residual channel and R as a quadratic
+prime-to-critical receiver without a complete realization formula.
+The separately inspected attack-on-stokes/montgomery/README.md
+and ENDPOINTS.json concern the maximal-PNT extremal law and
+WA07 high-zero/low-zero roots. They do not identify R in this
+particular Gram model. Do not equate the present projected
+window theorem with that maximal-PNT conjecture or with
+Montgomery pair correlation. The exact canonical receiver
+normalization and the intended identification remain open.
+
+6. INDEXED NEXT ROOTS
+OZI_UPSF_CANONICAL_SHELL_PROJECTION_IDENTIFICATION:
+  prove W-W_proj->0 for the original selected non-innovation shells
+  or construct a different valid comparison in its fixed metric.
+OZI_UPSF_NORMALIZED_RAW_INNOVATION_ENERGY:
+  specify the original scale and derive its variance limit from
+  the true shifted-prime aggregate, without empirical rescaling.
+OZI_UPSF_CRITICAL_RECEIVER_NEAR_ISOMETRY:
+  bound eta on the actual analyzed range.
+OZI_UPSF_INNOVATION_SHELL_DECORRELATION:
+  preserve the original residual definition and estimate mixed entries.
+
+No full master, OZI proof, RH, weak Montgomery coefficient,
+pair correlation, or maximal-PNT closure is asserted.
+END_DOCUMENT

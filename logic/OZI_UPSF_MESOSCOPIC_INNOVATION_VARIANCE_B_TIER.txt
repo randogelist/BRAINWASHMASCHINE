@@ -1,0 +1,454 @@
+DOCUMENT:=OZI_UPSF_MESOSCOPIC_INNOVATION_VARIANCE_B_TIER
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_UNCONDITIONAL_REFERENCE_ENERGY_AND_EXACT_VARIANCE_EQUIVALENCE
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PROJECT:=BRAINWASHMASCHINE
+BRANCH:=work/ozi-upsf-common-clock-notebook
+REVIEWED_BASE:=743bcd934115305d32fecf6c455044bc2f31ef48
+PARENT:=logic/OZI_UPSF_ACTUAL_PRIME_SHELL_TRANSFER_B_TIER.txt
+RELATED:=logic/OZI_UPSF_ALGEBRA_ROUND_25_ARITHMETIC_RECEIVER_TRANSFER.txt
+RELATED:=logic/OZI_UPSF_LOCAL_INCIDENCE_ISOMETRY_B_TIER.txt
+
+======================================================================
+0. LOCKED STATEMENT AND CLAIM BOUNDARY
+======================================================================
+
+The frozen master A* A -> I on C (+) H_1 (+) H_2 is unchanged.
+This supplement proves the sharp leading-order finite Ramanujan
+reference energy and identifies the remaining prime variance
+condition in the explicit integer-anchor model of the parent.
+
+Unconditional reference theorem, uniformly for integers Q,H>=1:
+ E_(Q,H)=H log^+(Q/H)+O(min(Q,H)),
+where log^+ t=max(0,log t), the q=1 constant is excluded, and
+E is the exact sum of nonnegative Ramanujan-Fejer energies.
+
+It also proves the weighted singular-series mean to precision O(H)
+from the same divisor arithmetic. The actual mesoscopic prime variance
+is reduced to a single signed aggregate correlation defect. Its
+vanishing is NOT proved here. The full frozen W and critical receiver R
+remain to be identified. No OZI, RH or Montgomery proof is asserted.
+
+======================================================================
+1. EXACT DIVISOR-REMAINDER ENERGY
+======================================================================
+
+For q,H positive integers write r_d=H mod d. Use the identities from
+the parent:
+ K_q(H)=sum_(|h|<H)(H-|h|)c_q(h)
+       =H^2 1_(q=1)+sum_(d|q) mu(q/d)r_d(d-r_d),
+ E_(Q,H)=sum_(2<=q<=Q) mu(q)^2 K_q(H)/phi(q)^2.
+
+Both K_q and E are nonnegative by their Fourier-square representations.
+The q=1 remainder is zero; it can be added to the divisor expression
+for E without adding the q=1 constant H^2.
+
+Since mu(q)^2 restricts to squarefree q, put q=d m with (d,m)=1.
+Multiplicativity of phi and mu gives the exact finite identity
+
+ E_(Q,H)=sum_(m<=Q) mu(m)/phi(m)^2
+            sum_(d<=Q/m, (d,m)=1) mu(d)^2
+                 r_d(d-r_d)/phi(d)^2.                     (MV1)
+
+This equality is rational arithmetic; neither a complex character
+evaluation nor an asymptotic interchange of sums is used.
+
+======================================================================
+2. ELEMENTARY MEAN AND HARMONIC BOUNDS
+======================================================================
+
+Put f(n)=(n/phi(n))^2. The nonnegative multiplicative convolution
+f=1*h has h(p)=f(p)-1=O(1/p), h(p^j)=0 for j>=2.
+Consequently
+
+ sum_(n<=u) f(n) <= u prod_p(1+h(p)/p) << u,
+ sum_(n>u) f(n)/n^2 << 1/u    (u>=1),
+ sum_(n<=u) f(n)/n << log(2u).
+
+These follow by expanding the first convolution and partial summation.
+In particular sum 1/phi(n)^2 converges and
+sum (1+log n)^2/phi(n)^2 converges.
+
+For an integer m>=1 define the squarefree, coprime multiplicative
+function
+ f_m(n)=mu(n)^2 f(n) 1_((n,m)=1),
+ g_m=f_m*mu.
+
+Local factors of g_m:
+ if p|m:   g_m(p)=-1, g_m(p^j)=0 for j>=2;
+ if p not|m:
+           g_m(p)=f(p)-1, g_m(p^2)=-f(p),
+           g_m(p^j)=0 for j>=3.
+
+Thus
+ sum_n |g_m(n)|(1+log n)/n << (1+log m)^2.             (MV2)
+
+Proof: at p not dividing m the local absolute sum is
+1+O(p^-2), and its log-weighted increment is O(log p/p^2).
+These products and sums converge absolutely. For p|m the local
+factor is 1+1/p and its log increment relative to the factor is
+log p/(p+1). Their product is at most sum_(d|m)1/d <=1+log m;
+the sum of the log increments is at most log m. Combining gives MV2.
+
+Define
+ C_m=sum_n g_m(n)/n
+     =prod_p (1-1/p)(1+1_(p not|m) f(p)/p).
+
+These absolutely convergent products are positive and C_m<=C_1<infinity.
+Since f_m=1*g_m, for real u>=1,
+
+ sum_(n<=u) f_m(n)/n
+   =sum_(r<=u) g_m(r)/r sum_(j<=u/r)1/j
+   =C_m log u+O((1+log m)^2).                         (MV3)
+
+To justify the error, use harmonic sum=log(u/r)+O(1) uniformly
+for u/r>=1, and bound the log r contribution using MV2. Replacing
+sum_(r<=u)g_m(r)/r by C_m in the coefficient of log u costs at most
+sum_(r>u)|g_m(r)|log r/r. This is included in MV2.
+All constants are absolute apart from the displayed m dependence.
+
+======================================================================
+3. SHARP UNIFORM REFERENCE ENERGY
+======================================================================
+
+INDEX:=OZI_UPSF_RAMANUJAN_ENERGY_SCALE_LAW
+
+In MV1 split the d sum at H.
+
+For d<=H, r_d(d-r_d)<=d^2, so the absolute contribution is
+ <=sum_m 1/phi(m)^2 sum_(d<=H)f(d)=O(H).
+
+For d>H, r_d=H and r_d(d-r_d)=H d-H^2.
+The -H^2 term in absolute value is
+ <= H^2 sum_m 1/phi(m)^2 sum_(d>H)f(d)/d^2=O(H).
+
+Thus for Q>=H (including H=1),
+
+ E_(Q,H)
+ = H sum_(m<=Q/H) mu(m)/phi(m)^2
+                sum_(H<d<=Q/m) f_m(d)/d + O(H)
+ = H sum_(m<=Q/H) mu(m) C_m/phi(m)^2
+                   log(Q/(mH)) + O(H).              (MV4)
+
+The second equality is MV3 at both endpoints. Its error sums to
+O(H) because sum_m (1+log m)^2/phi(m)^2 converges.
+
+The exact leading coefficient is 1, not a free normalization.
+Indeed with C=C_1,
+ C_m=C prod_(p|m) (1+f(p)/p)^(-1).
+Absolute convergence permits Euler factorization:
+
+ sum_m mu(m) C_m/phi(m)^2
+  =prod_p (1-1/p)(1+f(p)/p-1/(p-1)^2)
+  =prod_p (1-1/p)(1+1/(p-1))
+  =1.                                               (MV5)
+
+For z=Q/H>=1, the difference between
+sum_(m<=z) mu(m) C_m/phi(m)^2 log(z/m) and log z
+is bounded uniformly: the truncated log m sum converges absolutely
+and the tail multiplied by log z is bounded by the log m tail.
+Substitute into MV4:
+
+ E_(Q,H)=H log(Q/H)+O(H), uniformly Q>=H>=1.          (MV6)
+
+If Q<=H, the bound K_q(H)<=q^2 from the parent implies
+E_(Q,H)<=sum_(q<=Q)f(q)<<Q. Combining,
+
+ E_(Q,H)=H log^+(Q/H)+O(min(Q,H))                    (MV7)
+
+for all positive integer Q,H, including Q=1.
+This is a finite reference theorem with uniform absolute implied
+constant. It does not assert that primes realize all these modes
+at polynomial denominator scales.
+
+For disjoint cumulative cutoff shells Q_1<q<=Q_2 with Q_2>Q_1>=H,
+their exact energy equals E_(Q_2,H)-E_(Q_1,H), hence
+ H log(Q_2/Q_1)+O(H).
+A relative asymptotic follows when log(Q_2/Q_1)->infinity;
+no relative asymptotic for arbitrarily thin shells follows from
+this O(H) error. This gives a leading logarithmic shell density.
+
+======================================================================
+4. SINGULAR-SERIES TRIANGULAR CORRECTION FROM THE SAME ENERGY
+======================================================================
+
+INDEX:=OZI_UPSF_SINGULAR_SERIES_FEJER_CORRECTION
+
+For h>=1 set
+ S_Q(h)=sum_(q<=Q) mu(q)^2 c_q(h)/phi(q)^2,
+ S(h)=sum_(q>=1) mu(q)^2 c_q(h)/phi(q)^2.
+
+For squarefree q, |c_q(h)|<=sum_(d|q,d|h)d.
+Writing q=d m, bounding the coprimality-restricted sum by the
+unrestricted sum of nonnegative 1/phi(m)^2, and using Section 2,
+for Q>=h we obtain
+
+ |S(h)-S_Q(h)|
+ <=sum_(d|h, mu(d)^2=1) d/phi(d)^2
+                     sum_(m>Q/d) 1/phi(m)^2
+ << Q^(-1) sum_(d|h) f(d).                           (MV8)
+
+In particular the series for fixed h converges absolutely.
+Multiplicativity gives
+ S(h)=prod_p(1+c_p(h)/(p-1)^2);
+this is the usual prime-pair singular series: zero for odd h,
+and 2 C_2 prod_(p|h,p>2)(p-1)/(p-2) for even h.
+
+The weighted tail obeys
+
+ sum_(h<H)(H-h)|S(h)-S_Q(h)|
+ << H^2 log(2H)/Q      (Q>=H).                       (MV9)
+
+Indeed bound H-h<=H and sum over divisors d<=H to get
+H^2/Q sum_(d<=H) f(d)/d.
+
+We also need the diagonal sum
+ A(Q)=sum_(q<=Q) mu(q)^2/phi(q)=log Q+O(1).            (MV10)
+
+Proof: use the same convolution argument as MV3 with
+f'(n)=mu(n)^2 n/phi(n) in place of f_m. Its convolution with mu
+has absolutely summable |g'(n)|(1+log n)/n since the p and p^2
+local terms have weighted size O(p^-2). Its mean coefficient is
+prod_p (1-1/p)(1+(p/(p-1))/p)=1. MV10 follows.
+
+Expanding K_q by its defining triangular sum and using c_q(0)=phi(q),
+we have the exact identity
+
+ E_(Q,H)=H(A(Q)-1)
+         +2 sum_(1<=h<H)(H-h)(S_Q(h)-1).              (MV11)
+
+Take Q=H^2, H>=2. MV6 gives H log H+O(H), MV10 gives
+H(A(Q)-1)=2H log H+O(H), and MV9 costs O(log(2H)).
+Therefore
+
+ 2 sum_(1<=h<H)(H-h)(S(h)-1)
+      = -H log H+O(H).                              (MV12)
+
+This recovers the classical leading weighted singular-series
+correction directly from the exact Ramanujan energy. No statement
+that actual prime pairs obey the singular series is involved.
+The stronger literature secondary constant and error term are
+not claimed here, nor is novelty of MV12 asserted.
+
+======================================================================
+5. EXACT FINITE PRIME WINDOW CORRELATION DEFECT
+======================================================================
+
+INDEX:=OZI_UPSF_MESOSCOPIC_FEJER_DEFECT_EQUIVALENCE
+
+Retain the actual log-weighted model of the parent:
+ f(n)=Lambda(n)-1, Y_H(n)=sum_(h=1)^H f(n+h),
+ ||Y||_X^2=X^(-1) sum_(n=1)^X |Y(n)|^2.
+
+Here f denotes the centered von Mangoldt function, not the
+multiplicative arithmetic function f of Section 2.
+Define the exact diagonal and shifted anchor pair averages
+
+ D_(X,H)= X^(-1) sum_(n=1)^X sum_(h=1)^H f(n+h)^2,
+
+ Cbar_(X,H)(d)= [X(H-d)]^(-1)
+         sum_(h=1)^(H-d) sum_(n=1)^X f(n+h)f(n+h+d),
+ 1<=d<H.
+
+Then by finite expansion of the square,
+
+ ||Y_H||_X^2=D_(X,H)+2 sum_(1<=d<H)(H-d)Cbar_(X,H)(d).   (MV13)
+
+This definition retains all window endpoints. It does not replace
+each shifted average by a single unshifted average when H grows.
+Define the signed scalar defect
+
+ Delta_(X,H)=2 sum_(1<=d<H)(H-d)
+                        [Cbar_(X,H)(d)-(S(d)-1)].         (MV14)
+
+For each fixed eps>0, uniformly for 1<=H<=X^(1-eps),
+
+ D_(X,H)=H log X+o(H log X).
+
+Proof: ordinary PNT and partial summation yield
+sum_(m<=X)(Lambda(m)-1)^2 ~ X log X. For the shift h the change
+in the sum is O(h log(2X)^2), using |Lambda(m)-1|<=log(2X)+1.
+Sum over h and divide by X; relative error is O(H log X/X)=o(1).
+The o term from PNT is independent of h. No quantitative PNT
+error multiplied by H^2 is silently discarded.
+
+Substitute MV12 and MV14 into MV13. The case H=1 has empty
+off-diagonal sum and log H=0. Thus uniformly in the stated range,
+
+ ||Y_H||_X^2 = H log(X/H)+Delta_(X,H)+o(H log X).       (MV15)
+
+Because log(X/H)>=eps log X, this proves the exact equivalence
+of asymptotic assertions
+
+ ||Y_H||_X^2 / (H log(X/H)) ->1
+       iff Delta_(X,H)=o(H log(X/H)).                 (MV16)
+
+It holds along any sequence in that range and uniformly over
+a family when the corresponding little-o statements are uniform.
+
+In particular no pointwise Hardy-Littlewood asymptotic for each
+d is necessary for the scalar condition. The signed weighted
+average must nevertheless be controlled at the indicated scale;
+a crude O(H^2) upper bound is insufficient at mesoscopic H.
+
+For arithmetic verification truncate S at a chosen integer L>=H.
+Replace Delta by Delta^L using S_L in MV14. MV9 gives
+
+ |Delta-Delta^L| << H^2 log(2H)/L.
+
+For L=H^2 this is O(log(2H)) for H>=2, negligible relative
+to H log(X/H). This replaces the singular series by exact rational
+divisor data in the scalar condition. The true prime contribution
+still uses log weights (symbolic expressions or certified intervals,
+not arbitrary rational replacement).
+
+======================================================================
+6. INNOVATION NORMALIZATION AND CONDITIONAL CUTOFF LAW
+======================================================================
+
+INDEX:=OZI_UPSF_INNOVATION_CUTOFF_RENORMALIZATION
+
+For Q<=log(X)^A, the parent PT6-PT7 prove unconditionally
+
+ ||T_X*Z_(Q,H)||_2=o(1),
+ ||Z_(Q,H)||_X^2=||Y_H||_X^2-E_(Q,H)+o(1)
+
+uniformly for 1<=H<=X. In this range MV7 also implies
+E_(Q,H)<<H log(2Q)=o(H log X).
+
+For eps>0 and H<=X^(1-eps) define V(X,H)=H log(X/H).
+Then V is positive and tends to infinity uniformly in H.
+For the explicit local arithmetic operator B_loc formed by the
+normalized innovation v=Z/sqrt(V) and any reference-orthonormal
+family of disjoint nonzero shell columns, the parent Gram bound
+and PT3,PT6 give
+
+ ||B_loc*B_loc-I||_op ->0
+       iff ||Z||_X^2/V ->1
+       iff Delta_(X,H)/V ->0.                         (MV17)
+
+The necessity follows by compression onto the innovation vector.
+Sufficiency follows by controlling the off-diagonal block by
+||T_X*Z||/sqrt(V) and the shell Gram by PT3.
+This equivalence does not include an additional constant column
+inside the same local block unless its mixed coefficient is also
+controlled. The frozen master has a structurally separate grade-0
+constant; do not infer a new within-grade vacuum condition here.
+
+General conditional scale law. Let H,Q<=X^(1-eps) without the
+logarithmic restriction on Q. Define
+ N(X,H,Q)=H log(X/max(H,Q)) >= eps H log X.
+
+If the actual prime variance law MV16 holds and the variance
+transfer
+ ||Z||_X^2=||Y_H||_X^2-E_(Q,H)+o(N)
+is established at the selected growing Q,H, then MV7 yields
+
+ ||Z||_X^2 ~ H log(X/max(H,Q)).                       (MV18)
+
+This is the cutoff renormalization law. Its variance-transfer
+hypothesis is supplied by the parent only for logarithmic Q;
+a general polynomial-Q extension is OPEN. For a full local
+isometry one additionally needs the normalized residual
+orthogonality and shell Gram estimates at that Q. MV18 alone
+does not establish either or any critical receiver assertion.
+
+When Q>=H the expected residual is H log(X/Q); when Q<=H
+it is H log(X/H). Errors O(H) in MV7 are negligible because
+max(H,Q)<=X^(1-eps). Do not extend relative asymptotics to
+cutoffs with log(X/max(H,Q)) bounded without sharper estimates.
+
+======================================================================
+7. CONNECTION TO CLASSICAL MONTGOMERY THEORY
+======================================================================
+
+For integer X,H the continuous short-interval variance
+ J(X,H)=int_0^X |psi(x+H)-psi(x)-H|^2 dx
+is exactly the integer-anchor sum with n=0,...,X-1, because
+the summand is constant on each unit interval (up to endpoints).
+Changing to n=1,...,X changes the divided sum by at most
+O(H^2 log(2X)^2/X)=o(H log X) for H<=X^(1-eps).
+
+Thus the arithmetic variance in MV16 is the classical Selberg
+integral variance at integer arguments, with controlled endpoints.
+Goldston and Montgomery establish, under RH and the appropriate
+uniform ranges, the equivalence of the short-interval variance
+asymptotic to strong pair correlation of zeta zeros.
+
+Reference: Ofir Gorodetsky, The variance of integers without small
+prime factors in short intervals, Mathematische Zeitschrift 308,
+59 (2024), section 1.1, equation (1.2) and the discussion immediately
+following it:
+https://link.springer.com/article/10.1007/s00209-024-03601-w
+Original: D. A. Goldston and H. L. Montgomery, Pair correlation of
+zeros and primes in short intervals (1987), pp. 183-203.
+
+The present text does not invoke RH or pair correlation to
+prove MV6, MV12 or MV16-MV17 as equivalences. The assertion
+that either equivalent side of MV16 holds in the full mesoscopic
+range is open here. A single exponent or a single H sequence
+is not promoted to full strong pair correlation. The frozen
+Montgomery project also contains other extremal receivers; no
+identification of those with J(X,H) is inferred from shared naming.
+
+======================================================================
+8. EXACT MACHINE READOUT AND REGRESSION
+======================================================================
+
+For bounded Q,H, retain K_q(H), phi(q)^2 and mu(q)^2 as integer
+data. E and S_L are exact rationals with a positive common
+denominator, not necessarily a dyadic denominator. MV1 and MV11
+give independent finite computation routes. The actual prime
+window square and the correlation aggregate can be represented
+by degree-two expressions in named log-prime scalars. Preserve
+that expression domain and verify any numeric evaluation separately.
+
+Independent exact bounded arithmetic checks:
+ - direct divisor-remainder E equals the swapped squarefree
+   divisor identity MV1 for all 1<=H<=48, 1<=Q<=64;
+ - the same E equals the finite triangular decomposition MV11
+   on that range, with all denominators cleared;
+ - exact finite window expansion MV13 checked on arbitrary
+   integer test sequences for 1<=H<=X<=36.
+
+These are arithmetic regressions, not evidence for the
+asymptotic variance law or native C/HIP/Lean certification.
+
+======================================================================
+9. INDEX AND REMAINING SPINE
+======================================================================
+
+MV01 OZI_UPSF_RAMANUJAN_ENERGY_SCALE_LAW
+  DERIVED UNCONDITIONALLY: uniform H log^+(Q/H) + O(min(Q,H)).
+MV02 OZI_UPSF_SINGULAR_SERIES_FEJER_CORRECTION
+  DERIVED UNCONDITIONALLY: -H log H + O(H), classical leading term.
+MV03 OZI_UPSF_MESOSCOPIC_FEJER_DEFECT_EQUIVALENCE
+  DERIVED: actual prime variance iff a single signed aggregate
+  defect is little-o of H log(X/H); this condition is OPEN.
+MV04 OZI_UPSF_INNOVATION_CUTOFF_RENORMALIZATION
+  DERIVED CONDITIONAL LAW: H log(X/max(H,Q)) with explicit transfer
+  and variance hypotheses.
+MV05 OZI_UPSF_MESOSCOPIC_INNOVATION_VARIANCE
+  REDUCED to MV14-MV17 for the parent local model; not closed.
+
+Next exact open arithmetic target:
+ OZI_UPSF_WEIGHTED_PRIME_CORRELATION_DEFECT_ZERO:
+ Delta_(X,H)=o(H log(X/H)) in a specified mesoscopic range.
+
+Additional independent obligations:
+ polynomial denominator-range transfer if desired;
+ identification of the frozen W and actual critical receiver R;
+ range-restricted receiver Gram defect zero.
+Neither an arbitrary choice of innovation norm nor empirical
+whitening establishes these obligations.
+
+No local Lean/Lake/kernel audit, native build, CI request, hashing,
+provider pin adoption, renderer change, database admission or final
+certification was performed. The observed consumer has no located
+provider pin; this is ordinary B-Tier text publication, with the
+existing frozen master and source retained.
+
+END_DOCUMENT
+
+FINITE_REGRESSION:=MV1 3072; MV11 3072; MV13 666.

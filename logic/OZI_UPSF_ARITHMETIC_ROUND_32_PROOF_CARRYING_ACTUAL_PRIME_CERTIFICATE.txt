@@ -1,0 +1,397 @@
+DOCUMENT:=OZI_UPSF_ARITHMETIC_ROUND_32_PROOF_CARRYING_ACTUAL_PRIME_CERTIFICATE
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_FINITE_ARITHMETIC_DEVELOPMENT
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENTS:=OZI_UPSF_ARITHMETIC_ROUND_30_NATIVE_EULER_PHASE_COMPILER;OZI_UPSF_ARITHMETIC_ROUND_31_SPARSE_RATIONAL_PRIME_GRAM
+
+======================================================================
+0. AUTHORITY AND CLAIM BOUNDARY
+======================================================================
+
+The unique primitive umbrella identity remains
+
+  A_(X,H,T)^* A_(X,H,T) -> I_(C direct_sum H_1 direct_sum H_2).
+
+This round freezes a proof-carrying finite certificate for an actual-prime OZI
+harmonic compression. It does not prove any asymptotic phase cancellation or
+second-order receiver theorem.
+
+The certificate verifies one finite statement:
+
+  the declared prime sample and harmonic set produce the declared exact phase
+  data, exact sparse Gram, and exact modular nonvanishing record.
+
+======================================================================
+1. FOUR AUTHORITY LAYERS
+======================================================================
+
+A finite certificate contains four distinct layers.
+
+A. MATHEMATICAL INPUT
+
+  k,
+  ordered prime sample P,
+  ordered harmonic family F.
+
+B. EXACT COMPILED STATE
+
+  reduced rational phases,
+  common denominator D,
+  common residues,
+  canonical sparse Q[C_D] entries.
+
+C. CERTIFICATE DATA
+
+  split field prime q,
+  exact-order root omega,
+  modular analysis matrix,
+  modular normalized Gram,
+  determinant or rank witnesses,
+  optional ordered lower-frame record.
+
+D. PRESENTATION
+
+  printed tables, raster views, or binary64 displays.
+
+Only A-C are authoritative. D may not feed back into the state or certificate.
+
+======================================================================
+2. MANIFEST
+======================================================================
+
+The bounded manifest contains:
+
+  format_version,
+  operator_revision,
+  k,
+  prime_count,
+  ordered prime list,
+  harmonic_count,
+  ordered harmonic list,
+  maximum prime capacity,
+  maximum sparse-term capacity,
+  maximum harmonic-matrix dimension,
+  integer-width contract,
+  field prime,
+  field root,
+  expected root order,
+  expected finite regression constants,
+  claim-boundary flags.
+
+The manifest may include expected outputs for regression. The verifier never
+accepts them without recomputation.
+
+======================================================================
+3. PHASE CERTIFICATE VERIFICATION
+======================================================================
+
+For every declared prime p, the verifier:
+
+1. proves p prime by the frozen trial-division routine;
+2. enumerates the complete ordered prime set ell<=p;
+3. computes V_k(p) with checked multiplication;
+4. recomputes the Euler numerator modulo the completed V_k(p);
+5. reduces by gcd;
+6. compares the canonical reduced fraction to the supplied record.
+
+It then:
+
+7. recomputes the lcm D;
+8. recomputes every common residue e_p;
+9. compares the ordered phase table field by field.
+
+Any overflow, capacity exhaustion, nonprime input, or mismatch invalidates the
+certificate.
+
+======================================================================
+4. SPARSE GRAM VERIFICATION
+======================================================================
+
+For every harmonic difference h in F-F, the verifier:
+
+1. computes h e_p mod D for every sample prime;
+2. sorts the residues;
+3. combines equal residues;
+4. removes the gcd common to all coefficients and the sample count;
+5. compares the canonical sparse record.
+
+The verifier independently checks
+
+  a_0=[0],
+
+  a_h^*=a_(-h),
+
+and builds the complete Gram by
+
+  G_(r,s)=a_(m_s-m_r).
+
+A supplied dense Gram matrix that does not agree with these sparse entries is
+invalid even if its modular determinant happens to match.
+
+======================================================================
+5. SPLIT-FIELD CERTIFICATE
+======================================================================
+
+The finite-field certificate contains
+
+  q,
+  omega,
+  D,
+  prime factorization of D or enough data to verify exact order,
+  modular B,
+  modular G,
+  determinant or elimination transcript.
+
+The verifier checks:
+
+1. q is prime in the frozen bounded primality routine;
+2. omega^D=1 mod q;
+3. omega^(D/r)!=1 for every prime divisor r of D;
+4. no rational coefficient denominator is zero modulo q;
+5. every entry of B is recomputed from the phase residues and harmonics;
+6. every entry of G is recomputed from the canonical sparse entries;
+7. diagonal entries of G equal one;
+8. the determinant is recomputed by modular elimination.
+
+For a square analysis matrix, the verifier may also check
+
+  det(G)=n^(-d) det(B^*) det(B)
+
+using inverse-root evaluation for B^*.
+
+The modular field has no order. The certificate proves nonvanishing/rank, not
+an ordered lower bound.
+
+======================================================================
+6. CHARACTERISTIC-ZERO POSITIVITY
+======================================================================
+
+The finite complex Gram is defined by the exact analysis factorization
+
+  G=(1/n)B^*B.
+
+This factorization is the positivity authority. A nonzero modular determinant
+proves that the characteristic-zero determinant is nonzero. Together they
+imply strict positive definiteness at the selected physical embedding.
+
+The logical pattern is
+
+  exact B*B factorization
+    + sound nonvanishing witness
+    -> finite strict positivity.
+
+It is invalid to infer real positivity from a finite-field residue without the
+retained characteristic-zero factorization.
+
+======================================================================
+7. OPTIONAL ORDERED LOWER-FRAME RECORD
+======================================================================
+
+A quantitative claim
+
+  G>=cI
+
+requires a separate ordered certificate. Accepted forms include:
+
+A. FACTORIZATION
+
+  G-cI=C^*C.
+
+B. RATIONAL VANDERMONDE-SEPARATION RECORD
+
+  exact circular separations,
+  rational lower bounds for |z_i-z_j|,
+  Cauchy-Binet determinant lower bound,
+  exact trace bound,
+  integer cross multiplication proving lambda_min>=c.
+
+C. ALGEBRAIC INTERVAL RECORD
+
+  exact real-subfield element,
+  rational isolating interval,
+  threshold exclusion.
+
+The manifest must name the method. A floating eigenvalue is not a certificate.
+
+The current raw-C regression does not yet include the published c=1/12 lower
+frame record; it verifies exact rank/nonvanishing.
+
+======================================================================
+8. CANONICAL SERIALIZATION
+======================================================================
+
+The finite record is serialized in this order:
+
+  header and version,
+  parameter capacities,
+  mathematical input,
+  reduced phase table,
+  common denominator and residues,
+  sorted difference set,
+  canonical sparse entries,
+  split-field data,
+  modular B and G,
+  determinant/rank record,
+  optional lower-frame record,
+  explicit claim flags,
+  final status.
+
+All integers use specified little-endian widths. Variable-length arrays are
+preceded by explicit counts. Native struct images, padding, pointers, compiler
+metadata, timestamps, and approximate values are excluded.
+
+No hashing is required for mathematical identity. Canonical bytes may be
+hashed externally for transport, but the hash is not part of the arithmetic
+proof.
+
+======================================================================
+9. SAFE-STOP CODES
+======================================================================
+
+The verifier must distinguish at least:
+
+  INVALID_PARAMETER,
+  NONPRIME_SAMPLE,
+  PRIME_CAPACITY_EXCEEDED,
+  INTEGER_POWER_OVERFLOW,
+  EULER_DENOMINATOR_OVERFLOW,
+  COMMON_DENOMINATOR_OVERFLOW,
+  SPARSE_CAPACITY_EXCEEDED,
+  MATRIX_DIMENSION_EXCEEDED,
+  FIELD_NOT_PRIME,
+  ROOT_ORDER_FAILURE,
+  COEFFICIENT_DENOMINATOR_ZERO,
+  PHASE_MISMATCH,
+  SPARSE_MISMATCH,
+  MATRIX_MISMATCH,
+  DETERMINANT_MISMATCH,
+  CERTIFICATE_ACCEPTED.
+
+A failed bounded compilation is not evidence that the mathematical phase is
+undefined. It means only that the supplied manifest is outside the frozen
+machine domain.
+
+======================================================================
+10. PUBLISHED REGRESSION RECORD
+======================================================================
+
+The published manifest data are
+
+  k=1,
+  primes=(2,3,5),
+  harmonics=(0,1,2),
+  D=2821,
+  residues=(806,1581,2770),
+  field_prime=16927,
+  root=64.
+
+The verifier recomputes
+
+  C_1(2)=2/7,
+  C_1(3)=51/91,
+  C_1(5)=2770/2821,
+
+  det(B)=15979 mod 16927,
+
+  det(G)=15312 mod 16927,
+
+and
+
+  diag(G)=(1,1,1).
+
+It also executes an intentionally out-of-range phase request and requires an
+explicit safe stop before uint64_t overflow.
+
+Observed strict-C17 result:
+
+  PASS actual prime Gram: Euler phases, sparse Q[C_D], modular B and G, safe stop
+
+======================================================================
+11. CONNECTION TO THE MASTER ANALYSIS MATRIX
+======================================================================
+
+The finite harmonic matrix B is a grade-1 source compression of the frozen
+analysis operator. It can become one block of a larger exact finite matrix
+only after the remaining columns are specified.
+
+A future combined finite matrix may have the schematic form
+
+  B_total=[ B_OZI | B_shell | B_innovation | B_receiver_readout ].
+
+Every block must declare:
+
+- coefficient domain;
+- normalization;
+- source and target basis;
+- adjoint convention;
+- exact finite representation;
+- range bound;
+- certificate type.
+
+The current actual-prime certificate supplies only B_OZI.
+
+======================================================================
+12. INTERFACE TO ROUNDS 24-29
+======================================================================
+
+The exact Ramanujan-window derivations provide finite shell reference columns
+and shell Gram identities. The arithmetic receiver-transfer round provides a
+norm perturbation inequality. The uniform-window-variance reduction isolates
+the innovation energy obstruction.
+
+Combining these works requires an explicit lowering map from each selected
+column into one common exact coefficient domain. The present Q[C_D] phase
+record is compatible with rational finite stages but does not silently absorb
+von Mangoldt logarithms or the unidentified critical receiver.
+
+In particular:
+
+- logarithmic Lambda weights are not declared rational;
+- the innovation normalization is not recovered from this certificate;
+- receiver near-isometry is not supplied;
+- finite rank is not asymptotic isometry.
+
+======================================================================
+13. ENDPOINTS
+======================================================================
+
+OZI_UPSF_PROOF_CARRYING_ACTUAL_PRIME_GRAM
+
+A bounded finite actual-prime harmonic Gram is accepted only after independent
+reconstruction of every authoritative field.
+
+OZI_UPSF_ACTUAL_PRIME_CERTIFICATE_SAFE_STOP
+
+Out-of-range bounded inputs produce explicit failure before overflow.
+
+OZI_UPSF_ACTUAL_PRIME_CANONICAL_BYTES
+
+The accepted finite state has one field-by-field canonical serialization.
+
+OZI_UPSF_ACTUAL_PRIME_CPU_HIP_EQUIVALENCE
+
+Future CPU and HIP verifiers must produce byte-identical authoritative records
+or identical failure codes.
+
+OZI_UPSF_ACTUAL_PRIME_TO_MASTER_COLUMN_LOWERING
+
+Open: compile the accepted finite phase block into the exact source basis and
+normalization used by the frozen master operator.
+
+======================================================================
+14. EXPLICIT NON-CLAIMS
+======================================================================
+
+This round does not claim:
+
+- the OZI limit;
+- unconditional odd-zeta irrationality;
+- a uniform lower frame bound beyond the finite recorded sample;
+- actual shell or innovation closure;
+- critical receiver realization;
+- RH or Montgomery;
+- Windows/HIP admission;
+- that uint64_t is sufficient for the project’s eventual target ranges.
+
+END_DOCUMENT

@@ -1,0 +1,173 @@
+DOCUMENT:=OZI_UPSF_ARITHMETIC_ROUND_31_REFERENCE_SCALE_BUDGET
+DATE:=2026-12-11
+STATUS:=B_TIER_UNCONDITIONAL_REFERENCE_BUDGET_AND_CONDITIONAL_ACTUAL_TRANSFER
+ENDPOINT:=OZI_UPSF_REFERENCE_SCALE_BUDGET
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_ARITHMETIC_ROUND_30_ADJACENT_SCALE_VARIANCE.txt
+RELATED:=logic/OZI_UPSF_MESOSCOPIC_INNOVATION_VARIANCE_B_TIER.txt
+RELATED:=logic/OZI_UPSF_INNOVATION_VARIANCE_LAW_B_TIER.txt
+
+1. REFERENCE DENOMINATOR ENERGY PROFILE
+Use the full nonconstant periodic Ramanujan model
+ F_(Q,h)(n)=sum_(2<=q<=Q) mu(q)/phi(q) sum_(u=1)^h c_q(n+u).
+Its complete-period mean-square E_Q(h) is the exact sum
+of nonnegative Ramanujan-Fejer energies. The concurrent
+mesoscopic supplement establishes uniformly
+ E_Q(h)=h log^+(Q/h)+O(min(Q,h)).
+For H=floor(X^theta), Q=floor(X^beta), 0<theta<1 and
+fixed 0<=beta<=1 (Q>=1),
+ E_Q(H)/[H log(X/H)] -> max(beta-theta,0)/(1-theta).
+This is a ratio to the conjectured actual variance scale,
+not a theorem that actual primes realize that reference.
+For theta<beta1<beta2<=1,
+ [E_(floor X^beta2)(H)-E_(floor X^beta1)(H)]/(H log X)
+       -> beta2-beta1.
+The normalized reference energy on logarithmic denominator
+scales is uniform above the window exponent theta, to
+leading order. No individual thin-shell asymptotic follows
+from the O(H) error.
+
+2. EXACT ADJACENT REFERENCE COVARIANCE BUDGET
+For adjacent lengths a,b define, in the complete-period
+reference metric,
+ C_Q(a,b)=mean_n F_(Q,a)(n) F_(Q,b)(n+a).
+Because F_(Q,a+b)=F_(Q,a)+F_(Q,b)(.+a) and the metric is
+translation-invariant,
+ 2 C_Q(a,b)=E_Q(a+b)-E_Q(a)-E_Q(b).
+The identity is exact in rational arithmetic and can be
+evaluated by the divisor-remainder formula for E.
+For ANY binary window tree,
+ (2/H)sum_v C_Q(a_v,b_v)=E_Q(H)/H-E_Q(1).
+For dyadic H=2^m the left side equals
+ sum_(j=0)^(m-1) C_Q(2^j,2^j)/2^j.
+Here the fixed-cutoff covariance budget telescopes without
+estimating any individual log shell.
+
+E_Q(1)=sum_(2<=q<=Q) mu(q)^2/phi(q)=log Q+O(1)
+(including Q=1). This is proved in the mesoscopic supplement.
+Combine with Section 1 to obtain the uniform budget
+ E_Q(H)/H-E_Q(1)=-log min(Q,H)+O(1).
+Thus the finite periodic model supplies exactly the leading
+logarithmic covariance cancellation up to min(Q,H).
+For Q=log^A X and H=X^theta the supplied budget is only
+O(log log X), whereas the necessary total cancellation in
+the actual variance is -theta log X+o(log X).
+For polynomial Q=X^beta, beta>0, the formal reference
+budget accounts for min(beta,theta) log X in magnitude.
+This is different from the energy share in Section 1:
+the covariance correction begins below H even when the
+remaining reference window energy is small.
+
+3. ACTUAL RESIDUAL COVARIANCE TRANSFER FOR LOGARITHMIC Q
+For integer centers I_X=(X,2X] and h<=H<=X, define
+ Z_(Q,h)(n)=Y_h(n)-F_(Q,h)(n), using prescribed coefficients.
+For every offset t with 0<=t, t+h<=H, the H-uniform
+adjoint proof of Round 29 applies to the translated anchor
+interval (X+t,2X+t]. All arguments remain <=3X, and the
+same Siegel-Walfisz prefix bound and separated-frequency
+Gram estimate apply. On that interval the exact coefficient
+of the reference window uses the same a(h); translating
+back to I_X simply multiplies Fourier coefficients by
+unit-modulus phases. Thus, for Q<=log^A X, the mixed
+residual against the entire reference frequency space
+has dual coefficient norm O_(A,B)(log^(-B) X) for any
+fixed B, uniformly over h,t,H. Zero-energy windows need
+no normalization here.
+
+For any internal tree node (t,L) split a+b=L, let
+ C_v^Z=<Z_(Q,a)(.+t),Z_(Q,b)(.+t+a)>_X.
+Expanding Y=Z+F gives
+ C_v(X)-C_v^Z
+ = <F_a(.+t),F_b(.+t+a)>_X
+   +<Z_a(.+t),F_b(.+t+a)>_X
+   +<F_a(.+t),Z_b(.+t+a)>_X.
+The reference coefficient norms are at most polynomial
+in Q, for instance ||a(h)||_2<=Q sqrt(J), uniformly in h.
+The mixed terms are therefore o(1) by the dual coefficient
+bound. The first term differs from C_Q(a,b) by o(1), by
+the empirical Fourier Gram defect
+ O(Q^2 log(2Q)/X) times the two reference coefficient norms.
+These errors are absolute and uniform over all nodes,
+not multiplied by H in the normalized budget.
+Consequently
+ (2/H)sum_v (C_v(X)-C_v^Z)
+     = E_Q(H)/H-E_Q(1)+o(1)
+     = -log min(Q,H)+O(1)+o(1),
+because there are H-1 internal nodes.
+This is an actual-prime identity up to a controlled error
+in the logarithmic cutoff range, independent of the
+mesoscopic variance conjecture.
+
+Similarly the residual leaf contribution satisfies
+ (1/H)sum_(u=1)^H ||Z_(Q,1)(.+u-1)||_X^2
+     =log X+2log 2-2-E_Q(1)+o(1)
+for H<=X^(1-eps). Apply the uniform projection identity
+to h=1 with the translated anchor intervals, and the
+dyadic diagonal in Round 30.
+
+For dyadic H=2^m with log H/log X ->theta in (0,1) and
+Q<=log^A X, define residual kappa_j^Z by replacing Y
+with Z in Round 30's level average. Since the difference
+of their total budgets is O(log log X), it follows that
+ (1/m)sum_j kappa_j(X,H)->-log 2
+ iff (1/m)sum_j kappa_j^Z(X,H)->-log 2.
+The remaining leading logarithmic cancellation survives
+after the proved removal of the low-denominator component.
+This is not a new proof of residual covariance cancellation.
+
+4. DENOMINATOR-RANGE RANK BARRIER
+The full frequency-space map from the squarefree primitive
+frequencies q<=Q to X integer sample values has rank <=X.
+For Q->infinity the number J(Q) of such frequencies is at
+least the contribution from prime q in (Q/2,Q]. By PNT,
+ J(Q)>= c Q^2/log Q for all sufficiently large Q,
+with a fixed c>0. Thus for Q=floor X^beta, beta>1/2,
+J(Q)>X eventually. Its full finite Gram has a nonzero
+kernel and ||F-I||_op>=1. This is an exact rank
+obstruction, not a limitation of a particular proof.
+At Q=X it prevents full-frequency isometry despite the
+reference energy ratio tending to 1.
+The previous separated-frequency estimate provides the
+sufficient geometric range Q^2 log(2Q)=o(X); it is not
+claimed sharp at beta=1/2.
+
+Combining with the reference ratio, if one insists on
+the full frequency-space Gram and a fixed power cutoff
+beta<=1/2, the reference energy share is at most
+ max(1/2-theta,0)/(1-theta).
+When theta>=1/2 this share tends to zero throughout that
+fixed-power range. A genuinely compressed shell map
+may have far fewer columns than J(Q), so the rank barrier
+does NOT forbid a high-denominator compressed-shell
+isometry. That requires an independent arithmetic theorem;
+one cannot deduce it from the full frequency-space
+approximation, nor simply retain the high-cutoff reference
+energy without proving actual transfer.
+
+5. CONDITIONAL MOVING-CUTOFF RENORMALIZATION
+Suppose actual variance law and reference-subtraction
+transfer at a prescribed power cutoff Q=X^beta are proved,
+with error o(H log X), 0<theta<1 and beta<1. Then
+ ||Z_(Q,H)||_X^2 ~ H log(X/max(H,Q)).
+This follows by subtracting E_Q(H) and using the uniform
+reference law. It restates the conditional cutoff
+renormalization in the mesoscopic supplement in the
+present dyadic metric. For beta=1 the leading coefficient
+vanishes; no relative asymptotic at that endpoint follows.
+The logarithmic cutoff case of the subtraction identity
+is proved, but polynomial cutoff transfer and the
+variance asymptotic are still open.
+
+6. CLAIM BOUNDARY
+Proved: exact tree budget for periodic reference; uniform
+logarithmic covariance budget -log min(Q,H)+O(1);
+unconditional actual residual budget transfer for
+polylogarithmic Q; fixed-power full-frequency rank barrier.
+Derived conditional or reference-only: power-cutoff
+energy proportions and moving-cutoff residual law.
+Not proved: actual-prime high-denominator shell transfer,
+actual signed adjacent-scale cancellation, or any canonical
+critical receiver identification. No universal odd-zeta,
+RH, strong pair correlation, or maximal-PNT theorem.
+No native computation or compiler certification.
+END_DOCUMENT

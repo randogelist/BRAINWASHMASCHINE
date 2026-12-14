@@ -1,0 +1,649 @@
+DOCUMENT:=OZI_UPSF_ALGEBRA_ROUND_04_MODULAR_KMS_PETZ
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_ALGEBRA_DEVELOPMENT
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT_INDEX:=logic/OZI_UPSF_MASTER_ISOMETRY_ALGEBRA_ROUNDS.txt
+
+======================================================================
+0. AUTHORITY AND CLAIM BOUNDARY
+======================================================================
+
+The unique primitive umbrella identity remains
+
+\[
+\boxed{
+\mathrm{OZI\_UPSF\_MASTER\_ISOMETRY}:
+\qquad
+\mathcal A_{X,H,T}^*\mathcal A_{X,H,T}\longrightarrow I.
+}
+\]
+
+This round develops the standard-form, modular, KMS, conditional-expectation,
+and Petz-recovery algebra around that identity. It does not assert that the
+actual OZI/UPSF receiver already satisfies the modular covariance or recovery
+conditions introduced below.
+
+The principal distinction of this round is:
+
+- the positive common clock L >= 0 generates the project semigroup and its
+  unitary boundary e^{-itL};
+- a modular Liouvillean K_omega=-log Delta_omega is self-adjoint but need not
+  be positive;
+- dissipative common-clock time and modular automorphism time must not be
+  identified without an explicit Gibbs/KMS relation.
+
+======================================================================
+1. SOURCE AND RECEIVER STANDARD FORMS
+======================================================================
+
+Let
+
+\[
+\mathfrak M_{\rm src}\subseteq B(\mathscr H_{\rm src})
+\]
+
+be a source von Neumann algebra containing the frozen diagonal sector algebra,
+and let
+
+\[
+\mathfrak N_{\rm out}\subseteq B(\mathscr H_{\rm out})
+\]
+
+be a selected receiver von Neumann algebra.
+
+Let
+
+\[
+\omega_{\rm src},\qquad \omega_{\rm out}
+\]
+
+be faithful normal states, or faithful normal semifinite weights when a state
+is unavailable.
+
+Their standard forms are written
+
+\[
+(\mathfrak M_{\rm src},\mathscr K_{\rm src},J_{\rm src},\mathscr P_{\rm src})
+\]
+
+and
+
+\[
+(\mathfrak N_{\rm out},\mathscr K_{\rm out},J_{\rm out},\mathscr P_{\rm out}).
+\]
+
+For a cyclic separating vector Omega representing a faithful normal state,
+the Tomita operator is initially
+
+\[
+S_0(A\Omega)=A^*\Omega.
+\]
+
+Its closure has polar decomposition
+
+\[
+\boxed{
+S=J\Delta^{1/2}.
+}
+\]
+
+Here J is the modular conjugation and Delta is the modular operator.
+
+The modular automorphism group is
+
+\[
+\boxed{
+\sigma_t^\omega(A)
+=\Delta_\omega^{it}A\Delta_\omega^{-it}.
+}
+\]
+
+The centralizer is
+
+\[
+\mathfrak M_\omega
+=\{A\in\mathfrak M:\sigma_t^\omega(A)=A\ \forall t\in\mathbb R\}.
+\]
+
+A sector projection is modularly stationary exactly when it belongs to the
+centralizer.
+
+======================================================================
+2. TYPE-I GIBBS MODEL
+======================================================================
+
+Let L >= 0 be self-adjoint on a Hilbert space h and assume
+
+\[
+Z_\beta=\operatorname{Tr}(e^{-\beta L})<\infty.
+\]
+
+Define
+
+\[
+\rho_\beta=Z_\beta^{-1}e^{-\beta L}.
+\]
+
+The standard Hilbert space may be realized as the Hilbert-Schmidt space
+
+\[
+\mathscr K_\beta=\operatorname{HS}(h),
+\]
+
+with cyclic vector
+
+\[
+\Omega_\beta=\rho_\beta^{1/2}.
+\]
+
+Left and right multiplication are
+
+\[
+\lambda(A)X=AX,
+\qquad
+\varrho(A)X=XA.
+\]
+
+The modular operator is
+
+\[
+\boxed{
+\Delta_\beta X
+=\rho_\beta X\rho_\beta^{-1}.
+}
+\]
+
+The modular Liouvillean is
+
+\[
+\boxed{
+K_\beta:=-\log\Delta_\beta
+=\beta(L_{\rm left}-L_{\rm right}).
+}
+\]
+
+Thus K_beta is generally signed even though L is positive.
+
+The modular flow is
+
+\[
+\sigma_t^{\omega_\beta}(A)
+=\rho_\beta^{it}A\rho_\beta^{-it}
+=e^{-i\beta tL}Ae^{i\beta tL}.
+\]
+
+If
+
+\[
+\alpha_s(A)=e^{-isL}Ae^{isL},
+\]
+
+then
+
+\[
+\boxed{
+\sigma_t^{\omega_\beta}=\alpha_{\beta t}.
+}
+\]
+
+This is the precise type-I relation between the common unitary clock and
+modular time.
+
+The dissipative vector semigroup
+
+\[
+e^{-bL}
+\]
+
+is not a modular automorphism and is not invertible for b>0. It is a distinct
+piece of structure.
+
+======================================================================
+3. KMS BOUNDARY IDENTITY
+======================================================================
+
+For analytic elements A,B of the modular group, the faithful Gibbs state
+satisfies the KMS boundary identity
+
+\[
+\boxed{
+\omega_\beta\!\left(A\,\alpha_{t+i\beta}(B)\right)
+=
+\omega_\beta\!\left(\alpha_t(B)A\right).
+}
+\]
+
+Equivalently, for the modular parameter s,
+
+\[
+\omega_\beta\!\left(A\,\sigma_{s+i}(B)\right)
+=
+\omega_\beta\!\left(\sigma_s(B)A\right).
+\]
+
+The KMS strip is therefore tied to the unitary automorphism group, not to the
+positive-time contraction e^{-bL} acting directly on state vectors.
+
+A project claim that the common clock is a KMS clock must specify:
+
+1. the receiver algebra;
+2. the faithful state or weight;
+3. the automorphism group alpha_t;
+4. the inverse temperature beta;
+5. the relation sigma_t^omega=alpha_{beta t}.
+
+Without these data, “modular time” is only an analogy.
+
+======================================================================
+4. STATE-PRESERVING MASTER PULLBACK
+======================================================================
+
+Use the polar-normalized Stinespring pullback from Round 01:
+
+\[
+\Phi(B)=V^*BV,
+\qquad
+V^*V=I
+\]
+
+on a fixed good source compression.
+
+Assume
+
+\[
+\Phi(\mathfrak N_{\rm out})\subseteq\mathfrak M_{\rm src}.
+\]
+
+The state-preserving condition is
+
+\[
+\boxed{
+\omega_{\rm src}(\Phi(B))
+=\omega_{\rm out}(B)
+\qquad(B\in\mathfrak N_{\rm out}).
+}
+\]
+
+The associated GNS implementation is initially
+
+\[
+\mathcal V_\Phi\Lambda_{\rm out}(B)
+=
+\Lambda_{\rm src}(\Phi(B)).
+\]
+
+Kadison’s inequality implies
+
+\[
+\|\mathcal V_\Phi\Lambda_{\rm out}(B)\|_2^2
+\le
+\|\Lambda_{\rm out}(B)\|_2^2.
+\]
+
+Thus a state-preserving unital completely positive map gives a contraction on
+GNS L^2. It gives an isometry only when its L^2 Kadison defect vanishes on the
+selected algebra.
+
+======================================================================
+5. MODULAR COVARIANCE
+======================================================================
+
+The exact modular covariance condition is
+
+\[
+\boxed{
+\Phi\circ\sigma_t^{\omega_{\rm out}}
+=
+\sigma_t^{\omega_{\rm src}}\circ\Phi
+\qquad(t\in\mathbb R).
+}
+\]
+
+On the GNS implementations this gives
+
+\[
+\boxed{
+\mathcal V_\Phi\Delta_{\rm out}^{it}
+=
+\Delta_{\rm src}^{it}\mathcal V_\Phi.
+}
+\]
+
+Equivalent functional-calculus forms include
+
+\[
+\mathcal V_\Phi f(\Delta_{\rm out})
+=f(\Delta_{\rm src})\mathcal V_\Phi
+\]
+
+for bounded Borel f, and resolvent intertwining for the modular Liouvilleans.
+
+The asymptotic endpoint is named
+
+OZI_UPSF_MASTER_MODULAR_COVARIANCE.
+
+It requires both state preservation and modular intertwining. The frozen Gram
+identity alone supplies neither condition.
+
+======================================================================
+6. TAKESAKI CONDITIONAL EXPECTATION
+======================================================================
+
+Let
+
+\[
+\mathfrak B\subseteq\mathfrak M
+\]
+
+be a von Neumann subalgebra and let omega be faithful and normal.
+
+If
+
+\[
+\sigma_t^\omega(\mathfrak B)=\mathfrak B
+\qquad\forall t\in\mathbb R,
+\]
+
+then Takesaki’s theorem supplies the unique omega-preserving normal
+conditional expectation
+
+\[
+\boxed{
+E_\mathfrak B:\mathfrak M\to\mathfrak B.
+}
+\]
+
+On L^2(M,omega), E_B is the orthogonal projection onto the closure of
+B Omega.
+
+This gives a canonical criterion for a project sector algebra to possess a
+state-preserving conditional expectation:
+
+\[
+\boxed{
+\text{sector algebra modular invariance}
+\Longrightarrow
+\text{canonical conditional expectation}.
+}
+\]
+
+Applied to the OZI/KINGS/Ramanujan sector algebras, this is a stronger
+requirement than merely having an abstract projection-valued decomposition on
+the source Hilbert space.
+
+======================================================================
+7. PETZ TRANSPOSE ON FINITE COMPRESSIONS
+======================================================================
+
+On a finite compression, let
+
+\[
+\Phi:\mathfrak N\to\mathfrak M
+\]
+
+be unital completely positive. Let rho_M and rho_N be faithful density
+matrices satisfying
+
+\[
+\operatorname{Tr}(\rho_M\Phi(B))
+=\operatorname{Tr}(\rho_NB).
+\]
+
+Let Phi^* be the trace adjoint. The Petz transpose is
+
+\[
+\boxed{
+\Phi^\sharp(A)
+=
+\rho_N^{-1/2}
+\Phi^*\!\left(\rho_M^{1/2}A\rho_M^{1/2}\right)
+\rho_N^{-1/2}.
+}
+\]
+
+It is unital and completely positive on the faithful supports.
+
+It is characterized by the weighted adjoint relation
+
+\[
+\operatorname{Tr}\!\left(
+\rho_M^{1/2}A^*\rho_M^{1/2}\Phi(B)
+\right)
+=
+\operatorname{Tr}\!\left(
+\rho_N^{1/2}(\Phi^\sharp(A))^*\rho_N^{1/2}B
+\right).
+\]
+
+Exact reversibility on a source subalgebra A is expressed by
+
+\[
+\boxed{
+\Phi\Phi^\sharp(A)=A.
+}
+\]
+
+Exact sufficiency on a receiver family B is expressed by
+
+\[
+\boxed{
+\Phi^\sharp\Phi(B)=B.
+}
+\]
+
+Which composition is relevant depends on which algebra is being reconstructed.
+
+The asymptotic project endpoint is named
+
+OZI_UPSF_MASTER_PETZ_REVERSIBILITY.
+
+It must always specify the states, direction of the channel, determining
+algebra, and chosen composition.
+
+======================================================================
+8. RELATIVE ENTROPY AND EQUALITY
+======================================================================
+
+For faithful finite-dimensional states rho and sigma, monotonicity gives
+
+\[
+D(\Phi_*(\rho)\|\Phi_*(\sigma))
+\le
+D(\rho\|\sigma).
+\]
+
+Equality is equivalent to recovery by the corresponding Petz map under the
+standard support hypotheses.
+
+Therefore an entropy equality may certify algebraic recoverability, but only
+after the Schrödinger/Heisenberg directions and reference state are fixed.
+
+The master Gram identity is an L^2 statement. Relative-entropy equality is a
+strictly stronger nonlinear statement and must not be inferred from
+A^*A -> I alone.
+
+======================================================================
+9. KINGS AS STANDARD-FORM EQUIVALENCE
+======================================================================
+
+Let
+
+\[
+U_K:\mathscr H_1^{\rm OZI}\to\mathscr H_1^{\rm KINGS}
+\]
+
+be the spatial KINGS unitary.
+
+For KINGS to identify the full standard forms, one needs
+
+\[
+U_K\mathscr P_{\rm OZI}=\mathscr P_{\rm KINGS},
+\qquad
+U_KJ_{\rm OZI}=J_{\rm KINGS}U_K,
+\]
+
+and
+
+\[
+\boxed{
+U_K\Delta_{\rm OZI}^{it}
+=
+\Delta_{\rm KINGS}^{it}U_K.
+}
+\]
+
+The modular mismatch is the unitary cocycle
+
+\[
+\boxed{
+D_t
+=
+U_K^*\Delta_{\rm KINGS}^{it}U_K\Delta_{\rm OZI}^{-it}.
+}
+\]
+
+It satisfies the one-cocycle law relative to the OZI modular action.
+
+For faithful normal weights, the canonical change of modular data is encoded
+by a Connes cocycle derivative. The KINGS mismatch has the same algebraic form;
+identifying it with an actual Connes derivative requires explicit states or
+weights on the two coordinate algebras.
+
+The endpoint
+
+KINGS_MODULAR_COCYCLE_ZERO
+
+means D_t=I for the determining time set, equivalently exact modular
+intertwining.
+
+======================================================================
+10. SECTOR MODULAR STATIONARITY
+======================================================================
+
+Let E(Delta) be a source sector projection from the master PVM.
+
+The sector is stationary under modular time when
+
+\[
+[\Delta_\omega^{it},E(\Delta)]=0
+\qquad\forall t.
+\]
+
+Equivalently,
+
+\[
+E(\Delta)\in\mathfrak M_\omega.
+\]
+
+If all sector projections are stationary, the modular flow acts fibrewise on
+the decomposition of unity.
+
+If the modular group only normalizes the sector algebra, the sectors move
+covariantly but need not remain fixed.
+
+If neither condition holds, modular time mixes the sectors and no stationary
+joint PVM exists.
+
+======================================================================
+11. ROUND-04 STRUCTURAL PACKAGE
+======================================================================
+
+The algebraic package developed in this round is
+
+\[
+\boxed{
+(\mathfrak M_{\rm src},\omega_{\rm src},\Delta_{\rm src},J_{\rm src};
+ \mathfrak N_{\rm out},\omega_{\rm out},\Delta_{\rm out},J_{\rm out};
+ \Phi,\Phi^\sharp).
+}
+\]
+
+Its principal conditions are:
+
+STATE PRESERVATION
+
+\[
+\omega_{\rm src}\circ\Phi=\omega_{\rm out}.
+\]
+
+MODULAR COVARIANCE
+
+\[
+\Phi\circ\sigma_t^{\rm out}
+=
+\sigma_t^{\rm src}\circ\Phi.
+\]
+
+PETZ REVERSIBILITY
+
+\[
+\Phi\Phi^\sharp\approx I
+\]
+
+or
+
+\[
+\Phi^\sharp\Phi\approx I
+\]
+
+on the explicitly selected determining algebra.
+
+SECTOR STATIONARITY
+
+\[
+E(\Delta)\in\mathfrak M_\omega.
+\]
+
+======================================================================
+12. NEW OPEN ENDPOINTS
+======================================================================
+
+OZI_UPSF_MASTER_MODULAR_COVARIANCE
+
+The polar-normalized master pullback must intertwine the source and receiver
+modular groups.
+
+OZI_UPSF_MASTER_PETZ_REVERSIBILITY
+
+The selected source or receiver algebra must be asymptotically recovered by
+the appropriate Petz transpose.
+
+OZI_UPSF_MASTER_SECTOR_CENTRALIZER
+
+The canonical sector projections must lie asymptotically in the centralizer of
+the selected equilibrium state or weight.
+
+KINGS_MODULAR_COCYCLE_ZERO
+
+The KINGS coordinate transform must preserve the modular standard form, not
+only the first-order Gram form.
+
+======================================================================
+13. EXPLICIT NON-CLAIMS
+======================================================================
+
+This round does not claim:
+
+- the common positive clock is automatically a modular Hamiltonian;
+- the dissipative semigroup e^{-bL} is a modular automorphism;
+- a faithful Gibbs state exists for every infinite receiver;
+- state preservation follows from the master Gram identity;
+- modular covariance follows from common-clock covariance;
+- Petz recovery follows from L^2 isometry;
+- a KINGS unitary automatically preserves the natural cone or modular data;
+- the actual OZI/UPSF arithmetic receiver satisfies a KMS condition.
+
+======================================================================
+14. REFERENCE RULE
+======================================================================
+
+Cite this round as
+
+OZI_UPSF_ALGEBRA_ROUND_04_MODULAR_KMS_PETZ
+
+and cite the primitive umbrella separately as
+
+OZI_UPSF_MASTER_ISOMETRY.
+
+END_DOCUMENT

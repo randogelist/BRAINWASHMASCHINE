@@ -1,0 +1,329 @@
+DOCUMENT:=OZI_UPSF_ALGEBRA_ROUNDS_13_15_INDEX
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_ALGEBRA_CONTINUATION_INDEX
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PRIMARY_MASTER_FILE:=logic/OZI_UPSF_MASTER_ISOMETRY_B_TIER.txt
+EARLIER_INDEX_01_03:=logic/OZI_UPSF_MASTER_ISOMETRY_ALGEBRA_ROUNDS.txt
+EARLIER_INDEX_04_06:=logic/OZI_UPSF_ALGEBRA_ROUNDS_04_06_INDEX.txt
+EARLIER_INDEX_07_09:=logic/OZI_UPSF_ALGEBRA_ROUNDS_07_09_INDEX.txt
+EARLIER_INDEX_10_12:=logic/OZI_UPSF_ALGEBRA_ROUNDS_10_12_INDEX.txt
+
+======================================================================
+0. AUTHORITY
+======================================================================
+
+The unique primitive umbrella identity remains
+
+\[
+\boxed{
+\mathcal A_{X,H,T}^*\mathcal A_{X,H,T}
+\longrightarrow
+I_{\mathbb C\oplus\mathscr H_1\oplus\mathscr H_2}.
+}
+\]
+
+Rounds 13-15 develop exact finite arithmetic semantics and a package-free
+raw-C realization. They do not replace the master identity and do not promote
+any arithmetic asymptotic endpoint.
+
+======================================================================
+1. ROUND 13 — EXACT SEMIRING AND STRAIGHT-LINE NORMAL FORM
+======================================================================
+
+REFERENCE:
+
+OZI_UPSF_ALGEBRA_ROUND_13_EXACT_SEMIRING_STRAIGHT_LINE_NORMAL_FORM
+
+FILE:
+
+logic/OZI_UPSF_ALGEBRA_ROUND_13_EXACT_SEMIRING_STRAIGHT_LINE_NORMAL_FORM.txt
+
+PUBLISHED COMMIT:
+
+534fc7ece6987fb8f0a0bae67b533a6bbe2a3a9d
+
+CORE DEVELOPMENT:
+
+- exact generalized-time lattice N_0 x Z/NZ;
+- dyadic-root monomial descriptors (a,b) for 2^{-a} zeta_N^b;
+- integer-only semigroup and involution laws;
+- exact spectral state representation;
+- dyadic cyclic group algebra Z[1/2][C_N];
+- straight-line raw-C semantics;
+- exact formal Gram pairing;
+- common-denominator/projective normal forms;
+- strict separation of exact core, faithful machine realization, and display.
+
+CENTRAL IDENTITIES:
+
+\[
+M_{s,r}(k)=2^{-s|\nu_k|}\zeta_N^{-r|\nu_k|},
+\]
+
+\[
+(a,b)(c,d)=(a+c,b+d\bmod N),
+\]
+
+\[
+M_{s,r}M_{s',r'}=M_{s+s',r+r'},
+\]
+
+\[
+2^{sN/2}\widehat u_{s,r}(k)
+=2^{s(N/2-|\nu_k|)}\zeta_N^{-r|\nu_k|}.
+\]
+
+NEW OPEN ENDPOINTS:
+
+- OZI_UPSF_RAW_C_POLYNOMIAL_LAW_REALIZATION;
+- OZI_UPSF_RAW_C_EXACT_GRAM_REALIZATION;
+- OZI_UPSF_RAW_C_OPERATOR_DISPLAY_SEPARATION.
+
+======================================================================
+2. ROUND 14 — CYCLOTOMIC, RESIDUE, AND CRT REALIZATION
+======================================================================
+
+REFERENCE:
+
+OZI_UPSF_ALGEBRA_ROUND_14_CYCLOTOMIC_RESIDUE_CRT_REALIZATION
+
+FILE:
+
+logic/OZI_UPSF_ALGEBRA_ROUND_14_CYCLOTOMIC_RESIDUE_CRT_REALIZATION.txt
+
+PUBLISHED COMMIT:
+
+d489cb10c6ae06d7ca948fd4ecb623a90dcd71b0
+
+CORE DEVELOPMENT:
+
+- exact spatial embedding with one common dyadic denominator;
+- explicit degree-288 cyclotomic ring for N=1080;
+- raw recurrence for monomial reduction;
+- fixed-limb range bounds requiring only signed power-of-two accumulation;
+- whole-state group-algebra compression;
+- finite-field representations p congruent to 1 mod N;
+- explicit test field p=2161, omega=529;
+- centered CRT injectivity criterion product(p_i)>2B;
+- direct, cyclotomic, and NTT spatial-evaluation routes;
+- exact-to-display interval boundary.
+
+CENTRAL IDENTITIES:
+
+\[
+K_{s,r}^{(N)}(x)
+=\sum_k2^{-s|\nu_k|}\zeta_N^{kx-r|\nu_k|},
+\]
+
+\[
+\Phi_{1080}(X)
+=X^{288}+X^{252}-X^{180}-X^{144}-X^{108}+X^{36}+1,
+\]
+
+\[
+\rho_{p,\omega}(a,b)=2^{-a}\omega^b\pmod p,
+\]
+
+\[
+\prod_ip_i>2B.
+\]
+
+NEW OPEN ENDPOINTS:
+
+- OZI_UPSF_CYCLOTOMIC_RAW_C_REALIZATION;
+- OZI_UPSF_CRT_INJECTIVE_REALIZATION;
+- OZI_UPSF_EXACT_SPATIAL_GRAM;
+- OZI_UPSF_EXACT_TO_DISPLAY_INTERVAL_CERTIFICATE.
+
+======================================================================
+3. ROUND 15 — PROOF-CARRYING RAW-C ARITHMETIC
+======================================================================
+
+REFERENCE:
+
+OZI_UPSF_ALGEBRA_ROUND_15_PROOF_CARRYING_RAW_C_ARITHMETIC
+
+FILE:
+
+logic/OZI_UPSF_ALGEBRA_ROUND_15_PROOF_CARRYING_RAW_C_ARITHMETIC.txt
+
+PUBLISHED COMMIT:
+
+bfe98b1db79006450add4345c94089475c839e0f
+
+CORE DEVELOPMENT:
+
+- four-layer execution contract: descriptor, exact state, certified embedding,
+  presentation;
+- strict portable C17 instruction subset;
+- no-undefined-behavior obligations;
+- canonical exact clock and monomial descriptors;
+- direct canonical serialization without hashing;
+- finite certificate family for semigroup, roots, bounds, CRT coverage, delta,
+  mass, involution, and cross-representation agreement;
+- exact comparison policy for equality and real algebraic signs;
+- deterministic compiler-independent integer semantics;
+- exact CPU/HIP descriptor comparison path;
+- repository admission boundary.
+
+CENTRAL RULE:
+
+\[
+\boxed{
+\text{operator authority stops before presentation rounding}.
+}
+\]
+
+NEW OPEN ENDPOINTS:
+
+- OZI_UPSF_PROOF_CARRYING_RAW_C_ARITHMETIC;
+- OZI_UPSF_CPU_HIP_EXACT_DESCRIPTOR_EQUIVALENCE;
+- OZI_UPSF_EXACT_ALGEBRAIC_SIGN_CERTIFICATION;
+- OZI_UPSF_CANONICAL_STATE_SERIALIZATION.
+
+======================================================================
+4. EXACT ARITHMETIC STACK
+======================================================================
+
+The combined exact stack is
+
+\[
+\boxed{
+\begin{aligned}
+(&\mathbb T_N^{\rm ex},
+ \mathbb Z[1/2][C_N],
+ \operatorname{SLP}_{\rm C17},
+ \mathbb Z[\zeta_N],\\
+&\operatorname{Limb}_B,
+ \rho_{p_i,\omega_i},
+ \operatorname{CRT}_P,
+ \operatorname{Certificate},
+ \operatorname{Presentation}).
+\end{aligned}
+}
+\]
+
+It separates:
+
+EXACT TIME
+
+\[
+(s,r)\in\mathbb N_0\times\mathbb Z/N\mathbb Z.
+\]
+
+EXACT SPECTRAL STATE
+
+\[
+(sm_k,-rm_k\bmod N).
+\]
+
+EXACT SPATIAL STATE
+
+Cyclotomic coefficient vectors or an injective CRT tuple.
+
+CERTIFIED EMBEDDING
+
+An interval or exact reconstruction sufficient for the required comparison.
+
+PRESENTATION
+
+A non-authoritative pixel or UI state.
+
+======================================================================
+5. PERFECT REPRESENTATION RESULT
+======================================================================
+
+For the finite common-clock compression, the arithmetic has been reduced far
+enough that the entire spectral orbit is represented exactly by integer
+metadata:
+
+\[
+\boxed{
+(N,s,r)
+\longmapsto
+\bigl((s|\nu_k|,-r|\nu_k|\bmod N)\bigr)_{k<N}.
+}
+\]
+
+The operator semigroup requires no package and no floating-point instruction.
+
+The spatial orbit can be recovered exactly by either:
+
+1. fixed-limb cyclotomic reduction; or
+2. a CRT-covered family of finite-field DFT representations.
+
+The current published raw-C candidate implements the exact monomial layer and
+a finite-field regression representation. A complete CRT prime family for a
+chosen maximum depth remains a separate admission step.
+
+======================================================================
+6. RELATION TO THE TWELVE EARLIER ROUNDS
+======================================================================
+
+Rounds 13-15 are the arithmetic realization layer beneath the earlier
+operator-algebraic structures.
+
+They can represent finite compressions of:
+
+- the common clock from Round 02;
+- the Markov semigroup from Round 05 when its coefficients are reduced to the
+  exact scalar language;
+- shell descriptors from Round 06;
+- product-system time slices from Round 08;
+- signed spectral data from Round 10 when a finite algebraic Dirac
+  representation is supplied;
+- renormalization maps from Round 11 when their rescaling coefficients are
+  exact;
+- finite-index tower coefficients from Round 12 when represented in a finite
+  exact ring.
+
+They do not manufacture those structures. They provide a package-free exact
+machine semantics after the mathematical coefficients have been identified.
+
+======================================================================
+7. CURRENT OPEN SPINE AFTER ROUND 15
+======================================================================
+
+The primary arithmetic obstruction remains
+
+\[
+G_{X,H,T}^{(2)}\to I_{\mathscr H_2},
+\]
+
+with
+
+\[
+\langle e_0,G_{X,H,T}^{(2)}e_0\rangle\to1.
+\]
+
+The new exact-arithmetic spine is:
+
+1. reduce actual selected OZI/UPSF channels to finite exact descriptors;
+2. prove finite coefficient bounds;
+3. publish a complete CRT or fixed-limb representation;
+4. form exact finite Gram entries;
+5. certify real-embedding signs when strict comparisons are required;
+6. compare CPU and HIP exact descriptors;
+7. keep rendering outside the operator authority boundary.
+
+======================================================================
+8. REFERENCE RULE
+======================================================================
+
+For the primitive umbrella cite:
+
+OZI_UPSF_MASTER_ISOMETRY
+logic/OZI_UPSF_MASTER_ISOMETRY_B_TIER.txt
+
+For Rounds 13-15 cite:
+
+logic/OZI_UPSF_ALGEBRA_ROUNDS_13_15_INDEX.txt
+
+The exact raw-C candidate is stored under:
+
+candidates/ozi-upsf-exact-clock-monomial/
+
+No round promotes an open arithmetic asymptotic endpoint to a theorem.
+
+END_DOCUMENT

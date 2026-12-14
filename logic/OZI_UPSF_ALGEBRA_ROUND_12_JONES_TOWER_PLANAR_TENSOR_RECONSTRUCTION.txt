@@ -1,0 +1,823 @@
+DOCUMENT:=OZI_UPSF_ALGEBRA_ROUND_12_JONES_TOWER_PLANAR_TENSOR_RECONSTRUCTION
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_ALGEBRA_DEVELOPMENT
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT_ROUND:=OZI_UPSF_ALGEBRA_ROUND_11_RENORMALIZATION_MULTISCALE_FIXED_POINT
+
+======================================================================
+0. AUTHORITY AND CLAIM BOUNDARY
+======================================================================
+
+The unique primitive umbrella identity remains
+
+\[
+\boxed{
+\mathcal A_{X,H,T}^*\mathcal A_{X,H,T}\longrightarrow I.
+}
+\]
+
+This round develops the finite-index inclusion, Jones-tower, planar-algebra,
+and tensor-categorical structures that may arise from the shell conditional
+expectations and the channel correspondences of earlier rounds.
+
+It does not assert that the actual shell inclusions are factors, that their
+conditional expectations have finite index, that a standard invariant is
+finite depth, that conjugate correspondences exist, or that a compact quantum
+group can already be reconstructed.
+
+The principal distinction is:
+
+- a shell filtration only requires nested algebras and expectations;
+- a Jones tower requires a basic construction;
+- a rigid tensor category requires dualizable finite-index correspondences;
+- Tannaka reconstruction additionally requires a suitable fibre functor or a
+  finite quantum-groupoid replacement.
+
+======================================================================
+1. ONE INCLUSION WITH CONDITIONAL EXPECTATION
+======================================================================
+
+Let
+
+\[
+N\subseteq M
+\]
+
+be von Neumann algebras and let
+
+\[
+E_N:M\to N
+\]
+
+be a faithful normal conditional expectation.
+
+Let omega_N be a faithful normal state or weight on N and set
+
+\[
+\omega_M=\omega_N\circ E_N.
+\]
+
+On the GNS space
+
+\[
+L^2(M,\omega_M),
+\]
+
+the expectation is implemented by the orthogonal projection
+
+\[
+\boxed{
+e_N\Lambda_M(x)=\Lambda_M(E_N(x)).
+}
+\]
+
+This is the Jones projection associated with the inclusion and the selected
+expectation.
+
+Its fundamental relation is
+
+\[
+\boxed{
+e_Nxe_N=E_N(x)e_N
+\qquad(x\in M).
+}
+\]
+
+The projection e_N is not a shell projection by definition. It becomes a
+shell coarse-graining projection only after the inclusion N subset M is
+identified with two adjacent shell algebras.
+
+======================================================================
+2. BASIC CONSTRUCTION
+======================================================================
+
+The basic construction is the von Neumann algebra
+
+\[
+\boxed{
+\langle M,e_N\rangle
+=
+(M\cup\{e_N\})''
+\subseteq B(L^2(M,\omega_M)).
+}
+\]
+
+In the finite tracial case, it is generated algebraically by elements of the
+form
+
+\[
+xe_Ny,
+\qquad x,y\in M.
+\]
+
+Multiplication uses
+
+\[
+(xe_Ny)(x'e_Ny')
+=xE_N(yx')e_Ny'.
+\]
+
+Thus the conditional expectation is encoded as a multiplication law in the
+basic construction.
+
+The standard M-N correspondence is
+
+\[
+{}_ML^2(M)_N.
+\]
+
+Its Connes fusion with the conjugate correspondence produces the basic
+construction correspondence. This connects Round 07 directly to the Jones
+projection.
+
+======================================================================
+3. PIMSNER-POPA AND JONES INDEX
+======================================================================
+
+A faithful normal expectation E_N has finite Pimsner-Popa index when there is
+lambda>0 such that
+
+\[
+\boxed{
+E_N(x)\ge\lambda x
+\qquad(x\in M_+).
+}
+\]
+
+The expectation index is
+
+\[
+\boxed{
+\operatorname{Ind}(E_N)
+=
+\inf\{\lambda^{-1}:E_N(x)\ge\lambda x\ \forall x\ge0\}.
+}
+\]
+
+For an inclusion of finite factors with the trace-preserving expectation,
+this agrees with the Jones index
+
+\[
+[M:N].
+\]
+
+Finite index implies that the standard correspondence is dualizable and has
+finite statistical dimension.
+
+A shell mass such as
+
+\[
+\log(Q^{(j-1)}/Q^{(j)})
+\]
+
+is not a Jones index. Relating arithmetic shell mass to operator-algebraic
+index requires a separate theorem.
+
+======================================================================
+4. JONES TOWER
+======================================================================
+
+Start with
+
+\[
+B_0=N,
+\qquad
+B_1=M.
+\]
+
+Define recursively
+
+\[
+\boxed{
+B_{r+1}=\langle B_r,e_r\rangle,
+}
+\]
+
+where e_r is the Jones projection for the preceding inclusion
+
+\[
+B_{r-1}\subseteq B_r.
+\]
+
+This gives the tower
+
+\[
+\boxed{
+N=B_0
+\subseteq
+B_1
+\subseteq
+B_2
+\subseteq
+B_3
+\subseteq\cdots.
+}
+\]
+
+Under finite-index hypotheses, there are dual expectations
+
+\[
+E_r:B_{r+1}\to B_r
+\]
+
+and the Jones projections satisfy the Temperley-Lieb-type relations after
+normalization:
+
+\[
+e_r^2=e_r,
+\]
+
+\[
+e_re_s=e_se_r
+\qquad(|r-s|\ge2),
+\]
+
+and
+
+\[
+e_re_{r\pm1}e_r
+=\delta^{-2}e_r
+\]
+
+for constant index delta^2 in the finite factor case.
+
+Variable-index shell inclusions do not satisfy one constant Temperley-Lieb
+parameter without additional normalization.
+
+======================================================================
+5. SHELL FILTRATION VERSUS JONES TOWER
+======================================================================
+
+Round 06 uses an increasing shell filtration
+
+\[
+\mathfrak M_0\subseteq\mathfrak M_1\subseteq\cdots
+\]
+
+with expectations
+
+\[
+\mathbb E_j:\mathfrak M_2\to\mathfrak M_j.
+\]
+
+For each adjacent inclusion
+
+\[
+\mathfrak M_{j-1}\subseteq\mathfrak M_j,
+\]
+
+the restriction
+
+\[
+E_{j-1}^{(j)}
+=
+\mathbb E_{j-1}|_{\mathfrak M_j}
+\]
+
+is a conditional expectation.
+
+If E_{j-1}^{(j)} has finite index, it has its own Jones projection
+
+\[
+e_j^{\rm J}.
+\]
+
+This gives a family of local basic constructions. It does not automatically
+assemble into one stationary Jones tower because the adjacent inclusions may
+have different indices and different algebras.
+
+A stationary shell Jones tower requires isomorphisms identifying every
+adjacent inclusion with one model inclusion.
+
+This is stronger than the shell self-similarity endpoint of Round 11 because
+it must preserve expectations and basic constructions, not only detail
+Hilbert spaces.
+
+======================================================================
+6. RELATIVE COMMUTANTS AND STANDARD INVARIANT
+======================================================================
+
+For a finite-index subfactor N subset M, the relative commutants
+
+\[
+N'\cap B_r
+\]
+
+and
+
+\[
+M'\cap B_r
+\]
+
+form the standard invariant.
+
+They record the higher intertwiners generated by repeated fusion of the
+standard correspondence and its conjugate.
+
+Finite depth means that only finitely many irreducible bimodule types occur
+under repeated fusion.
+
+The shell filtration has an analogous question:
+
+Do repeated shell basic constructions generate finitely many correspondence
+types, or does new irreducible structure appear at every depth?
+
+This question is independent of the number of logarithmic shell levels. A
+finite shell truncation can still generate an infinite-depth standard
+invariant.
+
+======================================================================
+7. PLANAR-ALGEBRA OPERATIONS
+======================================================================
+
+Under finite-index subfactor hypotheses, the standard invariant can be
+organized as a planar algebra.
+
+The box spaces are relative commutants, and planar tangles encode:
+
+- multiplication;
+- inclusion;
+- conditional expectation;
+- Jones projection insertion;
+- rotation;
+- adjoint;
+- trace closure.
+
+The planar multiplication is not the cumulant Fock occupation product and is
+not Connes fusion itself. It is an operadic calculus on the intertwiners
+created by repeated basic construction.
+
+A project planar algebra would require explicit shell or receiver inclusions
+with finite index. Diagrammatic notation alone does not supply these data.
+
+======================================================================
+8. CATEGORY OF CORRESPONDENCE SECTORS
+======================================================================
+
+Let Corr(M) be the category whose objects are self-dual M-M
+W*-correspondences and whose morphisms are bounded adjointable bimodule maps.
+
+The monoidal product is Connes fusion:
+
+\[
+\boxed{
+E\otimes_MF
+:=E\bar\otimes_MF.
+}
+\]
+
+The unit object is the identity correspondence
+
+\[
+L^2(M).
+\]
+
+The channel correspondence E_Phi of Round 07 is an object of this category
+when source and target algebras coincide, or of a bicategory of
+correspondences in the general case.
+
+The product system of Round 08 is a monoidal family in Corr(M):
+
+\[
+E_s\bar\otimes_ME_t
+\cong E_{s+t}.
+\]
+
+Thus generalized time is represented as a monoidal functor from the additive
+monoid R_+ into the correspondence category.
+
+======================================================================
+9. DUALS AND CONJUGATE EQUATIONS
+======================================================================
+
+A correspondence E has a conjugate object Ebar when there are intertwiners
+
+\[
+R:L^2(M)\to Ebar\bar\otimes_ME
+\]
+
+and
+
+\[
+\overline R:L^2(M)\to E\bar\otimes_MEbar
+\]
+
+satisfying the conjugate equations
+
+\[
+\boxed{
+(\overline R^*\otimes I_E)
+(I_E\otimes R)
+=I_E,
+}
+\]
+
+\[
+\boxed{
+(R^*\otimes I_{Ebar})
+(I_{Ebar}\otimes\overline R)
+=I_{Ebar}.
+}
+\]
+
+The categorical dimension is obtained by minimizing an appropriate product
+of the norms of R and Rbar.
+
+For finite-index subfactors, the standard correspondence is dualizable and
+its squared categorical dimension is the Jones index.
+
+The existence of a CP map or a Stinespring correspondence alone does not
+imply dualizability.
+
+======================================================================
+10. FUSION RING
+======================================================================
+
+Assume a semisimple rigid C*-tensor category of finite-index sectors with
+irreducible objects
+
+\[
+X_a.
+\]
+
+Fusion decomposes as
+
+\[
+\boxed{
+X_a\bar\otimes_MX_b
+\cong
+\bigoplus_cN_{ab}^cX_c,
+}
+\]
+
+where
+
+\[
+N_{ab}^c\in\mathbb N_0.
+\]
+
+The Grothendieck fusion ring is generated by symbols [X_a] with product
+
+\[
+[X_a][X_b]
+=\sum_cN_{ab}^c[X_c].
+\]
+
+Categorical dimensions satisfy
+
+\[
+d_ad_b
+=\sum_cN_{ab}^cd_c.
+\]
+
+The OZI primitive character multiplication is already an abelian group law,
+but it is not automatically the fusion law of finite-index receiver
+correspondences.
+
+Likewise, shell addition and cumulant occupation are gradings, not fusion
+coefficients unless actual bimodule decompositions are provided.
+
+======================================================================
+11. BRAIDING AND STATISTICS
+======================================================================
+
+A braiding is a natural unitary family
+
+\[
+c_{E,F}:E\bar\otimes_MF
+\to
+F\bar\otimes_ME
+\]
+
+satisfying the hexagon identities.
+
+Connes fusion is not symmetric in general. Therefore no braiding should be
+assumed for the project sector category.
+
+The symmetric tensor powers in cumulant Fock space use ordinary Hilbert-space
+permutation symmetry. They do not imply that the channel correspondence
+category is braided or symmetric.
+
+A ribbon, modular, or unitary modular tensor category requires further
+nondegeneracy and finiteness conditions that are not present in the frozen
+master identity.
+
+======================================================================
+12. KINGS AS MONOIDAL EQUIVALENCE
+======================================================================
+
+A first-order KINGS unitary gives equivalence of Hilbert-space coordinates.
+To transport the full sector category one needs a monoidal equivalence
+
+\[
+\boxed{
+\mathcal K:\mathcal C_{\rm OZI}
+\to
+\mathcal C_{\rm KINGS}
+}
+\]
+
+with coherent unitary maps
+
+\[
+\mathcal K(E\bar\otimes F)
+\cong
+\mathcal K(E)\bar\otimes\mathcal K(F)
+\]
+
+and preservation of the tensor unit.
+
+For product systems, this monoidal equivalence must also intertwine time
+composition. A cocycle-conjugate equivalence from Round 08 is weaker than a
+strict monoidal equivalence but is the natural dynamical notion.
+
+Preservation of duals implies preservation of categorical dimensions and
+Jones indices.
+
+The endpoint is named
+
+KINGS_MASTER_RIGID_TENSOR_EQUIVALENCE.
+
+======================================================================
+13. COMMON CLOCK AND TOWER COVARIANCE
+======================================================================
+
+Let T_t be a Markov or automorphism semigroup preserving N and M and satisfying
+
+\[
+T_tE_N=E_NT_t.
+\]
+
+Then its L^2 implementation commutes with the Jones projection:
+
+\[
+\boxed{
+S_te_N=e_NS_t.
+}
+\]
+
+It therefore extends to the basic construction by
+
+\[
+\widetilde T_t(xe_Ny)
+=T_t(x)e_NT_t(y).
+\]
+
+Iterating gives a clock action on the Jones tower when every expectation is
+covariant.
+
+If the clock rescales the expectation rather than commuting with it, the
+Jones projection evolves covariantly and the tower is not stationary.
+
+Modular invariance of N is the Takesaki condition ensuring the canonical
+state-preserving expectation. Thus the modular and Jones structures are
+linked through expectation existence, but modular time and Jones depth remain
+different axes.
+
+======================================================================
+14. MASTER TRANSPORT OF BASIC CONSTRUCTIONS
+======================================================================
+
+Let
+
+\[
+\Phi:\widehat M\to M
+\]
+
+be a *-isomorphism or a sufficiently multiplicative master pullback mapping a
+receiver subalgebra Nhat onto N and intertwining expectations:
+
+\[
+\boxed{
+\Phi\widehat E_N
+=E_N\Phi.
+}
+\]
+
+Then the GNS implementation V satisfies
+
+\[
+\boxed{
+V\widehat e_NV^*=e_N
+}
+\]
+
+on the corresponding reducing ranges.
+
+The basic constructions are then intertwined:
+
+\[
+\Phi_1:
+\langle\widehat M,\widehat e_N\rangle
+\to
+\langle M,e_N\rangle.
+\]
+
+Iterating expectation and Jones-projection covariance transports the complete
+tower and its relative commutants.
+
+For a merely completely positive pullback, the image of a projection may be
+only a positive contraction. Exact tower transport therefore depends on the
+multiplicative-domain closure of Round 01.
+
+The endpoint is named
+
+OZI_UPSF_MASTER_JONES_TOWER_INTERTWINING.
+
+======================================================================
+15. CUMULANT, SHELL, AND JONES DEPTH
+======================================================================
+
+The project now has four distinct indices:
+
+- primitive cumulant order n;
+- shell depth j;
+- differential degree p;
+- Jones-tower depth r.
+
+They should not be identified.
+
+If all corresponding projection or expectation families commute, one may
+form joint sectors
+
+\[
+H_{n,j,p,r}.
+\]
+
+A full rectangular decomposition requires commuting-square relations between
+all adjacent expectations.
+
+Jones depth records repeated basic construction of one inclusion. Shell depth
+records arithmetic resolution. They coincide only under a stationary
+self-similar identification of the shell inclusions with the same model
+inclusion.
+
+======================================================================
+16. TANNAKA-KREIN RECONSTRUCTION
+======================================================================
+
+Let C be a rigid semisimple C*-tensor category with simple tensor unit and
+finite-dimensional morphism spaces.
+
+Suppose there is a faithful unitary tensor functor
+
+\[
+\boxed{
+F:C\to\operatorname{Hilb}_{\rm fd}.
+}
+\]
+
+Under the standard compactness and coherence hypotheses, one can reconstruct
+a compact quantum group whose finite-dimensional unitary representation
+category is tensor-equivalent to C.
+
+Without a fibre functor to finite-dimensional Hilbert spaces, one may instead
+obtain a weak Hopf C*-algebra, quantum groupoid, or only an abstract tensor
+category, depending on finiteness and base-algebra data.
+
+For the project, a reconstruction theorem would require:
+
+1. finite-index dualizable sector correspondences;
+2. semisimplicity or a controlled completion;
+3. coherent KINGS, clock, shell, and receiver intertwiners;
+4. a faithful unitary fibre functor;
+5. proof that the reconstructed symmetry acts on the actual arithmetic
+   algebra rather than only on an abstract category.
+
+The endpoint is named
+
+OZI_UPSF_SECTOR_TANNAKA_RECONSTRUCTION.
+
+======================================================================
+17. PLANAR STANDARD INVARIANT AS A PROJECT READOUT
+======================================================================
+
+If an actual shell or receiver inclusion is a finite-index subfactor, its
+planar standard invariant is a derived readout containing all relative
+commutants and Jones operations.
+
+This readout would organize:
+
+- shell inclusion and expectation;
+- innovation complement;
+- repeated channel fusion;
+- intertwiners between fused sectors;
+- finite-depth or infinite-depth behavior.
+
+It would not replace the master isometry. It would be a higher algebraic
+compression of the expectation and correspondence data already developed.
+
+======================================================================
+18. ROUND-12 STRUCTURAL PACKAGE
+======================================================================
+
+The developed object is
+
+\[
+\boxed{
+(N\subseteq M,E_N,e_N;
+ B_r;
+ \mathcal C_{\rm sec},\bar\otimes,\overline{(\cdot)};
+ N_{ab}^c,d_a;
+ \mathcal P_{\rm std}).
+}
+\]
+
+Its central exact identities are:
+
+JONES RELATION
+
+\[
+e_Nxe_N=E_N(x)e_N.
+\]
+
+BASIC CONSTRUCTION
+
+\[
+B_2=\langle M,e_N\rangle.
+\]
+
+CONJUGATE EQUATIONS
+
+\[
+(\overline R^*\otimes I)(I\otimes R)=I,
+\qquad
+(R^*\otimes I)(I\otimes\overline R)=I.
+\]
+
+FUSION
+
+\[
+[X_a][X_b]=\sum_cN_{ab}^c[X_c].
+\]
+
+CLOCK COVARIANCE
+
+\[
+S_te_N=e_NS_t.
+\]
+
+======================================================================
+19. NEW OPEN ENDPOINTS
+======================================================================
+
+OZI_UPSF_ACTUAL_SHELL_FINITE_INDEX
+
+Show that selected adjacent shell inclusions admit faithful expectations of
+finite Pimsner-Popa index.
+
+OZI_UPSF_SHELL_JONES_TOWER_STATIONARITY
+
+Identify adjacent shell inclusions with one stationary model inclusion and
+transport the basic constructions coherently.
+
+OZI_UPSF_MASTER_JONES_TOWER_INTERTWINING
+
+Transport expectations, Jones projections, basic constructions, and relative
+commutants through the master receiver.
+
+OZI_UPSF_SECTOR_DUALIZABILITY
+
+Construct conjugates for the determining channel/shell correspondences.
+
+OZI_UPSF_SECTOR_FUSION_RULES
+
+Determine irreducible sectors and their Connes-fusion coefficients.
+
+KINGS_MASTER_RIGID_TENSOR_EQUIVALENCE
+
+Upgrade KINGS to a monoidal equivalence preserving duals, dimensions, and
+product-system time.
+
+OZI_UPSF_PLANAR_STANDARD_INVARIANT
+
+Construct the relative-commutant planar algebra of an actual finite-index
+project inclusion.
+
+OZI_UPSF_SECTOR_TANNAKA_RECONSTRUCTION
+
+Reconstruct a compact quantum symmetry or finite quantum groupoid from the
+verified rigid sector category and fibre functor.
+
+OZI_UPSF_JONES_CLOCK_COVARIANCE
+
+Extend the common clock consistently through every level of the basic
+construction.
+
+======================================================================
+20. NON-CLAIMS
+======================================================================
+
+This round does not claim:
+
+- shell expectations have finite index;
+- shell mass equals Jones index;
+- the shell filtration is a Jones tower;
+- the correspondence category is rigid, semisimple, braided, or finite;
+- a planar algebra has been constructed for the actual arithmetic receiver;
+- KINGS preserves categorical dimensions or fusion rules;
+- a compact quantum group or quantum groupoid has been reconstructed;
+- Tannaka reconstruction follows from the master Gram identity alone.
+
+END_DOCUMENT

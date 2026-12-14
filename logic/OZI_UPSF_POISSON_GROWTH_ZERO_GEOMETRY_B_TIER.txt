@@ -1,0 +1,526 @@
+DOCUMENT:=OZI_UPSF_POISSON_GROWTH_ZERO_GEOMETRY_B_TIER
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_EXACT_ZERO_ABSCISSA_GROWTH_CHARACTERIZATION
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_ACTUAL_POISSON_MOMENTS_AND_ZETA_ZERO_OBSTRUCTION_B_TIER.txt
+RELATED:=logic/OZI_UPSF_POISSON_MOMENT_ISOMETRY_B_TIER.txt
+RELATED:=logic/OZI_UPSF_EXPONENTIAL_SPECTRAL_TRANSFER_B_TIER.txt
+OBSERVED_BASE:=e35940a44941db8ff64077b8fb63243a32abed84
+
+======================================================================
+0. LOCKED STATEMENT AND CLAIM BOUNDARY
+======================================================================
+
+Retain the frozen master A* A -> I. This supplement uses the exact
+actual-prime rational filter moments of AM01/PM06, not a newly fitted
+Gram or an altered innovation scale.
+
+Let beta_* be the supremum of real parts of nontrivial zeta zeros.
+Define b_X=ceil(log_2(2X)), H_*(X)=floor(X/b_X^4), and omit the finite
+initial range H_*=0. For each fixed k>=0 we establish the identity
+
+ limsup_(X->infinity) log(1+m_k(X,H_*(X)))/log X = 2 beta_*-1.
+
+Consequently RH is equivalent to subpolynomial growth of any ONE
+fixed moment on this ONE deterministic near-linear window sequence.
+Neither side is asserted true unconditionally. We also obtain
+two-sided exponent bounds for fixed polynomial windows and an
+O(log(X/H)) upper bound under RH on the specified scale sequences.
+The actual arcsine moment limits at polynomial windows are still open.
+
+The lower-bound input is AM02-AM05. Upper bounds use the classical
+explicit formula, the logarithmic derivative, Mellin-Plancherel,
+and, for the sharper conditional logarithmic bound, the classical
+RH-conditional Selberg mean-square estimate. No new proof of
+those classical inputs or novelty over all related literature
+is claimed. No canonical W/e_0/R identification, Lean, C/HIP build,
+CI request, hashing, provider pin adoption, renderer admission,
+database admission or final certification is performed.
+
+======================================================================
+1. ZG01: EXACT RATIONAL FILTER AND GROWTH EXPONENT
+======================================================================
+
+For integers X>=3, 1<=H<X set
+ L=log(X/H), r_X=X/(X+1), r_H=H/(H+1),
+ R=r_H/r_X, N=16X ceil(log_2(2X)).
+Let f(n)=Lambda(n)-1 for n>=1, zero for n<=0.
+Put g_n=r_X^n f(n) for 1<=n<=N, zero otherwise.
+
+With U the causal bilateral shift, define
+ F_R=(1-R)(I-RU)^(-1).
+The actual moments are exactly
+ m_k(X,H)=H/(XL) ||F_R^(k+1)g||_2^2.
+
+Since 0<R<1, the multiplier of F_R has modulus at most 1.
+Thus 0<=m_(k+1)<=m_k<=m_0. The ordinary PNT diagonal estimate
+gives X^(-1)||g||^2=O(log X), hence
+ m_0 <= C H log X/L.                              (ZG1)
+
+For any prescribed scale H(X) define
+ G_k[H]=limsup_X log(1+m_k(X,H(X)))/log X,
+where X ranges over all sufficiently large integers.
+The +1 makes G_k nonnegative even for a decaying moment.
+For H=floor(X^theta), 0<theta<1, write G_k(theta).
+
+The near-linear integer prescription H_* satisfies
+ H_*/X->0, log H_*/log X->1,
+ L_* =log(X/H_*)=4 log log X+O(1).
+The cutoff b_X is an integer bit-length-style computation, not
+a request to evaluate a real logarithm before selecting H.
+Here and below finitely many inadmissible initial X are ignored.
+
+======================================================================
+2. ZG02: LOWER EXPONENT FROM EACH NONTRIVIAL ZERO
+======================================================================
+
+AM02 gives the exact rank-one lower bound, for p=k+1,
+ m_k >= [H(2X+1)/(X^3 L)] (1-H/X)^(2p) |S_X|^2,
+ S_X=sum_(n=1)^N r_X^(2n) f(n).
+
+The preceding proof AM03 shows
+ S_X=B(2/X)+O(log(2X)),
+ B(t)=sum_(n>=1)f(n) exp(-nt).
+The error comparison also extends integer-scale bounds to real X.
+
+For any nontrivial zero rho with beta=Re rho, and any small
+epsilon>0, B(2/X) cannot be O(X^(beta-epsilon)).
+Indeed the Mellin identity, initially for Re s>1,
+ int_0^infty B(t)t^(s-1)dt
+ =Gamma(s)[-zeta'(s)/zeta(s)-zeta(s)]
+would extend the right-hand side holomorphically to
+Re s>beta-epsilon, contradicting the noncancelled pole at rho.
+Thus |S_X|/X^(beta-epsilon) is unbounded on the integers.
+
+Assume H=o(X), log H/log X->theta_0 in (0,1],
+and L->infinity. We also have L<=log X. The coefficient of
+|S_X|^2 in AM02 is asymptotic to 2H/(X^2 L) for fixed p.
+The preceding unbounded subsequences therefore give
+
+ G_k[H] >= max(0, 2 beta_*+theta_0-2).             (ZG2)
+
+For clarity, take any one zero beta first and let epsilon->0,
+then take the supremum over zeros. No zero attaining beta_*
+is required. When the displayed lower exponent is negative,
+the nonnegativity in the definition of G_k supplies the bound.
+The theorem gives a conditional growth consequence of a
+hypothetical off-line zero, not evidence that such a zero exists.
+
+In particular for H=H_*,
+ G_k[H_*] >= 2 beta_*-1,
+using 1/2<=beta_*<=1 from the classical zero symmetries
+and the existence of nontrivial zeros.
+
+======================================================================
+3. ZG03: DIRECT RATIONAL UPPER BOUND FROM A ZERO-FREE STRIP
+======================================================================
+
+Classical explicit formula consequence: if beta_*<sigma<1,
+then for real x>=1,
+ E(x):=psi(x)-x=O_sigma(x^sigma).
+One way to see the estimate is to use the standard truncated
+von Mangoldt formula at half-integer x with truncation height
+comparable to x. The zero sum in absolute value is at most
+ x^beta_* sum_(|Im rho|<=O(x)) 1/|rho|
+ =O(x^beta_* log^2(2x)),
+by the classical zero counting bound. The truncated remainder
+at such x is O(log^2(2x)), up to an inessential additional
+logarithmic factor in variants of the formula. Comparing
+an arbitrary x with a neighboring half-integer costs O(log x).
+Absorb the logarithms in x^(sigma-beta_*).
+Use for example the classical truncated explicit formula and
+zero count in Titchmarsh, The Theory of the Riemann Zeta-function,
+2nd ed., chapters III and IX, or Davenport, Multiplicative
+Number Theory, chapter on the explicit formula.
+No zero-free strip beyond the hypothesized one is assumed.
+
+At integers A(j)=sum_(n<=j) f(n)=E(j). In the finite
+rational filter, w=F_R g has for 1<=n<=N
+ w_n=(1-R)sum_(j=1)^n R^(n-j) r_X^j f(j).
+
+If H=o(X), eventually R<r_X: indeed
+ R/r_X=H(X+1)^2/[X^2(H+1)]<1 when
+ H(2X+1)<X^2, which holds eventually.
+The summation weights R^(n-j) r_X^j are then nonnegative
+and increasing in j, with maximum r_X^n.
+Discrete summation by parts against A(j) proves
+ |w_n| <= 2(1-R) r_X^n max_(j<=n)|A(j)|
+       <<_sigma H^(-1) r_X^n n^sigma.
+To verify the factor 2, the endpoint term is bounded
+by the maximum weight times max |A| and the sum of weight
+increments is at most the same maximum weight.
+
+For n>N the exact output is w_n=R^(n-N)w_N.
+Since r_X^(2n)<=exp(-n/X) and 1-R^2 is comparable to 1/H,
+ summing the squares including the infinite filter tail gives
+ ||w||^2 <<_sigma X^(2sigma+1)/H^2.
+In detail the main sum is bounded by H^(-2) times
+sum_(n>=1) exp(-n/X)n^(2sigma)=O(X^(2sigma+1)).
+The tail costs O(H^(-1) r_X^(2N) N^(2sigma));
+r_X^(2N)N^(2sigma)<<X^(2sigma) by exponential decay,
+and H<=X absorbs this term.
+
+Thus, for every fixed k,
+ m_k <= m_0 <<_sigma X^(2sigma)/(H L).            (ZG3)
+
+This proof takes place directly in the finite rational filter.
+No continuous taper approximation or short-interval variance
+asymptotic is needed.
+
+======================================================================
+4. ZG04: EXACT SINGLE-SCALE ZERO ABSCISSA IDENTITY
+======================================================================
+
+For H=H_*(X) the upper bound ZG3 gives, if beta_*<1,
+ G_k[H_*] <= 2sigma-1 for every beta_*<sigma<1.
+Send sigma down to beta_*.
+If beta_*=1, ZG1 instead gives G_k[H_*]<=1.
+Combining with ZG2 proves in every case
+
+ OZI_UPSF_POISSON_ZERO_ABSCISSA_IDENTITY:
+ G_k[H_*] = 2 beta_*-1, for every fixed k>=0.      (ZG4)
+
+The same proof works for any prescribed H=o(X) with
+log H/log X->1 and L=log(X/H)->infinity.
+
+By functional-equation symmetry, beta_*=1/2 iff RH.
+Since m_k>=0, G_k[H_*]=0 is equivalent to
+ for every epsilon>0, m_k(X,H_*)=O_epsilon(X^epsilon).
+Therefore each fixed k alone yields
+
+ OZI_UPSF_SINGLE_SCALE_POISSON_RH_EQUIVALENCE:
+ RH iff m_k(X,H_*)=O_epsilon(X^epsilon)
+         for every epsilon>0.                   (ZG5)
+
+This does NOT require convergence to the arcsine moment or
+even boundedness of that moment. It characterizes the power
+growth exponent, not the leading constant. It uses a selected
+near-linear scale with H/X->0, not H comparable to X.
+No assertion of RH, zero-free geometry, or a numerical growth
+rate from finitely many observations is made.
+
+======================================================================
+5. ZG05: MELLIN MEAN-SQUARE ESTIMATE IN A FIXED ZERO-FREE STRIP
+======================================================================
+
+We can improve the upper exponent at fixed theta by controlling
+an integrated family of windows. Suppose beta_*<sigma<1.
+Take E(x)=psi(x)-x for all x>0, with psi(x)=0 for x<1.
+Then E(x)=-x on (0,1). The estimate in ZG03 applied at a
+slightly smaller exponent sigma' between beta_* and sigma
+makes E square-integrable with weight x^(-2sigma-1)
+and makes its Mellin transform absolutely convergent at
+the line Re s=sigma.
+
+For Re s>1,
+ int_1^infty E(x)x^(-s-1)dx
+   =-zeta'(s)/(s zeta(s))-1/(s-1).
+Both sides continue to Re s>beta_* with a removable
+singularity at s=1 on the right. This follows for the
+integral by the PNT power bound on every closed line
+strictly to the right of beta_*.
+For Re s<1 the contribution of 0<x<1 is
+ -int_0^1 x^(-s)dx=1/(s-1).
+Consequently on Re s=sigma the full Mellin transform is
+
+ M(s)=int_0^infty E(x)x^(-s-1)dx
+     =-zeta'(s)/(s zeta(s)).
+
+The classical local partial fraction formula
+ zeta'(sigma+it)/zeta(sigma+it)
+   =sum_(|gamma-t|<=1) 1/(sigma+it-rho)+O(log(2+|t|))
+and zero count in unit intervals O(log(2+|t|)) imply
+ |M(sigma+it)|<<_sigma log(2+|t|)/(1+|t|).
+Indeed each local denominator is bounded below by
+sigma-beta_*>0. For bounded t the line avoids the pole
+at 1 and every zero, so the same bound holds with an
+adjusted constant.
+Classical references: Titchmarsh, chapter IX, the
+logarithmic derivative local partial fraction formula;
+see also A. Chirre, A. Simonič and M. Valås Hagen,
+Bounding the log-derivative of the zeta-function,
+Math. Z. (2022), DOI: 10.1007/s00209-021-02820-9,
+for related logarithmic derivative estimates. The
+RH-specific stronger estimates of that paper are not
+needed in this general-strip argument.
+
+For 0<d<=1, Mellin-Plancherel (Fourier-Plancherel after
+x=exp(v)) gives the exact identity
+ int_0^infty |E((1+d)x)-E(x)|^2 x^(-2sigma-1)dx
+ =1/(2pi) int_R |(1+d)^(sigma+it)-1|^2
+                         |M(sigma+it)|^2 dt.
+
+Since |(1+d)^s-1|<< min(1,d(1+|t|)), split the integral
+at |t|=1/d to obtain
+ int_0^infty |E((1+d)x)-E(x)|^2 x^(-2sigma-1)dx
+       <<_sigma d log^2(2/d).                    (ZG6)
+
+For the low t portion, integrate O(d^2 log^2(2+|t|))
+up to 1/d. For the high portion integrate
+O(log^2(2+|t|)/t^2). Each is O(d log^2(2/d)).
+No individual zero spacing conjecture or zero-pair
+correlation estimate is used.
+
+======================================================================
+6. ZG06: INTEGRATED ADDITIVE WINDOWS WITHOUT A POINTWISE SHIFT CLAIM
+======================================================================
+
+For real Y,K>=1 with K<=Y, substitute h=d x:
+ I(Y,K)=int_Y^(2Y) int_0^K |E(x+h)-E(x)|^2 dh dx
+ <= (2Y)^(2sigma+2)
+         int_0^(K/Y) int_0^infty
+             |E((1+d)x)-E(x)|^2 x^(-2sigma-1)dx dd
+ <<_sigma Y^(2sigma) K^2 log^2(2Y/K).            (ZG7)
+
+Here dh=x dd, and x^(2sigma+2) is bounded by the stated
+factor on the anchor block. Integrating ZG6 uses
+int_0^a d log^2(2/d) dd=O(a^2 log^2(2/a)).
+The estimate controls an INTEGRAL over window lengths,
+which is sufficient for the geometric moment. It does not
+silently convert a multiplicative mean-square estimate
+to a pointwise additive-window estimate.
+
+If K>=Y, the pointwise bound |E(t)|<<_sigma t^sigma
+for all t>0 gives instead
+ I(Y,K)<<_sigma Y K^(2sigma+1).
+The analogous bound for anchors in [0,1] and K>=1 is
+O(K^(2sigma+1)). These estimates include the small-x
+range; no positive-anchor endpoint is discarded.
+
+Now set H=o(X), H>=1 and r=r_H. Consider
+ T_+(X,H)=sum_(n>=1,m>=1) r_X^(2n) r^m |Y_m(n)|^2,
+ Y_m(n)=sum_(j=1)^m f(n+j).
+
+For x in [n,n+1), y in [m,m+1), the exact relation is
+ E(x+m)-E(x)=Y_m(n).
+Changing the length m to y changes this by at most
+O(1+log(2+n+m)), since an interval of length <=1
+contains at most one integer apart from immaterial
+endpoints, and |Lambda(j)|<=log j.
+Hence
+ |Y_m(n)|^2 <=2|E(x+y)-E(x)|^2+O(log^2(2+n+m)).
+Using r_X^(2n)<=exp(-n/X), r^m<=exp(-m/(2H)),
+and comparability within unit cells gives
+ T_+ << int_0^infty int_0^infty
+         exp(-x/X-y/(2H)) |E(x+y)-E(x)|^2 dy dx
+          +O(X H log^2(2X)).
+
+The last error follows by elementary exponential summation
+and H<=X (for example bound log(2+n+m) by
+O(log(2X)+n/X+m/H)).
+
+Split the continuous integral into dyadic x blocks
+[Y,2Y] and y blocks contained in [0,K], including
+the initial unit blocks. Use a y block [K/2,K]
+for dyadic K>=2 so its exponential factor is
+at most exp(-K/(4H)); the initial K=1 block
+has bounded weight and may be included with a
+constant adjustment.
+
+On K<=Y use ZG7. The sum over Y of
+ exp(-Y/X) Y^(2sigma) log^2(2Y)
+is O_sigma(X^(2sigma) log^2(2X)).
+The sum over K of exp(-K/(4H)) K^2 is O(H^2).
+On K>Y use the crude bound; the sum of Y over dyadic
+Y<=K is O(K). This part is O(H^(2sigma+2)).
+Since sigma>1/2 and H<=X, the latter and the unit-cell
+error are absorbed. We obtain
+ T_+ <<_sigma X^(2sigma) H^2 log^2(2X).
+
+Negative and zero anchors are controlled separately.
+Write n=-b, b>=0. Y_m(-b)=0 when m<=b; for m=b+j,
+j>=1, it is E(j). Therefore exactly
+ T_-:=sum_(n<=0,m>=1) r_X^(2n) r^m |Y_m(n)|^2
+   =[1/(1-r r_X^(-2))] sum_(j>=1) r^j E(j)^2.
+For H=o(X) the ratio r r_X^(-2)<1 eventually and
+1-r r_X^(-2) is comparable to 1/H.
+The pointwise bound implies
+ T_- <<_sigma H^(2sigma+2).
+Thus T=T_++T_- has the same upper bound as T_+.
+
+======================================================================
+7. ZG07: GEOMETRIC MEAN-SQUARE TRANSFER TO THE ACTUAL FILTER
+======================================================================
+
+Use the infinite rationally damped sequence
+ g_inf(n)=r_X^n f(n) for n>=1, zero otherwise.
+It is absolutely and square summable. Define
+ P(n)=sum_(h>=1) r^h f(n+h), r=r_H.
+The exact window identity is
+ P(n)=(1-r)sum_(m>=1) r^m Y_m(n).
+Indeed the coefficient of f(n+h) equals
+(1-r)sum_(m>=h)r^m=r^h.
+Cauchy-Schwarz for these nonnegative weights gives
+ |P(n)|^2 <= r(1-r)sum_(m>=1)r^m |Y_m(n)|^2.
+
+Moreover r_X^n P(n)=sum_(h>=1) R^h g_inf(n+h).
+The anticausal filter of the same real rational multiplier
+has the same squared norm as the causal one (Plancherel).
+Since the sum from h>=1 differs from the sum from h>=0
+by an overall shift and factor R, the exact relation is
+ B_inf:=(1/(XHL))sum_n r_X^(2n)|P(n)|^2
+      =[R^2/(H^2(1-R)^2)] m_0^inf,
+ m_0^inf=H/(XL)||F_R g_inf||^2.
+The prefactor tends to one when H->infinity and H=o(X);
+it remains bounded above and below in these regimes.
+
+The preceding Jensen estimate and ZG06 give
+ B_inf <= r(1-r) T/(XHL)
+       <<_sigma X^(2sigma-1) log^2(2X)/L.
+
+The truncation at N in AM01 has negligible squared error:
+ X^(-1)||g_inf-g||^2
+ <= X^(-1)sum_(n>N) exp(-n/X)(1+log n)^2
+ << log^2(2X) exp(-N/(2X)).
+By contraction of F_R,
+ m_0(g)<=2m_0^inf+2H/(XL)||g_inf-g||^2,
+and the second term is o(1) for the stated N and H=o(X),
+L->infinity. Hence
+ m_k(X,H)<=m_0(X,H)
+   <<_sigma X^(2sigma-1) log^2(2X)/L + o(1).      (ZG8)
+
+All weights in this proof use the frozen rational damping.
+The analytic x integrals were used only to estimate the
+actual window squares, not to change the finite model.
+This bound applies when beta_*<sigma<1; it is not asserted
+unconditionally at sigma=1/2.
+
+======================================================================
+8. ZG08: FIXED EXPONENT BOUNDS AND COFINAL GROWTH LAW
+======================================================================
+
+At H=floor(X^theta), 0<theta<1, L~(1-theta)log X.
+From ZG2, ZG1, and ZG8, if beta_*<1 let sigma decrease
+to beta_*. If beta_*=1 use ZG1 directly. In all cases,
+
+ max(0, 2 beta_*+theta-2)
+     <= G_k(theta)
+     <= min(theta, 2 beta_*-1).                  (ZG9)
+
+This is valid for each fixed k and theta. In particular
+if beta_*=1 the fixed-scale exponent is exactly theta.
+If RH holds, the exponent is zero at every theta.
+For arbitrary beta_* the bounds squeeze as theta->1:
+
+ lim_(theta->1-) G_k(theta)=2 beta_*-1.
+
+No interchange of limsup in X and the theta limit or
+uniformity in theta is required. The same value is the
+supremum of G_k(theta) over 0<theta<1.
+For any sequence theta_j->1 from below, RH iff the
+individual G_k(theta_j) all equal zero. This also follows
+from the exact near-linear theorem ZG4 using a single scale.
+
+The fixed-theta upper and lower bounds do NOT in general
+coincide. A fixed positive theta with subpolynomial moment
+growth only forces beta_*<=1-theta/2 by AM04.
+No fixed-theta equivalence to RH or to boundedness is claimed.
+
+======================================================================
+9. ZG09: SHARPER LOGARITHMIC BOUND UNDER RH
+======================================================================
+
+For this section assume RH. Use the classical Selberg
+mean-square estimate, refined by Saffari-Vaughan:
+ for real T>=2 and integer 1<=m<=T,
+ int_0^T |psi(x+m)-psi(x)-m|^2 dx
+      << T m (1+log(T/m))^2.
+The versions and normalization are recorded in O. Gorodetsky,
+The variance of integers without small prime factors in short
+intervals, Math. Z. 308, 59 (2024), section 1.1,
+ https://link.springer.com/article/10.1007/s00209-024-03601-w .
+See also M. Cully-Hugill and A. W. Dudek, An explicit
+mean-value estimate for the prime number theorem in intervals,
+J. Aust. Math. Soc. 117 (2024), 1-15,
+ DOI: 10.1017/S1446788723000113.
+Only the upper bound, not the conjectural asymptotic, is used.
+
+For integer m the integrand is constant on unit cells
+because the increment is centered by exactly m.
+For 1<=m<=X, divide positive anchors n into blocks
+jX<n<=(j+1)X, j>=0. On each block,
+ r_X^(2n)<=exp(-j). The sum of window squares there
+is at most the full prefix integral up to (j+1)X+1.
+Apply the Selberg estimate, with m<=X, and sum the
+exponentially weighted block bounds. This gives
+ sum_(n>=1) r_X^(2n)|Y_m(n)|^2
+    << X m log^2(2X/m) .
+The factor log(j+2) in the individual estimate costs
+only a bounded contribution after the exponential sum.
+
+For m<=X, summing against r^m yields
+ sum_(1<=m<=X) r^m X m log^2(2X/m)
+    << X H^2 [1+log(X/H)]^2.
+For m<=H split log(2X/m)=log(2X/H)+log(H/m)
+and sum m log^2(H/m) over that range, obtaining O(H^2)
+by integral comparison or a dyadic split. For H<m<=X
+the log factor is bounded by log(2X/H) and the weights
+give sum r^m m=O(H^2).
+
+For m>X use the elementary pointwise bound
+ |Y_m(n)|<< m log(2+n+m), n>=1.
+The contribution is
+ << X sum_(m>X) exp(-m/(2H)) m^2 log^2(2X+2m).
+Extract exp(-X/(4H)) and sum the remaining exponential,
+bounding log(2X+2m) by O(log(2X)+m/H).
+It is O(X H^3 log^2(2X) exp(-X/(4H))).
+This is negligible relative to X H^2 [1+L]^2 for
+either H=floor(X^theta), fixed 0<theta<1, or H=H_*:
+in both cases X/H grows faster than log X.
+
+For negative anchors use the exact T_- in ZG06.
+RH via the classical explicit formula gives
+ E(j)=O(sqrt(j) log^2(2j)).
+Thus T_-=O(H^3 log^4(2H)).
+After the Jensen normalization X H^2 L, its contribution
+is O(H log^4(2H)/(X L)), which tends to zero for fixed theta
+and is O(1/L) for H_* because H_*/X<=b_X^(-4).
+
+The same exact geometric transfer and truncation in ZG07
+now prove, for each fixed k>=0, under RH,
+
+ m_k(X,H) << (1+L)^2/L = O(L)                   (ZG10)
+
+on either of the two indicated scale sequences (constants
+may depend on theta in the fixed-power case).
+In particular RH gives O_theta(log X) at fixed theta
+and O(log log X) at H_*. It does NOT give O(1) or the
+arcsine moment limit by this proof.
+
+Combining ZG4 and ZG10 also yields another equivalent
+near-linear criterion:
+ RH iff m_k(X,H_*)=O(log log X)
+for any fixed k. The reverse implication uses the exact
+power-growth identity, not an inferred variance asymptotic.
+
+======================================================================
+10. INDEX AND MASTER INTERFACE
+======================================================================
+
+ZG01 OZI_UPSF_RATIONAL_FILTER_GROWTH_EXPONENT
+ZG02 OZI_UPSF_ZERO_FORCED_MOMENT_GROWTH_LOWER_BOUND
+ZG03 OZI_UPSF_DIRECT_RATIONAL_ZERO_STRIP_UPPER_BOUND
+ZG04 OZI_UPSF_POISSON_ZERO_ABSCISSA_IDENTITY
+ZG05 OZI_UPSF_MELLIN_MULTIPLICATIVE_VARIANCE_BOUND
+ZG06 OZI_UPSF_INTEGRATED_ADDITIVE_WINDOW_BOUND
+ZG07 OZI_UPSF_GEOMETRIC_MOMENT_MEAN_SQUARE_TRANSFER
+ZG08 OZI_UPSF_FIXED_EXPONENT_POISSON_GROWTH_SANDWICH
+ZG09 OZI_UPSF_RH_LOGARITHMIC_POISSON_BOUND
+
+DERIVED: exact finite and asymptotic implications,
+zero-abscissa identity and single-scale RH equivalences,
+fixed-exponent upper/lower bounds and conditional logarithmic
+upper bound. ZG04 is a characterization of the unknown
+zero supremum, not its evaluation. No unconditional
+polynomial-window power-saving beyond the given statements
+is claimed.
+
+OPEN: actual O(1) Poisson moments and exact arcsine constants
+at fixed positive power windows, the canonical UPSF shell and
+innovation identification, critical receiver transport and
+the frozen master. A growth exponent of zero, even assuming
+RH, does not imply moment convergence or master isometry.
+The near-linear scale is an auxiliary diagnostic selected
+for this theorem, not an alteration of the master goal.
+END_DOCUMENT

@@ -1,0 +1,216 @@
+DOCUMENT:=OZI_UPSF_POISSON_INNOVATION_ARITHMETIC_B_TIER
+DATE:=2026-12-11
+STATUS:=B_TIER_UNCONDITIONAL_EXACT_POSITIVE_ARITHMETIC
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_ARITHMETIC_ROUND_30_ADJACENT_SCALE_VARIANCE.txt
+RELATED:=logic/OZI_UPSF_LOCAL_SPECTRAL_MASS_TRANSFER_B_TIER.txt
+RELATED:=logic/OZI_UPSF_MESOSCOPIC_INNOVATION_VARIANCE_B_TIER.txt
+TRACK:=POISSON_INNOVATION; NO_RENUMBERING_OF_EXISTING_ARITHMETIC_ROUNDS
+
+1. ACTUAL PRIME BLOCK AND EXACT POSITIVE MEASURE
+Use integer X>=2, f_j=Lambda(X+j)-1 for 1<=j<=X, f_j=0
+otherwise, and normalized spectral measure on T=R/Z
+ dp_X(alpha)=X^(-1)|sum_(j=1)^X f_j e(j alpha)|^2 d alpha,
+ e(t)=exp(2*pi*i*t).
+This is a finite DYADIC prime block, not the initial [1,X]
+anchor convention of the companion spectral supplement.
+For d>=0 define gamma_X(d)=X^(-1)sum_j f_j f_(j+d),
+extended by zero at d>=X, and gamma_X(-d)=gamma_X(d).
+Then gamma_X(d) is its Fourier coefficient, and p_X(T)=gamma_X(0).
+The ordinary quantitative PNT and partial summation give
+ gamma_X(0)=log X+2 log 2-2+o(1)
+by the dyadic diagonal calculation in arithmetic Round 30.
+In particular gamma_X(0)=O(log X).
+
+For 0<r<1 put P_r(alpha)=(1-r^2)/(1-2r cos(2*pi*alpha)+r^2).
+Its absolutely convergent Fourier series is
+ P_r(alpha)=sum_(d in Z) r^|d| e(d alpha).
+Consequently the finite Poisson innovation response is exactly
+ P_X(r):=int P_r dp_X
+        =gamma_X(0)+2 sum_(d=1)^(X-1) r^d gamma_X(d).
+This is nonnegative despite the signed correlations in the sum.
+
+2. RESOLVENT AND FACTORIZATION-FIRST ARITHMETIC
+On l2(Z), let U be the unitary bilateral shift. The Fourier
+symbol of 2I-U-U* is 4 sin^2(pi alpha). For r in (0,1),
+ P_r(alpha)=[(1-r^2)/r]/[(1-r)^2/r+4 sin^2(pi alpha)].
+Thus the response is a positive resolvent readout of the
+discrete Laplacian, with the normalization 1/X from p_X.
+It is also (1-r^2)/X times the squared l2 norm of
+(I-rU)^(-1) f for the shift orientation giving the causal
+filter. This is a new finite arithmetic representation;
+no identification with the original canonical PLSI generator
+or critical receiver is presumed.
+
+Define z_0=0, z_j=r z_(j-1)+f_j for j=1,...,X.
+For j>X the continued filter is r^(j-X) z_X. Since
+ z_j=sum_(i<=j) r^(j-i) f_i,
+summing squares over j>=1 yields
+ (1-r^2)sum_(j>=1) z_j^2
+   =sum_(i,k=1)^X r^|i-k| f_i f_k.
+For each i,k the inner geometric sum starts at max(i,k)
+and equals r^|i-k|/(1-r^2). The filter tail sums exactly.
+Therefore
+ P_X(r)=[(1-r^2)sum_(j=1)^(X-1) z_j^2+z_X^2]/X.
+This is the positive one-pass arithmetic normal form. It
+requires O(X) scalar arithmetic operations, not O(X^2)
+pair enumeration. It does not claim O(X) bit complexity.
+For a nonzero real input, positivity is strict since all
+weights in this finite sum of squares are strictly positive
+and the triangular recurrence is invertible.
+
+The corresponding Toeplitz matrix R_ij=r^|i-j| is positive
+definite and obeys
+ ((1-r)/(1+r)) I <= R <= ((1+r)/(1-r)) I,
+by the min/max of P_r and Fourier Parseval. This is an exact
+finite bound, not a sharp mesoscopic asymptotic.
+
+3. EXACT GEOMETRIC WINDOW IDENTITY
+For integer h>=1 define the zero-padded window energy
+ V_X^0(h)=X^(-1)sum_(n in Z)(sum_(j=1)^h f_(n+j))^2.
+Here the finite-block coordinates 1,...,X are used; a common
+translation of the support has no effect on this sum.
+Set V_X^0(0)=0. Finite expansion gives
+ V_X^0(h)=h gamma_X(0)+2 sum_(1<=d<h)(h-d)gamma_X(d)
+         =int |D_h(alpha)|^2 dp_X,
+ D_h(alpha)=sum_(j=1)^h e(j alpha).
+For 0<r<1,
+ sum_(h>=1) r^h (h-d)_+ = r^(d+1)/(1-r)^2, d>=0.
+Hence EXACTLY
+ sum_(h>=1) r^h V_X^0(h)=r/(1-r)^2 P_X(r).
+The infinite geometric window average is a finite rational
+quadratic form in the input sequence; no numerical truncation
+of the window sum is necessary. For h>=X the function V_X^0(h)
+is affine in h, with slope (sum_j f_j)^2/X, consistent with
+the same identity.
+
+4. RATIONAL POISSON SCALE AND CANONICAL NORMALIZATION
+Fix a>0, integer H>=1, r=H/(H+a), and L=log(X/H)>0.
+For rational a the filter coefficient is rational.
+Define
+ L_X(a)=1/(H^2 L) sum_(h>=1) r^h V_X^0(h).
+The exact identity gives
+ L_X(a)=(H+a)/(a^2 H) * P_X(r)/L.
+As H->infinity, the target V_X^0(floor(sH))/(HL)->s
+at every fixed s>0 corresponds to L_X(a)->1/a^2,
+and thus P_X(r)/L->1. The proof of the equivalence,
+including tail control, is in the companion Poisson-Stieltjes
+text. No exchange of limits is implicit in this finite identity.
+
+5. EXACT RATIONAL RAMANUJAN RESOLVENT
+Let the positive finite reference measure from the local
+spectral mass supplement be
+ m_Q=sum_(2<=q<=Q) mu(q)^2/phi(q)^2
+                  sum_(1<=b<q,gcd(b,q)=1) delta_(b/q).
+Define P_ref(Q,r)=int P_r dm_Q.
+A full root sum of P_r is
+ sum_(b=0)^(d-1) P_r(b/d)=d(1+r^d)/(1-r^d).
+Proof: in the absolutely convergent Fourier series, the full
+root sum retains precisely multiples of d.
+Partition q-th roots by exact order and apply Mobius inversion:
+ sum_(b mod q,gcd(b,q)=1) P_r(b/q)
+   =sum_(d|q) mu(q/d) d (1+r^d)/(1-r^d).
+Therefore
+ P_ref(Q,r)=sum_(2<=q<=Q) mu(q)^2/phi(q)^2
+                sum_(d|q) mu(q/d) d (1+r^d)/(1-r^d).
+All finite reference data are rational for rational r.
+The formula can be checked against the periodic Ramanujan
+Fourier coefficients using
+ c_q(0)+2 [sum_(k=1)^q r^k c_q(k)]/(1-r^q).
+No complex root or trigonometric evaluation is necessary.
+
+6. REFERENCE POISSON SCALE PROFILE
+Use the unconditional uniform arc law from the companion
+local spectral mass supplement:
+ m_Q([-xi,xi])=2 xi log^+(Q xi)+O(xi), 0<xi<1/2,
+with absolute constant.
+For H=floor(X^theta), Q=floor(X^beta),
+0<theta<1, 0<=beta<=1, L=log(X/H), define
+ nu_ref(B)=(H/L)m_Q({alpha:H alpha in B}).
+Choose representatives [-1/2,1/2). On fixed intervals
+ nu_ref([-t,t])->2t c, c=(beta-theta)_+/(1-theta).
+Symmetry on fixed compacts and interval differences give
+vague convergence to c du. Also nu_ref([-t,t])<<_theta t
+for all t>=1: use the arc law for t<H/2 and the total mass
+log Q+O(1) beyond this cutoff (Q=1 gives zero).
+
+For u=H alpha, put t_H(u)=4 H^2 sin^2(pi u/H).
+The exact normalized Poisson transform is
+ P_ref(Q,r)/L
+   = c_H(a) int [delta_H(a)+t_H(u)]^(-1) dnu_ref(u),
+ c_H(a)=a(2H+a)/(H+a), delta_H(a)=a^2 H/(H+a).
+On compacts t_H(u)->4 pi^2 u^2. For |u|<=H/2,
+ t_H(u)>=16 u^2 by the elementary sine bound.
+Hence the linear reference mass envelope bounds the
+resolvent tails by O_(theta,a)(1/A) outside |u|<=A.
+Pass to the limit first on compacts and then A->infinity:
+ P_ref(Q,r)/L -> 2a c int_R du/(a^2+4pi^2 u^2)=c.
+The comparison cutoff Q=X therefore yields limit one.
+This reference result is unconditional and contains no
+assertion about actual prime projections at Q=X.
+The same proof with Q=X holds for H->infinity,
+H<=X^(1-eps), without assuming a fixed power exponent.
+
+For actual logarithmic shell cutoffs Q<=log^A X and fixed
+theta>0, the elementary bound P_r(alpha)<<_a Q^2/H at
+every nonzero primitive fraction with denominator<=Q,
+and m_Q(T)=O(log(2Q)), give
+ P_ref(Q,r)<<_a Q^2 log(2Q)/H=o(1).
+Thus the low-denominator shell reference cannot deliver the
+leading actual mesoscopic Poisson response.
+
+7. EXACT SINGLE-SCALAR DEFECT AND FINITE TAIL CUTOFF
+Write gamma_ref,Q(d)=int e(d alpha) dm_Q. For Q=X,
+ gamma_X(0)-gamma_ref,X(0)=O(1), since the latter is
+sum_(2<=q<=X) mu(q)^2/phi(q)=log X+O(1).
+Exactly,
+ P_X(r)-P_ref(X,r)
+ =gamma_X(0)-gamma_ref,X(0)
+  +2 sum_(d>=1) r^d[gamma_X(d)-gamma_ref,X(d)].
+The actual coefficients are zero for d>=X, and the reference
+coefficients are bounded by m_X(T). Cauchy-Schwarz bounds
+|gamma_X(d)|<=gamma_X(0). For H<=X^(1-eps), the tail after
+D is bounded by O(log X) r^(D+1)/(1-r).
+Choose the integer D by the exact rational inequality
+ r^D<=X^(-3); the least such D is O_a(H log X) for fixed a.
+Then the normalized tail is o(1). Since the reference
+Poisson law at Q=X has been proved, the actual Poisson limit
+for any fixed a is equivalent to the corresponding signed
+exponentially weighted correlation discrepancy being o(L).
+This is a scalar condition with controlled finite truncation,
+not a new proof of its convergence.
+
+8. EXACT SYMBOLIC MACHINE SEMANTICS
+Input f_j is 0-1 or log p-1 with prime-power membership
+checked. These are linear expressions in named real log-prime
+variables. For r=A/B in lowest terms, B^(j-1) z_j is an
+integer linear expression in those variables. The factorized
+quadratic expression in Section 2 can be cleared with common
+denominator X B^(2X-2). Its numerator is a degree-two
+log-prime expression; no algebraic independence or symbolic
+real sign decision is assumed. The reference formula is
+pure rational arithmetic. A guarded implementation can
+retain the factorization and use certified log intervals
+for nontrivial numeric comparisons.
+
+If a scalar evaluation of the recurrence has local absolute
+errors <=eta and initial error zero, its state error is
+<=eta/(1-r). This follows by the geometric recurrence.
+Thus stability at each fixed r does not imply a uniform
+precision budget as r approaches one. No native VM, C/HIP
+or renderer implementation has been executed.
+
+9. EXACT REGRESSIONS AND BOUNDARY
+Independent exact rational arithmetic spot checks:
+ - direct pair form versus positive recurrence, 360 cases;
+ - geometric window generating identity, 360 cases;
+ - divisor-inverted Ramanujan Poisson formula versus
+   periodic coefficient sum, 225 cases.
+The tests used synthetic bounded integer sequences and
+rational filter parameters, not measured prime asymptotics.
+The recurrence and reference laws are derived, but the
+mesoscopic actual prime Poisson limit remains OPEN.
+The frozen W, e_0 and R remain unidentified. This is a
+subordinate local arithmetic donor, not a new master or
+a proof of OZI, RH, strong pair correlation, or maximal PNT.
+END_DOCUMENT

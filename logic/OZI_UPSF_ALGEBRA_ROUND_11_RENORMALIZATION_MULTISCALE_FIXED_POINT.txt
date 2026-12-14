@@ -1,0 +1,812 @@
+DOCUMENT:=OZI_UPSF_ALGEBRA_ROUND_11_RENORMALIZATION_MULTISCALE_FIXED_POINT
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_ALGEBRA_DEVELOPMENT
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT_ROUND:=OZI_UPSF_ALGEBRA_ROUND_10_SPECTRAL_TRIPLE_CYCLIC_INDEX
+
+======================================================================
+0. AUTHORITY AND CLAIM BOUNDARY
+======================================================================
+
+The unique primitive umbrella identity remains
+
+\[
+\boxed{
+\mathcal A_{X,H,T}^*\mathcal A_{X,H,T}\longrightarrow I.
+}
+\]
+
+This round develops a renormalization algebra for the Ramanujan shell
+filtration, cumulant occupations, common clock, and spectral geometry. It does
+not assert that the actual arithmetic shell tower is self-similar, that an
+exact renormalization semigroup exists, that a nontrivial fixed point has been
+identified, or that any critical exponent has been proved.
+
+The principal distinction is:
+
+- a filtration orders information by resolution;
+- a renormalization map combines coarse-graining with a rescaling that returns
+  the coarse object to a reference normalization;
+- nested conditional expectations alone do not provide scale invariance;
+- a fixed point and its relevant directions require an additional coherent
+  scaling law.
+
+======================================================================
+1. SHELL FILTRATION AS A MULTIRESOLUTION SYSTEM
+======================================================================
+
+Round 06 introduced nested second-order algebras
+
+\[
+\mathfrak M_0\subseteq\mathfrak M_1\subseteq\cdots
+\subseteq\mathfrak M_{\rm str}\subseteq\mathfrak M_2
+\]
+
+with state-preserving expectations
+
+\[
+\mathbb E_j:\mathfrak M_2\to\mathfrak M_j
+\]
+
+and martingale differences
+
+\[
+D_0=\mathbb E_0,
+\qquad
+D_j=\mathbb E_j-\mathbb E_{j-1}.
+\]
+
+On L^2, define
+
+\[
+V_j=L^2(\mathfrak M_j,\omega_2),
+\qquad
+W_j=V_j\ominus V_{j-1}.
+\]
+
+Then
+
+\[
+\boxed{
+V_j=V_0\oplus\bigoplus_{r=1}^jW_r.
+}
+\]
+
+The complete second-order space decomposes as
+
+\[
+L^2(\mathfrak M_2,\omega_2)
+=
+H_{\rm inn}
+\oplus
+V_0
+\oplus
+\bigoplus_{j\ge1}W_j,
+\]
+
+where
+
+\[
+H_{\rm inn}=\operatorname{Ran}(P_{\rm inn}).
+\]
+
+This is an abstract multiresolution analysis. It is not yet a renormalization
+group because no scale-shift isomorphism between W_j and W_{j+1} has been
+specified.
+
+======================================================================
+2. COARSE-GRAINING CATEGORY
+======================================================================
+
+For k<=j, the coarse-graining map from level j to level k is
+
+\[
+\boxed{
+C_{j\to k}
+=\mathbb E_k\big|_{\mathfrak M_j}:
+\mathfrak M_j\to\mathfrak M_k.
+}
+\]
+
+The tower property gives
+
+\[
+\boxed{
+C_{k\to r}\circ C_{j\to k}
+=C_{j\to r}
+\qquad(r\le k\le j).
+}
+\]
+
+Thus the resolution levels and coarse-graining maps form an inverse system.
+
+The inclusion maps
+
+\[
+\iota_{k\to j}:\mathfrak M_k\hookrightarrow\mathfrak M_j
+\]
+
+form the corresponding direct system.
+
+The compatibility relation is
+
+\[
+C_{j\to k}\circ\iota_{k\to j}=\operatorname{id}_{\mathfrak M_k}.
+\]
+
+The reverse composition
+
+\[
+\iota_{k\to j}\circ C_{j\to k}
+\]
+
+is the projection onto the coarse subalgebra and is not the identity on the
+fine algebra.
+
+======================================================================
+3. RESCALING DATA
+======================================================================
+
+A renormalization step requires, in addition, a normal *-isomorphism or a
+specified normal completely positive normalization map
+
+\[
+\boxed{
+S_{j\to k}:\mathfrak M_k\to\mathfrak M_{\rm ref}
+}
+\]
+
+into a fixed reference algebra, or equivalently isomorphisms
+
+\[
+S_j:\mathfrak M_j\to\mathfrak M_{\rm ref}.
+\]
+
+The renormalization map at level j is
+
+\[
+\boxed{
+\mathcal R_j
+=S_j\circ\mathbb E_j:
+\mathfrak M_2\to\mathfrak M_{\rm ref}.
+}
+\]
+
+For a homogeneous scale semigroup indexed by s>=0, write
+
+\[
+\mathcal R_s.
+\]
+
+Exact semigroup coherence is
+
+\[
+\boxed{
+\mathcal R_{s+t}
+=\mathcal R_s\circ\mathcal R_t
+}
+\]
+
+on a common reference space.
+
+This equality is not automatic from the expectation tower. It requires the
+rescaling maps to match the shell inclusions and expectations coherently.
+
+======================================================================
+4. LOGARITHMIC SCALE COORDINATE
+======================================================================
+
+The Ramanujan denominator q has the additive logarithmic coordinate
+
+\[
+u=\log q.
+\]
+
+A multiplicative denominator dilation
+
+\[
+q\mapsto e^s q
+\]
+
+becomes translation
+
+\[
+u\mapsto u+s.
+\]
+
+The iterated-log shell hierarchy uses successive coordinates
+
+\[
+\ell_1(q)=\log q,
+\qquad
+\ell_{r+1}(q)=\log\ell_r(q).
+\]
+
+These are not independent scale axes. They are nonlinear charts on one
+underlying denominator scale.
+
+A scale-covariant shell shift would have an isometry
+
+\[
+\boxed{
+U_s:W_u\to W_{u+s}
+}
+\]
+
+or, in discrete shell notation,
+
+\[
+U W_j=W_{j+1}.
+\]
+
+Such an isometry is an additional self-similarity hypothesis. The existing
+shell mass estimates alone do not construct it.
+
+======================================================================
+5. WAVELET FORM OF THE SHELL DECOMPOSITION
+======================================================================
+
+Let
+
+\[
+P_j=\mathbb E_j
+\]
+
+be the coarse projections and
+
+\[
+D_j=P_j-P_{j-1}
+\]
+
+the detail projections.
+
+For A in L^2, the shell transform is
+
+\[
+\boxed{
+\mathcal W_{\rm sh}A
+=
+\left(
+P_{\rm inn}A,
+D_0A,D_1A,D_2A,\ldots
+\right).
+}
+\]
+
+The shell Parseval identity says
+
+\[
+\boxed{
+\|A\|_2^2
+=
+\|P_{\rm inn}A\|_2^2
++
+\sum_{j\ge0}\|D_jA\|_2^2.
+}
+\]
+
+Therefore
+
+\[
+\mathcal W_{\rm sh}:
+L^2(\mathfrak M_2,\omega_2)
+\to
+H_{\rm inn}\oplus\bigoplus_{j\ge0}W_j
+\]
+
+is unitary.
+
+A renormalization shift on details is represented by a weighted unilateral
+shift
+
+\[
+\boxed{
+(\mathcal S_a\xi)_j
+=a_j\xi_{j+1}.
+}
+\]
+
+The weights a_j encode amplitude normalization. An isometric shell shift
+requires |a_j|=1 after the detail spaces have been identified unitarily.
+
+======================================================================
+6. FIXED POINTS AND LINEARIZED SCALING
+======================================================================
+
+A renormalization fixed point is an element, state, channel, or action X_* in
+the reference space satisfying
+
+\[
+\boxed{
+\mathcal R_s(X_*)=X_*
+\qquad(s\ge0).
+}
+\]
+
+Suppose the renormalization map is differentiable at X_*. Its linearization
+is
+
+\[
+D\mathcal R_s(X_*).
+\]
+
+A scaling eigenvector v with exponent y satisfies
+
+\[
+\boxed{
+D\mathcal R_s(X_*)v=e^{ys}v.
+}
+\]
+
+The conventional classification is:
+
+\[
+y>0:\ \text{relevant},
+\qquad
+y=0:\ \text{marginal},
+\qquad
+y<0:\ \text{irrelevant}.
+\]
+
+This classification depends on the chosen direction of coarse-graining and
+normalization. The sign convention must be fixed with the definition of
+R_s.
+
+A center manifold or nonlinear stability theorem requires regularity and a
+spectral gap for the linearization. It is not implied by the existence of a
+formal fixed point.
+
+======================================================================
+7. COMMON-CLOCK DYNAMIC SCALING
+======================================================================
+
+Let
+
+\[
+\mathcal T_t=e^{-t\mathscr L}
+\]
+
+be the observable or L^2 common-clock semigroup.
+
+A scale-covariant dynamic law with exponent z_dyn is
+
+\[
+\boxed{
+\mathcal R_s\mathcal T_t
+=
+\mathcal T_{e^{z_{\rm dyn}s}t}\mathcal R_s.
+}
+\]
+
+Differentiating at t=0 gives
+
+\[
+\boxed{
+\mathcal R_s\mathscr L
+=e^{z_{\rm dyn}s}\mathscr L\mathcal R_s.
+}
+\]
+
+For a signed spectral operator D with L=D^2, the corresponding homogeneous
+law is
+
+\[
+\boxed{
+\mathcal R_sD
+=e^{z_{\rm dyn}s/2}D\mathcal R_s
+}
+\]
+
+up to a possible grading-preserving sign or gauge transform.
+
+The dynamic exponent is additional arithmetic information. Sharing one clock
+parameter across sectors does not determine z_dyn.
+
+======================================================================
+8. RENORMALIZATION OF STATES AND ENTROPY
+======================================================================
+
+Let rho be a normal state on a fine algebra. The coarse state is
+
+\[
+\rho_k=\rho\circ\iota_{k\to j}
+\]
+
+or, relative to a conditional expectation,
+
+\[
+\rho\circ\mathbb E_k.
+\]
+
+A renormalized state includes the rescaling:
+
+\[
+\boxed{
+\widehat\rho_k
+=
+(S_k^{-1})_*\rho_k.
+}
+\]
+
+Relative entropy is monotone under the coarse-graining channel:
+
+\[
+D(\Phi_*(\rho)\|\Phi_*(\sigma))
+\le
+D(\rho\|\sigma).
+\]
+
+Exact equality characterizes recoverability under the Petz hypotheses of
+Round 04.
+
+Thus an information-loss-free renormalization step is equivalent to Petz
+recoverability for the selected state family. Generic coarse-graining loses
+information and should not be modeled as a unitary scale change.
+
+======================================================================
+9. MARKOV AND DIRICHLET RENORMALIZATION
+======================================================================
+
+For Markov generators L_j on the shell algebras, exact scale covariance asks
+for
+
+\[
+\boxed{
+S_j\mathscr L_jS_j^{-1}
+=c_j\mathscr L_{\rm ref}.
+}
+\]
+
+The corresponding Dirichlet forms satisfy
+
+\[
+\boxed{
+\mathcal E_j(A)
+=c_j\mathcal E_{\rm ref}(S_jA).
+}
+\]
+
+A carré-du-champ scaling law is
+
+\[
+\Gamma_j(A,B)
+=c_jS_j^{-1}
+\Gamma_{\rm ref}(S_jA,S_jB).
+\]
+
+Because Gamma contains products, this law requires the rescaling to be
+multiplicative or to lie in the relevant multiplicative domain.
+
+A logarithmic-Sobolev or spectral-gap constant may scale with c_j. Such
+constants are analytical data and not formal consequences of the filtration.
+
+======================================================================
+10. CORRESPONDENCE AND PRODUCT-SYSTEM RENORMALIZATION
+======================================================================
+
+Let E_j be a shell correspondence and let E_t^odot be the common-clock product
+system.
+
+A scale transformation is a family of bimodule unitaries
+
+\[
+\boxed{
+R_{s,j}:E_j\to E_{j+s}
+}
+
+in a continuous scale model, or a discrete shift R_j:E_j->E_{j+1}.
+
+Compatibility with Connes fusion requires
+
+\[
+R(E\bar\otimes_MF)
+\cong
+R(E)\bar\otimes_{R(M)}R(F).
+\]
+
+Compatibility with the product system requires
+
+\[
+\boxed{
+R_sU_{t,u}
+=
+U_{e^{z s}t,e^{z s}u}
+(R_s\otimes R_s)
+}
+\]
+
+with the algebra identifications made explicit.
+
+A scale-covariant unit satisfies
+
+\[
+R_s\eta_t=\eta_{e^{zs}t}.
+\]
+
+These identities express a renormalization symmetry of the entire channel
+history, not only of one-time Gram matrices.
+
+======================================================================
+11. SPECTRAL-TRIPLE SCALING AND ANOMALY
+======================================================================
+
+Let (A,H,D) be the spectral data of Round 10 and let U_s implement a proposed
+scale transformation.
+
+Exact homogeneous scaling is
+
+\[
+\boxed{
+U_sDU_s^*=e^{\kappa s}D.
+}
+\]
+
+Then
+
+\[
+U_sD^2U_s^*=e^{2\kappa s}D^2
+\]
+
+and the heat trace transforms by
+
+\[
+\operatorname{Tr}(e^{-tD^2})
+\mapsto
+\operatorname{Tr}(e^{-te^{2\kappa s}D^2}).
+\]
+
+Define the scaling anomaly
+
+\[
+\boxed{
+\mathfrak A_s
+=U_sDU_s^*-e^{\kappa s}D.
+}
+\]
+
+If A_s is bounded and regular, it may preserve the K-homology class while
+changing local heat coefficients. If it is unbounded, the spectral dimension
+and domain can change.
+
+A zeta-regularized determinant or trace anomaly requires meromorphic
+continuation and a specified subtraction scheme. It is not defined by the
+master identity alone.
+
+======================================================================
+12. CUMULANT RENORMALIZATION
+======================================================================
+
+Let c_n be the primitive n-cumulant sector. A scale transformation acts on
+primitive cumulants by
+
+\[
+R_s^{[n]}:c_n\to c_n.
+\]
+
+The induced action on an occupation sector
+
+\[
+\bigotimes_n\operatorname{Sym}^{m_n}c_n
+\]
+
+is
+
+\[
+\boxed{
+\bigotimes_n
+\operatorname{Sym}^{m_n}(R_s^{[n]}).
+}
+\]
+
+This functorial extension controls reducible moments once the primitive
+cumulant scaling is known.
+
+However, renormalization can mix primitive cumulant orders unless an
+additional triangularity condition holds. The strongest order-preserving law
+is
+
+\[
+[R_s,P^{[n]}]=0.
+\]
+
+A triangular law allows
+
+\[
+R_s(c_n)
+\subseteq
+\bigoplus_{r\le n}
+\mathscr F_{\rm cum}^{[r]}.
+\]
+
+Mixing into lower orders corresponds to counterterms or contractions. Mixing
+into higher primitive orders creates genuinely new correlations and is not a
+closed renormalization of the truncated system.
+
+======================================================================
+13. CONTINUUM AND PROJECTIVE LIMITS
+======================================================================
+
+The inverse limit of coarse algebras is
+
+\[
+\varprojlim_j(\mathfrak M_j,C_{j\to k}),
+\]
+
+when this limit exists in the selected category.
+
+The inductive limit of inclusions is
+
+\[
+\varinjlim_j(\mathfrak M_j,\iota_{j\to k}).
+\]
+
+The strong closure of the inductive union recovers the structured algebra
+
+\[
+\mathfrak M_{\rm str}
+=
+\left(\bigcup_j\mathfrak M_j\right)''.
+\]
+
+A continuum scale algebra requires a family M_s indexed by real s with normal
+transition maps and continuity. The discrete iterated-log shell labels do not
+automatically define such a continuous field.
+
+======================================================================
+14. MASTER RENORMALIZATION INTERTWINING
+======================================================================
+
+Let R_s^src and R_s^out be source and receiver renormalization maps. Exact
+master covariance is
+
+\[
+\boxed{
+\Phi\circ R_s^{\rm out}
+=R_s^{\rm src}\circ\Phi.
+}
+\]
+
+At the Hilbert-space level, for isometric implementations U_s and Uhat_s,
+
+\[
+\boxed{
+\widehat U_sV=VU_s.
+}
+\]
+
+This must be compatible simultaneously with:
+
+- the multiplicative domain;
+- the common clock;
+- the modular state;
+- the shell expectations;
+- the primitive cumulant grading;
+- the spectral triple when present.
+
+The total defect may be recorded as the tuple
+
+\[
+\begin{aligned}
+\mathfrak D_{\rm RG}(s)=(&
+\Phi R_s^{\rm out}-R_s^{\rm src}\Phi,
+\widehat U_sV-VU_s,\\
+&
+R_s\mathscr L-e^{zs}\mathscr LR_s,
+R_sD-e^{zs/2}DR_s).
+\end{aligned}
+\]
+
+Zero of one component does not imply zero of the others.
+
+======================================================================
+15. ROUND-11 STRUCTURAL PACKAGE
+======================================================================
+
+The developed object is
+
+\[
+\boxed{
+(\mathfrak M_j,\mathbb E_j,D_j;
+ C_{j\to k},S_j,\mathcal R_s;
+ X_*,D\mathcal R_s;
+ z_{\rm dyn},\mathfrak A_s).
+}
+\]
+
+Its central exact identities are:
+
+COARSE-GRAINING COMPOSITION
+
+\[
+C_{k\to r}C_{j\to k}=C_{j\to r}.
+\]
+
+SHELL WAVELET UNITY
+
+\[
+I=P_{\rm inn}+\sum_jD_j.
+\]
+
+RENORMALIZATION SEMIGROUP
+
+\[
+\mathcal R_{s+t}=\mathcal R_s\mathcal R_t.
+\]
+
+DYNAMIC SCALING
+
+\[
+\mathcal R_s\mathcal T_t
+=\mathcal T_{e^{z_{\rm dyn}s}t}\mathcal R_s.
+\]
+
+FIXED POINT
+
+\[
+\mathcal R_s(X_*)=X_*.
+\]
+
+======================================================================
+16. NEW OPEN ENDPOINTS
+======================================================================
+
+OZI_UPSF_SHELL_RENORMALIZATION_SEMIGROUP
+
+Construct coherent rescaling maps turning the shell expectation tower into a
+semigroup on one reference algebra.
+
+OZI_UPSF_RENORMALIZATION_FIXED_POINT
+
+Identify a nontrivial fixed arithmetic/receiver object and specify its basin.
+
+OZI_UPSF_RENORMALIZATION_LINEAR_SPECTRUM
+
+Determine relevant, marginal, and irrelevant directions of the fixed point.
+
+OZI_UPSF_COMMON_CLOCK_DYNAMIC_SCALING
+
+Prove a common dynamic exponent and the covariance of scale with generalized
+time.
+
+OZI_UPSF_MASTER_RENORMALIZATION_INTERTWINING
+
+Intertwine source and receiver renormalization maps through the master
+pullback.
+
+OZI_UPSF_SHELL_SELF_SIMILARITY
+
+Construct actual unitary or correspondence identifications between adjacent
+Ramanujan detail spaces.
+
+OZI_UPSF_CUMULANT_RENORMALIZATION_TRIANGULARITY
+
+Control mixing between primitive correlation orders under coarse-graining.
+
+OZI_UPSF_SPECTRAL_SCALING_ANOMALY_ZERO
+
+Establish homogeneous scaling of the project spectral triple or identify the
+precise anomaly.
+
+OZI_UPSF_RENORMALIZATION_PETZ_RECOVERY
+
+Identify state families for which a coarse-graining step is information-loss
+free and recoverable.
+
+======================================================================
+17. NON-CLAIMS
+======================================================================
+
+This round does not claim:
+
+- the shell filtration is self-similar;
+- conditional expectations alone form a renormalization group;
+- a nontrivial fixed point exists;
+- any scaling exponent has been computed;
+- iterated logarithms are independent scale dimensions;
+- the common clock determines a dynamic critical exponent;
+- the master receiver intertwines renormalization;
+- a zeta or determinant anomaly has been defined for the actual project;
+- the arithmetic system is at a renormalization fixed point.
+
+END_DOCUMENT

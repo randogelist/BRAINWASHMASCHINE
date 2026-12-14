@@ -1,0 +1,502 @@
+DOCUMENT:=OZI_UPSF_ALGEBRA_ROUND_17_FIXED_LIMB_DYADIC_GROUP_RING
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_ALGEBRA_DEVELOPMENT
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT_ROUND:=OZI_UPSF_ALGEBRA_ROUND_16_REGULAR_REPRESENTATION_EXACT_GRAM
+
+======================================================================
+0. AUTHORITY AND CLAIM BOUNDARY
+======================================================================
+
+The unique primitive umbrella identity remains
+
+\[
+\mathcal A_{X,H,T}^*\mathcal A_{X,H,T}\longrightarrow I.
+\]
+
+Round 16 reduced every selected finite common-clock Gram entry to
+
+\[
+\Gamma_N(\sigma,\delta)
+=
+1+2\sum_{m=1}^{N/2-1}2^{-\sigma m}u^{\delta m}
++2^{-\sigma N/2}u^{\delta N/2}.
+\]
+
+This round gives that formal element a canonical fixed-limb raw-C
+representation with an explicit finite memory bound. No arbitrary-precision
+package is required because the largest admissible exponent is fixed before
+the program is compiled or admitted.
+
+======================================================================
+1. COMMON-DENOMINATOR NUMERATOR
+======================================================================
+
+Put
+
+\[
+M=N/2,
+\qquad
+E=\sigma M.
+\]
+
+Then
+
+\[
+\boxed{
+P_{N,\sigma,\delta}(u)
+:=2^E\Gamma_N(\sigma,\delta)
+}
+\]
+
+has integral coefficients in Z[C_N]:
+
+\[
+\boxed{
+P_{N,\sigma,\delta}(u)
+=
+2^E
++2\sum_{m=1}^{M-1}2^{E-\sigma m}u^{\delta m}
++u^{\delta M}.
+}
+\]
+
+Write
+
+\[
+P_{N,\sigma,\delta}(u)
+=
+\sum_{j=0}^{N-1}c_j u^j.
+\]
+
+Every coefficient c_j is a nonnegative integer assembled from powers of two.
+No general integer multiplication is needed to form it.
+
+Because the Nyquist term contributes a coefficient with bit exponent zero,
+the numerator is not divisible by two as a whole. Thus the denominator
+2^E is already the canonical common dyadic denominator for this descriptor.
+
+======================================================================
+2. COEFFICIENT BOUND
+======================================================================
+
+There are N frequency terms. Each numerator contribution is at most 2^E.
+Therefore every coefficient satisfies the conservative bound
+
+\[
+\boxed{
+0\le c_j\le N2^E.
+}
+\]
+
+Hence a sufficient coefficient bit length is
+
+\[
+\boxed{
+B_{\rm bits}
+=
+E+\lceil\log_2N\rceil+1.
+}
+\]
+
+For 32-bit limbs, the sufficient limb count is
+
+\[
+\boxed{
+L(N,\sigma)
+=
+\left\lceil
+\frac{\sigma N/2+\lceil\log_2N\rceil+1}{32}
+\right\rceil.
+}
+\]
+
+For the project raster N=1080 and a pair of clocks each bounded by 32
+dissipative steps,
+
+\[
+\sigma\le64,
+\qquad
+E=64\cdot540=34560.
+\]
+
+Since
+
+\[
+\lceil\log_2 1080\rceil=11,
+\]
+
+one obtains
+
+\[
+\boxed{
+L(1080,64)=1081.
+}
+\]
+
+A complete exact Gram element then occupies at most
+
+\[
+1080\cdot1081\cdot4
+=4,669,920
+\]
+
+bytes for its coefficient limbs, before small metadata. This is finite and
+well within ordinary host memory.
+
+======================================================================
+3. FIXED-LIMB LAYOUT
+======================================================================
+
+Use the coefficient-major layout
+
+```text
+coefficient[j][0 .. L-1]
+```
+
+with little-endian uint32_t limbs:
+
+\[
+c_j
+=
+\sum_{q=0}^{L-1}
+\operatorname{limb}_{j,q}2^{32q}.
+\]
+
+The complete state is therefore the tuple
+
+```text
+N
+sigma
+delta
+E
+L
+coefficient[N][L]
+```
+
+where N, sigma, and delta are the compact descriptor and the coefficient
+array is an optional expanded canonical form.
+
+The compact descriptor and expanded form must agree by a deterministic
+expansion certificate.
+
+======================================================================
+4. POWER-OF-TWO ACCUMULATION
+======================================================================
+
+To add 2^b to one coefficient:
+
+1. set
+
+\[
+q=\lfloor b/32\rfloor,
+\qquad
+r=b\bmod32;
+\]
+
+2. add the word
+
+\[
+1\ll r
+\]
+
+at limb q;
+
+3. propagate the carry using uint64_t addition.
+
+This operation uses only:
+
+```text
+checked index arithmetic
+uint32_t storage
+uint64_t carry arithmetic
+shift by a value in [0,31]
+finite loops
+comparisons
+```
+
+Multiplicity two is implemented by two exact additions or by one addition at
+bit b+1 when that transformation is explicitly range-checked. The published
+reference uses two additions to keep the arithmetic path uniform.
+
+No signed overflow and no shift by the word width are permitted.
+
+======================================================================
+5. CANONICAL EXPANSION ALGORITHM
+======================================================================
+
+For m=0,...,M:
+
+\[
+j_m=\delta m\bmod N,
+\]
+
+\[
+b_m=E-\sigma m.
+\]
+
+The multiplicity is
+
+\[
+\mu_m=
+\begin{cases}
+1,&m=0\text{ or }m=M,\\
+2,&1\le m<M.
+\end{cases}
+\]
+
+Then perform
+
+\[
+\mu_m\text{ copies of }c_{j_m}\leftarrow c_{j_m}+2^{b_m}.
+\]
+
+The algorithm is deterministic. It neither sorts algebraic terms nor calls a
+polynomial package. Collisions in j_m are resolved automatically by integer
+carry propagation in the corresponding coefficient.
+
+The resulting coefficient vector is the unique regular-basis numerator.
+
+======================================================================
+6. EXACT EQUALITY AND INVOLUTION
+======================================================================
+
+Two expanded elements with the same denominator E are equal exactly when all
+N times L limbs agree.
+
+If the denominators differ, lift both numerators to the larger denominator by
+left-shifting every coefficient by the denominator difference. The shift is
+performed in fixed limbs after proving the target bound.
+
+The involution is the exact permutation
+
+\[
+\boxed{
+c_j^*=c_{-j\bmod N}.}
+\]
+
+No coefficient arithmetic is required for the involution.
+
+Multiplication in Z[C_N] is cyclic convolution. For general inputs it may
+require coefficient products and a larger bound. The common-clock Gram
+expansion itself avoids that cost because it is generated directly from the
+three-integer descriptor.
+
+======================================================================
+7. PRIME-FIELD READOUT
+======================================================================
+
+Let p be an odd prime with N dividing p-1 and let omega have exact order N.
+Define
+
+\[
+\rho_{p,\omega}(u)=\omega.
+\]
+
+For the expanded numerator,
+
+\[
+\rho_{p,\omega}(P)
+=
+\sum_{j=0}^{N-1}(c_j\bmod p)\omega^j\pmod p.
+\]
+
+The dyadic Gram value is then
+
+\[
+\boxed{
+\rho_{p,\omega}(\Gamma)
+=
+2^{-E}\rho_{p,\omega}(P)\pmod p.
+}
+\]
+
+Each large coefficient is reduced with Horner accumulation in radix 2^32:
+
+\[
+x\leftarrow (x(2^{32}\bmod p)+\operatorname{limb})\bmod p.
+\]
+
+Thus the fixed-limb and compact geometric-sum paths can be compared exactly
+inside one prime field.
+
+======================================================================
+8. SOUNDNESS OF MODULAR CERTIFICATES
+======================================================================
+
+If an exact formal element maps to a nonzero residue, then the formal element
+is nonzero:
+
+\[
+\boxed{
+\rho_{p,\omega}(a)\ne0
+\Longrightarrow
+a\ne0.
+}
+\]
+
+The converse is false for one prime. A zero residue is inconclusive.
+
+For coefficient reconstruction, choose pairwise distinct admissible primes
+p_i and prove
+
+\[
+\boxed{
+P=\prod_i p_i>2B,
+}
+\]
+
+where B bounds every centered coefficient magnitude. Then the CRT tuple
+reconstructs every coefficient uniquely in [-B,B].
+
+The fixed-limb representation is already injective and does not require CRT.
+CRT is an optional compact transport and cross-device verification format.
+
+======================================================================
+9. MEMORY AND WORK BOUNDS
+======================================================================
+
+EXPANSION WORK
+
+The Gram numerator uses M+1 magnitude classes and at most N additions of one
+power of two. Its arithmetic work is
+
+\[
+O(N+\text{total carry length}).
+\]
+
+MEMORY
+
+The expanded group-ring numerator uses
+
+\[
+4NL(N,\sigma)
+\]
+
+bytes.
+
+RESIDUE EVALUATION
+
+One residue evaluation uses N coefficient reductions and N modular
+multiplications after the coefficient array is built.
+
+COMPACT EVALUATION
+
+The descriptor can instead be evaluated as one finite geometric progression,
+using O(N) modular operations and O(1) memory.
+
+The two routes are independent regression representations of the same exact
+object.
+
+======================================================================
+10. RAW-C REFERENCE IMPLEMENTATION
+======================================================================
+
+The published header
+
+```text
+candidates/ozi-upsf-exact-clock-monomial/exact_gram.h
+```
+
+implements:
+
+- the three-integer Gram descriptor;
+- compact prime-field evaluation;
+- the fixed-limb layout calculation;
+- exact power-of-two accumulation;
+- expanded numerator construction;
+- expanded-numerator prime-field evaluation;
+- finite Gram-matrix specialization;
+- modular determinant calculation.
+
+For N=1080 and sigma=64, the test verifies exactly:
+
+```text
+common denominator exponent = 34560
+limbs per coefficient = 1081
+```
+
+The implementation uses no math.h, complex.h, floating point, FFT library,
+or arbitrary-precision package.
+
+======================================================================
+11. SERIALIZATION
+======================================================================
+
+The canonical compact serialization is
+
+```text
+version
+N
+sigma
+delta
+```
+
+with fixed byte order and fixed integer widths.
+
+The canonical expanded serialization additionally records
+
+```text
+E
+L
+N*L little-endian uint32_t limbs
+```
+
+No hash is part of the mathematical identity. A transport checksum may be
+added by an outer file format, but equality is determined by the serialized
+fields themselves.
+
+======================================================================
+12. RELATION TO CPU/HIP EQUIVALENCE
+======================================================================
+
+The compact descriptor path is particularly suitable for exact CPU/HIP
+comparison:
+
+- both devices receive the same integer descriptor;
+- both generate the same fixed sequence of magnitude classes;
+- both return exact modular residues or exact coefficient limbs;
+- equality is bitwise, not tolerance-based.
+
+The expanded 4.7 MB worst-case Gram element is also small enough for ordinary
+host/device transfer, although the final performance decision must be made by
+the repository benchmark rather than by this B-Tier text.
+
+======================================================================
+13. NEW NAMED ENDPOINTS
+======================================================================
+
+OZI_UPSF_FIXED_LIMB_GROUP_RING_REALIZATION
+
+The selected finite Gram algebra is represented injectively in a published
+fixed-limb regular-basis layout.
+
+OZI_UPSF_EXACT_GRAM_EXPANSION_CERTIFICATE
+
+The compact descriptor and expanded numerator are proved to represent the
+same group-ring element.
+
+OZI_UPSF_CRT_COEFFICIENT_COVERAGE
+
+A published CRT prime family satisfies the coefficient reconstruction bound.
+
+OZI_UPSF_CPU_HIP_FIXED_LIMB_EQUIVALENCE
+
+CPU and HIP generate identical exact expanded coefficients or certified CRT
+tuples.
+
+======================================================================
+14. NON-CLAIMS
+======================================================================
+
+This round does not claim:
+
+- the Windows or HIP target has passed;
+- the one-prime regression representation is injective;
+- fixed finite equality proves an asymptotic theorem;
+- an arbitrary receiver coefficient has already been reduced to dyadic
+  cyclic form;
+- algebraic signs are determined by an unsigned coefficient vector alone.
+
+END_DOCUMENT

@@ -1,0 +1,516 @@
+DOCUMENT:=OZI_UPSF_NATIVE_ARITHMETIC_REALIZATION_B_TIER
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_FINITE_DERIVATIONS_AND_EXPLICIT_OPEN_INTERFACES
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PROJECT:=BRAINWASHMASCHINE
+REVIEWED_BRANCH:=work/ozi-upsf-common-clock-notebook
+REVIEWED_COMMIT:=d3b984403fe7ee8e4ea96c6ee09efe7e898e7076
+PARENT_ROUNDS:=16,17,18,19,20,21
+
+======================================================================
+0. SCOPE AND AUTHORITY
+======================================================================
+
+Preserve the frozen master A* A -> I on C + H_1 + H_2. This
+supplement constructs exact finite clock and prime arithmetic, an
+independent reference Ramanujan frame, and explicit prime-gap arithmetic
+interfaces. It does NOT identify a newly selected prime-gap observable
+with the canonical irreducible UPSF/Montgomery receiver.
+
+Sources within the reviewed commit:
+  logic/OZI_UPSF_MASTER_ISOMETRY_B_TIER.txt
+  logic/OZI_UPSF_ALGEBRA_ROUND_16_REGULAR_REPRESENTATION_EXACT_GRAM.txt
+  logic/OZI_UPSF_ALGEBRA_ROUND_18_FACTORIZATION_FIRST_POSITIVITY_CERTIFICATES.txt
+  logic/OZI_UPSF_ALGEBRA_ROUND_19_SPLIT_FOURIER_WEDDERBURN_CERTIFICATE.txt
+  logic/OZI_UPSF_ALGEBRA_ROUND_20_FRACTION_FREE_SMITH_CERTIFICATES.txt
+  logic/OZI_UPSF_ALGEBRA_ROUND_21_STATIC_EXACT_COMPILER_CERTIFICATE_VM.txt
+  candidates/ozi-upsf-exact-clock-monomial/B_TIER.md
+
+The OZI rational phase in Section 4 is the formula from the preceding
+project discussion; no separate upstream OZI source revision is asserted.
+The finite gap sampler in Sections 6-10 is a proposed arithmetic
+compression, not a replacement of the frozen W or R. All arithmetic
+derivations are on paper. Selected integer examples were independently
+recomputed with exact integer operations; no C/HIP build, Lean run,
+kernel audit, worker registration, or final certification was performed.
+The provider main revision was observed, not adopted as a consumer pin.
+
+======================================================================
+1. NA01: BINARY GEOMETRIC GRAM EVALUATION
+======================================================================
+
+Let N=2M, R_N=Z[1/2][u]/(u^N-1), and x=2^(-sigma)u^delta.
+The existing descriptor Gram is
+
+  Gamma_N(sigma,delta)=1+2 sum_{m=1}^{M-1} x^m+x^M
+                      =(1+x) S_M(x),
+
+where S_m(x)=sum_{j=0}^{m-1} x^j, P_m(x)=x^m.
+
+For a,b>=0,
+
+  (P_a,S_a) o (P_b,S_b)
+      = (P_a P_b, S_a+P_a S_b)
+      = (P_(a+b), S_(a+b)).
+
+This associative composition has identity (1,0) and generator (x,1).
+Binary powering gives Gamma with O(log N) scalar ring operations. In a
+split prime field this is O(log N) field operations after computing x.
+It does not mean O(log N) bit complexity for expanded large coefficients.
+
+Do not divide by 1-x in the cyclic group ring. Although
+  (1-x)Gamma=(1+x)(1-x^M),
+1-x can be a zero divisor. The binary polynomial algorithm works even at
+x=1, where Gamma=N. The procedure requires no modular inversion except
+the initial representation of a dyadic denominator in an odd prime
+field. It preserves the exact descriptor.
+
+======================================================================
+2. NA02: ABSOLUTE-FREQUENCY RANK
+======================================================================
+
+In the primitive complex evaluation u=zeta_N, clock columns satisfy
+
+  B_(k,i)=a_i^|nu_k|, a_i=2^(-s_i) zeta_N^(-r_i),
+  nu_k=k for 0<=k<M, nu_k=k-N for M<=k<N.
+
+For q distinct (s_i,r_i mod N), the a_i are distinct (compare absolute
+values first, then phases). Collapse repeated absolute-frequency rows.
+The result is the (M+1)-by-q Vandermonde matrix with exponents 0,...,M.
+
+Taking a square minor on the first min(q,M+1) rows and distinct columns
+proves
+  rank_C B=rank_C(B*B)=min(q,M+1).
+
+Duplicating rows does not alter rank. This is a primitive complex
+evaluation theorem, not an all-character full-rank theorem in R_N.
+At the trivial character, equal-s columns coincide, for example.
+
+For N=1080 the pure absolute clock has capacity 541, not 1080.
+
+======================================================================
+3. NA03: EXACT PARITY-COMPLETE REFERENCE FRAME
+======================================================================
+
+Let J e_k=e_(-k mod N) on C^N. The + and - eigenspaces of J have
+dimensions M+1 and M-1. The clock columns all lie in the + eigenspace.
+
+Define v_j(k)=zeta_N^(-2j |nu_k|), j=0,...,M-1.
+For unequal i,j, x=zeta_N^(2(i-j)) is a nontrivial M-th root of unity.
+The formula in NA01 gives <v_i,v_j>=0; diagonal entries are N.
+
+The vector w_0=e_0-e_M is orthogonal to every v_j because the endpoint
+values of v_j are both 1. Its norm squared is 2. Hence the v_j together
+with w_0 form a basis of the + eigenspace.
+
+For k=1,...,M-1 set w_k=e_k-e_(N-k). These lie in the - eigenspace,
+have squared norm 2, and are pairwise orthogonal.
+
+Thus C=[v_0,...,v_(M-1),w_0,...,w_(M-1)] satisfies
+
+  C* C = N I_M direct_sum 2 I_M =: D.
+  (C D^(-1/2))* (C D^(-1/2)) = I_N.
+
+For N=1080 this gives 540 clock columns plus 540 completion columns.
+The additional columns are not additional pure clock states.
+The identity is exact in the primitive cyclotomic evaluation; it is
+NOT an identity in every character block of the full group ring.
+The diagonal metric D can be retained as integer data instead of
+computing square roots. Under the original absolute-frequency flow the
+antisymmetric vectors are invariant spectral directions, not generated
+from the delta launch. No change of the frozen source grading is made.
+
+======================================================================
+4. NA04: EXACT OZI EULER-PRODUCT PHASE INPUT
+======================================================================
+
+For k>=1, p prime, let s=2k+1 and define
+
+  U_k(p)=prod_(ell prime, ell<=p) ell^s,
+  V_k(p)=prod_(ell prime, ell<=p) (ell^s-1),
+  E_k(p)=U_k(p)/V_k(p),
+  R_k(p)=(p^k U_k(p)) mod V_k(p),
+  C_k(p)=R_k(p)/V_k(p) in [0,1).
+
+The product and the remainder are exact integers. For the next prime q,
+
+  U_k(q)=q^s U_k(p),
+  V_k(q)=(q^s-1)V_k(p).
+
+Keep a full numerator state (or a proved equivalent sufficient state):
+an old remainder modulo V_k(p) alone does not determine the remainder
+at the new modulus V_k(q).
+
+Expanding the finite Euler product as a convergent positive sum gives
+E_k(p)=sum_(n>=1, every prime divisor of n <=p) n^(-s).
+Every omitted integer n exceeds p. Therefore
+
+  0<=zeta(2k+1)-E_k(p)
+     <=sum_(n>p) n^(-2k-1)
+     <=p^(-2k)/(2k).
+
+For e(t)=exp(2 pi i t), the circular phase error obeys
+
+  |e(b C_k(p))-e(b p^k zeta(2k+1))|
+     <= 2 pi |b|/(2k p^k).
+
+For a finitely supported integer multi-index m, the analogous bound is
+2 pi sum_k |m_k|/(2k p^k). This follows by the exponential Lipschitz
+bound, or by telescoping the products. Averaging this bound over primes
+p<=X tends to zero because each fixed summand tends to zero and
+pi(X)->infinity (elementary infinitude of primes suffices).
+
+The Euler truncation therefore contributes no limiting fixed-character
+error. The irrational-coefficient prime Weyl cancellation, or another
+valid arithmetic cancellation proof, is still a separate input.
+
+Exact regression for k=1:
+  p    U              V              R          reduced C       j_1080
+  2    8              7              2          2/7            309
+  3    216            182            102        51/91          605
+  5    27000          22568          22160      2770/2821      1060
+  7    9261000        7718256        3080952    6113/15314     431
+  11   12326391000    10265280480    2141654760 121409/581932  225
+  13   27081081027000 22542555934080 13915714339800
+                                                20227505/32767248 667
+
+======================================================================
+5. NA05: EXACT FINITE CYCLIC OZI GRAM AND CONTROLLED RASTER
+======================================================================
+
+Fix a finite prime sample P, finite character indices m, and finitely
+many k involved. Let d_k(p) be the reduced denominator of C_k(p).
+Set L=lcm_{p,k} d_k(p), and u_L^L=1. Represent
+
+  h_m(p)=sum_k m_k L C_k(p) mod L,
+  B_(p,m)=u_L^h_m(p).
+
+At u_L=zeta_L this is the EXACT original finite phase analysis matrix.
+Its Gram numerator is the sparse integral group-ring matrix
+
+  K_(m,n)=sum_(p in P) u_L^(h_n(p)-h_m(p)).
+
+The sample count |P| is a separate rational normalization; the
+normalized Gram need not lie in the dyadic ring. The cyclic order L
+may be huge: this is a finite exact specification, not a claim that a
+dense array of L coefficients is feasible. A sparse descriptor or
+fixed bound with guarded allocation is required.
+
+For a manageable raster order N, use integer half-up rounding
+
+  j_(k,N)(p)=floor((2 N R_k(p)+V_k(p))/(2 V_k(p))) mod N.
+
+Then circular distance d_T(j/N,C_k(p))<=1/(2N).
+Replace h_m by sum_k m_k j_(k,N)(p) mod N. At the primitive complex root,
+
+  |G_N(m,n)-G(m,n)| <= (pi/N) ||n-m||_1,
+
+where G_N=K_N/|P| and G is the exact original finite phase Gram.
+The proof is the exponential Lipschitz inequality and the triangle
+inequality for circular distance. For a finite selected index set
+I of cardinality q, the operator-norm error is bounded by the maximum
+absolute row sum of these entrywise bounds, at most
+  (pi/N) q max_{m,n in I} ||n-m||_1.
+
+The same entrywise bound holds with nonnegative normalized sampling
+weights. Rational radial test factors can be included as exact
+coefficients; general radial test functions need a specified evaluation
+domain and approximation bound. Point evaluation is not well-defined
+on arbitrary L^2 equivalence classes. Start on fixed continuous or
+explicit test representatives; do not infer an operator-topology
+statement on the whole Hilbert space without extension estimates.
+
+At N=1080 the quantization error does not tend to zero merely by taking
+X->infinity. Let N grow (or take a controlled iterated limit) for a
+conclusion about the unquantized phases. The full Euler-product error
+and the raster error are separate. No OZI cancellation is asserted.
+
+======================================================================
+6. NA06: EXACT RAMANUJAN REFERENCE FRAME
+======================================================================
+
+For positive q, define the integer Ramanujan sum
+
+  c_q(h)=sum_{d|gcd(q,h)} d mu(q/d).
+
+This formula follows from inclusion-exclusion on primitive residues.
+For q,r>=1, L=lcm(q,r), orthogonality of additive characters gives
+
+  (1/L) sum_{h=1}^L c_q(h)c_r(h)
+      = 1_{q=r} phi(q).
+
+Indeed expand c_q(h)=sum_{a mod q, gcd(a,q)=1} e(ah/q).
+Use the conjugate representation for the second real sum. The average
+over a full common period vanishes unless a/q=b/r mod 1.
+Reduced fractions imply q=r and a=b (including q=1).
+There are phi(q) surviving terms.
+
+For a finite denominator set Q, sampling one common period gives
+B*B=L diag(phi(q)); retain the exact integer Gram and diagonal metric.
+Normalizing by sqrt(L phi(q)) gives an isometry. This is a uniform
+integer-shift reference, not a prime-pair theorem.
+
+======================================================================
+7. NA07: DIVISOR-INCIDENCE GRAM REDUCTION
+======================================================================
+
+Let Pairs be any finite multiset of integer differences h with M0>0
+elements. Put T_d=#{h in Pairs: d|h}, including multiplicities.
+Then the unnormalized Gram K_(q,r)=sum_h c_q(h)c_r(h) satisfies
+
+  K_(q,r)=sum_{d|q, e|r} d e mu(q/d)mu(r/e) T_lcm(d,e).
+
+Proof: multiply the two divisor-incidence sums and use
+1_{d|h}1_{e|h}=1_{lcm(d,e)|h}. In matrix terms, retain B=(c_q(h))
+and K=B^T B. This ensures positivity exactly.
+
+For the uniform integer reference define
+D=K-M0 diag(phi(q)). Substituting T_l/M0=1/l gives the reference
+Gram by NA06. Therefore, exactly,
+
+  D_(q,r)/M0
+   =sum_{d|q,e|r} d e mu(q/d)mu(r/e)
+       [T_lcm(d,e)/M0-1/lcm(d,e)].
+
+This is the finite arithmetic defect, not an estimate derived from
+a rounded spectrum. Define epsilon_l=|T_l/M0-1/l|. Then
+
+  |D_(q,r)|/M0
+    <=sum_{d|q,e|r} d e |mu(q/d)mu(r/e)| epsilon_lcm(d,e).
+
+To normalize, divide each entry by sqrt(phi(q)phi(r)). The maximum
+absolute row sum bounds the operator norm of the normalized Hermitian
+defect. Thus a fixed finite denominator family converges to the
+reference identity if every required incidence discrepancy vanishes.
+For h in any consecutive H integers, epsilon_l<=1/H because the
+number of multiples differs from H/l by at most one. This proves an
+unconditional fixed-family uniform shift approximation.
+
+For a chosen integer or rational shell coefficient matrix C_sh, the
+shell Gram is C_sh* K C_sh, exact without adding cumulative residuals
+as separate atoms. Its reference metric is C_sh* diag(phi) C_sh.
+An orthonormal source requires normalization with that metric.
+
+======================================================================
+8. NA08: ACTUAL PRIME-GAP SAMPLER AND PARITY OBSTRUCTION
+======================================================================
+
+A concrete, proposed finite arithmetic interface is
+
+  Pairs(X,H)={p'-p: p,p' prime, 2<=p<p'<=X, p'-p<=H},
+
+as a multiset over pairs. Define M0=|Pairs| and T_d as above.
+The counts can be computed without enumerating all gaps:
+for each residue modulo d, list the primes in increasing order;
+a sliding two-pointer window counts same-residue pairs of gap <=H.
+For H>=X, if n_a counts primes in residue a mod d,
+  T_d=sum_{a mod d} binom(n_a,2).
+No approximate log weights are included in this sampler.
+
+Example X=13,H=6:
+  primes: 2,3,5,7,11,13
+  gaps: 1,3,5,2,4,2,6,4,6,2 (multiplicity retained)
+  M0=10, T_1=10,T_2=7,T_3=3,T_4=2,T_6=2,T_12=0.
+For q=1,2,3,6 the exact Gram and uniform-reference defect are
+
+      [10  4 -1 -1]              [ 0  4 -1 -1]
+  K = [ 4 10 -1 -1],     D =     [ 4  0 -1 -1].
+      [-1 -1 19  7]              [-1 -1 -1  7]
+      [-1 -1  7 19]              [-1 -1  7 -1]
+
+Neither matrix is inferred to be asymptotically small from this example.
+
+There is an exact structural obstruction. If both sampled primes are
+odd, all gaps are even, hence
+
+  c_1(h)=c_2(h)=1,
+  c_(2q)(h)=c_q(h) for odd q,
+
+the second identity by multiplicativity in the modulus and c_2(h)=1.
+Consequently including both columns gives an exact nonzero kernel
+vector, and the 1,2 normalized Gram block equals [[1,1],[1,1]].
+Uniform-shift orthogonality is not valid for this prime-gap sampler.
+
+Also c_q(p)=mu(q) for all primes p>q, so merely sampling Ramanujan sums
+at single primes degenerates on every fixed family. No direct
+substitution of primes for uniform shifts can close grade 2.
+
+======================================================================
+9. NA09: LOCAL UNIT-PAIR REFERENCE METRIC
+======================================================================
+
+There is a more appropriate finite local reference for differences of
+prime residues. Fix L divisible by all denominators under consideration.
+Draw a,b independently and uniformly from (Z/LZ)^times, h=b-a mod L.
+This is a finite model, not an assertion about a restricted prime window.
+
+The exact rational reference mass is
+
+  w_L(h)= #{a mod L: gcd(a,L)=gcd(a+h,L)=1}/phi(L)^2.
+
+By CRT, for ell^v||L the local numerator factor is
+
+  ell^(v-1)*(ell-1)   if ell|h,
+  ell^(v-1)*(ell-2)   otherwise.
+
+Indeed the exclusions modulo ell are a=0 and a=-h; they coincide
+precisely when ell|h. Each allowed residue lifts ell^(v-1) times.
+The numerator is the product of the local factors and the total mass
+equals 1 by counting ordered unit pairs.
+
+For d|L, units reduce uniformly to (Z/dZ)^times. Equality of the two
+reduced unit residues has probability 1/phi(d). Thus
+
+  E_w 1_{d|h}=1/phi(d),
+  E_w c_q(h)=mu(q)^2/phi(q)             (q|L).
+
+For the second formula, the average of e(ta/q) over units is
+mu(q)/phi(q) for gcd(t,q)=1. Independence of a,b gives its squared
+absolute value for e(t(b-a)/q); sum over phi(q) primitive t.
+
+The raw local Gram reference is
+
+  Kloc_(q,r)=sum_{d|q,e|r}
+                d e mu(q/d)mu(r/e)/phi(lcm(d,e)).
+
+The centered local covariance is
+  Cloc=Kloc-muvec muvec^T,
+  muvec_q=mu(q)^2/phi(q).
+
+It is positive semidefinite by its finite probability construction;
+it is not generally diag(phi). For example q=2 is constant 1 and
+has zero centered variance. For q=3, its mean is 1/2 and centered
+variance is 9/4. The local model encodes parity without an ad hoc fix.
+
+For actual pair data the exact discrepancy relative to this reference
+is obtained by replacing [T_l/M0-1/l] in NA07 with
+[T_l/M0-1/phi(l)]. This yields a conditional fixed-family convergence
+theorem if these incidence discrepancies vanish. For unrestricted pairs
+the condition follows from asymptotic equal counts in the unit residue
+classes (with negligible exceptional primes dividing L); the required
+distribution result is not proved in this text. A restricted H-window
+may need a separate, stronger pair-distribution theorem.
+
+======================================================================
+10. NA10: EXACT CENTERING, QUOTIENT AND RECEIVER DEFECT
+======================================================================
+
+For actual gap rows b_h=(c_q(h))_q and v=sum_h b_h, exact centered
+covariance numerator is
+
+  Cnum=M0 K-v v^T
+      =sum_{i<j}(b_i-b_j)(b_i-b_j)^T.
+
+The identity follows by expanding the sum over unordered pairs.
+Consequently Cnum is positive semidefinite in exact integers,
+and the empirical centered covariance is Cnum/M0^2.
+Constant and linearly duplicated columns are removed by taking the
+quotient by the exact kernel; they cannot be normalized into independent
+unit vectors. A reference quotient must be fixed from the local model,
+not chosen separately for every X in order to manufacture an isometry.
+
+NA09 gives an exact rational reference metric on that quotient.
+A positive definite finite compression can be normalized in a metric
+representation retaining the Gram and rational pivot data (round 20).
+An orthonormal Hilbert-space representation may use algebraic square
+roots or a separately retained metric. This is not a claim that the
+canonical UPSF source space is isomorphic to the proposed quotient.
+
+For the actual frozen shell-window W and receiver R the precise defect is
+
+  W*R*R W - I = (W*W-I) + W*(R*R-I)W.
+
+For a fixed finite source compression P, this is an identity after
+compression, independent of the selected reference implementation.
+A sufficient conditional closure is
+  ||P(W*W-I)P|| -> 0
+  and ||P W*(R*R-I) W P|| -> 0.
+The receiver need only be asymptotically isometric on the analyzed
+shell range in this sufficient criterion. Conversely the sum can be
+small without each summand separately small, so this is not an
+equivalence unless additional assumptions are supplied.
+
+For the e_0 coefficient the remaining condition is exactly
+
+  ||R W e_0||^2 -> 1.
+
+The present arithmetic produces finite reference defects and an exact
+prime-gap incidence interface. It does not construct W,R for the
+actual critical receiver, prove the prime-window incidence limits, or
+prove the e_0 limit. Neither the finite clock isometry nor local residue
+normalization is a proof of OZI, RH or Montgomery.
+
+======================================================================
+11. NATIVE LOWERING CONTRACT (DESIGN, NOT IMPLEMENTATION)
+======================================================================
+
+Extend the round-21 domain registry with bounded integer numerator and
+positive denominator slots, sparse cyclic elements, divisor/Mobius
+tables, incidence counts, and integer Gram/centered-Gram matrices.
+Rational normalization is a separate metric field, not a disguised
+dyadic scalar.
+
+Proposed exact operations:
+  GEOM_PAIR_COMPOSE, GEOM_PAIR_POWER,
+  PRIME_PRODUCT_STEP, INTEGER_REMAINDER, RATIONAL_PHASE_ROUND,
+  SPARSE_CHARACTER_ACCUMULATE,
+  DIVISOR_INCIDENCE_COUNT, RAMANUJAN_GRAM_CONTRACT,
+  LOCAL_UNIT_PAIR_METRIC, CENTERED_GRAM_NUMERATOR.
+
+For bounded prime samples, provide verified primality/completeness of
+the input list, integer powers and product bounds before allocating
+limbs. For k and sample prime bound X one may use the conservative bit
+bound sum_(p<=X) (2k+1)*ceil(log2(p)) + 1 for U and V, computed from
+integer bit lengths. Include room for p^k multiplication and the
+phase-rounding numerator. For count and Gram arithmetic, bound
+|c_q(h)|<=phi(q)<=q, |K_qr|<=M0 q r, |v_q|<=M0 q and
+|Cnum_qr|<=2 M0^2 q r. Signed arithmetic and checked allocations are
+required. Do not silently truncate or rely on a single modular image
+as an injective characteristic-zero representation.
+
+For prime-window enumeration specify X,H, endpoints and multiplicities,
+and reject M0=0 before normalization. The reference local modulus L is
+a mathematical descriptor, not a mandate to allocate L rows.
+Keep actual prime-gap data and local reference metrics separately
+labeled. Rendered pixels are non-authoritative.
+No native CPU/HIP equivalence or frame-time claim is made.
+
+======================================================================
+12. INDEX AND STATUS
+======================================================================
+
+NA01 OZI_UPSF_BINARY_GEOMETRIC_GRAM
+     DERIVED: exact finite ring identity and binary evaluation.
+NA02 OZI_UPSF_ABSOLUTE_CLOCK_RANK
+     DERIVED: primitive complex evaluation rank=min(q,N/2+1).
+NA03 OZI_UPSF_PARITY_COMPLETE_REFERENCE_ISOMETRY
+     DERIVED: exact full N-dimensional reference basis at primitive root.
+NA04 OZI_UPSF_RATIONAL_PRIME_PHASE_TAIL
+     DERIVED: exact integer phase formula and Euler truncation control.
+NA05 OZI_UPSF_CYCLIC_PHASE_GRAM_APPROXIMATION
+     DERIVED: exact common-order realization and controlled finite raster.
+NA06 OZI_UPSF_RAMANUJAN_UNIFORM_REFERENCE_FRAME
+     DERIVED: exact finite orthogonality.
+NA07 OZI_UPSF_DIVISOR_INCIDENCE_GRAM
+     DERIVED: exact contraction and uniform-reference defect bound.
+NA08 OZI_UPSF_PRIME_GAP_PARITY_OBSTRUCTION
+     DERIVED: exact dependence, excludes naive uniform-reference closure.
+NA09 OZI_UPSF_LOCAL_UNIT_PAIR_REFERENCE_METRIC
+     DERIVED: exact finite CRT model; actual-window transfer CONDITIONAL.
+NA10 OZI_UPSF_EXACT_CENTERED_COVARIANCE_AND_RECEIVER_DEFECT
+     DERIVED: algebraic identity; canonical receiver realization OPEN.
+
+OPEN:
+  actual canonical OZI prime cancellation;
+  actual restricted prime-window incidence limits and their connection
+      to canonical UPSF shell weights;
+  identification of the canonical W and R and critical-zero receiver;
+  finite-to-infinite extension and uniformity for the master identity;
+  raw C/HIP implementation, tests, and performance admission.
+
+The single primitive master is unchanged. The ten named endpoints are
+derived finite arithmetic components or explicit conditional interfaces,
+not competing master identities and not an unconditional closure claim.
+
+END_DOCUMENT

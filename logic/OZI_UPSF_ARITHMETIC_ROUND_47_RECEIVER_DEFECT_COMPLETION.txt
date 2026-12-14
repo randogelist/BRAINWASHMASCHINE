@@ -1,0 +1,351 @@
+DOCUMENT:=OZI_UPSF_ARITHMETIC_ROUND_47_RECEIVER_DEFECT_COMPLETION
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_EXACT_RECEIVER_DEFECT_DECOMPOSITION
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_ARITHMETIC_ROUND_43_RECEIVER_RANGE_QUOTIENT_LEFT_INVERSE.txt
+RELATED:=logic/OZI_UPSF_ARITHMETIC_ROUND_41_RANGE_LOCALIZED_RECEIVER_CERTIFICATE.txt
+ENDPOINT:=OZI_UPSF_RECEIVER_DEFECT_COMPLETION
+
+======================================================================
+0. CLAIM BOUNDARY
+======================================================================
+
+Preserve the frozen master identity. This round identifies the exact algebraic
+meaning of receiver loss on a fixed finite source compression.
+
+A receiver whose compressed Gram is contractive relative to the sample Gram
+can be completed to an exact isometry by adjoining a positive defect channel.
+The completion records missing information; it does not prove that the actual
+critical receiver is lossless, nor that the defect tends to zero.
+
+======================================================================
+1. SOURCE AND RECEIVER GRAMS
+======================================================================
+
+Let B be a finite analysis matrix with positive target metric W and nonsingular
+sample Gram
+
+  G=B^* W B>0.
+
+By Round 43 an ambient receiver R is visible on the selected source only
+through the coordinate matrix
+
+  T=R B.
+
+Let J>=0 be the receiver-output metric. The compressed receiver Gram is
+
+  H=T^* J T.
+
+Define the receiver defect
+
+  D=G-H.
+
+Exact receiver isometry on the selected source is equivalent to
+
+  D=0.
+
+Contractivity in the sample metric is equivalent to
+
+  D>=0.
+
+All statements are finite-dimensional and concern the declared coefficient
+embedding and ordered metric.
+
+======================================================================
+2. POSITIVE DEFECT COMPLETION
+======================================================================
+
+Assume D>=0. Choose any exact factorization
+
+  D=F^* J_def F,
+
+with J_def>=0. Define the augmented receiver coordinate matrix and metric
+
+  T_tilde=[T; F],
+
+  J_tilde=J direct_sum J_def.
+
+Then exactly
+
+  T_tilde^* J_tilde T_tilde
+   =T^*JT+F^*J_def F
+   =G.
+
+Thus
+
+  sample energy = observed receiver energy + defect-channel energy.
+
+This is the finite receiver decomposition of unity in the G-metric. It is not
+a second primitive master identity; it is the Pythagorean decomposition of one
+finite compression of the frozen identity.
+
+======================================================================
+3. LDL* REALIZATION WITHOUT SQUARE ROOTS
+======================================================================
+
+A Cholesky factorization introduces square roots. The exact arithmetic route is
+an LDL* factorization
+
+  D=L Delta_D L^*,
+
+where L is unit lower triangular and Delta_D is diagonal or block diagonal.
+When D>=0, the nonzero pivots of Delta_D are positive in the physical ordered
+embedding.
+
+Set
+
+  F=L^*,
+  J_def=Delta_D.
+
+Then
+
+  F^* J_def F=L Delta_D L^*=D.
+
+No square root enters the authoritative arithmetic. Rational, algebraic,
+formal-log or interval-certified pivots may be retained in their native exact
+coefficient domain.
+
+For semidefinite D, zero pivots are omitted from the minimal defect output.
+For exact package-free verification one may use fraction-free symmetric
+elimination and supply a pivot-order certificate.
+
+======================================================================
+4. MINIMAL DEFECT DIMENSION
+======================================================================
+
+For every factorization
+
+  D=F^*J_def F
+
+with J_def nondegenerate on the used defect output,
+
+  rank D<=rank F<=dim(output_defect).
+
+Conversely a rank-revealing LDL* or congruence factorization realizes a defect
+output of dimension rank D. Therefore
+
+  minimal missing-channel dimension = rank D.
+
+This rank is invariant under receiver kernel perturbations N with NB=0,
+because such perturbations do not change T=RB or H=T^*JT.
+
+======================================================================
+5. RELATIVE NEAR-ISOMETRY COMPLETIONS
+======================================================================
+
+Suppose Round 41 supplies a rational tolerance epsilon=a/b with
+
+  0<=a<b
+
+and the upper relative inequality
+
+  b H <= (b+a) G.
+
+Define the exact upper defect
+
+  D_+=(b+a)G-bH>=0.
+
+An LDL* factorization of D_+ gives an augmented receiver satisfying
+
+  b T^*JT+F_+^*J_+F_+=(b+a)G.
+
+This avoids the irrational rescaling T/sqrt(1+epsilon).
+
+The lower inequality
+
+  (b-a)G<=bH
+
+is equivalently the positivity of
+
+  D_-=bH-(b-a)G.
+
+The matrices D_+ and D_- certify different statements. D_+ is a missing-energy
+completion of the upper bound. D_- certifies that the receiver does not lose
+more than epsilon relative energy. They must not be conflated.
+
+======================================================================
+6. EXPANSIVE RECEIVERS
+======================================================================
+
+If D=G-H is indefinite or negative in some direction, there is no completion
+
+  G=H+F^*J_defF
+
+with a positive Hilbert-space defect metric J_def>=0. The receiver is expansive
+on that direction.
+
+One may still:
+
+- use the scaled upper defect D_+ from Section 5;
+- use a signed Krein-space decomposition of D;
+- or reject the receiver as noncontractive in the selected sample metric.
+
+A signed completion is an algebraic identity but is not a positive
+information-loss decomposition and must be labelled separately.
+
+======================================================================
+7. STRUCTURED/INNOVATION DEFECT BLOCKS
+======================================================================
+
+After the exact residualization of Rounds 39 and 42, write the source metric as
+
+  G=diag(A,S)
+
+in structured and innovation coordinates. Write the receiver Gram as
+
+  H=[H_ss H_si; H_is H_ii].
+
+Then
+
+  D=[A-H_ss   -H_si
+     -H_is    S-H_ii].
+
+Consequently a positive receiver defect simultaneously controls:
+
+- structured energy loss A-H_ss;
+- structured/innovation leakage H_si;
+- innovation energy loss S-H_ii.
+
+Correct innovation diagonal energy without leakage control does not imply a
+positive total defect. The full block matrix must be certified.
+
+The fraction-free residual coordinates are especially useful because their
+sample cross block is exactly zero before the receiver is applied.
+
+======================================================================
+8. DEFECT MONOTONICITY UNDER OUTPUT ENLARGEMENT
+======================================================================
+
+Suppose a receiver output is enlarged by an additional positive channel F_1.
+Then
+
+  H_new=H+F_1^*J_1F_1,
+
+so
+
+  D_new=D-F_1^*J_1F_1.
+
+Thus positive output enlargement decreases the defect in the Loewner order.
+The exact defect completion is the terminal enlargement for which D_new=0.
+
+This yields a monotone design principle for finite receiver construction:
+append certified positive channels and track the remaining defect, rather than
+rebuilding the full receiver Gram from scratch.
+
+======================================================================
+9. DEFECT CHANNEL AND STRONG CLOSURE
+======================================================================
+
+For a cofinal schedule let
+
+  D_n=G_n-H_n>=0.
+
+Relative defect decay may be expressed as
+
+  ||G_n^(-1/2) D_n G_n^(-1/2)|| ->0.
+
+Equivalently, the completed defect channel carries asymptotically vanishing
+relative energy on the selected source. Combined with sample-Gram convergence,
+Round 44 then gives strong closure.
+
+The existence of a defect completion at each finite stage is automatic under
+contractivity. The hard arithmetic statement is that its relative energy tends
+to zero on one cofinal schedule.
+
+======================================================================
+10. EXACT CERTIFICATE CONTRACT
+======================================================================
+
+A proof-carrying finite defect completion publishes
+
+  source Gram G,
+  receiver coordinate matrix T,
+  receiver metric J,
+  exact defect D=G-T^*JT,
+  a PSD certificate for D,
+  an LDL* or equivalent factorization D=F^*J_defF,
+  rank D,
+  augmented equality T_tilde^*J_tilde T_tilde=G,
+  coefficient domain and physical ordered embedding,
+  any relative tolerance pair (a,b),
+  explicit safe-stop bounds.
+
+A modular nonzero determinant may certify rank. It cannot certify positivity;
+ordered positivity requires exact rational/algebraic signs or certified real
+intervals.
+
+======================================================================
+11. FINITE INTEGER EXAMPLE
+======================================================================
+
+Take
+
+  T=[1 0 1
+     0 1 1],
+
+  F=[1 1 0
+     0 1 1
+     0 0 1],
+
+  J=I_2,
+  J_def=diag(2,3,5).
+
+Then
+
+  H=T^*T=
+  [1 0 1
+   0 1 1
+   1 1 2],
+
+  D=F^*J_defF=
+  [2 2 0
+   2 5 3
+   0 3 8],
+
+and
+
+  G=H+D=
+  [3 2 1
+   2 6 4
+   1 4 10].
+
+The exact determinants are
+
+  det D=30,
+  det G=102.
+
+Hence D is positive definite by its displayed LDL* factorization and the
+augmented receiver is exactly G-isometric.
+
+======================================================================
+12. ENDPOINTS
+======================================================================
+
+OZI_UPSF_RECEIVER_DEFECT_COMPLETION:
+  G=T^*JT+F^*J_defF for every contractive finite receiver.
+
+OZI_UPSF_RECEIVER_DEFECT_LDL_REALIZATION:
+  square-root-free exact completion by LDL*.
+
+OZI_UPSF_MINIMAL_DEFECT_OUTPUT_DIMENSION:
+  minimal defect dimension equals rank(G-T^*JT).
+
+OZI_UPSF_RELATIVE_UPPER_DEFECT_COMPLETION:
+  exact rational completion of bH<=(b+a)G.
+
+OZI_UPSF_STRUCTURED_INNOVATION_DEFECT_BLOCK:
+  simultaneous energy-loss and leakage certificate.
+
+OZI_UPSF_MONOTONE_RECEIVER_OUTPUT_ENLARGEMENT:
+  positive appended channels decrease the remaining defect.
+
+OZI_UPSF_ASYMPTOTIC_DEFECT_CHANNEL_EXTINCTION:
+  open requirement that relative defect energy tends to zero.
+
+Open:
+  the actual critical receiver coordinates;
+  ordered defect bounds on a cofinal arithmetic schedule;
+  second-order master closure.
+
+END_DOCUMENT

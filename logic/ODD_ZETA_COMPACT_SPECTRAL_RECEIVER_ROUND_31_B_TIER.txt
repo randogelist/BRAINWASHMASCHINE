@@ -1,0 +1,287 @@
+ODD-ZETA COMPACT SPECTRAL RECEIVER — ROUND 31 B-TIER
+=====================================================
+Branch scope: work/ozi-upsf-common-clock-notebook
+Mode: B-Tier
+Status: B-TIER COMPLETE (on-paper derivation; not Lean-verified here)
+Date: 2026-12-12
+
+TARGET
+------
+Construct one explicit positive compact operator whose cyclic moments are
+exactly zeta(2k+1)-1. Derive the Hausdorff moment structure, strict Hankel
+positivity, complete monotonicity, resolvent formula, spectral dimension, and
+a functional-calculus expression for the BKQR exceptional residue.
+
+No odd-zeta irrationality claim is proved in this file.
+
+
+0. THE RECEIVER
+===============
+
+Let
+
+  H:=ell^2({2,3,4,...})
+
+with standard basis e_n. Define the positive diagonal operator
+
+  T e_n:=n^{-2} e_n,                                    (SR-1)
+
+and the cyclic receiver vector
+
+  v:=sum_{n>=2} n^{-3/2} e_n.                           (SR-2)
+
+Then
+
+  ||T||=1/4,
+  Tr(T)=zeta(2)-1<infinity,
+  ||v||^2=zeta(3)-1<infinity.
+
+Thus T is positive, compact, and trace class.
+
+
+1. ODD-ZETA DEFECTS AS CYCLIC MOMENTS  [!!]
+================================================
+
+For k>=1,
+
+  <v,T^{k-1}v>
+    = sum_{n>=2} n^{-3}n^{-2(k-1)}
+    = sum_{n>=2} n^{-(2k+1)}
+    = zeta(2k+1)-1.                                    (SR-3)
+
+Define
+
+  b_j:=zeta(2j+3)-1,                    j>=0.
+
+Then
+
+  b_j=<v,T^jv>.                                         (SR-4)
+
+Signal: !! the complete odd-zeta defect sequence is the moment sequence of
+one explicit compact positive receiver.
+
+Since 1 is rational,
+
+  zeta(2j+3) in Q
+    iff b_j in Q
+    iff <v,T^jv> in Q.                                  (SR-5)
+
+
+2. SPECTRAL MEASURE AND HAUSDORFF MOMENTS
+========================================
+
+The spectral measure of T at v is
+
+  mu_v:=sum_{n>=2} n^{-3} delta_{n^{-2}},               (SR-6)
+
+supported in
+
+  {1/4,1/9,1/16,...} subset (0,1/4].
+
+Hence
+
+  b_j=integral_[0,1/4] x^j mu_v(dx).                    (SR-7)
+
+Thus (b_j) is a strict Hausdorff moment sequence.
+
+For forward difference Delta b_j:=b_{j+1}-b_j,
+
+  (-1)^r Delta^r b_j
+    = integral x^j(1-x)^r mu_v(dx)
+    = sum_{n>=2}n^{-3-2j}(1-n^{-2})^r
+    >0                                                   (SR-8)
+
+for all j>=0 and r>=0.
+
+For r>=1, because 0<x<=1/4,
+
+  (3/4)^r b_j
+    <= (-1)^r Delta^r b_j
+    < b_j.                                               (SR-9)
+
+This is a quantitative complete-monotonicity band, not merely alternating
+finite differences.
+
+
+3. STRICT HANKEL POSITIVITY
+===========================
+
+For N>=0 define
+
+  H_N:=[b_{a+b}]_{0<=a,b<=N}.
+
+For c=(c_0,...,c_N),
+
+  c^*H_Nc
+    = sum_{n>=2}n^{-3}
+        |sum_{a=0}^N c_a n^{-2a}|^2.                   (SR-10)
+
+If this is zero, the polynomial
+
+  P(x):=sum_{a=0}^N c_a x^a
+
+vanishes at every x=n^{-2}. These points are infinite with accumulation at
+zero, so P is identically zero. Therefore c=0 and
+
+  H_N is positive definite,
+  det H_N>0.                                             (SR-11)
+
+The shifted matrices
+
+  H_N^{(1)}:=[b_{a+b+1}]_{0<=a,b<=N}
+
+are also positive definite by the same argument. Consequently,
+
+  b_j b_{j+2}>b_{j+1}^2,                                (SR-12)
+
+and the ratios b_{j+1}/b_j are strictly increasing.
+
+
+4. SHARP QUARTER-SCALE ASYMPTOTICS
+==================================
+
+From (SR-3),
+
+  4^j b_j
+    = sum_{n>=2} n^{-3}(4/n^2)^j.
+
+The n=2 term equals 1/8, while all n>=3 terms tend to zero and are dominated
+by the summable sequence n^{-3}. Hence
+
+  lim_{j->infinity} 4^j[zeta(2j+3)-1]=1/8.             (SR-13)
+
+Therefore
+
+  lim_{j->infinity} b_{j+1}/b_j=1/4.                   (SR-14)
+
+The largest eigenvalue 1/4 of T is exactly the asymptotic ratio of successive
+odd-zeta defects.
+
+
+5. RESOLVENT GENERATING FUNCTION
+================================
+
+For |z|<4,
+
+  F(z)
+    := <v,(I-zT)^{-1}v>
+
+    = sum_{n>=2} n^{-3}/(1-z/n^2)
+
+    = sum_{j>=0}[zeta(2j+3)-1]z^j.                     (SR-15)
+
+The middle expression extends meromorphically to C with simple poles at
+
+  z=n^2,                     n>=2,
+
+and residue -1/n at z=n^2.
+
+The self-adjoint Stieltjes transform
+
+  G(w):=<v,(T-w)^{-1}v>
+      = integral (x-w)^{-1}mu_v(dx)                    (SR-16)
+
+is Herglotz on the upper half-plane:
+
+  Im G(w)>0 when Im w>0.                                (SR-17)
+
+Thus the odd-zeta defects are simultaneously compact-operator moments and
+coefficients of an explicit meromorphic resolvent.
+
+
+6. SPECTRAL DIMENSION
+=====================
+
+For Re(s)>1/2,
+
+  Tr(T^s)
+    = sum_{n>=2}n^{-2s}
+    = zeta(2s)-1.                                       (SR-18)
+
+Define the receiver spectral dimension by
+
+  d_spec(T):=inf{s>0:Tr(T^s)<infinity}.
+
+Then
+
+  d_spec(T)=1/2.                                        (SR-19)
+
+Moreover, zeta(2s)-1 has a simple pole at s=1/2 with residue 1/2.
+
+The eigenvalue counting function is exact: for 0<epsilon<=1/4,
+
+  N_T(epsilon)
+    := #{eigenvalues of T >= epsilon}
+     = floor(epsilon^{-1/2})-1.                         (SR-20)
+
+Hence
+
+  N_T(epsilon)~epsilon^{-1/2}.                          (SR-21)
+
+
+7. BKQR RESIDUE AS SPECTRAL FUNCTIONAL CALCULUS
+===============================================
+
+Let
+
+  E_Q:={k>=1:zeta(2k+1) in Q}
+
+be the rational odd-zeta exception set. Define on [0,1/4]
+
+  f_{E_Q}(x):=sum_{k in E_Q}x^{k-1}.                   (SR-22)
+
+This converges uniformly because x<=1/4. By positivity and Tonelli,
+
+  <v,f_{E_Q}(T)v>
+
+    = sum_{k in E_Q}<v,T^{k-1}v>
+
+    = sum_{k in E_Q}[zeta(2k+1)-1]
+
+    = rho.                                               (SR-23)
+
+Thus the BKQR exceptional residue is a positive spectral functional of one
+fixed compact operator:
+
+  rho=<v,f_{E_Q}(T)v>.                                  (SR-24)
+
+The total possible mass is
+
+  <v,(I-T)^{-1}v>
+    = sum_{k>=1}[zeta(2k+1)-1]
+    = 1/4.                                               (SR-25)
+
+Therefore
+
+  0<=rho<=1/4,
+  alpha_B=1+4<v,f_{E_Q}(T)v>.                           (SR-26)
+
+Because every summand is positive,
+
+  rho=0
+    iff E_Q is empty
+    iff every cyclic moment <v,T^{k-1}v> is irrational. (SR-27)
+
+The final equivalence is a reformulation of the exception set, not a proof
+that it is empty.
+
+
+8. ENDPOINT REGISTER
+=====================
+
+AX-SR01  Hilbert space, compact operator T, and receiver vector v.
+BX-SR02  Odd-zeta cyclic moment identity (SR-3--5). [!!]
+BX-SR03  Hausdorff spectral measure and complete monotonicity (SR-6--9).
+BX-SR04  Strict Hankel and shifted-Hankel positivity (SR-10--12).
+BX-SR05  Quarter-scale asymptotics (SR-13/14).
+BX-SR06  Resolvent and Herglotz representations (SR-15--17).
+BX-SR07  Spectral dimension and counting law (SR-18--21).
+BX-SR08  BKQR residue functional calculus (SR-22--27). [!!]
+CX: none.
+
+No active mathematical gap remains inside this exact spectral-receiver
+target. Formal Lean reconstruction is separate and has not been performed in
+this notebook round.
+
+Remaining WX endpoints: 0
+A-Tierability ready

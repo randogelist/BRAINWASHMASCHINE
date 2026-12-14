@@ -1,0 +1,300 @@
+DOCUMENT:=OZI_UPSF_ARITHMETIC_ROUND_45_COFINAL_ROW_SOURCE_SCHEDULE
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_FINITE_SCHEDULE_AND_RANK_BUDGET
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_ARITHMETIC_ROUND_44_GROWING_COMPRESSION_STRONG_CLOSURE.txt
+ENDPOINT:=OZI_UPSF_COFINAL_ROW_SOURCE_SCHEDULE
+
+======================================================================
+0. CLAIM BOUNDARY
+======================================================================
+
+Preserve the unique primitive umbrella identity
+
+  A_(X,H,T)^* A_(X,H,T) -> I_(C direct_sum H_1 direct_sum H_2).
+
+Round 44 identified strong convergence as the natural global topology for a
+cofinal sequence of finite certificates. This round specifies the finite
+schedule data which must be published before that theorem can be invoked. It
+also isolates the exact row-slack needed for genuinely new innovation
+coordinates.
+
+No arithmetic estimate is proved merely by choosing a schedule. No actual
+critical receiver is supplied. No global operator-norm closure is claimed.
+
+======================================================================
+1. RAW NESTED TARGET MEASURE
+======================================================================
+
+Let
+
+  Omega_1 subset Omega_2 subset ...
+
+be finite ordered target-row sets. Fix one positive rational raw weight
+
+  w: union_n Omega_n -> Q_(>0).
+
+Let W_n be the diagonal restriction of w to Omega_n and let
+
+  M_n=sum_(omega in Omega_n) w(omega).
+
+The raw inner product is
+
+  <x,y>_(W_n)=x^* W_n y.
+
+The normalized empirical inner product is M_n^(-1)<x,y>_(W_n). Keeping the raw
+measure fixed is essential for additive row updates. If every stage is
+renormalized to total mass one, the old Gram is rescaled when a new row is
+added.
+
+Let R_(n+1,n) restrict vectors on Omega_(n+1) to Omega_n. Then
+
+  R_(n+1,n) W_(n+1) R_(n+1,n)^*=W_n.
+
+This is target-measure naturality.
+
+======================================================================
+2. NESTED SOURCE COORDINATES
+======================================================================
+
+Let F_n be a finite ordered source index set with
+
+  F_1 subset F_2 subset ...
+
+and let J_(n,n+1):K^(F_n)->K^(F_(n+1)) be the coordinate inclusion. Every
+column carries a permanent typed label, for example
+
+  VACUUM,
+  OZI(k,m),
+  SHELL(q,H),
+  INCREMENT(h),
+  WINDOW(H),
+  RECEIVER_TEST(a).
+
+At stage n choose one exact coefficient field or ring K_n. Denominator
+refinement is represented by an injective map
+
+  iota_(n,n+1):K_n -> K_(n+1).
+
+For rational phases this is the denominator-pushout map from Round 33. Formal
+prime-log symbols are carried by the corresponding injective symbol extension.
+
+The finite analysis matrix is
+
+  B_n in Mat_(|Omega_n| x |F_n|)(K_n).
+
+The schedule is coefficient-natural and row-natural when
+
+  R_(n+1,n) B_(n+1) J_(n,n+1)=iota_(n,n+1)(B_n).
+
+This equation prevents a previously published column from being silently
+redefined at a later stage.
+
+======================================================================
+3. RAW AND NORMALIZED GRAM UPDATES
+======================================================================
+
+Define the raw Gram
+
+  Gamma_n=B_n^* W_n B_n.
+
+Suppose first that only rows grow and the old source columns are retained. Let
+E_n be the matrix of the old columns on the new rows and let W_new be the
+corresponding diagonal raw metric. Then exactly
+
+  J^* Gamma_(n+1) J=Gamma_n+E_n^* W_new E_n.
+
+Thus raw Grams grow by a positive-semidefinite row contribution.
+
+For the normalized Grams
+
+  G_n=Gamma_n/M_n,
+
+we instead have
+
+  J^* G_(n+1) J
+   =(M_n/M_(n+1))G_n+(1/M_(n+1))E_n^*W_new E_n.
+
+Therefore normalized Grams are not monotone under row growth. Every use of a
+monotonicity argument must state whether it concerns raw or normalized energy.
+
+======================================================================
+4. SIMULTANEOUS ROW AND SOURCE GROWTH
+======================================================================
+
+At stage n+1 write
+
+  B_(n+1)=[B_old  Z_new],
+
+where B_old contains the continued old columns on all new rows and Z_new
+contains the newly admitted source coordinates. The raw Gram is the exact
+block matrix
+
+  Gamma_(n+1)=
+  [ A  C
+    C* D ],
+
+  A=B_old^*W_(n+1)B_old,
+  C=B_old^*W_(n+1)Z_new,
+  D=Z_new^*W_(n+1)Z_new.
+
+When A is nonsingular, the genuinely new energy is the Schur matrix
+
+  S=D-C^*A^(-1)C.
+
+Its fraction-free form is
+
+  S_ff=det(A)D-C^*adj(A)C.
+
+A declared new source dimension is admitted only after the appropriate rank
+or positivity certificate for S or S_ff has been published.
+
+======================================================================
+5. EXACT ROW-SLACK BUDGET
+======================================================================
+
+Let
+
+  m=|Omega_n|,
+  a=rank(B_old),
+  r=number of proposed new columns.
+
+The W-orthogonal residual block is
+
+  R=(I-P_B)Z_new,
+
+and
+
+  S=R^* W R.
+
+Therefore
+
+  rank(S)=rank(R)<=m-a.
+
+Define the row slack
+
+  sigma_n=m-a.
+
+A necessary condition for r independent new residual directions is
+
+  sigma_n>=r.
+
+For exact full admission one additionally needs
+
+  rank(S)=r,
+
+which may be certified by a nonzero r x r minor, a nonzero determinant when S
+is square, or a fraction-free LDL/Schur certificate. Dimension counting alone
+is never sufficient.
+
+This recovers the earlier finite examples:
+
+- five structured columns on five rows give sigma=0 and no innovation room;
+- the sixth row gives sigma=1 and can admit one innovation direction;
+- five structured columns on six rows cannot admit two independent residual
+  directions, so every 2 x 2 residual Schur matrix has rank at most one.
+
+======================================================================
+6. CANONICAL SCHEDULE MANIFEST
+======================================================================
+
+Every claimed stage publishes at least
+
+  stage_id,
+  coefficient_domain_id,
+  ordered_row_descriptors,
+  raw_row_weights,
+  ordered_source_labels,
+  old/new source partition,
+  row_count m_n,
+  source_count d_n,
+  structured_rank a_n,
+  proposed_residual_count r_n,
+  row_slack sigma_n=m_n-a_n,
+  raw Gram certificate,
+  normalized Gram convention,
+  Schur or maximal-minor certificate,
+  receiver-coordinate identifier if present.
+
+The verifier rejects a full-rank claim when
+
+  d_n>m_n
+
+or when
+
+  r_n>sigma_n.
+
+It also rejects any stage whose restriction to the preceding rows and source
+labels does not reproduce the preceding matrix after coefficient embedding.
+
+======================================================================
+7. COFINALITY CONDITIONS
+======================================================================
+
+Let P_n be the source projection onto the span of F_n. To use Round 44 one must
+establish
+
+  P_n -> I strongly.
+
+A sufficient source-side condition is that the union of the finite source cores
+is dense in the intended master Hilbert space. Separately, the finite sample
+and receiver defects must satisfy
+
+  epsilon_n ->0,
+  eta_n ->0.
+
+The schedule itself supplies only the indexing and compatibility needed to
+state these limits. It does not prove either limit.
+
+For graded or cumulant closure the source order must be cofinal in every
+retained grade. A schedule which increases only first-order OZI harmonics while
+leaving the irreducible second-order sector fixed is not cofinal for the full
+master space.
+
+======================================================================
+8. INDUCTIVE AND PROJECTIVE VIEWS
+======================================================================
+
+The source coordinate spaces form an inductive system under J_(n,n+1). The
+finite target row spaces form a projective system under restriction R_(n+1,n).
+The analysis matrices form a compatible natural transformation between these
+two systems.
+
+This distinction is structural:
+
+  source growth = inductive,
+  row observation = projective,
+  Gram formation = contravariant in the target and covariant in the source.
+
+The denominator-pushout maps act only on coefficients and commute with both
+source inclusion and row restriction.
+
+======================================================================
+9. ENDPOINTS
+======================================================================
+
+OZI_UPSF_COFINAL_ROW_SOURCE_SCHEDULE:
+  the complete compatible finite schedule contract above.
+
+OZI_UPSF_RAW_GRAM_ROW_MONOTONICITY:
+  raw old-source Grams update by E^*W_new E.
+
+OZI_UPSF_NORMALIZED_GRAM_REWEIGHTING:
+  exact normalized update with the factor M_n/M_(n+1).
+
+OZI_UPSF_RESIDUAL_ROW_SLACK_BUDGET:
+  rank S <= row_count - structured_rank.
+
+OZI_UPSF_GRADED_COFINALITY_REQUIREMENT:
+  every retained grade must be exhausted by the source schedule.
+
+OZI_UPSF_SCHEDULE_NATURALITY_CERTIFICATE:
+  exact restriction and coefficient-embedding compatibility.
+
+Open:
+  a canonical arithmetic choice of all rows, sources and normalizations;
+  quantitative sample and receiver defect bounds on that choice;
+  the irreducible second-order limit.
+
+END_DOCUMENT

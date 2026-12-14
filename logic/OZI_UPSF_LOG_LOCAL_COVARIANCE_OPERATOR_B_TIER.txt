@@ -1,0 +1,145 @@
+DOCUMENT:=OZI_UPSF_LOG_LOCAL_COVARIANCE_OPERATOR_B_TIER
+DATE:=2026-12-11
+STATUS:=B_TIER_SECOND_ORDER_POSITIVITY_AND_NONIMPLICATION
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_LOGARITHMIC_GAP_INTENSITY_B_TIER.txt
+RELATED:=logic/OZI_UPSF_LOG_COUNT_POLYNOMIAL_FRAME_B_TIER.txt
+TRACK:=ACTUAL_LOGARITHMIC_COUNT_GRAM
+
+1. LOGARITHMIC LOCAL LINEAR STATISTICS
+Let ell=log X, n uniformly sampled in I_X=(X,2X] intersect Z.
+For a compactly supported continuous test phi:R->C put
+ L_X(phi;n)=sum_(p prime) phi((p-n)/ell).
+The sum is finite for each anchor. By the PNT, uniform
+Riemann sums over integer anchors, and the negligible boundary
+of O(ell) anchor points, E_X L_X(phi)->int_R phi(t)dt.
+To make the boundary precise, restrict primes to (X,2X]:
+primes newly added or removed lie within O(ell) integers
+of the two endpoints, and each occurs in O(ell) anchors.
+The resulting first-moment error is O_phi(ell^2/X).
+For an interior prime the anchor sum divided by ell is
+the uniform lattice Riemann sum of phi. It converges to
+the integral independently of the integer prime position.
+There are (1+o(1))X/ell such primes.
+For two tests phi,psi, use complex covariance
+ E_X conj(L_X(phi)-E_X L_X(phi)) (L_X(psi)-E_X L_X(psi)).
+
+2. SUBSEQUENTIAL COVARIANCE OPERATOR
+The gap-intensity parent gives vague subsequential limits
+ eta_X -> g(u)du on [0,infinity), with 0<=g<=C on each
+compact (a common absolute upper-bound constant for fixed
+order follows from the dimension-two upper sieve).
+Along such a subsequence the covariance converges to
+ Q_g(phi,psi)=int_R conj(phi(t))psi(t)dt
+  +int_(R^2) [g(|u-v|)-1] conj(phi(u))psi(v) du dv.
+The diagonal value of g is immaterial.
+
+Proof: expand the product before subtracting the means.
+Diagonal prime terms give int conj(phi)psi by section 1.
+For each p<p' in (X,2X], the two ordered terms after
+summing anchors are, divided by ell, uniform Riemann
+approximations to
+ K_(phi,psi)((p'-p)/ell),
+ K_(phi,psi)(d)=int_R
+ [conj(phi(t))psi(t+d)+conj(phi(t+d))psi(t)]dt.
+The kernel is continuous, supported on a bounded d range,
+and the approximation is uniform there by uniform
+continuity and fixed compact supports. The total weighted
+number of relevant pairs is bounded by the parent's
+upper sieve estimate eta_X([0,T])=O_T(1). Therefore the
+aggregate Riemann approximation error tends to zero.
+Pairs near either spatial boundary or outside the prime
+block involve O(ell) possible integer sites at that
+boundary, each with O(ell) possible partners and O(ell)
+anchors. The crude normalized error O(ell^3/X) tends
+to zero; thus actual windows, not a stationary finite
+cyclic replacement, are used.
+Pass to the vague limit and subtract the product of means.
+This yields the formula. Its translation invariance is
+a derived property of the limiting covariance, not an
+assumption about the actual finite prime sequence.
+
+3. POSITIVE-DEFINITE STRUCTURE
+Every such Q_g is Hermitian and positive semidefinite,
+because it is the limit of finite covariance forms.
+Equivalently the tempered distribution
+ K_g=delta_0+[g(|u|)-1]du
+is positive definite in the distributional sense:
+ its evaluation on phi convolved with its reflected
+complex conjugate is nonnegative for all smooth compact
+tests. By the Bochner-Schwartz theorem its Fourier
+transform is a positive tempered measure. This condition
+is more restrictive than simply choosing arbitrary
+nonnegative g bounded by the sieve constant. The
+canonical g=1 gives white-noise covariance Q_1(phi,psi)
+=<phi,psi>_(L2(R)).
+Conversely, if Q_g(phi,psi)=<phi,psi> for all compact
+smooth tests then the distribution g(|.|)-1 is zero:
+use one argument as an approximate identity and test
+against an arbitrary compact smooth function.
+Thus the pair-intensity-one condition is equivalent to
+white-noise covariance on every fixed finite compact
+test family. The limiting second-order identity does
+not assert independence of arbitrary higher-order
+statistics or a canonical grade-2 receiver isometry.
+
+4. NONIMPLICATION: AN EXPLICIT STATIONARY COUNTERMODEL
+Do not infer the flat pair-intensity law from just
+positivity, local boundedness, full polynomial count
+nondegeneracy and positive cluster tails.
+
+For 0<lambda<1/2, construct an abstract stationary
+point process on R as the independent superposition of:
+ (a) a homogeneous Poisson singleton process of intensity
+     1-2lambda;
+ (b) Poisson parent points of intensity lambda, each
+     replaced by the two points at its position and
+     at its position plus an independent U uniform on (0,1).
+This is a simple point process almost surely. Its intensity
+is 1. Its second factorial density at two distinct
+positions u,v is
+ g(|u-v|)=1+lambda 1_(0<|u-v|<1).
+Indeed pairs in different independent parent clusters
+or singleton components yield the product of total
+intensities, equal to 1; each doublet contributes a
+same-parent pair at positive separation with uniform
+density lambda, and the symmetric negative separation.
+All fixed moments of the number of points in a bounded
+interval are finite: bound cluster counts by twice the
+Poisson parent count in a bounded enlarged interval,
+plus the independent singleton count. For every fixed
+positive window length all count tails have positive
+probability by the singleton process. In fact every
+exact count has positive probability: no parent in the
+enlarged interval has positive probability, independently
+of any fixed singleton count.
+Hence all finite polynomial count Gram matrices are
+strictly positive in the fixed Poisson reference metric.
+
+Its variance profile is
+ v(s)=s+2lambda int_0^min(s,1) (s-u)du,
+strictly greater than s for s>0, but not equal to s.
+It satisfies a bounded local pair intensity, positive
+covariance, positive mass near zero, and linear lower
+coercivity (even v(s)>=s). It also has cluster events
+of arbitrary fixed order with positive probability.
+Therefore these qualitative structural constraints,
+even together, do not imply g=1. This is an abstract
+countermodel, NOT a model proved to describe actual
+primes, nor a claim to satisfy every number-theoretic
+restriction or every particular GPY or Maynard constant.
+Additional arithmetic cancellation is genuinely needed.
+
+5. OPEN ROOT
+The new actual fixed-degree frame is unconditional
+and not equivalent to the full Gram limit. The remaining
+second-order target is
+ OZI_UPSF_LOG_PAIR_INTENSITY_ONE: eta_X -> du.
+Higher polynomial unit Gram convergence is governed
+by the factorial moment criterion in the companion
+document; it is not a prerequisite of the second-order
+target. The mesoscopic power-window law, the canonical
+W/e_0/R identification, and universal OZI remain open.
+No change to the master, workflow pin, compiler state,
+or project goal. No numerical or final certification.
+END_DOCUMENT

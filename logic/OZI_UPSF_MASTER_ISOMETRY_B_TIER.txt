@@ -1,0 +1,791 @@
+DOCUMENT:=OZI_UPSF_MASTER_ISOMETRY_B_TIER
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=FROZEN_B_TIER_STRUCTURAL_SPECIFICATION
+CANONICAL_REFERENCE:=logic/OZI_UPSF_MASTER_ISOMETRY_B_TIER.txt
+PROJECT:=BRAINWASHMASCHINE / OZI / UPSF
+
+======================================================================
+0. PURPOSE AND CLAIM BOUNDARY
+======================================================================
+
+This text freezes the canonical structural identity and the algebra built
+around it. It is an on-paper B-Tier specification. It is not a Lean proof,
+a compiler pass, an RH proof, an OZI proof, a Montgomery proof, a prime-side
+certification, or an admission of the operator into the live renderer.
+
+The unique primitive umbrella identity is:
+
+\[
+\boxed{
+\mathrm{OZI\_UPSF\_MASTER\_ISOMETRY}:
+\qquad
+\mathcal A_{X,H,T}^{*}\mathcal A_{X,H,T}
+\longrightarrow
+I_{\mathbb C\oplus\mathscr H_1\oplus\mathscr H_2}.
+}
+\]
+
+Structural uniqueness means uniqueness after the source grading, target
+inner products, normalizations, and analysis operator have been fixed. The
+identity is then basis-free and unique up to unitary equivalence. Arbitrary
+scalar defect sums, enumerations, weights, palettes, and finite matrix
+orderings are readouts, not alternative primitive identities.
+
+All project statements named below are to be treated as compressions,
+coordinate changes, localizations, traces, determinants, exterior-power
+readouts, or coercive consequences of this identity unless explicitly
+identified as independent side conditions.
+
+======================================================================
+1. FROZEN SOURCE GRADING
+======================================================================
+
+The source space is
+
+\[
+\mathscr H
+=
+\mathbb C\Omega
+\oplus
+\mathscr H_1
+\oplus
+\mathscr H_2.
+\]
+
+The three grades are:
+
+GRADE 0: CONSTANT / VACUUM
+
+\[
+\mathbb C\Omega.
+\]
+
+This carries normalization and the constant observable.
+
+GRADE 1: FIRST-ORDER OZI / LINK RADIAL-PHASE SPACE
+
+A canonical realization is
+
+\[
+\mathscr H_1
+=
+L^2_0\!\left(
+[0,1]\times\mathbb T^{\mathbb N},
+\sigma\otimes m_{\mathbb T^{\mathbb N}}
+\right).
+\]
+
+It contains:
+
+- pure OZI characters;
+- finite joint OZI fibres;
+- FDSP_2 consequences;
+- radial-phase LINK test functions;
+- fixed Fourier-Mellin modes;
+- KINGS coordinate images;
+- PRT-localized first-order modes.
+
+GRADE 2: IRREDUCIBLE SECOND-ORDER SPACE
+
+\[
+\mathscr H_2.
+\]
+
+Its compressed shell realization is
+
+\[
+\mathscr H_2\cong\ell^2(\mathbb N_0),
+\]
+
+with canonical shell vectors
+
+\[
+e_0,e_1,e_2,\ldots .
+\]
+
+Here:
+
+- e_0 is the main Ramanujan innovation / residual channel;
+- e_j for j>=1 are disjoint iterated-log denominator shells;
+- the critical-zero receiver acts on this grade;
+- Montgomery covariance belongs to this irreducible grade.
+
+The direct sum is intentional. A tensor identification between OZI fibres
+and irreducible pair shells requires an additional second-order independence
+theorem such as FDSP_2^(2). It is not supplied by the existing first-order
+FDSP_2 statement.
+
+======================================================================
+2. FROZEN ANALYSIS OPERATOR
+======================================================================
+
+Let
+
+\[
+\mathcal S_X:\mathscr H_1\to\mathscr Y_X^{(1)}
+\]
+
+be the weighted first-order prime/radial sampling operator.
+
+Let
+
+\[
+\mathcal W_{X,H}:\mathscr H_2\to\mathscr Z_{X,H}^{(2)}
+\]
+
+be the normalized Ramanujan shell-window operator.
+
+Let
+
+\[
+\mathcal R_{X,H,T}:\mathscr Z_{X,H}^{(2)}\to\mathscr Y_T^{(2)}
+\]
+
+be the quadratic prime-to-critical receiver.
+
+The graded analysis operator is
+
+\[
+\boxed{
+\mathcal A_{X,H,T}(a\oplus F\oplus c)
+=
+\bigl(a+\mathcal S_XF\bigr)
+\oplus
+\bigl(\mathcal R_{X,H,T}\mathcal W_{X,H}c\bigr).
+}
+\]
+
+The exact target spaces may be refined, dilated, or represented by finite
+packet frames, but any such realization must preserve the same source
+quadratic form and grading.
+
+======================================================================
+3. BLOCK GRAM FORM
+======================================================================
+
+Define the empirical first-order mean functional
+
+\[
+\ell_X(F)=\langle 1,\mathcal S_XF\rangle,
+\]
+
+and the two Gram blocks
+
+\[
+G_X^{(1)}=\mathcal S_X^*\mathcal S_X,
+\]
+
+\[
+G_{X,H,T}^{(2)}
+=
+\mathcal W_{X,H}^*
+\mathcal R_{X,H,T}^*
+\mathcal R_{X,H,T}
+\mathcal W_{X,H}.
+\]
+
+Then the master identity has the canonical graded matrix form
+
+\[
+\boxed{
+\begin{pmatrix}
+1 & \ell_X^* & 0\\
+\ell_X & G_X^{(1)} & 0\\
+0 & 0 & G_{X,H,T}^{(2)}
+\end{pmatrix}
+\longrightarrow
+\begin{pmatrix}
+1&0&0\\
+0&I_{\mathscr H_1}&0\\
+0&0&I_{\mathscr H_2}
+\end{pmatrix}.
+}
+\]
+
+The displayed first/second-order zero block is the structural grading. It is
+not, by itself, a theorem that all first-order OZI observables are
+probabilistically independent of all irreducible second-order observables.
+A mixed cumulant theorem would be additional structure.
+
+======================================================================
+4. CANONICAL READOUTS
+======================================================================
+
+4.1 OZI
+
+For a nontrivial finite-support character chi_m on T^N, the constant-to-grade-1
+matrix coefficient gives
+
+\[
+\ell_X(\chi_m)\to0.
+\]
+
+Thus OZI is a compression of the master Gram identity.
+
+4.2 JOZI AND FDSP_2 CONSEQUENCES
+
+For finite character modes chi_m and chi_n,
+
+\[
+\langle\mathcal S_X\chi_m,\mathcal S_X\chi_n\rangle
+\to
+\delta_{mn}.
+\]
+
+This is the finite-fibre Haar orthogonality readout.
+
+4.3 EXACT LINK
+
+For radial-phase tensors
+
+\[
+F(r,\theta)=f(r)\chi_m(\theta),
+\]
+
+the first-order Gram block gives the exact fixed-test product law relative
+to
+
+\[
+\sigma\otimes m_{\mathbb T^{\mathbb N}}.
+\]
+
+Lower-coercive LINK is then obtained only after adding SCB.
+
+4.4 SCB
+
+SCB is not a new identity and not a new unity sector. It is the independent
+metric side condition
+
+\[
+d\sigma(r)\ge\gamma\,dr.
+\]
+
+It converts exact isometry relative to d sigma into a lower frame bound
+relative to Lebesgue measure.
+
+4.5 KINGS
+
+KINGS is a coordinate representation of the grade-1 OZI sector. It is not a
+new primitive summand. Its precise algebraic role is specified in Section 7.
+
+4.6 PRT
+
+PRT is a localization compression
+
+\[
+P_{\rm PRT}G_X^{(1)}P_{\rm PRT}.
+\]
+
+Receiver faithfulness may require an additional theorem, but the localized
+identity is not a second master identity.
+
+4.7 UPSF_05, UPSF_06, UPSF_07
+
+- UPSF_05 Cauchy kernels are coordinate Gram matrices of the receiver block.
+- UPSF_06 determinants are exterior-power readouts of finite compressions.
+- UPSF_07 arithmetic Parseval is preservation of the grade-2 Gram form by the
+  receiver.
+
+None is an additional primitive umbrella identity.
+
+4.8 LOG-SHELL COVARIANCE
+
+For normalized shell basis vectors,
+
+\[
+\langle e_i,G_{X,H,T}^{(2)}e_j\rangle\to\delta_{ij}
+\]
+
+encodes shell isometry and shell decorrelation without counting cumulative
+residuals more than once.
+
+4.9 WEAK MONTGOMERY COEFFICIENT
+
+The minimal second-order coefficient is
+
+\[
+\boxed{
+\langle e_0,G_{X,H,T}^{(2)}e_0\rangle\to1.
+}
+\]
+
+This coefficient remains open. No implication OZI => Montgomery is claimed.
+
+======================================================================
+5. MAXIMAL SOURCE DECOMPOSITION OF UNITY
+======================================================================
+
+Let
+
+\[
+K=\mathbb T^{\mathbb N},
+\qquad
+\widehat K=\mathbb Z^{(\mathbb N)}.
+\]
+
+Every nonzero character index has a unique factorization
+
+\[
+m=bq,
+\]
+
+where q is primitive and b>=1 is the harmonic.
+
+Let E_r be the radial spectral measure and E_r^0 the pure radial mean-zero
+compression. Let P_m be the character projection and P_j^sh the shell
+projection. Then the canonical source resolution is
+
+\[
+\boxed{
+\begin{aligned}
+I_{\mathscr H}
+={}&P_\Omega
++
+\int dE_r^0(\lambda)\otimes P_0
+\\
+&+
+\sum_{q\ {\rm primitive}}\sum_{b\ge1}
+\int dE_r(r)\otimes P_{bq}
++
+\sum_{j\ge0}P_j^{\rm sh}.
+\end{aligned}
+}
+\]
+
+This resolution contains exactly once:
+
+- the vacuum;
+- the pure radial mean-zero sector;
+- each primitive joint OZI direction;
+- each harmonic of that direction;
+- each disjoint Ramanujan/logarithmic shell.
+
+Nested cumulative residuals are not separate atoms because they would repeat
+shells already present in the resolution.
+
+======================================================================
+6. MASTER PVM INTERSECTION LAW
+======================================================================
+
+Let E be the projection-valued measure generated by the source resolution.
+The basis-free refinement of the master isometry is
+
+\[
+\boxed{
+\mathsf E(\Delta)
+\mathcal A_{X,H,T}^*\mathcal A_{X,H,T}
+\mathsf E(\Gamma)
+\longrightarrow
+\mathsf E(\Delta\cap\Gamma)
+}
+\]
+
+on fixed finite compressions.
+
+For disjoint sectors this yields asymptotic orthogonality. For one sector it
+yields preservation of the sector norm. Taking Delta=Gamma=the entire
+spectrum recovers OZI_UPSF_MASTER_ISOMETRY.
+
+This derived statement is named
+
+OZI_UPSF_MASTER_PVM_INTERSECTION_LAW.
+
+======================================================================
+7. KINGS ALGEBRA
+======================================================================
+
+Let
+
+\[
+U_K:\mathscr H_1^{\rm OZI}\to\mathscr H_1^{\rm KINGS}
+\]
+
+be the desired spatial KINGS intertwiner. Extend it to the frozen master
+space by
+
+\[
+\mathbb U_K
+=
+I_{\mathbb C\Omega}
+\oplus U_K
+\oplus I_{\mathscr H_2}.
+\]
+
+The KINGS-coordinate analysis operator is
+
+\[
+\mathcal A^K=\mathcal A\mathbb U_K^*.
+\]
+
+Then
+
+\[
+(\mathcal A^K)^*\mathcal A^K
+=
+\mathbb U_K(\mathcal A^*\mathcal A)\mathbb U_K^*
+\longrightarrow I.
+\]
+
+The corresponding first-order diagonal algebras satisfy
+
+\[
+\mathfrak D_1^{\rm KINGS}
+=
+U_K\mathfrak D_1^{\rm OZI}U_K^*.
+\]
+
+Therefore KINGS is unitary conjugacy of the first-order diagonal algebra. It
+may be a relabeling of the same maximal abelian algebra or a distinct but
+unitarily conjugate diagonal algebra. It does not create an additional unity
+sector.
+
+KINGS acts automatically on reducible symmetric powers of grade 1. It does
+not presently determine the irreducible grade-2 Ramanujan/Montgomery sector.
+That would require a new second-cumulant intertwiner U_K^(2).
+
+======================================================================
+8. PLSI ALGEBRA AND CALDERON REFINEMENT
+======================================================================
+
+Let
+
+\[
+L\ge0
+\]
+
+be the PLSI generator on the receiver space. Its abelian von Neumann algebra
+is
+
+\[
+\mathfrak A_{\rm PLSI}=W^*(L).
+\]
+
+Let
+
+\[
+P_{\ker L}=\mathbf 1_{\{0\}}(L).
+\]
+
+The exact strong-operator Calderon identity is
+
+\[
+\boxed{
+P_{\ker L}
++
+\int_0^\infty 2Le^{-2bL}\,db
+=I.
+}
+\]
+
+The continuous b-resolution is a commutative POVM, generally not a PVM. It is
+a Markov smearing of the true spectral measure of L. The primitive spectral
+coordinate is lambda; the Poisson depth b is a scale/readout coordinate.
+
+Pulling this resolution through the receiver refines the master Gram form by
+Poisson scale. It does not replace the master identity and does not, by
+itself, prove the grade-2 isometry.
+
+The derived refinement is named
+
+OZI_UPSF_PLSI_CALDERON_REFINEMENT.
+
+PLSI conservation/source-free flow identifies homogeneous semigroup
+transport. A nonzero source is an obstruction term. The analytic Calderon
+identity itself holds independently of that arithmetic interpretation.
+
+======================================================================
+9. ONE COMMON GENERALIZED TIME
+======================================================================
+
+Introduce one abstract positive clock algebra
+
+\[
+\mathfrak T=W^*(\Lambda).
+\]
+
+Each primitive grade carries a normal representation pi_j of this same
+clock algebra:
+
+\[
+L_j=\pi_j(\Lambda)\ge0.
+\]
+
+The frozen common-clock generator is
+
+\[
+\mathbb L
+=
+0\oplus L_1\oplus L_2.
+\]
+
+For generalized time
+
+\[
+z=b+it,
+\qquad b\ge0,
+\]
+
+define the holomorphic flow
+
+\[
+\boxed{
+\mathbb S_z=e^{-z\mathbb L}.
+}
+\]
+
+Its real part b is dissipative Poisson/PLSI time. Its imaginary part t is
+unitary spectral time.
+
+A genuine common clock requires intertwiners, not merely identical notation:
+
+\[
+\widehat{\mathbb S}_z\mathcal A
+=
+\mathcal A\mathbb S_z.
+\]
+
+The evolved master quadratic form is then
+
+\[
+\boxed{
+(\mathcal A\mathbb S_z)^*
+(\mathcal A\mathbb S_z)
+\longrightarrow
+e^{-2b\mathbb L}.
+}
+\]
+
+The strongest functional-calculus form is
+
+\[
+\boxed{
+\mathcal A^*f(\widehat{\mathbb L})\mathcal A
+\longrightarrow
+f(\mathbb L)
+}
+\]
+
+for admissible bounded Borel functions f.
+
+This derived common-clock package is named
+
+OZI_UPSF_MASTER_HOLOMORPHIC_FLOW.
+
+======================================================================
+10. ALGEBRAIC IDENTIFICATION
+======================================================================
+
+The frozen source diagonal algebra is
+
+\[
+\mathfrak D_{\rm src}
+=
+\mathbb C
+\oplus
+\mathfrak D_1
+\oplus
+\mathfrak D_2.
+\]
+
+Here:
+
+- D_1 is generated by radial spectral projections and OZI characters;
+- D_2 is generated by innovation and Ramanujan/log-shell projections;
+- KINGS replaces D_1 by a unitarily conjugate diagonal algebra;
+- PLSI contributes the abelian functional-calculus algebra W*(L).
+
+The selected receiver algebra is schematically
+
+\[
+\mathfrak N_{\rm out}
+=
+W^*(\widehat{\mathfrak D}_{\rm KINGS},L,\widehat{\mathfrak D}_2).
+\]
+
+The analysis operator defines a normal completely positive pullback
+
+\[
+\Phi_{X,H,T}(B)
+=
+\mathcal A_{X,H,T}^*B\mathcal A_{X,H,T}.
+\]
+
+The master isometry is asymptotic unitality:
+
+\[
+\Phi_{X,H,T}(I)\to I.
+\]
+
+It is not automatically multiplicativity. Full algebra transport requires
+control of
+
+\[
+\Phi(BC)-\Phi(B)\Phi(C).
+\]
+
+If the analysis range reduces the output algebra, the pullback is a
+*-representation. Otherwise it remains a Stinespring compression.
+
+KINGS and PLSI have three possible joint algebraic regimes:
+
+1. COMMUTING:
+   a joint abelian spectral algebra and joint PVM exist.
+
+2. COVARIANT:
+   the unitary PLSI group normalizes the KINGS algebra, producing a represented
+   crossed-product algebra.
+
+3. GENERIC NONCOMMUTING:
+   the joint algebra is W*(D_KINGS,L), with no canonical joint PVM.
+
+======================================================================
+11. FINITE 1080 ARITHMETIC COMPRESSION
+======================================================================
+
+The native notebook uses the finite cyclic group
+
+\[
+\mathbb Z/1080\mathbb Z.
+\]
+
+Let F_1080 be its discrete Fourier transform and let
+
+\[
+L_{1080}
+=
+F_{1080}^*\operatorname{diag}(|\nu_k|)F_{1080}.
+\]
+
+Starting from the delta state at residue zero,
+
+\[
+\delta_0=(1,0,\ldots,0),
+\]
+
+the common-clock orbit is
+
+\[
+\boxed{
+ u_x^{(1080)}(b+it)
+ =
+ \sum_k e^{-(b+it)|\nu_k|}e^{2\pi i kx/1080}.
+}
+\]
+
+At b=t=0 this is the exact finite delta with peak 1080. As b increases, all
+nonzero modes decay and the density approaches the Haar value 1.
+
+This finite orbit visualizes the universal common-clock kernel only. It does
+not instantiate the actual OZI prime fibres, KINGS data, Ramanujan shell
+covariances, or the critical receiver. A project-wide 1080-by-1080 arithmetic
+compression would instead use a finite master Gram matrix
+
+\[
+G_{1080}
+=
+[\langle\mathcal A\xi_s,\mathcal A\xi_r\rangle]_{r,s<1080}
+\]
+
+for 1080 chosen arithmetic channels. The master identity predicts
+G_1080 -> I_1080 on every fixed selected compression.
+
+The notebook is therefore an arithmetic visualization and regression object,
+not evidence for the unresolved number-theoretic arrows.
+
+======================================================================
+12. CURRENT STATUS LEDGER
+======================================================================
+
+FROZEN / STRUCTURALLY DEFINED:
+
+- OZI_UPSF_MASTER_ISOMETRY as the unique primitive umbrella identity;
+- the grade 0 / grade 1 / irreducible grade 2 source decomposition;
+- the block Gram form;
+- the source PVM/decomposition of unity;
+- the interpretation of OZI, LINK, KINGS, PRT, UPSF_05/06/07, shell matrices,
+  and receiver statements as readouts;
+- the PLSI functional-calculus algebra and Calderon identity;
+- the abstract common-clock holomorphic flow;
+- the finite 1080 cyclic common-clock arithmetic kernel.
+
+CONDITIONAL / REQUIRES PROJECT INPUTS:
+
+- first-order OZI/Haar convergence;
+- exact LINK product factorization;
+- spatial construction and faithfulness of the KINGS intertwiner;
+- critical receiver realization;
+- source/receiver common-clock covariance.
+
+OPEN CORE:
+
+\[
+G_{X,H,T}^{(2)}\to I_{\mathscr H_2}.
+\]
+
+MINIMAL WEAK-MONTGOMERY OPEN COEFFICIENT:
+
+\[
+\langle e_0,G_{X,H,T}^{(2)}e_0\rangle\to1.
+\]
+
+ADDITIONAL OPEN STRENGTHENINGS:
+
+- actual-prime realization of the UPSF_10 Ramanujan shells;
+- residual Fejer flatness / innovation isometry;
+- mesoscopic quadratic critical receiver;
+- U_K^(2), a second-cumulant KINGS intertwiner;
+- FDSP_2^(2), fibre-shell covariance independence;
+- overlap-stable Ramanujan theory beyond the square-root packet range;
+- asymptotic multiplicativity of the Stinespring pullback.
+
+======================================================================
+13. EXPLICIT NON-CLAIMS
+======================================================================
+
+This specification does not claim:
+
+- OZI has been proved;
+- OZI alone implies Montgomery pair correlation;
+- lower-coercive LINK implies OZI;
+- SCB determines irreducible second-order covariance;
+- first-order KINGS determines the Montgomery sector;
+- PLSI conservation alone closes residual Fejer flatness;
+- one Cauchy/Abel scale determines a complete pair-correlation law;
+- the 1080 arithmetic notebook certifies any prime or zero theorem;
+- a local or portable C compile is final repository admission.
+
+======================================================================
+14. CANONICAL REFERENCE RULE
+======================================================================
+
+Later project work should cite this text by the name
+
+OZI_UPSF_MASTER_ISOMETRY
+
+and, when a file reference is required, by
+
+logic/OZI_UPSF_MASTER_ISOMETRY_B_TIER.txt
+
+The following are derived names, not competing primitive masters:
+
+- OZI_UPSF_MASTER_PVM_INTERSECTION_LAW;
+- OZI_UPSF_PLSI_CALDERON_REFINEMENT;
+- OZI_UPSF_MASTER_HOLOMORPHIC_FLOW;
+- OZI_UPSF_UNIVERSAL_DECOMPOSITION_OF_UNITY;
+- OZI_UPSF_LOG_SHELL_COVARIANCE;
+- OZI_WEAK_MONTGOMERY_RECEIVER.
+
+The canonical hierarchy is:
+
+\[
+\boxed{
+\mathcal A^*\mathcal A\to I
+}
+\]
+
+first; all decompositions, flows, kernels, determinants, localizations, and
+coercive statements are then obtained from that identity together with their
+explicit side conditions.
+
+END_DOCUMENT

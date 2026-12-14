@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "candidate": "ozi-upsf-growing-mixed-log-gram",
+  "label": "OZI_UPSF_GROWING_MIXED_LOG_GRAM",
+  "operator_revision": "ozi-upsf-growing-mixed-log-gram-v1",
+  "tier": "B-Tier",
+  "status": "portable_cpu_compiled_and_tested",
+  "target_branch": "main",
+  "canonical_master": "OZI_UPSF_MASTER_ISOMETRY",
+  "round_index": "logic/OZI_UPSF_ARITHMETIC_ROUNDS_36_38_INDEX.txt",
+  "five_row_stage": {
+    "rows": [2, 3, 5, 7, 11],
+    "phase_modulus": 4073524,
+    "phase_residues": [1163864, 2282964, 3999880, 1626058, 849863],
+    "field_prime": 12220573,
+    "root": 8,
+    "analysis_determinant": 4848546,
+    "adjoint_determinant": 3850853,
+    "normalized_gram_determinant": 6278579
+  },
+  "six_row_stage": {
+    "rows": [2, 3, 5, 7, 11, 13],
+    "phase_modulus": 2981819568,
+    "phase_residues": [851948448, 1671129648, 2927912160, 1190274456, 622099716, 1840702955],
+    "formal_log_symbols": [2, 3],
+    "field_prime": 11927278273,
+    "root": 10000,
+    "determinant_constant": 0,
+    "determinant_log2_coefficient": 7959225385,
+    "determinant_log3_coefficient": 3077576999,
+    "determinant_at_2_3": 1296625221
+  },
+  "portable_c17_compile_passed": true,
+  "portable_cpu_tests_passed": true,
+  "observed_completion_signal": "PASS mixed growth/log symbols: 5-row full rank and 6-row determinant polynomial",
+  "windows_native_compile_passed": false,
+  "hip_equivalence_passed": false,
+  "baker_theorem_machine_verified": false,
+  "explorer_admitted": false,
+  "proof_or_asymptotic_master_claim": false,
+  "source": "mixed_growth_log.c",
+  "derivation": "B_TIER.md"
+}

@@ -1,0 +1,476 @@
+DOCUMENT:=OZI_UPSF_ALGEBRA_ROUNDS_10_12_INDEX
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_ALGEBRA_CONTINUATION_INDEX
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PRIMARY_MASTER_FILE:=logic/OZI_UPSF_MASTER_ISOMETRY_B_TIER.txt
+EARLIER_INDEX_01_03:=logic/OZI_UPSF_MASTER_ISOMETRY_ALGEBRA_ROUNDS.txt
+EARLIER_INDEX_04_06:=logic/OZI_UPSF_ALGEBRA_ROUNDS_04_06_INDEX.txt
+EARLIER_INDEX_07_09:=logic/OZI_UPSF_ALGEBRA_ROUNDS_07_09_INDEX.txt
+
+======================================================================
+0. AUTHORITY
+======================================================================
+
+The unique primitive umbrella identity remains
+
+\[
+\boxed{
+\mathcal A_{X,H,T}^*\mathcal A_{X,H,T}
+\longrightarrow
+I_{\mathbb C\oplus\mathscr H_1\oplus\mathscr H_2}.
+}
+\]
+
+Rounds 10-12 extend the algebraic stack into spectral geometry,
+renormalization, and finite-index tensor reconstruction. They do not replace
+the master identity and do not promote any arithmetic endpoint.
+
+======================================================================
+1. ROUND 10 — SPECTRAL TRIPLE, CYCLIC COHOMOLOGY, AND INDEX
+======================================================================
+
+REFERENCE:
+
+OZI_UPSF_ALGEBRA_ROUND_10_SPECTRAL_TRIPLE_CYCLIC_INDEX
+
+FILE:
+
+logic/OZI_UPSF_ALGEBRA_ROUND_10_SPECTRAL_TRIPLE_CYCLIC_INDEX.txt
+
+PUBLISHED COMMIT:
+
+6412f1c20fd6d08e69b04e513cd202f248d7233c
+
+CORE DEVELOPMENT:
+
+- distinguish the positive clock L from a signed Dirac operator D;
+- formulate the additional factorization L=D^2;
+- define odd, even, and semifinite spectral triples;
+- represent differentials by bounded commutators [D,a];
+- separate the universal differential calculus from represented junk;
+- define finite, weak, and theta summability;
+- introduce heat traces and spectral zeta functions;
+- formulate the JLO entire cyclic cocycle;
+- define even and odd K-theory index pairings;
+- specify master transport of representations, signed generators, and
+  K-homology classes;
+- identify KINGS as exact spectral equivalence or bounded gauge change;
+- expose shell/cumulant multiplicity as the obstruction to global
+  summability.
+
+CENTRAL IDENTITIES:
+
+\[
+L=D^2,
+\]
+
+\[
+da\mapsto[D,\pi(a)],
+\]
+
+\[
+\Theta_D(t)=\operatorname{Tr}(e^{-tD^2}),
+\]
+
+\[
+\operatorname{Ch}_{\rm JLO}^{n}(a_0,\ldots,a_n)
+=
+\int_{\Delta_n}
+\operatorname{Str}
+\left(
+ a_0e^{-s_0D^2}[D,a_1]\cdots[D,a_n]e^{-s_nD^2}
+\right)ds,
+\]
+
+\[
+\langle[p],[D]\rangle
+=\operatorname{Index}(pD^+p).
+\]
+
+NEW OPEN ENDPOINTS:
+
+- OZI_UPSF_COMMON_CLOCK_SPECTRAL_TRIPLE;
+- OZI_UPSF_MASTER_SPECTRAL_TRIPLE_INTERTWINING;
+- OZI_UPSF_MASTER_SUMMABILITY;
+- OZI_UPSF_MASTER_JLO_COCYCLE;
+- OZI_UPSF_MASTER_INDEX_PAIRING;
+- KINGS_SPECTRAL_TRIPLE_EQUIVALENCE;
+- OZI_UPSF_SHELL_SPECTRAL_SUMMABILITY;
+- OZI_UPSF_LOCAL_INDEX_FORMULA.
+
+======================================================================
+2. ROUND 11 — RENORMALIZATION, MULTISCALE, AND FIXED POINTS
+======================================================================
+
+REFERENCE:
+
+OZI_UPSF_ALGEBRA_ROUND_11_RENORMALIZATION_MULTISCALE_FIXED_POINT
+
+FILE:
+
+logic/OZI_UPSF_ALGEBRA_ROUND_11_RENORMALIZATION_MULTISCALE_FIXED_POINT.txt
+
+PUBLISHED COMMIT:
+
+9fe6a7d2a68c2230959b4acf2c89bcea6d7e654e
+
+CORE DEVELOPMENT:
+
+- reinterpret the shell filtration as an abstract multiresolution analysis;
+- distinguish coarse-graining from renormalization;
+- define inverse and direct systems of shell algebras;
+- introduce coherent rescaling maps and a renormalization semigroup;
+- identify the logarithmic denominator coordinate as the primitive scale;
+- express shell differences as wavelet detail spaces;
+- formulate fixed points and relevant/marginal/irrelevant linearized
+  directions;
+- define common-clock dynamic scaling and a dynamic exponent;
+- connect coarse-graining to entropy loss and Petz recovery;
+- transport Markov, Dirichlet, correspondence, product-system, cumulant, and
+  spectral-triple data under scale;
+- define a spectral scaling anomaly;
+- isolate master renormalization intertwining.
+
+CENTRAL IDENTITIES:
+
+\[
+C_{k\to r}C_{j\to k}=C_{j\to r},
+\]
+
+\[
+I=P_{\rm inn}+\sum_jD_j,
+\]
+
+\[
+\mathcal R_{s+t}=\mathcal R_s\mathcal R_t,
+\]
+
+\[
+\mathcal R_s\mathcal T_t
+=\mathcal T_{e^{z_{\rm dyn}s}t}\mathcal R_s,
+\]
+
+\[
+\mathcal R_s(X_*)=X_*.
+\]
+
+NEW OPEN ENDPOINTS:
+
+- OZI_UPSF_SHELL_RENORMALIZATION_SEMIGROUP;
+- OZI_UPSF_RENORMALIZATION_FIXED_POINT;
+- OZI_UPSF_RENORMALIZATION_LINEAR_SPECTRUM;
+- OZI_UPSF_COMMON_CLOCK_DYNAMIC_SCALING;
+- OZI_UPSF_MASTER_RENORMALIZATION_INTERTWINING;
+- OZI_UPSF_SHELL_SELF_SIMILARITY;
+- OZI_UPSF_CUMULANT_RENORMALIZATION_TRIANGULARITY;
+- OZI_UPSF_SPECTRAL_SCALING_ANOMALY_ZERO;
+- OZI_UPSF_RENORMALIZATION_PETZ_RECOVERY.
+
+======================================================================
+3. ROUND 12 — JONES TOWER, PLANAR ALGEBRA, AND TENSOR RECONSTRUCTION
+======================================================================
+
+REFERENCE:
+
+OZI_UPSF_ALGEBRA_ROUND_12_JONES_TOWER_PLANAR_TENSOR_RECONSTRUCTION
+
+FILE:
+
+logic/OZI_UPSF_ALGEBRA_ROUND_12_JONES_TOWER_PLANAR_TENSOR_RECONSTRUCTION.txt
+
+PUBLISHED COMMIT:
+
+2e136e128d64d03cb1cb03da3161ba096a903404
+
+CORE DEVELOPMENT:
+
+- attach a Jones projection and basic construction to one inclusion with
+  expectation;
+- define Pimsner-Popa and Jones index while separating index from shell mass;
+- build the Jones tower and state the constant-index Temperley-Lieb
+  relations;
+- compare local shell inclusions with a stationary Jones tower;
+- identify relative commutants and the standard invariant;
+- organize finite-index data by planar-algebra operations;
+- define the correspondence tensor category under Connes fusion;
+- formulate conjugate objects and categorical dimensions;
+- define the fusion ring and distinguish it from character multiplication,
+  shell addition, and cumulant occupation;
+- state the additional requirements for braiding;
+- upgrade KINGS to a rigid monoidal equivalence;
+- extend the common clock through basic constructions;
+- transport expectations and Jones projections through the master receiver;
+- state the hypotheses for Tannaka-Krein or quantum-groupoid reconstruction.
+
+CENTRAL IDENTITIES:
+
+\[
+e_Nxe_N=E_N(x)e_N,
+\]
+
+\[
+B_2=\langle M,e_N\rangle,
+\]
+
+\[
+(\overline R^*\otimes I)(I\otimes R)=I,
+\qquad
+(R^*\otimes I)(I\otimes\overline R)=I,
+\]
+
+\[
+[X_a][X_b]=\sum_cN_{ab}^c[X_c],
+\]
+
+\[
+S_te_N=e_NS_t.
+\]
+
+NEW OPEN ENDPOINTS:
+
+- OZI_UPSF_ACTUAL_SHELL_FINITE_INDEX;
+- OZI_UPSF_SHELL_JONES_TOWER_STATIONARITY;
+- OZI_UPSF_MASTER_JONES_TOWER_INTERTWINING;
+- OZI_UPSF_SECTOR_DUALIZABILITY;
+- OZI_UPSF_SECTOR_FUSION_RULES;
+- KINGS_MASTER_RIGID_TENSOR_EQUIVALENCE;
+- OZI_UPSF_PLANAR_STANDARD_INVARIANT;
+- OZI_UPSF_SECTOR_TANNAKA_RECONSTRUCTION;
+- OZI_UPSF_JONES_CLOCK_COVARIANCE.
+
+======================================================================
+4. TWELVE-ROUND ALGEBRAIC STACK
+======================================================================
+
+ROUND 01 — STINESPRING / MULTIPLICATIVE DOMAIN
+
+Norm transport versus multiplication and receiver-range leakage.
+
+ROUND 02 — COMMON CLOCK / COVARIANCE
+
+One functional calculus across sectors and receivers.
+
+ROUND 03 — CUMULANT FOCK / HOPF
+
+Nonduplicate reducible and irreducible correlation algebra.
+
+ROUND 04 — MODULAR / KMS / PETZ
+
+Equilibrium state, modular covariance, expectations, and recovery.
+
+ROUND 05 — MARKOV / DIRICHLET / CARRE DU CHAMP
+
+Observable semigroup, energy, locality, and dissipation.
+
+ROUND 06 — SHELL FILTRATION / MARTINGALE
+
+Conditional-expectation increments and innovation complement.
+
+ROUND 07 — CORRESPONDENCE / CONNES FUSION
+
+Bimodule realization of channels and their composition.
+
+ROUND 08 — PRODUCT SYSTEM / E0-DILATION
+
+Coherent factorization of the channel through generalized time.
+
+ROUND 09 — DERIVATION / HODGE / SUPERSYMMETRY
+
+Differential factorization, cohomology, and harmonic sectors.
+
+ROUND 10 — SPECTRAL TRIPLE / CYCLIC INDEX
+
+Signed geometry, summability, cyclic character, and index pairing.
+
+ROUND 11 — RENORMALIZATION / MULTISCALE
+
+Coarse-graining, scale restoration, fixed points, and dynamic scaling.
+
+ROUND 12 — JONES TOWER / TENSOR RECONSTRUCTION
+
+Finite-index expectations, standard invariant, fusion category, and possible
+quantum symmetry reconstruction.
+
+======================================================================
+5. ENLARGED STRUCTURAL OBJECT
+======================================================================
+
+After twelve rounds the algebraic object is
+
+\[
+\boxed{
+\begin{aligned}
+(&\mathfrak D_{\rm src},\mathfrak N_{\rm out},
+ \Phi,\Phi^\sharp,
+ \mathfrak T,\Delta,J,
+ \mathcal T_t,\mathscr L,\Gamma,\\
+&\mathscr F_{\rm cum},\mathsf E_{\rm cum},
+ \mathfrak M_j,\mathbb E_j,D_j,P_{\rm inn},
+ \mathcal E_\Phi,E_t^\odot,\\
+&D,d,\operatorname{Ch}_{\rm JLO},
+ \mathcal R_s,X_*,
+ e_N,B_r,\mathcal C_{\rm sec}).
+\end{aligned}
+}
+\]
+
+The principal structural axes are now:
+
+STATIC GRAM GEOMETRY
+
+\[
+\mathcal A^*\mathcal A\to I.
+\]
+
+ALGEBRA TRANSPORT
+
+\[
+\Phi(BC)\approx\Phi(B)\Phi(C).
+\]
+
+TIME TRANSPORT
+
+\[
+\Phi\widehat{\mathcal T}_t=\mathcal T_t\Phi.
+\]
+
+MODULAR TRANSPORT
+
+\[
+\Phi\widehat\sigma_t=\sigma_t\Phi.
+\]
+
+DIFFERENTIAL / SPECTRAL TRANSPORT
+
+\[
+D_{\rm out}V=VD_{\rm src}.
+\]
+
+SCALE TRANSPORT
+
+\[
+\Phi\mathcal R_s^{\rm out}
+=\mathcal R_s^{\rm src}\Phi.
+\]
+
+FILTRATION / TOWER TRANSPORT
+
+\[
+\Phi\widehat E_j=E_j\Phi,
+\qquad
+V\widehat e_jV^*=e_j.
+\]
+
+CATEGORICAL TRANSPORT
+
+Master, KINGS, and clock intertwiners must preserve fusion, units, duals, and
+coherence maps.
+
+======================================================================
+6. NEW STRUCTURAL DISTINCTIONS
+======================================================================
+
+POSITIVE CLOCK VERSUS SIGNED GEOMETRY
+
+\[
+L=D^2
+\]
+
+is additional factorization data.
+
+TIME VERSUS SCALE
+
+\[
+t\mapsto\mathcal T_t
+\]
+
+and
+
+\[
+s\mapsto\mathcal R_s
+\]
+
+are different semigroups related only by a dynamic scaling law when proved.
+
+SHELL DEPTH VERSUS JONES DEPTH
+
+Shell depth records arithmetic resolution. Jones depth records repeated basic
+construction of one inclusion.
+
+FUSION VERSUS OCCUPATION
+
+Connes fusion composes correspondences. Symmetric occupation multiplication
+builds reducible cumulant states.
+
+CHARACTER PRODUCT VERSUS SECTOR FUSION
+
+OZI character multiplication is not automatically the fusion ring of
+finite-index receiver sectors.
+
+CALDERON SCALE VERSUS RG SCALE
+
+The Calderon parameter is a Markov smearing of clock spectrum. The RG
+parameter labels coarse-graining plus rescaling.
+
+======================================================================
+7. CURRENT MINIMAL OPEN SPINE AFTER ROUND 12
+======================================================================
+
+The central arithmetic obstruction remains:
+
+\[
+G_{X,H,T}^{(2)}\to I_{\mathscr H_2}
+\]
+
+with base coefficient
+
+\[
+\langle e_0,G_{X,H,T}^{(2)}e_0\rangle\to1.
+\]
+
+The enlarged algebraic spine is:
+
+1. multiplicative-domain closure;
+2. common-clock and Markov intertwining;
+3. modular state compatibility and Petz recovery;
+4. actual shell conditional expectations;
+5. primitive pair identification in c_2;
+6. correspondence and product-system realization;
+7. derivation and spectral-triple realization;
+8. shell renormalization and fixed-point identification;
+9. finite-index/dualizable sector realization;
+10. transport of the Jones tower and tensor category.
+
+None of items 1-10 is a replacement for the second-order arithmetic Gram
+closure. They are stronger structural lifts that become meaningful once the
+underlying arithmetic channel is identified.
+
+======================================================================
+8. REFERENCE RULE
+======================================================================
+
+For the primitive umbrella cite:
+
+OZI_UPSF_MASTER_ISOMETRY
+logic/OZI_UPSF_MASTER_ISOMETRY_B_TIER.txt
+
+For Rounds 01-03 cite:
+
+logic/OZI_UPSF_MASTER_ISOMETRY_ALGEBRA_ROUNDS.txt
+
+For Rounds 04-06 cite:
+
+logic/OZI_UPSF_ALGEBRA_ROUNDS_04_06_INDEX.txt
+
+For Rounds 07-09 cite:
+
+logic/OZI_UPSF_ALGEBRA_ROUNDS_07_09_INDEX.txt
+
+For Rounds 10-12 cite:
+
+logic/OZI_UPSF_ALGEBRA_ROUNDS_10_12_INDEX.txt
+
+No round promotes an open arithmetic endpoint to a theorem.
+
+END_DOCUMENT

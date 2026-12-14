@@ -1,0 +1,526 @@
+DOCUMENT:=OZI_UPSF_ALGEBRA_ROUND_21_STATIC_EXACT_COMPILER_CERTIFICATE_VM
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_ALGEBRA_DEVELOPMENT
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT_ROUND:=OZI_UPSF_ALGEBRA_ROUND_20_FRACTION_FREE_SMITH_CERTIFICATES
+
+======================================================================
+0. AUTHORITY AND CLAIM BOUNDARY
+======================================================================
+
+The unique primitive umbrella identity remains
+
+\[
+\mathcal A_{X,H,T}^*\mathcal A_{X,H,T}\longrightarrow I.
+\]
+
+This round identifies the final machine boundary for perfect finite arithmetic:
+a typed static single-assignment program over exact rings, accompanied by
+range and algebra certificates, interpreted by a small raw-C verifier.
+
+The proposed VM does not prove the mathematical coefficients supplied to it.
+It guarantees that a frozen finite operator, once lowered into the exact
+instruction language with valid bounds, has one deterministic package-free
+machine meaning.
+
+======================================================================
+1. WHY SOURCE FORMULAS ARE NOT YET A PERFECT REPRESENTATION
+======================================================================
+
+A symbolic formula may depend on:
+
+- parser conventions;
+- implicit coercions;
+- library complex types;
+- library big integers;
+- floating evaluation order;
+- unstated branch choices;
+- implementation-defined serialization.
+
+A perfect finite arithmetic representation must instead specify:
+
+1. the exact scalar domain;
+2. every operation and operand order;
+3. every buffer bound;
+4. every normalization rule;
+5. every certificate to be checked;
+6. the exact serialized byte sequence.
+
+The appropriate object is a bounded typed program, not an informal formula.
+
+======================================================================
+2. EXACT DOMAIN REGISTRY
+======================================================================
+
+Each program names one or more exact domains.
+
+CLOCK DOMAIN
+
+\[
+(N,s,r),
+\qquad
+s\in\mathbb N_0,
+\quad r\in\mathbb Z/N\mathbb Z.
+\]
+
+MONOMIAL DOMAIN
+
+\[
+(a,b)
+\longleftrightarrow
+2^{-a}u^b.
+\]
+
+DYADIC CYCLIC GROUP-RING DOMAIN
+
+\[
+2^{-E}\sum_{j=0}^{N-1}c_ju^j,
+\qquad c_j\in\mathbb Z.
+\]
+
+MATRIX DOMAIN
+
+Finite row-major matrices over the selected scalar domain.
+
+CERTIFICATE DOMAIN
+
+Finite records for roots, bounds, split-prime ranks, minors, kernels,
+Bareiss transcripts, Hermite/Smith forms, and exact-to-display intervals.
+
+Every domain has a canonical representation and a canonical zero.
+
+======================================================================
+3. STATIC SINGLE-ASSIGNMENT PROGRAM
+======================================================================
+
+A program is a finite sequence
+
+\[
+I_0,I_1,\ldots,I_{M-1}
+\]
+
+in which each destination slot is written exactly once and every source slot
+has a smaller index.
+
+There is:
+
+```text
+no recursion
+no indirect branch
+no function pointer
+no alias-dependent update
+no hidden allocation
+no implicit type conversion
+```
+
+A representative opcode set is:
+
+```text
+CLOCK_CONST
+CLOCK_COMPOSE
+CLOCK_ADJOINT
+CLOCK_MONOMIAL
+SPATIAL_MONOMIAL
+GRAM_DESCRIPTOR
+GROUP_ZERO
+GROUP_ADD
+GROUP_SUB
+GROUP_STAR
+GROUP_MUL
+GROUP_NORMALIZE
+GRAM_EXPAND
+MATRIX_ASSEMBLE
+MATRIX_STAR
+MATRIX_MUL
+MATRIX_GRAM
+MOD_EVALUATE
+SPLIT_FOURIER_CERTIFY
+MINOR_CERTIFY
+KERNEL_VERIFY
+BAREISS_VERIFY
+SMITH_VERIFY
+SERIALIZE
+```
+
+The exact opcode set is versioned. Unknown opcodes are a hard failure.
+
+======================================================================
+4. MANIFEST AND STATIC BOUNDS
+======================================================================
+
+The manifest freezes:
+
+```text
+format version
+operator revision
+N
+maximum dissipative step
+maximum matrix rows and columns
+maximum group-ring denominator exponent
+limbs per coefficient
+maximum temporary limbs
+prime/root tables
+program length
+slot counts by type
+certificate counts
+serialization lengths
+```
+
+Each instruction has a local bound transformer.
+
+For signed integer magnitudes with bit bounds beta(x), representative rules are
+
+\[
+\beta(x+y)
+\le
+\max(\beta(x),\beta(y))+1,
+\]
+
+\[
+\beta(xy)
+\le
+\beta(x)+\beta(y),
+\]
+
+and for an N-term cyclic convolution,
+
+\[
+\boxed{
+\beta(c_k)
+\le
+\max_{i+j=k}
+\bigl(\beta(a_i)+\beta(b_j)\bigr)
++\lceil\log_2N\rceil.
+}
+\]
+
+The compiler emits the derived bound of every destination. The verifier
+recomputes the bound ledger before executing arithmetic.
+
+If any bound exceeds the frozen buffer, execution stops before the operation.
+
+======================================================================
+5. CANONICAL DYADIC NORMALIZATION
+======================================================================
+
+A group-ring scalar is represented as
+
+\[
+2^{-E}(c_0,\ldots,c_{N-1}).
+\]
+
+Canonicalization is:
+
+1. if all c_j are zero, set E=0 and all signs to zero;
+2. while E>0 and every nonzero c_j is even, divide every coefficient by two
+   and decrement E;
+3. use one canonical sign-magnitude zero;
+4. remove all unused high limbs;
+5. retain all N coefficient positions in fixed cyclic order.
+
+This produces one unique encoding for every represented dyadic group-ring
+element.
+
+Matrix canonicalization applies the scalar rule entrywise and then, when a
+common matrix denominator is selected, extracts the greatest common shared
+power of two in one prescribed direction only.
+
+======================================================================
+6. TWO EXACT EXECUTION SEMANTICS
+======================================================================
+
+The program has two compatible interpretations.
+
+PRIMARY SEMANTICS — FIXED-LIMB CHARACTERISTIC ZERO
+
+Every scalar is expanded in the canonical dyadic group-ring representation.
+All equalities are coefficientwise exact.
+
+SECONDARY SEMANTICS — FINITE-FIELD IMAGES
+
+The same program is evaluated in one or more finite fields using published
+roots and modular arithmetic.
+
+For every ring homomorphism rho,
+
+\[
+\boxed{
+\rho(\operatorname{Exec}_{\mathbb Z[1/2][C_N]}(P))
+=
+\operatorname{Exec}_{\mathbb F_p[C_N]}(P).
+}
+\]
+
+The verifier checks this identity at selected output slots.
+
+Finite fields are not the authority for characteristic-zero equality unless a
+published injectivity bound is satisfied. They are compact cross-checks and
+sound nonvanishing witnesses.
+
+======================================================================
+7. PROGRAM CERTIFICATE FRAME
+======================================================================
+
+A certificate frame is attached to one instruction range or output slot.
+
+ROOT CERTIFICATE
+
+Exact order of each root in its supplied prime field.
+
+BOUND CERTIFICATE
+
+Recomputed destination bit and limb bounds.
+
+HOMOMORPHISM CERTIFICATE
+
+Agreement of expanded exact output with every selected modular image.
+
+GRAM CERTIFICATE
+
+Verification of G=B*B.
+
+RANK CERTIFICATE
+
+All-character split-prime full rank, a nonzero maximal minor, or an exact
+kernel witness.
+
+FRACTION-FREE CERTIFICATE
+
+Exact division at every Bareiss step.
+
+NORMAL-FORM CERTIFICATE
+
+Hermite or Smith equation plus unimodular inverse records.
+
+INTERVAL CERTIFICATE
+
+A rational interval containing the selected real embedding and excluding every
+strict boundary when a presentation or branch depends on sign.
+
+No certificate is accepted merely because a producer labels it valid.
+
+======================================================================
+8. RAW-C VM EXECUTION CONTRACT
+======================================================================
+
+The verifier is written in portable C17 and uses:
+
+```text
+uint8_t, uint16_t, uint32_t, uint64_t
+explicit byte decoding
+checked addition and multiplication
+checked shifts
+fixed finite loops
+caller-owned fixed buffers
+explicit error codes
+```
+
+The verifier does not use:
+
+```text
+math.h
+complex.h
+floating point
+dynamic-language runtime
+external numerical package
+external big-integer package
+undefined signed overflow
+unaligned type punning
+host-endian struct dumps
+recursion
+```
+
+All serialization is decoded field by field from bytes.
+
+The exact interpreter may use the C standard library for byte I/O and memory
+copying. The arithmetic meaning never depends on library numerics.
+
+======================================================================
+9. CANONICAL SERIALIZATION
+======================================================================
+
+Every integer field has a fixed width and little-endian byte order.
+
+Every variable-length sequence is encoded as:
+
+```text
+32-bit element count
+fixed-format elements
+```
+
+Signed big integers use:
+
+```text
+one sign byte
+32-bit limb count
+little-endian 32-bit magnitude limbs
+```
+
+A canonical scalar includes:
+
+```text
+N
+common denominator exponent
+N canonical signed coefficients
+```
+
+The program serialization includes no memory address, padding byte, timestamp,
+compiler name, or platform-native struct image.
+
+Hashing is not required for identity. The byte sequence itself is the canonical
+state record.
+
+======================================================================
+10. DETERMINISM THEOREM FOR THE FINITE VM
+======================================================================
+
+Fix:
+
+- a valid manifest;
+- a valid instruction stream;
+- valid input bytes;
+- sufficient frozen buffers.
+
+Every instruction is a total deterministic function on its declared exact
+domain or returns a specified failure code before mutation.
+
+By induction over SSA order, every destination slot has one unique value.
+Therefore the final canonical serialization is independent of:
+
+- compiler optimization level;
+- thread scheduling, because the authoritative execution is ordered;
+- host endianness;
+- floating environment;
+- external package versions.
+
+The B-Tier result is:
+
+\[
+\boxed{
+\text{valid program bytes}
++
+\text{valid manifest}
+\Longrightarrow
+\text{one exact finite operator state or one explicit failure code}.
+}
+\]
+
+Parallel CPU or HIP implementations may reorder independent instructions, but
+must reproduce the authoritative output bytes exactly.
+
+======================================================================
+11. PERFECT REPRESENTATION OF A FINITE MASTER COMPRESSION
+======================================================================
+
+A finite master compression is perfectly represented by:
+
+```text
+1. source-channel descriptor table;
+2. exact analysis-program bytecode;
+3. canonical exact analysis matrix B;
+4. derived Gram program G=B*B;
+5. range and normalization ledger;
+6. split-prime and/or exact-rank certificates;
+7. canonical output serialization;
+8. optional non-authoritative presentation transform.
+```
+
+No hidden package object is needed.
+
+The exact result remains valid even when no visual renderer is built.
+
+======================================================================
+12. COMPILER / VERIFIER SEPARATION
+======================================================================
+
+The producer may be sophisticated, but the verifier should remain small.
+
+PRODUCER RESPONSIBILITIES
+
+- choose a frozen algebraic formula;
+- lower it into the exact opcode language;
+- derive bounds;
+- generate optional normal forms and certificates.
+
+VERIFIER RESPONSIBILITIES
+
+- parse canonical bytes;
+- recompute local bounds;
+- execute exact operations;
+- verify every certificate;
+- reject unknown or inconsistent data;
+- emit canonical output bytes.
+
+The verifier, not the producer, defines admission truth.
+
+A future formal proof may verify the small VM semantics without formalizing the
+entire discovery program.
+
+======================================================================
+13. RELATION TO CPU / HIP
+======================================================================
+
+The CPU and HIP kernels execute the same typed instruction semantics.
+
+For each authoritative output slot:
+
+\[
+\boxed{
+\operatorname{bytes}_{\rm CPU}
+=
+\operatorname{bytes}_{\rm HIP}.
+}
+\]
+
+No tolerance is permitted for exact descriptors, group-ring coefficients,
+modular residues, pivot records, or certificates.
+
+Floating pixels may differ only after the explicit presentation boundary and
+are not part of operator equivalence.
+
+======================================================================
+14. NEW ENDPOINTS
+======================================================================
+
+OZI_UPSF_STATIC_EXACT_PROGRAM_NORMAL_FORM
+
+Every selected finite operator has a typed SSA realization over the frozen
+exact domains.
+
+OZI_UPSF_STATIC_RANGE_PROOF
+
+Every destination has a verifier-recomputed finite buffer bound.
+
+OZI_UPSF_CERTIFICATE_VM
+
+A small package-free C17 interpreter verifies the exact program and its
+certificates.
+
+OZI_UPSF_CANONICAL_OPERATOR_BYTES
+
+The finite operator state has one field-by-field canonical serialization.
+
+OZI_UPSF_CPU_HIP_PROGRAM_EQUIVALENCE
+
+CPU and HIP implementations produce identical exact output bytes.
+
+OZI_UPSF_PERFECT_FINITE_ARITHMETIC_REPRESENTATION
+
+The descriptor, program, manifest, and certificate family uniquely determine
+the selected finite master compression without external numerical packages.
+
+======================================================================
+15. NON-CLAIMS
+======================================================================
+
+This round does not claim:
+
+- the actual infinite OZI/UPSF system is finite;
+- a finite compression proves an asymptotic limit;
+- every analytic coefficient already lies in the dyadic cyclic ring;
+- the certificate VM has already been implemented in full;
+- compiler independence has been verified on the target Windows/HIP systems;
+- the mathematical lowering from prime/zero data is complete.
+
+END_DOCUMENT

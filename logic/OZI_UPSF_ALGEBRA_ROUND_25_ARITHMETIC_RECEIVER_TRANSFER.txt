@@ -1,0 +1,124 @@
+DOCUMENT:=OZI_UPSF_ALGEBRA_ROUND_25_ARITHMETIC_RECEIVER_TRANSFER
+DATE:=2026-12-11
+STATUS:=B_TIER_CONDITIONAL_TRANSFER_AND_OPEN_ENDPOINT_LEDGER
+ENDPOINT:=OZI_UPSF_ARITHMETIC_RECEIVER_TRANSFER
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=OZI_UPSF_RAMANUJAN_WINDOW_EXACT_GRAM
+
+1. FIXED COMPRESSION AND REFERENCE
+Fix a selected finite set of positive-energy disjoint Ramanujan shell
+columns, and the normalized consecutive-integer reference T from
+Round 24. Write delta=Q^2 H_J/M so ||T*T-I||<=delta.
+The domain is the fixed selected shell-coordinate space with its
+declared normalization. Use a common target Hilbert space or an
+explicit comparison isometry. Let W be the prescribed actual
+arithmetic window operator in that comparison space, and R the
+prescribed critical receiver. W and R are project inputs: they are
+not defined here by replacing actual prime data with periodic shells.
+
+2. QUANTITATIVE PERTURBATION TRANSFER
+If ||W-T||<=epsilon, then putting D=W-T gives
+  W*W-I=T*T-I+T*D+D*T+D*D.
+As ||T||<=sqrt(1+delta), it follows that
+  ||W*W-I|| <= delta+2sqrt(1+delta)epsilon+epsilon^2.
+Let eta=||W*(R*R-I)W||, on the finite range where this expression
+is defined; equivalently use the difference of the two finite Gram
+forms when R is not globally bounded. Then
+  ||W*R*R W-I|| <= delta+2sqrt(1+delta)epsilon+epsilon^2+eta.
+If | ||Rv||^2-||v||^2 | <= kappa||v||^2 for every v in ran W,
+then eta<=kappa||W||^2<=kappa(sqrt(1+delta)+epsilon)^2.
+Hence the independent sufficient inputs delta->0, epsilon->0,
+kappa->0 imply receiver Gram closure on these shell compressions.
+This is a norm estimate, not a proof of the required prime approximation
+or receiver estimate. It is sufficient, not claimed necessary.
+
+3. EXACT PRIME-SIDE INPUT OBJECT
+For any prescribed finite rational prime weight sequence a(n)
+(e.g. the prime indicator, not automatically the von Mangoldt function),
+integer windows P_H(n)=sum_{h=1}^H a(n+h) give the identity
+  sum_{n=N+1}^{N+M} P_H(n)^2
+    =sum_{h,j=1}^H sum_{n=N+1}^{N+M} a(n+h)a(n+j).
+All terms and comparisons with rational Ramanujan shell windows are
+exact rational arithmetic. A normalized discrepancy can be computed
+as a difference Gram with the same target measure and reference scales,
+without explicitly computing square roots when the same positive
+diagonal normalization is used:
+  (W-T)*(W-T)=E^(-1/2) D_raw*D_raw E^(-1/2).
+Here target averaging is included in D_raw*D_raw. A sufficient
+epsilon^2 bound is tr(E^(-1)D_raw*D_raw). This is derived from
+positive semidefiniteness and trace domination of spectral norm.
+The true Lambda weights are log p at prime powers; they do not
+belong to Q[Q/Z] merely by representing p as an integer.
+Use a separately justified exact symbolic/interval arithmetic
+coefficient domain or explicit rigorous error bounds before applying
+this lemma to those weights. A rational proxy alone is not the
+canonical arithmetic receiver.
+
+4. INNOVATION CHANNEL IS INDEPENDENT
+The frozen grade-2 space includes e_0, the base innovation/residual
+channel, which is not the union of the disjoint periodic shell columns.
+Let v_0 be its actual received column and V the matrix of the remaining
+received columns in a fixed selected compression. Then
+  G^(2)-I = [[a,b*],[b,D_s]],
+  a=||v_0||^2-1, b=V*v_0, D_s=V*V-I.
+For the operator norm,
+  max(|a|,||b||,||D_s||) <= ||G^(2)-I||
+                        <= max(|a|,||D_s||)+||b||.
+The lower bounds follow by diagonal compressions and the off-diagonal
+compression, the upper bound by splitting the diagonal and off-diagonal
+blocks. The off-diagonal block [[0,b*],[b,0]] has norm ||b||.
+Thus for a fixed finite compression full closure is equivalent to
+  ||v_0||^2 ->1,
+  ||V*v_0|| ->0,
+  ||V*V-I|| ->0.
+The first is precisely the frozen minimal weak-Montgomery coefficient
+when v_0=R W e_0 in the actual project's normalization. The periodic
+reference proves neither of the first two conditions. Orthogonalizing
+or rescaling the innovation post hoc changes the original statement;
+it cannot serve as its proof.
+
+5. INTEGRATION WITH GRADE 1
+On a finite harmonic test space the defect is explicitly bounded by
+the difference-character means from Round 23. If radial modes are
+included, the corresponding fixed-test radial-phase products must
+also converge to their prescribed reference moments. The master has
+structural cross-grade zeros, not an additional probabilistic mixed
+cumulant theorem. Convergence of each fixed finite block gives the
+fixed-compression master statement. Strong-operator convergence on
+the completed infinite domain needs further uniform bounds; full
+operator-norm convergence of finite-rank approximants is impossible.
+No transport of a receiver algebra or common clock follows from the
+Gram estimate alone.
+
+6. CERTIFICATE AND ADMISSION PLAN
+The finite arithmetic pipeline is
+  rational phase residues / rational periodic window coefficients
+  -> selected analysis columns with explicit measure
+  -> exact Gram factorization and positive reference scales
+  -> sparse group ring / cyclotomic / rational linear algebra
+  -> rank, finite defect, or verified interval bounds.
+For implementation, extend the typed exact VM of Round 21 with a
+bounded rational scalar domain and sparse rational phase descriptors.
+Check denominator invertibility before modular specialization.
+Keep the actual primitive character and faithful regular representation
+as distinct certificate modes. Retain the prior dyadic clock mode
+without changing its semantics. All dimensions, bounds and normalizations
+must be published before native execution. No GPU or renderer admission
+is made by this mathematical text.
+
+7. OPEN SPINE
+OZI_UPSF_ACTUAL_PRIME_SHELL_APPROXIMATION: prove epsilon->0 for the
+actual prescribed normalized prime shell windows, or another valid
+direct Gram estimate.
+OZI_UPSF_CRITICAL_RECEIVER_NEAR_ISOMETRY: prove eta->0 or kappa->0.
+OZI_UPSF_BASE_INNOVATION_ISOMETRY: prove ||R W e_0||^2->1 in the
+frozen normalization.
+OZI_UPSF_INNOVATION_SHELL_DECORRELATION: prove ||V*v_0||->0.
+The first two are a sufficient transfer route for the non-innovation
+shell part; the latter two close the augmented block if shell closure
+is established. The exact actual receiver and its normalization still
+need recovery from the number-theory project. No conjecture is silently
+admitted, no OZI->Montgomery implication is asserted, and no open
+endpoint is marked closed.
+
+END_DOCUMENT

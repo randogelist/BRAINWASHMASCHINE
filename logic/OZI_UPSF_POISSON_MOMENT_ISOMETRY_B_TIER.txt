@@ -1,0 +1,483 @@
+DOCUMENT:=OZI_UPSF_POISSON_MOMENT_ISOMETRY_B_TIER
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_BOUNDARY_FREE_MOMENT_EQUIVALENCE_AND_EXACT_POSITIVE_CERTIFICATES
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_EXPONENTIAL_SPECTRAL_TRANSFER_B_TIER.txt
+COMPANION:=logic/OZI_UPSF_POISSON_STIELTJES_EQUIVALENCE_B_TIER.txt
+RELATED:=logic/OZI_UPSF_POISSON_INNOVATION_ARITHMETIC_B_TIER.txt
+OBSERVED_BASE:=7a968fee13b1972b879e521336180777c050c113
+
+======================================================================
+0. CLAIM BOUNDARY
+======================================================================
+
+Retain the frozen master A* A -> I. The existing padded-block
+Poisson-Stieltjes theorem already obtains a countable rational
+test family without a separate tail envelope. Here combine its
+compactification method with the boundary-free exponential model
+ET, derive the explicit arcsine moment system and Chebyshev
+Gram compression, and provide positive rational-filter
+certificates and finite Bernstein moment error bounds.
+
+The actual-prime moment limits remain OPEN at polynomial H.
+This supplement changes the auxiliary spectral representation,
+not the canonical W, e_0 or critical receiver R. No OZI, RH,
+Montgomery, full master closure, provider pin adoption, Lean,
+C/HIP build, CI request, hashing, or renderer admission is claimed.
+This is B-Tier source publication only.
+
+======================================================================
+1. PM01: RATIONAL COMPACTIFIED PRIME SPECTRAL MEASURE
+======================================================================
+
+Fix 0<theta<1, integer X->infinity, H=floor(X^theta),
+L=log(X/H), and discard the finite initial range H>=X.
+Use the finite rational damping of ET08:
+ r_X=X/(X+1), r_H=H/(H+1),
+ R=r_H/r_X=H(X+1)/(X(H+1)) in (0,1),
+ N=16 X ceil(log_2(2X)),
+ g_n=r_X^n (Lambda(n)-1), 1<=n<=N, zero otherwise.
+
+All integer cutoff fields can be computed without evaluating logs:
+ceil(log_2(2X)) is the least integer b with 2^b>=2X.
+The normalization L is retained as a real log expression.
+The f_n values retain actual von Mangoldt log-prime coefficients,
+not an unlabelled rational proxy.
+
+Define p_X(dalpha)=X^(-1)|sum_n g_n e(n alpha)|^2 dalpha
+on the torus, e(v)=exp(2 pi i v).
+Let nu_X=(H/L)(alpha->H alpha)_* p_X, using symmetric
+representatives. This is even and positive. By ET08 the total
+variation error relative to the analytic a=1 rescaled measure
+is O(H log(2X)/X)=o(1).
+
+Define the compact spectral coordinate
+ z_X(alpha)=(1-R)^2/|1-R e(alpha)|^2 in (0,1].
+In terms of u=H alpha this is
+ z_X(u/H)=lambda_X/[lambda_X+t_X(u)],
+ lambda_X=H^2(1-R)^2/R, t_X(u)=4 H^2 sin^2(pi u/H).
+As H->infinity and H/X->0, lambda_X->1.
+
+Define omega_X on [0,1] as the pushforward of
+ z_X(u/H) dnu_X(u)
+under u->z_X(u/H).
+The coordinate 0 is the compactification of remote frequencies.
+It has no preimage for finite X, but limit measures could
+charge it, corresponding to escaping weighted spectral mass.
+The limiting coordinate is
+ z(u)=1/(1+4 pi^2 u^2).
+
+Uniformly on compact u intervals z_X(u/H)->z(u), and
+ c/(1+u^2)<=z_X(u/H)<=C/(1+u^2) for |u|<=H/2
+with absolute constants for sufficiently large X.
+These follow from lambda_X->1 and
+ 16 u^2<=t_X(u)<=4 pi^2 u^2.
+
+======================================================================
+2. PM02: EXPLICIT ARCSINE REFERENCE AND MOMENTS
+======================================================================
+
+The target analytic exponential spectral measure is (1/2)du.
+The pushforward of (1/2)z(u)du under u->z(u) is
+
+ omega_*(dz)=dz/[4 pi sqrt(z(1-z))], 0<z<1.
+
+Proof: on the positive half-axis the inverse coordinate is
+ u=(1/(2 pi)) sqrt((1-z)/z),
+ |du/dz|=1/[4 pi z^(3/2) sqrt(1-z)].
+Combine the two half-axes, each of density 1/2, and multiply
+by the weight z. No atom is placed at 0 or 1.
+
+The measure is one quarter of the arcsine probability law.
+For integer k,j>=0 define the mixed moments
+ M_*(k,j)=int z^k(1-z)^j domega_*.
+
+By the beta integral and the half-integer gamma values,
+ M_*(k,j)= (2k)!(2j)!/[4^(k+j+1) k! j! (k+j)!].
+In particular
+ m_k^*=M_*(k,0)=binom(2k,k)/4^(k+1).
+
+The first six m_k are
+ 1/4, 1/8, 3/32, 5/64, 35/512, 63/1024.
+All are exact rational targets. They satisfy
+ m_(k+1)^*=[(2k+1)/(2k+2)]m_k^*.
+
+The preceding ET06 scalar geometric energy is asymptotically
+m_0: exactly in the finite rational model,
+ Bhat_X=R^2/[H^2(1-R)^2] * omega_X([0,1]).
+The prefactor tends to one. Higher moments, rather than only
+this scalar, are required to determine the target measure.
+
+======================================================================
+3. PM03: BOUNDARY-FREE MOMENT EQUIVALENCE
+======================================================================
+
+For this fixed power-scale sequence the following are equivalent:
+ (A) int z^k domega_X -> m_k^* for each integer k>=0.
+ (B) omega_X -> omega_* weakly on [0,1].
+ (C) The ET analytic a=1 rescaled spectral measure tends vaguely
+     to (1/2)du and satisfies ET03 weighted tail tightness.
+ (D) V_1(X,floor(tH))/(HL)->t/2 uniformly on every compact
+     subinterval of positive t, for ET's actual exponentially
+     weighted windows (including partial negative anchors).
+
+(A)->(B): the k=0 limit bounds total mass. Linearity gives
+convergence for every polynomial, and uniform polynomial
+approximation on [0,1] then gives weak convergence.
+(B)->(A) follows from continuity of each monomial.
+
+(B)->(C): for the rational finite model, the comparability
+z_X~1/(1+u^2) shows that the weighted tail outside |u|>A
+is controlled by a constant times omega_X([0,C/(1+A^2)]).
+Portmanteau and the absence of an atom at 0 for omega_*
+give the iterated weighted tail limit zero.
+On every compact u-interval the coordinate converges to the
+strictly decreasing z(|u|). For a continuous compactly supported
+even test f(u), pull back f(u)/z_X(u/H) as a function of z;
+extend it by zero below a fixed positive coordinate outside
+its support. The inverse coordinate is
+ |u|=(H/pi) arcsin(sqrt(lambda_X(1/z-1))/(2H))
+on its finite range. It converges uniformly on compact
+z-intervals away from 0 to sqrt(1/z-1)/(2pi).
+The pulled-back test functions converge uniformly after extension.
+Weak convergence therefore gives int f dnu_X->(1/2)int f du.
+For a general continuous test use its even part, because both
+measures are even. Transfer to the analytic measure by ET08's
+o(1) total variation error. Weighted tail tightness also transfers
+because u^(-2)<=1 for |u|>=1.
+
+(C)->(B): by the same total variation comparison the finite
+rational measure has the stated vague limit and weighted tail.
+Test omega_X against any continuous bounded function of z.
+On compact u sets pass to the limit by uniform coordinate
+convergence and vague convergence. Outside a large compact set,
+the integrand is bounded by a constant times (1+u^2)^(-1);
+the weighted tail supplies the error. This gives the target
+pushforward omega_*.
+
+(C)<->(D) is precisely the positive-measure damped equivalence
+ET03 with c=1/2. In particular no independent envelope has been
+introduced. All implications concern the same fixed theta.
+
+Moreover these conditions imply, by ET04-ET05,
+ (1/(XHL))sum_(1<=n<=X)|Y_floor(tH)(n)|^2 -> t
+for all fixed t>0, uniformly on compact positive t intervals.
+There is no square-root restriction on theta in this implication.
+The converse from a single sharp window or from sharp-window
+limits without spatial-tail control is NOT asserted here.
+
+======================================================================
+4. PM04: COUNTABLE RATIONAL RESOLVENT TESTS
+======================================================================
+
+The existing padded-block Stieltjes normal form can be applied
+directly to omega_X. For a>0 define
+ S_X(a)=int (a^2+lambda_X^(-1)t_X(u))^(-1) dnu_X(u)
+       =int_[0,1] [1+(a^2-1)z]^(-1) domega_X(z).
+
+Indeed z=(1+t_X/lambda_X)^(-1). At the target,
+ S_*(a)=(1/2)int_R du/(a^2+4 pi^2 u^2)=1/(4a).
+
+For rational a and finite X, S_X(a) is an exactly specified
+resolvent readout with rational coefficients and log-prime
+signal data; the real log scale L remains separate.
+The denominator in the original torus coordinate is strictly
+positive. No floating root evaluation is required for its
+mathematical specification.
+
+The assertions PM03(A)-(D) are equivalent also to
+ S_X(a)->1/(4a) for every a in {1+1/j:j>=1}.
+Proof: one test bounds omega_X's mass by positivity and the
+positive minimum of the kernel on [0,1]. For any weak limit
+omega, its Stieltjes difference from omega_* is analytic
+in b=a^2 on (0,infinity). The displayed sequence of tests
+has its accumulation point b=1 in that interval.
+The identity theorem forces equality of the transforms.
+Differentiating at b=1 under the bounded compact measure
+integral recovers all moments, and polynomial approximation
+identifies omega=omega_*. Conversely PM03(B) gives the tests.
+
+This extends the countable-test mechanism to the boundary-free
+model. It does not evaluate these actual-prime resolvents.
+The moment method of the next section avoids numerical
+differentiation or analytic continuation of finite responses.
+
+======================================================================
+5. PM05: CHEBYSHEV GRAM ISOMETRY
+======================================================================
+
+Let C_j(z)=T_j(2z-1), where T_j is the ordinary Chebyshev
+polynomial of the first kind. The exact integer recurrence is
+ C_0=1, C_1=2z-1,
+ C_(j+1)=2(2z-1) C_j-C_(j-1).
+
+The normalized reference probability is 4 omega_*.
+By substituting 2z-1=cos(v), v in [0,pi], this is the
+pushforward of dv/pi, and C_j becomes cos(jv).
+Hence
+ 4 int C_i C_j domega_* = delta_ij d_i,
+ d_0=1, d_i=1/2 for i>=1.
+
+The functions psi_0=1, psi_j=sqrt(2)C_j for j>=1 form
+an orthonormal basis (polynomial density and orthogonality).
+For each finite K define the actual normalized Gram
+ G_X^(K)=[4 int psi_i psi_j domega_X]_(0<=i,j<=K).
+The finite spectral analysis maps the j-th source coordinate
+to 2 psi_j in L2(omega_X).
+
+Set c_j(X)=4 int C_j domega_X.
+The product law
+ 2 C_i C_j=C_(i+j)+C_|i-j|
+holds as a polynomial identity by the cosine product formula.
+Consequently
+ G_00=c_0, G_0j=G_j0=sqrt(2)c_j (j>=1),
+ G_ij=c_(i+j)+c_|i-j| (i,j>=1).
+Thus a complete fixed Gram requires only c_0,...,c_(2K).
+Every c_j is an integer linear combination of raw moments,
+times the rational factor 4.
+
+Put e_K=max_(0<=j<=2K)|c_j-1_(j=0)|.
+The maximum absolute row sum bounds
+ ||G_X^(K)-I|| <=2(K+1)e_K.
+Conversely e_K for indices <=K is controlled by the vacuum
+row of G_X^(K)-I. Therefore
+ PM03(A) iff all fixed G_X^(K)->I.
+The equivalence uses the full cofinal family of finite
+compressions, not uniform operator-norm convergence on
+a completed infinite Hilbert space.
+
+An exact raw metric implementation uses C_j, with reference
+diagonal d_i instead of computing sqrt(2). This auxiliary
+Poisson spectral space is not asserted to be the original
+master grade-2 source. The primitive master remains frozen.
+
+======================================================================
+6. PM06: POSITIVE RATIONAL FILTER CASCADE
+======================================================================
+
+Let U be the causal shift, (Ug)(n)=g(n-1) on l2(Z).
+The Fourier multiplier of U is e(alpha) with the chosen
+positive transform convention. For finite real g define
+ F_R=(1-R)(I-RU)^(-1).
+This is a contraction on l2 because its multiplier has modulus
+<=1. Its squared multiplier modulus is exactly z_X(alpha).
+
+For integer p>=1 form w^(p)=F_R^p g, w^(0)=g.
+The moment m_k(X)=int z^k domega_X is exactly
+
+ m_k(X)=(H/(X L)) sum_(n in Z) |w^(k+1)(n)|^2.
+
+Proof: by Plancherel, |F_R|^(2(k+1))=z_X^(k+1).
+The extra one power is the compactification weight in omega_X.
+
+The cascade is causal. Initialize all filter states at zero
+before n=1. For n=1,...,N, in increasing p order compute
+ w_n^(p)=R w_(n-1)^(p)+(1-R) w_n^(p-1).
+The same recursion continues with g_n=0 for n>N.
+The raw sum of squares is positive, not a difference of two
+large correlation energies. All arithmetic except the
+declared log-prime inputs and final L uses rational coefficients.
+For a fixed number of poles K+1, the N-step pass costs
+O(N(K+1)) scalar arithmetic operations, not a bit complexity claim.
+
+For completeness the infinite filter tail is finite exact
+linear algebra. At pole count p write x_n=(w_n^(1),...,w_n^(p))^T,
+S the subdiagonal-one nilpotent matrix, and e_p the final basis vector.
+For n>N,
+ x_n=T x_(n-1), T=R[I-(1-R)S]^(-1).
+The inverse is a finite polynomial in S.
+T is lower triangular with every eigenvalue R, so its powers
+decay geometrically up to a polynomial factor.
+Define the tail matrix
+ M=sum_(l>=1) (T^l)^T e_p e_p^T T^l.
+This converges, is positive semidefinite, and uniquely solves
+ M=T^T(M+e_p e_p^T)T.
+Uniqueness follows since eigenvalues of the linear map
+ M->T^T M T are all R^2<1 (triangular or vectorization).
+This is a rational linear system with invertible coefficient
+matrix. Solve by checked fraction-free elimination and retain
+the identity; positivity follows from the convergent sum.
+The complete filter energy is exactly
+ sum_(n=1)^N (w_n^(p))^2 + x_N^T M x_N.
+
+For p=1 the tail is R^2/(1-R^2) times the squared final state.
+For p=2, with final states a=w_N^(1), b=w_N^(2),
+ w_(N+l)^(2)=R^l[b+l(1-R)a].
+With x=R^2 the tail is
+ b^2 x/(1-x)
+ +2b(1-R)a x/(1-x)^2
+ +(1-R)^2 a^2 x(1+x)/(1-x)^3.
+This equality follows from the three elementary geometric
+power sums. Independent exact rational arithmetic compared
+the two-pole cascade including this tail against its pairwise
+impulse-response quadratic form for 12 synthetic cases
+(three rational R values and four integer input sequences).
+All 12 matched. This is a finite arithmetic check,
+not evidence for the prime asymptotic or native C/HIP.
+
+======================================================================
+7. PM07: POSITIVE HAUSDORFF MIXED MOMENT CERTIFICATES
+======================================================================
+
+For k,j>=0 define M_X(k,j)=int z^k(1-z)^j domega_X.
+All are nonnegative and equal exact alternating moment sums:
+ M_X(k,j)=sum_(l=0)^j (-1)^l binom(j,l) m_(k+l)(X).
+The alternating computation can suffer cancellation if
+evaluated approximately. A positive factorization is preferable.
+
+Use the identity
+ 1-z_X(alpha)=R |1-e(alpha)|^2/|1-R e(alpha)|^2.
+Let A=(I-RU)^(-1). It commutes with U. Then exactly
+ M_X(k,j)= [H/(X L)] R^j (1-R)^(2(k+1))
+             || (I-U)^j A^(k+j+1) g ||_2^2.
+
+This follows from Plancherel by multiplying the powers of
+z_X and 1-z_X, including the compactification's extra z.
+No square root of R is required. The coefficients are
+rational and the norm is a positive factorization.
+Use the same filter cascade, finite differences and stable
+tail summation (or an enlarged triangular state system)
+to evaluate the finite-input infinite-output norm.
+For the latter, include j delayed output states; eigenvalues
+are R or 0 and hence strictly inside the unit disk.
+The tail Lyapunov sum is well-defined by the PM06 argument.
+
+The reference target is the explicit factorial ratio PM02.
+In particular PM07 provides exact finite positivity checks
+for the Hausdorff finite-difference conditions. These
+conditions are necessary for the moment sequence of any
+positive measure on [0,1]; they alone do not identify
+the particular arcsine target.
+
+======================================================================
+8. PM08: FINITE BERNSTEIN CERTIFICATE FOR WEAK ERROR
+======================================================================
+
+For integer K>=1 form the nonnegative rational/log-weighted
+Bernstein masses
+ b_(K,j)(X)=binom(K,j) M_X(j,K-j), 0<=j<=K.
+The reference b_(K,j)^* uses PM02 and is explicitly rational.
+The sum of these masses is exactly m_0(X) by the binomial
+theorem; the reference sum is 1/4.
+
+Let f be any real Lipschitz function on [0,1] with Lipschitz
+constant <=1 and sup norm <=1. Its degree-K Bernstein
+polynomial is B_K f(z)=sum_j f(j/K) binom(K,j)
+ z^j(1-z)^(K-j).
+For a binomial(K,z) random variable J, B_K f(z)=E f(J/K).
+The triangle inequality and Cauchy-Schwarz give
+ |B_K f(z)-f(z)| <=sqrt(z(1-z)/K)<=1/(2sqrt(K)).
+Therefore
+ |int f d(omega_X-omega_*)|
+ <= (m_0(X)+1/4)/(2sqrt(K))
+      +sum_(j=0)^K |b_(K,j)(X)-b_(K,j)^*|.
+
+This is a finite quantitative weak-metric certificate using
+only positive moments and one explicit degree error.
+It applies without an asymptotic prime theorem. If a desired
+accuracy is prescribed, increase K and certify interval
+bounds for the finitely many displayed masses; do not claim
+that actual primes will pass this test at any particular X.
+One may replace 1/(2sqrt(K)) by an outward rational upper
+bound if the verifier requires all rational comparisons.
+
+The same estimate applies to a Lipschitz approximation of an
+indicator near z=0. For example take f_delta equal to 1 on
+[0,delta], decreasing linearly to 0 at 2delta, and zero beyond
+(for 0<delta<1/2). Its Lipschitz constant is 1/delta.
+If d_BL is the supremum of the preceding unit test errors,
+ then
+ omega_X([0,delta]) <= omega_*([0,2delta])+d_BL/delta.
+The reference term is O(sqrt(delta)) by integrating its
+explicit arcsine density. Consequently PM08 bounds the
+finite weighted spectral tail through the compactification
+coordinate, not just a local Fourier coefficient.
+For fixed delta then X->infinity and delta->0, this is the
+tail-tightness mechanism in PM03. It gives a quantitative
+certificate when finite errors are available, not an
+unconditional asymptotic estimate of those errors.
+
+======================================================================
+9. PM09: SINGLE COFINAL POSITIVE MOMENT DEFECT
+======================================================================
+
+Let K_X be any prescribed integer cutoff tending to infinity
+(for example floor(log_2 X)). Define
+ D_X=sum_(k=0)^(K_X) 2^(-k-1)
+            |4 m_k(X)-binom(2k,k)/4^k|^2.
+
+This is an exact finite nonnegative scalar (with the stated
+log-weight expression domain). Its normalization is fixed
+before looking at the observed signal. The following
+equivalence holds:
+ D_X->0 iff PM03(A)-(D).
+
+Necessity for individual moments follows because each fixed
+k eventually occurs with a strictly positive constant weight.
+Conversely if all moments converge, then m_0 is bounded,
+and 0<=m_k<=m_0 for every k by z in [0,1].
+The reference moments are bounded by 1/4.
+Split the defect into any fixed initial segment and its
+geometrically weighted tail. The former tends to zero;
+the latter is uniformly bounded by a constant times 2^(-K)
+after an initial segment of length K. Take K->infinity.
+There is no assumption of uniform convergence of the raw
+moments in k, and K_X can grow at any prescribed rate.
+
+This is one scalar cofinal arithmetic criterion, not a claim
+that a single fixed moment determines the limit. Nor does
+its equivalent formulation make the actual convergence
+easier without further number-theoretic estimates.
+The weighted sum can be computed from the positive filter
+cascade. Its comparison with a threshold requires certified
+real intervals for log-prime coefficients and the log scale.
+
+======================================================================
+10. PM10: OPEN ROOT AND MASTER INTERFACE
+======================================================================
+
+The exact new open actual-prime root in the selected power
+regime is OZI_UPSF_POISSON_MOMENT_DEFECT_ZERO:
+ D_X -> 0.
+
+By PM03 and PM09 this is equivalent to the all-dilation
+exponentially weighted variance law and sufficient for
+the sharp actual integer-anchor variance through ET.
+By IV06 it then gives the explicit innovation-plus-logarithmic
+Ramanujan-shell local pre-receiver isometry. The canonical
+W/e_0 identification and critical receiver transport remain
+separate. No proof of D_X->0 for fixed positive theta is given.
+The earlier unconditional sparse-window result is not enlarged
+by this equivalence. There is no claim of novelty over the
+general classical Hausdorff moment or Stieltjes theory.
+
+Machine interpretation: the compactification and the
+Chebyshev Gram give canonical rational reference fields;
+the exact filter states are linear log-prime expressions;
+the squares and mixed moments are degree-two expressions
+before the final real normalization. The defect squared
+can require degree-four expressions and powers of L in
+denominators; use symbolic factorization or certified
+intervals. Do not silently force these domains into a
+dyadic group ring or claim a general equality/sign oracle.
+No actual native VM, C/HIP compiler or renderer test is made.
+
+B-TIER INDEX
+ PM01 OZI_UPSF_RATIONAL_COMPACT_PRIME_SPECTRAL_MEASURE
+ PM02 OZI_UPSF_ARCSINE_MOMENT_REFERENCE
+ PM03 OZI_UPSF_BOUNDARY_FREE_HAUSDORFF_MOMENT_EQUIVALENCE
+ PM04 OZI_UPSF_DAMPED_COUNTABLE_STIELTJES_TESTS
+ PM05 OZI_UPSF_POISSON_CHEBYSHEV_GRAM_ISOMETRY
+ PM06 OZI_UPSF_POSITIVE_RATIONAL_FILTER_CASCADE
+ PM07 OZI_UPSF_POSITIVE_HAUSDORFF_MIXED_MOMENTS
+ PM08 OZI_UPSF_FINITE_BERNSTEIN_WEAK_ERROR_CERTIFICATE
+ PM09 OZI_UPSF_COFINAL_POSITIVE_MOMENT_DEFECT
+ PM10 OZI_UPSF_POISSON_MOMENT_DEFECT_ZERO (OPEN limit)
+
+DERIVED: exact formulas, compact positive-measure equivalence,
+conditional boundary-free transfer, finite positive arithmetic
+certificates and quantitative weak-error bound.
+OPEN: actual-prime moment convergence at polynomial windows,
+canonical receiver identification and isometry, full master.
+END_DOCUMENT

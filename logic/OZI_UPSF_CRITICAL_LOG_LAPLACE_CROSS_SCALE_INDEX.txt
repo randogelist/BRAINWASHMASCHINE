@@ -1,0 +1,53 @@
+DOCUMENT:=OZI_UPSF_CRITICAL_LOG_LAPLACE_CROSS_SCALE_INDEX
+DATE:=2026-12-11
+STATUS:=B_TIER_EXPLICIT_STRONGER_ACTUAL_LOWER_BOUNDS
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_CRITICAL_LOG_TRANSLATION_COERCIVITY_B_TIER.txt
+PRIMARY:=logic/OZI_UPSF_CRITICAL_LOG_LAPLACE_CROSS_SCALE_AMPLIFICATION_B_TIER.txt
+
+XS01 Exact integrated residual Fourier kernel.
+ A_(a,b0)(omega)>=2 exp(-a b0)/[a R(R+a)], R=sqrt(a^2+omega^2).
+ A_(c,0)(omega)=2/[c(c^2+omega^2)].
+ The comparison is valid also at zero frequency.
+
+XS02 Integrated window coercivity.
+ I_a(b0)>=exp(-a b0)/(2a)
+       *[1-ah/sqrt(4+a^2 h^2)] W(h).
+ Thus with b=t_+ and h=1/4,
+ liminf L_X(a)>=B_8(a)+a exp(-ab)/64
+                         *[1-a/sqrt(a^2+64)].
+
+XS03 Cross-scale comparison.
+ E_g(a)=L_g(a)-1/a+1/4, E_*(a)=B_8(a)-1/a+1/4.
+ m(k)=inf_(y>=1)(y^2+k^2-1)/(y(y+1)).
+ m(k)=k^2/2 if k^2<=4/3; otherwise
+ m(k)=2Y/(2Y+1), Y=k^2-1+sqrt((k^2-1)k^2).
+ E_g(a)>=E_*(a)+p(a,c)E_g(c),
+ p(a,c)=exp(-ab)(a/c)m(c/a).
+
+XS04 Explicit self-amplified lower bound.
+ Use c=6 and m(1)=1/2:
+ liminf L_X(a)>=B_8(a)+
+   [a exp(-ab)/6] m(6/a)
+       [B_8(6)+1/12]/[1-exp(-6b)/2].
+ On 1<=a<=2 the rational certificate
+ 33(y^2+d)-32y(y+1)=(y-16)^2+33d-256>=8
+ for d=(6/a)^2-1>=8 proves m(6/a)>=32/33.
+ New margin >=(4/297)a exp(-ab)>a exp(-ab)/128.
+ This strictly improves the earlier translation and
+ explicit dual margins in the specified range.
+
+XS05 Finite cross-scale positive iteration.
+ For fixed positive a_i, let Tz_i=E_*(a_i)+max_j p(a_i,a_j) z_j.
+ T is increasing and sup-norm contractive with factor <=3/4.
+ From z^(0)=E_* the increasing iterates and unique fixed point
+ give simultaneous actual liminf lower bounds.
+ No equality or uniform growing-grid convergence is proved.
+
+OPEN: actual critical-log pair response L_X(a)->1/a,
+actual residual half-response, polynomial-window variance,
+universal OZI, canonical W/e_0/R identification, and master.
+No new primitive identity, provider pin change, compiler execution,
+CI request, hashing, renderer admission or final certification.
+Preserve concurrent arithmetic sources and the frozen master.
+END_DOCUMENT

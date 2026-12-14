@@ -1,0 +1,320 @@
+DOCUMENT:=OZI_UPSF_ARITHMETIC_ROUND_33_DENOMINATOR_PUSHOUT_COMMON_RING
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_FINITE_ARITHMETIC_DEVELOPMENT
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT_INDEX:=logic/OZI_UPSF_ARITHMETIC_ROUNDS_30_32_INDEX.txt
+ENDPOINT:=OZI_UPSF_FINITE_DENOMINATOR_PUSHOUT
+
+======================================================================
+0. AUTHORITY AND CLAIM BOUNDARY
+======================================================================
+
+The unique primitive umbrella identity remains
+
+  A_(X,H,T)^* A_(X,H,T) -> I_(C direct_sum H_1 direct_sum H_2).
+
+Rounds 30-32 compiled one finite actual-prime OZI harmonic block into a
+rational cyclic group ring. Round 33 identifies the exact common coefficient
+algebra required before actual-prime phase columns, common-clock columns and
+Ramanujan character columns can occur in one finite matrix.
+
+This is a finite-compression algebra. There is no single finite denominator
+for the full asymptotic system. A common coefficient ring does not by itself
+supply a common sampling measure, a receiver, or a master isometry.
+
+======================================================================
+1. FINITE DENOMINATOR DATA
+======================================================================
+
+Let
+
+  D_set={d_1,...,d_r}
+
+be a nonempty finite set of positive phase denominators. In the intended
+application it may contain:
+
+- the actual-prime OZI phase denominator D_OZI;
+- one finite common-clock order N;
+- the Ramanujan denominators q occurring in selected shell atoms;
+- any additional finite receiver phase orders already reduced to rational
+  circle coordinates.
+
+Define
+
+  M=lcm(d_1,...,d_r).
+
+Every d in D_set divides M. The finite common phase algebra is
+
+  R_M=Q[C_M]=Q[u_M]/(u_M^M-1).
+
+Coefficient denominators and phase denominators are distinct data. A rational
+coefficient 1/c does not enlarge M. It is retained as a scalar denominator.
+
+======================================================================
+2. CANONICAL EMBEDDINGS
+======================================================================
+
+For d|M define
+
+  iota_(d,M):Q[C_d] -> Q[C_M]
+
+on the standard group basis by
+
+  iota_(d,M)(u_d^a)=u_M^(a M/d).
+
+The element u_M^(M/d) has exact order d. Distinct basis elements of C_d map
+to distinct basis elements of C_M, so iota_(d,M) is injective.
+
+It preserves all relevant structure:
+
+  iota_(d,M)(xy)=iota_(d,M)(x)iota_(d,M)(y),
+
+  iota_(d,M)(x*)=iota_(d,M)(x)*,
+
+  iota_(d,M)(1)=1.
+
+For d|e|M,
+
+  iota_(e,M) o iota_(d,e)=iota_(d,M).
+
+Thus denominator refinement is coherent and introduces no duplicate phase
+atom.
+
+======================================================================
+3. PUSHOUT INTERPRETATION
+======================================================================
+
+For two finite phase rings Q[C_d] and Q[C_e], the chosen common target
+Q[C_lcm(d,e)] receives compatible injective maps from both rings. Iterating
+this construction gives R_M.
+
+For finite computations this is the canonical denominator pushout in the
+following operational sense:
+
+1. every selected rational phase embeds;
+2. products and involutions are computed in one ring;
+3. denominator refinement commutes with previous embeddings;
+4. no analytic evaluation is required;
+5. all phase residues are integers modulo M.
+
+No claim is made that Q[C_M] is a categorical pushout in every category of
+Q-algebras without specifying additional morphism restrictions. The precise
+assertion used here is the explicit common injective realization above.
+
+======================================================================
+4. SPARSE NORMAL FORM
+======================================================================
+
+An element of R_M has the canonical finite form
+
+  x=(1/c) sum_(j=1)^s a_j u_M^(r_j),
+
+where
+
+  c>=1,
+  0<=r_1<...<r_s<M,
+  a_j are nonzero integers,
+  gcd(c,a_1,...,a_s)=1.
+
+The machine record is
+
+  phase_modulus M
+  coefficient_denominator c
+  term_count s
+  sorted pairs (residue r_j, signed coefficient a_j).
+
+Addition uses a checked lcm of coefficient denominators, residue merge and gcd
+normalization. Multiplication is cyclic convolution modulo M followed by the
+same normalization. Involution maps r to -r mod M and preserves rational
+coefficients.
+
+For nonnegative empirical Gram entries the coefficients may initially be
+stored unsigned. Mixed blocks generally require signed coefficients, so a
+complete common-matrix implementation must support a canonical sign plus
+magnitude representation.
+
+======================================================================
+5. ACTUAL-PRIME OZI EMBEDDING
+======================================================================
+
+For a finite actual-prime sample P and fixed finite OZI character set, Round 30
+produces reduced rational phases
+
+  C_k(p)=a_(k,p)/v_(k,p).
+
+Let D_OZI be the lcm of the selected v_(k,p). Each phase is represented by an
+integer residue e_(k,p) modulo D_OZI. Under the common modulus M,
+
+  e_(k,p)/D_OZI
+
+is represented by
+
+  e_tilde_(k,p)=e_(k,p) M/D_OZI mod M.
+
+Hence the OZI character
+
+  exp(2 pi i sum_k m_k C_k(p))
+
+has the exact formal representative
+
+  u_M^(sum_k m_k e_tilde_(k,p)).
+
+This is a direct integer lowering of the finite actual-prime phase column.
+
+======================================================================
+6. COMMON-CLOCK EMBEDDING
+======================================================================
+
+A finite clock multiplier with phase order N has root component u_N^b. Under
+N|M it becomes
+
+  u_M^(b M/N).
+
+The dyadic damping exponent remains separate from the phase residue. Thus a
+clock monomial retains the pair
+
+  (power_of_two_denominator, phase_residue_mod_M).
+
+The denominator pushout changes only the finite unitary coordinate. It does
+not alter the dissipative exponent.
+
+======================================================================
+7. RAMANUJAN CHARACTER EMBEDDING
+======================================================================
+
+A primitive Ramanujan atom a/q is represented by u_q^a. For q|M,
+
+  u_q^a -> u_M^(a M/q).
+
+A Ramanujan sum
+
+  c_q(n)=sum_(a mod q,(a,q)=1) exp(2 pi i a n/q)
+
+therefore becomes the exact group-ring element
+
+  sum_(a mod q,(a,q)=1) u_M^(a n M/q).
+
+The divisor formula shows that its physical value is an integer, but retaining
+the character expansion preserves the denominator-shell support. The two
+forms serve different purposes:
+
+- divisor form: compact exact scalar evaluation;
+- character form: exact frequency support and cross-channel Gram arithmetic.
+
+They must not be interchanged without recording which representation is used.
+
+======================================================================
+8. FORMAL, PHYSICAL AND REGULAR REPRESENTATIONS
+======================================================================
+
+Three representations remain distinct.
+
+FORMAL:
+
+  equality in Q[C_M] is coefficientwise equality.
+
+PHYSICAL:
+
+  u_M -> exp(2 pi i/M)
+
+  gives the selected complex embedding and has the cyclotomic kernel.
+
+REGULAR:
+
+  left multiplication on Q[C_M]
+
+  is faithful and decomposes over all characters after a split-field
+  specialization.
+
+A primitive physical determinant may be nonzero while the regular determinant
+vanishes at another character. Round 23 exhibits exactly this distinction.
+The denominator pushout does not remove it.
+
+======================================================================
+9. COMMON RING IS NOT A COMMON ROW SPACE
+======================================================================
+
+Suppose one column family is sampled on primes P and another on integer window
+anchors I. Embedding both coefficient families into R_M does not make their
+inner product defined. One still needs a finite target row set Omega and one
+positive row measure.
+
+There are two possibilities.
+
+A. TAGGED DISJOINT UNION
+
+  Omega=(P x {OZI}) disjoint_union (I x {shell}).
+
+Extending each family by zero makes the mixed Gram block vanish. That
+orthogonality is imposed by target geometry; it is not an arithmetic theorem.
+
+B. GENUINE COMMON ROW SET
+
+Both families are evaluated on the same Omega with the same weights. The mixed
+Gram block is then an arithmetic sum and may be nonzero.
+
+Only case B can test actual coupling or decorrelation between the families.
+This distinction is mandatory in every later mixed-master certificate.
+
+======================================================================
+10. FINITE WIDTH AND SAFE STOP
+======================================================================
+
+For a frozen finite manifest, the verifier computes M by checked lcm. If M or
+any scaled residue exceeds its declared fixed-width domain, execution stops
+before constructing the common ring.
+
+There is no global uint64_t theorem because actual-prime OZI denominators grow.
+Permitted exact realizations are:
+
+- a bounded uint64_t profile with explicit failure;
+- a frozen fixed-limb profile with a proved width bound;
+- a coefficientwise CRT profile with a proved reconstruction bound.
+
+Silent wraparound is never a phase reduction rule.
+
+======================================================================
+11. NEW ENDPOINTS
+======================================================================
+
+OZI_UPSF_FINITE_DENOMINATOR_PUSHOUT
+
+Every fixed finite OZI/clock/Ramanujan phase family embeds coherently into one
+rational cyclic group ring.
+
+OZI_UPSF_COMMON_PHASE_RING_NORMAL_FORM
+
+The mixed finite coefficient algebra has a canonical sparse signed rational
+representation.
+
+OZI_UPSF_DENOMINATOR_REFINEMENT_NATURALITY
+
+All finite Gram entries commute with passage from M to a multiple M'.
+
+OZI_UPSF_COMMON_RING_ROW_SPACE_SEPARATION
+
+A common coefficient ring is never treated as evidence for a common sampling
+measure or mixed orthogonality.
+
+OZI_UPSF_DENOMINATOR_PUSHOUT_SAFE_STOP
+
+The package-free evaluator rejects a finite manifest before any lcm or residue
+scaling exceeds the declared exact range.
+
+======================================================================
+12. EXPLICIT NON-CLAIMS
+======================================================================
+
+This round does not claim:
+
+- a universal finite phase modulus for the asymptotic project;
+- that the physical embedding is faithful on Q[C_M];
+- that common-ring columns share a row measure;
+- any mixed-grade orthogonality;
+- actual shell approximation or innovation normalization;
+- critical receiver identification;
+- closure of the second-order Gram limit;
+- Windows/HIP or runtime admission.
+
+END_DOCUMENT

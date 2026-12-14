@@ -1,0 +1,534 @@
+DOCUMENT:=OZI_UPSF_LOCAL_SPECTRAL_MASS_TRANSFER_B_TIER
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_UNCONDITIONAL_REFERENCE_MASS_AND_CONDITIONAL_ACTUAL_TRANSFER
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PROJECT:=BRAINWASHMASCHINE
+BRANCH:=work/ozi-upsf-common-clock-notebook
+REVIEWED_BASE:=e802c67fc0043c1c8d3486ece05ff1236dd1c95b
+PARENT:=logic/OZI_UPSF_MESOSCOPIC_INNOVATION_VARIANCE_B_TIER.txt
+RELATED:=logic/OZI_UPSF_ACTUAL_PRIME_SHELL_TRANSFER_B_TIER.txt
+
+======================================================================
+0. LOCKED STATEMENT AND BOUNDARY
+======================================================================
+
+Preserve the frozen master A* A -> I on C (+) H_1 (+) H_2.
+The parent MV04/MV05 reduce the local mesoscopic innovation variance
+to a signed weighted prime-correlation defect.
+
+This supplement proves:
+ (a) the uniform local mass law for the positive finite Ramanujan
+     spectral measure, with leading coefficient exactly one;
+ (b) an exact zero-padded prime spectral energy identity and a
+     quantitative endpoint error;
+ (c) a positive-measure dilation theorem: under a stated upper
+     envelope, local prime/reference mass convergence is equivalent
+     to the actual prime variance law at all fixed window dilations;
+ (d) a finite no-alias DFT representation and exact reference arc
+     arithmetic.
+
+The reference mass law is unconditional. Actual spectral matching
+and its upper envelope are not proved for mesoscopic primes here.
+The selected scale Q=X is a comparison measure, NOT a proved
+prime-shell projection at that denominator range. The parent
+logarithmic-Q transfer remains the actual local shell theorem.
+The frozen critical receiver remains unidentified. No OZI, RH,
+Montgomery, or full master closure is claimed.
+
+======================================================================
+1. POSITIVE RAMANUJAN SPECTRAL MEASURE
+======================================================================
+
+INDEX:=OZI_UPSF_POSITIVE_RAMANUJAN_REFERENCE_MEASURE
+
+Let e(t)=exp(2 pi i t), T=R/Z, and represent torus coordinates
+in [-1/2,1/2), with the usual endpoint identification.
+For integer Q>=1 define the positive measure
+
+ m_Q = sum_(2<=q<=Q) mu(q)^2/phi(q)^2
+                  sum_(1<=a<q,(a,q)=1) delta_(a/q).
+
+The q=1 atom (vacuum) is excluded. The measure is symmetric
+under alpha -> -alpha on T. Its exact Fourier coefficients are
+
+ integral e(h alpha) dm_Q
+   =sum_(2<=q<=Q) mu(q)^2 c_q(h)/phi(q)^2.
+
+Its total mass is sum_(2<=q<=Q) mu(q)^2/phi(q)=log Q+O(1)
+by MV10. For positive integer H write
+
+ D_H(alpha)=sum_(h=1)^H e(h alpha),
+ K_H(alpha)=|D_H(alpha)|^2.
+
+Then exactly, by finite expansion,
+
+ integral K_H dm_Q = E_(Q,H).
+
+Thus the reference energy is the Fejer test of an explicitly
+positive rational atomic measure. Distinguish the continuous
+variable kernel K_H(alpha) from the parent's integer K_q(H).
+
+======================================================================
+2. EXACT LOCAL ARC MASS BY DIVISOR INVERSION
+======================================================================
+
+INDEX:=OZI_UPSF_RAMANUJAN_ARC_DIVISOR_INVERSION
+
+For 0<xi<1/2 let M_Q(xi)=m_Q([-xi,xi]).
+The endpoints are included. The two sides of the arc are disjoint
+from the origin and from each other as sets of reference atoms.
+For every q>=2,
+
+ #{1<=a<=xi q:(a,q)=1}
+    =sum_(d|q) mu(d) floor(xi q/d).
+
+Therefore
+
+ M_Q(xi)/2
+    =sum_(q<=Q) mu(q)^2/phi(q)^2
+                      sum_(d|q) mu(d) floor(xi q/d)
+    =sum_(d<=Q) mu(d)/phi(d)^2
+       sum_(m<=Q/d,(m,d)=1) mu(m)^2/phi(m)^2 floor(xi m).
+                                                        (SM1)
+
+The first sum can include q=1 since floor(xi)=0.
+The second equality uses q=d m squarefree, hence (d,m)=1,
+and multiplicativity of phi and mu.
+If Q xi<1, the mass is exactly zero. Equality cases at
+xi=1/q use the stated inclusive endpoint convention.
+
+For rational xi=A/B, 0<2A<B, the only nontrivial operation
+in the inner integer coefficient is floor(A m/B).
+A common positive denominator clears the rational weights;
+the exact arc measure requires neither complex exponentials,
+a dense cyclotomic matrix, nor numerical quadrature.
+
+======================================================================
+3. UNIFORM RAMANUJAN ARC MASS LAW
+======================================================================
+
+INDEX:=OZI_UPSF_RAMANUJAN_LOCAL_SPECTRAL_DENSITY
+
+Theorem. Uniformly for Q>=1 and 0<xi<1/2,
+
+ M_Q(xi)=2 xi log^+(Q xi)+O(xi).                     (SM2)
+
+The implied constant is absolute. Here log^+u=max(0,log u).
+
+Proof.
+Use the multiplicative harmonic estimates MV2-MV5 of the parent.
+For clarity write
+ f(m)=(m/phi(m))^2,
+ f_d(m)=mu(m)^2 f(m) 1_((m,d)=1).
+They give
+ sum_(m<=u)f(m)<<u,
+ sum_(m>=v)1/phi(m)^2<<1/v, v>=1,
+ sum_(m<=u) f_d(m)/m = C_d log u+O((1+log d)^2)
+for u>=1, where C_d>0 is uniformly bounded and
+ sum_d mu(d) C_d/phi(d)^2=1.
+Also sum_d (1+log d)^2/phi(d)^2 converges.
+These are unconditional arithmetic facts proved by the convergent
+Euler-product convolution in the parent.
+
+There is nothing to show if Q xi<1. Otherwise let z=Q xi>=1.
+In SM1 only d<=z and m>=1/xi contribute.
+Replace floor(xi m) by xi m. The absolute replacement error is
+ bounded by sum_d 1/phi(d)^2 sum_(m>=1/xi)1/phi(m)^2=O(xi).
+
+For the main term, the harmonic estimate at the two endpoints gives
+
+ sum_(1/xi<=m<=Q/d) f_d(m)/m
+       = C_d log(z/d)+O((1+log d)^2).
+
+If 1/xi is an integer its included endpoint may be restored
+after subtracting the harmonic sums; its size is O(1) from
+f(m)<=sum_(n<=m)f(n)<<m.
+The sum of the displayed errors, multiplied by
+xi |mu(d)|/phi(d)^2, is O(xi).
+
+Consequently
+ M_Q(xi)/2
+   =xi sum_(d<=z) mu(d) C_d/phi(d)^2 log(z/d)+O(xi)
+   =xi log z+O(xi).
+
+The last step uses the coefficient sum 1 and absolute convergence
+of its log-weighted version. In replacing the truncated coefficient
+sum by 1, the omitted log z tail is bounded by the log d tail.
+This proves SM2.
+
+The law is for the finite arithmetic reference measure, not the
+actual prime exponential sum. No claim of novelty over all prior
+Ramanujan spectral literature is made.
+
+======================================================================
+4. REFERENCE DILATION AND SHELL DENSITY
+======================================================================
+
+INDEX:=OZI_UPSF_REFERENCE_SPECTRAL_DILATION
+
+Take X,H integers with X->infinity, H->infinity,
+and H<=X^(1-eps) for fixed 0<eps<1.
+Set L=log(X/H)>=eps log X, and choose the comparison cutoff Q=X.
+Define a locally finite measure on the real line by rescaling the
+torus representative:
+ nu_ref(B)=(H/L) m_X({alpha:H alpha in B}).
+
+For fixed t>0, eventually t/H<1/2 and X t/H>1.
+SM2 gives
+
+ nu_ref([-t,t])
+    = (H/L)[2t/H log(X t/H)+O(t/H)]
+    = 2t + O_t(1/L) -> 2t.                           (SM3)
+
+The rescaled reference measure is even on every fixed compact
+interval for sufficiently large H; a possible endpoint atom at
+-H/2 is irrelevant to local convergence. Differences of symmetric
+interval masses and symmetry show vague convergence to Lebesgue
+measure on R. For any fixed 0<a<b, the mass of the two-sided
+annulus a<|u|<=b tends to 2(b-a). This is the local spectral
+density law.
+
+For all t>=1 the reference envelope is
+ nu_ref([-t,t]) <<_eps t.                            (SM4)
+For 1<=t<H/2 use SM2 and log(X t/H)<=log X.
+For t>=H/2 use total mass log X+O(1).
+The possible endpoint atom does not affect this bound.
+
+SM3 is not a statement that all Ramanujan modes up to Q=X are
+realized as orthogonal actual prime samples. Q=X is solely the
+comparison cutoff in the reference spectral density.
+
+======================================================================
+5. ACTUAL PRIME SPECTRAL MEASURE AND EXACT WINDOW ENERGY
+======================================================================
+
+INDEX:=OZI_UPSF_PRIME_SPECTRAL_WINDOW_PLANCHEREL
+
+Let f(n)=Lambda(n)-1 for positive n, and f_X(n)=f(n) for
+1<=n<=X and 0 otherwise on Z.
+Define
+
+ P_X(alpha)=sum_(n=1)^X f(n)e(n alpha),
+ dp_X(alpha)=X^(-1)|P_X(alpha)|^2 d alpha.
+
+The measure p_X is nonnegative, symmetric, and absolutely
+continuous. Its total mass is
+ X^(-1) sum_(n<=X) f(n)^2 ~ log X
+by the PNT and partial summation, as in the parent.
+For integer h>=1 put
+ Y^0_(X,h)(n)=sum_(j=1)^h f_X(n+j), n in Z,
+ V^0_X(h)=X^(-1) sum_(n in Z) |Y^0_(X,h)(n)|^2.
+
+By finite Fourier expansion and orthogonality,
+
+ V^0_X(h)=integral_T K_h(alpha) dp_X(alpha).          (SM5)
+
+The ordinary actual integer-anchor variance of the parent is
+ V_X(h)=X^(-1) sum_(n=1)^X |sum_(j=1)^h f(n+j)|^2.
+
+For 1<=h<=X, the summands of the two models agree for
+1<=n<=X-h. The remaining nonzero terms are confined to O(h)
+boundary anchors on either side, with each window sum bounded
+by h(log(2X)+1). It follows that
+
+ |V_X(h)-V^0_X(h)| << h^3 log(2X)^2/X.               (SM6)
+
+This is the zero-padding boundary error, not the one-anchor
+translation error of the parent. In particular for every fixed
+0<eps<1/2,
+
+ h<=X^(1/2-eps) implies
+ |V_X(h)-V^0_X(h)|=o(h log(X/h)) uniformly.
+
+The square-root range in this supplement is due to the elementary
+boundary estimate. Beyond it a sharper endpoint analysis or a
+different localization is required. No extension to all h<=X
+is inferred.
+
+======================================================================
+6. A POSITIVE SPECTRAL ENVELOPE AND ITS WINDOW FORM
+======================================================================
+
+INDEX:=OZI_UPSF_PRIME_SPECTRAL_TAIL_ENVELOPE
+
+Fix a scale sequence H=H(X)->infinity with
+H<=X^(1/2-eps), eps>0, and put L=log(X/H).
+Use the rescaled actual measure
+ nu(B)=(H/L) p_X({alpha:H alpha in B}).
+
+The following are equivalent up to absolute constants (with
+dependence on eps permitted):
+ (E1) p_X([-xi,xi]) << xi log X for 1/H<=xi<=1/2;
+ (E2) V^0_X(h) << h log X for all integers 1<=h<=H.
+
+Proof E2->E1.
+Take h=max(1,floor(1/(2xi))), which is <=H in this range
+and is comparable to 1/xi. On |alpha|<=xi,
+ |D_h(alpha)|>=2h/pi:
+ for h xi<=1/2 use sin(pi h |alpha|)>=2h|alpha| and
+ sin(pi |alpha|)<=pi|alpha|; at alpha=0 use the limit.
+The h=1 case also satisfies the bound.
+Then SM5 gives p_X([-xi,xi])<< V^0_X(h)/h^2
+ << log X/h << xi log X.
+
+Proof E1->E2.
+For 1<=h<=H, the core |alpha|<=1/h contributes
+ at most h^2 p_X(core)<< h log X, using E1 if
+1/h<=1/2 and total mass O(log X) for h=1.
+On each dyadic annulus 2^j/h<|alpha|<=2^(j+1)/h,
+truncated at 1/2, use
+ |D_h(alpha)|<=1/(2|alpha|)
+and E1 (or total mass at the final endpoint).
+The contribution is O(2^(-j) h log X).
+Sum the geometric series to get E2.
+
+Equivalently E1 gives nu([-t,t])<<_eps t for every t>=1,
+with a possibly larger constant. In particular all these positive
+measures have uniformly bounded mass on each fixed compact set.
+For every h and A>=1, dyadic decomposition in u=H alpha gives
+
+ integral_(|u|>A) H^(-2) K_h(u/H) dnu(u)
+          <<_eps 1/A,                               (SM7)
+
+because |D_h(u/H)|/H<=1/(2|u|) for |u|<=H/2.
+The same tail estimate holds for nu_ref by SM4.
+The bound is independent of h. No smooth kernel sign cancellation
+is used; this is positive measure control.
+
+E1/E2 at this mesoscopic scale are not proved in the supplement.
+An estimate with an extra unbounded logarithmic factor does not
+automatically give the uniform tail bound SM7. The sublogarithmic
+variance theorem of the parent does give E2 on that smaller range.
+
+======================================================================
+7. LOCAL SPECTRAL TRANSFER EQUIVALENCE
+======================================================================
+
+INDEX:=OZI_UPSF_LOCAL_SPECTRAL_MASS_TRANSFER
+
+Theorem. Fix a scale sequence H->infinity, H<=X^(1/2-eps)
+for fixed eps>0. Assume E1 (equivalently E2). Then the
+following statements are equivalent:
+
+ (S1) For every fixed t>0,
+   (H/L)[p_X([-t/H,t/H])-m_X([-t/H,t/H])] ->0.
+
+ (S2) nu converges vaguely to Lebesgue measure on R.
+
+ (S3) For every fixed s>0, h=floor(s H),
+   V_X(h)/(H L) -> s.
+
+Here L=log(X/H). The h=0 case for small X may be omitted;
+eventually h>=1.
+
+Proof S1<->S2.
+By SM3 the reference interval masses tend to 2t. The actual
+rescaled measures are even and locally bounded, so convergence
+of all these symmetric interval masses is equivalent to vague
+convergence to Lebesgue measure: recover masses of annuli and
+their positive and negative halves, then approximate compactly
+supported continuous tests by step functions. Conversely the
+interval endpoints are Lebesgue-null.
+
+Proof S2->S3.
+For fixed s>0, h=floor(sH),
+
+ H^(-2) K_h(u/H) -> k_s(u)
+   = (sin(pi s u)/(pi u))^2, k_s(0)=s^2,
+
+uniformly on compact u-intervals. This follows directly by
+the sine formula for the finite geometric sum and h/H->s.
+The kernel is uniformly bounded on compacts; outside |u|>A
+use SM7. Hence from SM5,
+
+ V^0_X(h)/(H L)
+ = integral H^(-2)K_h(u/H) dnu(u)
+ -> integral_R k_s(u)du = s.                        (SM8)
+
+The final equality is Plancherel for the indicator of an interval
+of length s (with Fourier transform e(-t u)).
+SM6 gives V_X(h)/(H L) ->s. Indeed for each fixed s,
+h<=sH lies below X^(1/2-eps/2) eventually.
+
+Proof S3->S2.
+The positive envelope implies vague subsequential compactness:
+on every compact interval the mass is bounded, so use weak
+compactness of positive measures locally and a diagonal exhaustion.
+Any vague subsequential limit nu_* is even, positive, and has
+nu_*([-t,t])<<1+t. The same dyadic tails apply to nu_*
+and to the approximating measures.
+
+For every fixed s, apply SM6, SM5, compact kernel convergence
+and SM7 to the given subsequence. It follows that
+ integral_R k_s(u) dnu_*(u)=s
+for every s>0. It remains to show uniqueness.
+
+Let rho=nu_*-du, an even signed locally finite measure with
+total variation on [-t,t] bounded by O(1+t). It is tempered.
+The last equality and the elementary sinc-square integral give
+ integral_R k_s(u) d rho(u)=0 for all real s,
+using k_-s=k_s and k_0=0.
+
+For a Schwartz test psi(s), integrate against psi''(s).
+Fubini is justified because
+ |k_s(u)|<=min(s^2,1/(pi^2 u^2)) for u!=0,
+ and k_s(0)=s^2; the u^-2 tail is integrable against
+the linearly growing total variation.
+Twice integrate by parts in s for fixed u:
+ partial_s^2 k_s(u)=2 cos(2 pi s u), including u=0.
+The result is
+ 0=2 integral_R [integral_R psi(s) cos(2 pi s u) ds] d rho(u).
+The inner integral is a Schwartz function of u, so its rho
+integral is absolutely convergent. By evenness of rho the sine
+part vanishes, and the Fourier transform of rho is zero as a
+tempered distribution. Injectivity gives rho=0.
+Thus every vague subsequential limit equals Lebesgue measure,
+which establishes S2 for the whole sequence.
+
+This proves a local two-sided dilation equivalence WITHOUT RH,
+under the explicit positive envelope E1/E2.
+It is an equivalence of arithmetic conditions, not their proof.
+A variance limit at just one fixed s is insufficient for the
+converse uniqueness argument. A condition stated at all fixed
+dilations with a uniform shorter-window bound is sufficient.
+
+======================================================================
+8. TRANSFER TO PARENT INNOVATION AND PRIME-CORRELATION DEFECT
+======================================================================
+
+For h=floor(sH), the parent MV15-MV16 imply
+ V_X(h)/(h log(X/h))->1
+ iff Delta_(X,h)/(h log(X/h))->0.
+Since h/H->s and log(X/h)/L->1, this is equivalent to
+ V_X(h)/(H L)->s.
+
+The parent actual logarithmic shell transfer further yields
+ ||Z_(Q0,h)||_X^2=V_X(h)-E_(Q0,h)+o(1)
+and residual orthogonality uniformly for Q0<=log(X)^A.
+Here Q0 is the actual shell cutoff, not the comparison cutoff X.
+The reference energy E_(Q0,h)=o(h log(X/h)) in this range.
+Consequently S1 plus E1 suffices for the actual local innovation
+isometry at every fixed dilation, with the original prescribed
+normalization sqrt(h log(X/h)). Conversely that local isometry
+at every fixed dilation plus E1 yields S1 by compression.
+
+The sharpened actual prime target is
+ OZI_UPSF_WEIGHTED_PRIME_SPECTRAL_MASS_MATCH:
+ (H/L)(p_X([-t/H,t/H])-m_X([-t/H,t/H])) ->0 for all t>0.
+It must be accompanied by E1 or an equivalent tail-tightness
+estimate in the stated scale. This is a reduced spectral
+interface for OZI_UPSF_WEIGHTED_PRIME_CORRELATION_DEFECT_ZERO,
+not a new primitive master identity. In the converse direction
+the all-dilation defect is required.
+
+Classical context: Languasco and Perelli, Pair Correlation of
+Zeros, Primes in Short Intervals and Exponential Sums over
+Primes, Journal of Number Theory 84 (2000), 292-304,
+doi:10.1006/jnth.2000.2511,
+https://www.research.unipd.it/handle/11577/2457531 .
+The institutional abstract records the under-RH connection
+between a truncated mean square of prime exponential sums and
+Montgomery pair correlation in a restricted range. Related
+quantitative work: Languasco and Zaccagnini (2014),
+https://arxiv.org/abs/1212.5704 .
+Do not infer that the classical prime-to-zero comparison holds
+without RH, nor that the present dilation theorem proves the
+classical asymptotics. We use only the described literature
+context, not an unverified PDF theorem as an input.
+The project-specific comparison m_X and exact finite divisor
+arithmetic are the additional constructions here.
+
+======================================================================
+9. EXACT NO-ALIAS FINITE SPECTRAL READOUT
+======================================================================
+
+INDEX:=OZI_UPSF_EXACT_PADDED_CYCLIC_SPECTRAL_ENERGY
+
+For X,h>=1 let N>=X+h-1 be an integer. The trigonometric
+polynomial |P_X(alpha)|^2 K_h(alpha) has frequencies
+of absolute value <= X+h-2. Hence its full circle integral
+equals its exact discrete average at N-th roots:
+
+ V^0_X(h)=1/(X N) sum_(j=0)^(N-1)
+                   |P_X(j/N)|^2 |D_h(j/N)|^2.         (SM9)
+
+Proof: the discrete average annihilates each nonzero Fourier
+frequency in that range and preserves the constant coefficient.
+Equivalently convolve the sequence f_X and the reflected
+length-h indicator by zero-padded cyclic arithmetic modulo N.
+The linear convolution output is supported on h+X-1 consecutive
+indices 1-h,...,X-1. Since N>=X+h-1 there is no aliasing;
+sum of squares equals the ordinary convolution norm.
+The normalization in SM9 uses 1/(X N), not 1/N^2.
+
+One may select N=1080^a with a>=1 large enough to meet the
+length bound. A fixed N=1080 cannot represent arbitrary long
+windows without aliasing. Exact full-circle energy is distinct
+from arc mass: a discrete arc sum is NOT automatically an
+exact integral of |P_X|^2 over a strict subarc.
+
+The true f_X coefficients belong to the log-prime expression
+domain of PT05. At roots of unity the exact expressions have
+cyclotomic and log-prime coefficients, not only dyadics or
+rationals. Retain the factorization as a positivity certificate;
+use certified interval arithmetic for real comparisons.
+No FFT is required for mathematical correctness and no native
+VM/HIP implementation is asserted.
+
+Reference arc mass can be read independently by SM1 at rational
+xi=t/H, and reference energy by MV1 or MV11. The actual mass
+is an integral of a positive trigonometric polynomial, for
+which rigorous interval evaluation is a separate implementation
+obligation. Pixel agreement is not a spectral limit.
+
+======================================================================
+10. REGRESSION AND STATUS LEDGER
+======================================================================
+
+Independent exact finite regression checks:
+ - direct primitive numerator counting and SM1 divisor inversion
+   were compared after clearing denominators for 1<=Q<=40,
+   3<=B<=32, 1<=A<B/2, xi=A/B;
+ - zero-padded integer-window energy and cyclic convolution
+   energy were compared at N=max(2,X+h-1), 1<=h<=X<=45,
+   with a fixed nontrivial integer test sequence.
+These are checks of exact arithmetic identities, not native
+compiler evidence, asymptotic evidence, or proof of a prime
+spectral estimate.
+
+SM01 OZI_UPSF_POSITIVE_RAMANUJAN_REFERENCE_MEASURE
+  DERIVED: exact positive measure and Fejer moments.
+SM02 OZI_UPSF_RAMANUJAN_ARC_DIVISOR_INVERSION
+  DERIVED: exact finite rational arc arithmetic.
+SM03 OZI_UPSF_RAMANUJAN_LOCAL_SPECTRAL_DENSITY
+  DERIVED UNCONDITIONALLY: uniform 2 xi log^+(Q xi)+O(xi).
+SM04 OZI_UPSF_REFERENCE_SPECTRAL_DILATION
+  DERIVED UNCONDITIONALLY: local Lebesgue limit at Q=X.
+SM05 OZI_UPSF_PRIME_SPECTRAL_WINDOW_PLANCHEREL
+  DERIVED: exact finite identity and square-root boundary range.
+SM06 OZI_UPSF_PRIME_SPECTRAL_TAIL_ENVELOPE
+  DERIVED EQUIVALENCE of E1 and E2; actual mesoscopic bound OPEN.
+SM07 OZI_UPSF_LOCAL_SPECTRAL_MASS_TRANSFER
+  DERIVED under E1: local mass law iff all-dilation variance law.
+SM08 OZI_UPSF_EXACT_PADDED_CYCLIC_SPECTRAL_ENERGY
+  DERIVED: finite no-alias spectral identity, native VM OPEN.
+
+OPEN ACTUAL ARITHMETIC TARGET:
+ OZI_UPSF_WEIGHTED_PRIME_SPECTRAL_MASS_MATCH + tail control.
+This is the positive spectral form of the all-dilation weighted
+prime-correlation condition in the stated scale, not its closure.
+
+OPEN PROJECT IDENTIFICATIONS:
+ actual frozen W and R, receiver preservation, polynomial-Q
+ shell projection if selected, and extension past the present
+ zero-padding range. Universal OZI remains open separately.
+
+The existing branch and master are preserved. Provider main patch
+notes observed; no consumer pin located or adopted. No Lean/Lake
+or kernel audit, native build, CI dispatch, explicit hashing,
+renderer change, certification or database admission.
+
+END_DOCUMENT
+
+FINITE_REGRESSION:=SM1 9600; SM9 1035.

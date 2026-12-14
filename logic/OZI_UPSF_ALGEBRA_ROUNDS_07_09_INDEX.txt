@@ -1,0 +1,380 @@
+DOCUMENT:=OZI_UPSF_ALGEBRA_ROUNDS_07_09_INDEX
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_ALGEBRA_CONTINUATION_INDEX
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PRIMARY_MASTER_FILE:=logic/OZI_UPSF_MASTER_ISOMETRY_B_TIER.txt
+EARLIER_INDEX_01_03:=logic/OZI_UPSF_MASTER_ISOMETRY_ALGEBRA_ROUNDS.txt
+EARLIER_INDEX_04_06:=logic/OZI_UPSF_ALGEBRA_ROUNDS_04_06_INDEX.txt
+
+======================================================================
+0. AUTHORITY
+======================================================================
+
+The unique primitive umbrella identity remains
+
+\[
+\boxed{
+\mathcal A_{X,H,T}^*\mathcal A_{X,H,T}
+\longrightarrow
+I_{\mathbb C\oplus\mathscr H_1\oplus\mathscr H_2}.
+}
+\]
+
+Rounds 07-09 extend the algebraic stack. They do not replace the master
+identity and do not promote any arithmetic endpoint.
+
+======================================================================
+1. ROUND 07 — CORRESPONDENCE AND CONNES FUSION
+======================================================================
+
+REFERENCE:
+
+OZI_UPSF_ALGEBRA_ROUND_07_CORRESPONDENCE_CONNES_FUSION
+
+FILE:
+
+logic/OZI_UPSF_ALGEBRA_ROUND_07_CORRESPONDENCE_CONNES_FUSION.txt
+
+PUBLISHED COMMIT:
+
+d384cc0009e1139a90db3fe04aa30e6d5b51ab87
+
+CORE DEVELOPMENT:
+
+- realize every normal CP pullback as a minimal cyclic W*-correspondence;
+- recover the channel from one cyclic module coefficient;
+- characterize the multiplicative domain as centrality of the cyclic vector;
+- compose channels by Connes fusion;
+- separate the composite cyclic subcorrespondence from possible excess fused
+  channels;
+- lift KINGS equivalence to bimodule-unitary equivalence;
+- formulate common-clock covariance on both module actions;
+- distinguish symmetric occupation tensors from channel fusion.
+
+CENTRAL IDENTITIES:
+
+\[
+\langle b_1\otimes m_1,b_2\otimes m_2\rangle_M
+=m_1^*\Phi(b_1^*b_2)m_2,
+\]
+
+\[
+\Phi(b)=\langle\xi_\Phi,b\xi_\Phi\rangle_M,
+\]
+
+\[
+b\in\operatorname{MD}(\Phi)
+\iff
+b\xi_\Phi=\xi_\Phi\Phi(b),
+\]
+
+\[
+\mathcal E_{\Phi\circ\Psi}
+\cong
+\overline{P(\xi_\Psi\otimes\xi_\Phi)M}^{\,s}
+\subseteq
+\mathcal E_\Psi\bar\otimes_N\mathcal E_\Phi.
+\]
+
+NEW OPEN ENDPOINTS:
+
+- OZI_UPSF_MASTER_CORRESPONDENCE_REALIZATION;
+- OZI_UPSF_MASTER_CYCLIC_CENTRALITY;
+- OZI_UPSF_MASTER_FUSION_CYCLICITY;
+- KINGS_MASTER_CORRESPONDENCE_EQUIVALENCE;
+- OZI_UPSF_MASTER_CORRESPONDENCE_CLOCK_COVARIANCE;
+- OZI_UPSF_SHELL_CORRESPONDENCE_SPLITTING.
+
+======================================================================
+2. ROUND 08 — PRODUCT SYSTEM AND E_0-DILATION
+======================================================================
+
+REFERENCE:
+
+OZI_UPSF_ALGEBRA_ROUND_08_PRODUCT_SYSTEM_E0_DILATION
+
+FILE:
+
+logic/OZI_UPSF_ALGEBRA_ROUND_08_PRODUCT_SYSTEM_E0_DILATION.txt
+
+PUBLISHED COMMIT:
+
+52e07e2e53d89d9b24506bb1e68f1b8d05f4d365
+
+CORE DEVELOPMENT:
+
+- attach a cyclic correspondence to every time slice of a CP semigroup;
+- build the minimal product system by partition refinement and inductive
+  completion;
+- identify the canonical unit and channel-recovery coefficient;
+- distinguish a unit-generated subsystem from excess coherent-time channels;
+- formulate minimal E_0-dilation and distinguish it from a Markov dilation;
+- second-quantize reducible dynamics while preserving primitive cumulant
+  product systems as independent data;
+- refine KINGS clock equivalence to product-system cocycle conjugacy;
+- formulate innovation/log-shell factorization as product subsystems.
+
+CENTRAL IDENTITIES:
+
+\[
+U_{s,t}:E_s^\odot\bar\otimes_ME_t^\odot
+\cong E_{s+t}^\odot,
+\]
+
+\[
+U_{s,t}(\eta_s\otimes\eta_t)=\eta_{s+t},
+\]
+
+\[
+\mathcal T_t(a)=\langle\eta_t,a\eta_t\rangle_M,
+\]
+
+\[
+\mathcal T_t(a)=E(\alpha_t(j(a))).
+\]
+
+NEW OPEN ENDPOINTS:
+
+- OZI_UPSF_MASTER_PRODUCT_SYSTEM_CYCLICITY;
+- OZI_UPSF_MASTER_MINIMAL_E0_DILATION;
+- OZI_UPSF_MASTER_PRODUCT_SYSTEM_INTERTWINING;
+- KINGS_MASTER_PRODUCT_SYSTEM_COCYCLE_CONJUGACY;
+- OZI_UPSF_SHELL_PRODUCT_SYSTEM_FACTORIZATION;
+- OZI_UPSF_CUMULANT_PRODUCT_SYSTEM_REALIZATION.
+
+======================================================================
+3. ROUND 09 — DERIVATION, HODGE, AND SUPERSYMMETRY
+======================================================================
+
+REFERENCE:
+
+OZI_UPSF_ALGEBRA_ROUND_09_DERIVATION_HODGE_SUPERSYMMETRY
+
+FILE:
+
+logic/OZI_UPSF_ALGEBRA_ROUND_09_DERIVATION_HODGE_SUPERSYMMETRY.txt
+
+PUBLISHED COMMIT:
+
+7973c34b1ad49fb464a3dbcf06d7420e0bd3d824
+
+CORE DEVELOPMENT:
+
+- realize a completely Dirichlet form by a minimal gradient correspondence
+  and closable derivation;
+- factor the positive clock as delta-star delta;
+- build the first-order supersymmetric Dirac matrix;
+- specify the additional data needed for a closed higher differential
+  complex;
+- define Hodge Laplacians and exact/harmonic/coexact unity;
+- separate correlation order, shell depth, and differential degree;
+- formulate derivation and Hodge transport through the master receiver;
+- identify KINGS as a differential gauge transform with a connection defect;
+- formulate shellwise Hodge complexes and the full commuting-cube criterion;
+- isolate harmonic sectors as possible large-time obstructions.
+
+CENTRAL IDENTITIES:
+
+\[
+\delta(ab)=a\delta(b)+\delta(a)b,
+\]
+
+\[
+\mathscr L=\delta^*\delta,
+\]
+
+\[
+\Delta_p=d_{p-1}d_{p-1}^*+d_p^*d_p,
+\]
+
+\[
+I=P_p^{\rm ex}+P_p^{\rm har}+P_p^{\rm coex},
+\]
+
+\[
+\mathcal D=d+d^*,
+\qquad
+\mathcal D^2=\Delta.
+\]
+
+NEW OPEN ENDPOINTS:
+
+- OZI_UPSF_COMMON_CLOCK_DERIVATION_FACTORISATION;
+- OZI_UPSF_MASTER_CLOSED_DIFFERENTIAL_COMPLEX;
+- OZI_UPSF_MASTER_DERIVATION_INTERTWINING;
+- OZI_UPSF_MASTER_HODGE_INTERTWINING;
+- OZI_UPSF_CUMULANT_SHELL_HODGE_COMMUTING_CUBE;
+- KINGS_DIFFERENTIAL_CONNECTION_ZERO;
+- OZI_UPSF_SHELL_HODGE_INTERTWINING;
+- OZI_UPSF_HARMONIC_SECTOR_IDENTIFICATION;
+- OZI_UPSF_SUPERSYMMETRIC_CLOCK_REALIZATION.
+
+======================================================================
+4. NINE-ROUND ALGEBRAIC STACK
+======================================================================
+
+ROUND 01 — STINESPRING / MULTIPLICATIVE DOMAIN
+
+Transport of products and receiver-range leakage.
+
+ROUND 02 — COMMON CLOCK / COVARIANCE
+
+One functional calculus across all sectors and receivers.
+
+ROUND 03 — CUMULANT FOCK / HOPF
+
+Nonduplicate reducible and irreducible correlation algebra.
+
+ROUND 04 — MODULAR / KMS / PETZ
+
+Equilibrium state, modular covariance, expectations, and recovery.
+
+ROUND 05 — MARKOV / DIRICHLET / CARRE DU CHAMP
+
+Observable semigroup, energy, locality, and dissipation.
+
+ROUND 06 — SHELL FILTRATION / MARTINGALE
+
+Conditional-expectation increments and innovation complement.
+
+ROUND 07 — CORRESPONDENCE / CONNES FUSION
+
+Bimodule realization of channels and their composition.
+
+ROUND 08 — PRODUCT SYSTEM / E_0-DILATION
+
+Coherent factorization of the channel through generalized time.
+
+ROUND 09 — DERIVATION / HODGE / SUPERSYMMETRY
+
+Differential factorization, cohomology, and harmonic sectors.
+
+======================================================================
+5. ENLARGED STRUCTURAL OBJECT
+======================================================================
+
+After nine rounds the algebraic object is
+
+\[
+\boxed{
+(\mathfrak D_{\rm src},
+ \mathfrak N_{\rm out},
+ \Phi,\Phi^\sharp,
+ \mathcal E_\Phi,\xi_\Phi,
+ \mathfrak T,
+ \Delta,J,
+ \mathcal T_t,\mathscr L,\Gamma,
+ \mathcal E_t^\odot,U_{s,t},\eta_t,
+ \mathscr F_{\rm cum},\mathsf E_{\rm cum},
+ \mathfrak M_j,\mathbb E_j,D_j,P_{\rm inn},
+ \mathscr H_\nabla,\delta,d,\mathcal D,\Delta_{\rm Hodge}).
+}
+\]
+
+Its newly separated operations are:
+
+CHANNEL COMPOSITION
+
+\[
+\bar\otimes_M
+\]
+
+through Connes fusion.
+
+OCCUPATION MULTIPLICATION
+
+\[
+\odot
+\]
+
+through symmetric cumulant products.
+
+TIME MULTIPLICATION
+
+\[
+U_{s,t}
+\]
+
+through the product system.
+
+DIFFERENTIAL COMPOSITION
+
+\[
+d_{p+1}d_p=0
+\]
+
+through the Hodge complex.
+
+These operations are not interchangeable.
+
+======================================================================
+6. CURRENT MINIMAL OPEN SPINE AFTER ROUND 09
+======================================================================
+
+The narrowest combined open spine remains anchored by the arithmetic
+second-order block:
+
+1. SECOND-ORDER GRAM CLOSURE
+
+\[
+G_{X,H,T}^{(2)}\to I.
+\]
+
+2. BASE INNOVATION COEFFICIENT
+
+\[
+\langle e_0,G_{X,H,T}^{(2)}e_0\rangle\to1.
+\]
+
+3. MULTIPLICATIVE / CYCLIC CENTRALITY
+
+The critical receiver range must asymptotically reduce the determining
+algebra, equivalently the correspondence cyclic vector must become central.
+
+4. COMMON-CLOCK PRODUCT-SYSTEM COVARIANCE
+
+The source and receiver must share not only one-time semigroups but coherent
+time factorization.
+
+5. ACTUAL SHELL CONDITIONAL EXPECTATIONS AND SUBCORRESPONDENCES
+
+The arithmetic shells must lift to state-preserving expectations and
+adjointable bimodule summands.
+
+6. PRIMITIVE PAIR IDENTIFICATION
+
+The actual Montgomery/Ramanujan innovation law must lie in the irreducible
+c_2 sector.
+
+7. DIFFERENTIAL REALIZATION
+
+A minimal derivation and harmonic-sector identification must be constructed
+before the clock can be called a supersymmetric/Hodge clock.
+
+No item follows formally from the others.
+
+======================================================================
+7. REFERENCE RULE
+======================================================================
+
+For the primitive umbrella cite:
+
+OZI_UPSF_MASTER_ISOMETRY
+logic/OZI_UPSF_MASTER_ISOMETRY_B_TIER.txt
+
+For Rounds 01-03 cite:
+
+logic/OZI_UPSF_MASTER_ISOMETRY_ALGEBRA_ROUNDS.txt
+
+For Rounds 04-06 cite:
+
+logic/OZI_UPSF_ALGEBRA_ROUNDS_04_06_INDEX.txt
+
+For Rounds 07-09 cite:
+
+logic/OZI_UPSF_ALGEBRA_ROUNDS_07_09_INDEX.txt
+
+No round promotes an open arithmetic endpoint to a theorem.
+
+END_DOCUMENT

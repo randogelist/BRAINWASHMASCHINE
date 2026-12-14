@@ -1,0 +1,376 @@
+DOCUMENT:=OZI_UPSF_VON_MANGOLDT_SHELL_PROJECTION_B_TIER
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_UNCONDITIONAL_RATIONAL_FREQUENCY_PROJECTION
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_LOCAL_INCIDENCE_ISOMETRY_B_TIER.txt
+COMPANION:=logic/OZI_UPSF_ALGEBRA_ROUND_24_RAMANUJAN_WINDOW_EXACT_GRAM.txt
+TRANSFER:=logic/OZI_UPSF_ALGEBRA_ROUND_25_ARITHMETIC_RECEIVER_TRANSFER.txt
+OBSERVED_BASE:=07825f81fc307e743231bd4044e836297e3a7abd
+
+======================================================================
+0. SCOPE
+======================================================================
+
+The frozen master A* A -> I is unchanged. This text uses the actual
+von Mangoldt weights Lambda(n), not a rational prime-indicator proxy.
+It proves a uniform mixed-projection theorem onto the prescribed
+periodic Ramanujan shell functions recovered from Round 24.
+
+The theorem concerns consecutive integer anchors, not prime anchors
+or a prime-gap sampling measure. It is not a new proof of the prime
+number theorem in progressions. It applies the classical
+Siegel-Walfisz theorem and an elementary periodic boundary argument.
+
+The canonical full UPSF_10 shell-window W and critical receiver R
+have not been recovered in sufficient detail to identify their
+normalizations with this construction. The innovation variance,
+receiver near-isometry, and any such identification remain open.
+No Lean, C/HIP build, CI request, hashing, provider pin adoption,
+renderer admission or final certification was performed.
+
+======================================================================
+1. VP01: EXACT LOCAL VON MANGOLDT REFERENCE SIGNAL
+======================================================================
+
+For an integer q>=2 put
+ f_q(t)=q/phi(q) 1_{gcd(t,q)=1}-1.
+
+This is q-periodic and has mean zero. Its exact finite Fourier
+expansion is
+ f_q(t)=sum_{d|q,d>1} mu(d)c_d(t)/phi(d).
+
+Proof: the Fourier coefficient of q/phi(q) times the unit indicator
+at a reduced frequency b/d, d|q, is the normalized sum of e(-b t/d)
+over units mod q. Unit residues reduce uniformly to units mod d,
+so the coefficient is c_d(-b)/phi(d)=mu(d)/phi(d).
+The zero-frequency coefficient of f_q is zero. Invert the finite
+Fourier transform. Also sum_{t=1}^q |f_q(t)|<=2q by the triangle
+inequality, since the nonnegative unit signal sums to q.
+
+For q=1080, the signal depends only on rad(q)=30:
+ f_1080(t)=(15/4)1_{gcd(t,30)=1}-1.
+Its seven nonzero denominator channels are
+ 2,3,5,6,10,15,30.
+All nonsquarefree channels have zero coefficient.
+This divisor count differs from the 24-dimensional valuation
+incidence space of LI03 and the 1080-dimensional reference clock;
+they use different measures and functions.
+
+======================================================================
+2. VP02: UNIFORM PREFIX DISCREPANCY
+======================================================================
+
+Write e(theta)=exp(2 pi i theta), take integer X>=2, and define
+ D_q(X)=max_{b mod q, 0<=z<=2X}
+   |sum_{1<=t<=z,t=b mod q}
+      [Lambda(t)-(q/phi(q))1_{gcd(t,q)=1}]|.
+
+Use classical Siegel-Walfisz: for every fixed B,A>0, uniformly
+for 1<=q<=(log x)^B and unit b,
+ psi(x;q,b)=x/phi(q)+O_{A,B}(x/(log x)^A).
+
+Reference: K. Kedlaya, Notes on analytic number theory, chapter 11,
+Siegel-Walfisz, https://kskedlaya.org/ant/chapter-11.html .
+Only the standard logarithmic-modulus range is used here.
+Constants need not be effective; this is an asymptotic theorem,
+not a computable threshold certificate.
+
+For q<=(log X)^B, this implies uniformly
+ D_q(X)=O_{A,B}(X/(log X)^A).
+For z>=sqrt(X), q<=(log z)^(B+1) for all sufficiently large X,
+and the error bound at z is O_{A,B}(X/(log X)^A).
+The deterministic reference count differs from z/phi(q) by
+at most q/phi(q)<=q. For nonunit classes, Lambda contributions
+are only powers of primes dividing q, of total weight at most
+omega(q) log(2X). For z<sqrt(X), bound Lambda(t)<=log(2X)
+and bound the nonnegative reference sum by z+q.
+These errors are absorbed for every fixed A,B.
+
+======================================================================
+3. VP03: PIECEWISE-PERIODIC WINDOW BOUNDARY LEMMA
+======================================================================
+
+Define, for integers 1<=H<=X,
+ Y(n)=sum_{h=1}^H (Lambda(n+h)-1), 1<=n<=X.
+For theta=a/q reduced with q>=2, define
+ F(theta)=X^(-1) sum_{n=1}^X Y(n)e(-n theta),
+ K_H(theta)=sum_{h=1}^H e(h theta).
+
+Subtract the signal formed from f_q:
+ Y_q(n)=sum_{h=1}^H f_q(n+h).
+Interchange the finite sums. The coefficient difference is
+ F(theta)-X^(-1)sum_n Y_q(n)e(-n theta)
+ = X^(-1)sum_{t=2}^{X+H}
+       [Lambda(t)-1-f_q(t)] g(t),
+ where
+ g(t)=sum_{n=max(1,t-H)}^{min(X,t-1)} e(-n theta).
+
+On each of the consecutive intervals
+ [2,H+1], [H+2,X+1], [X+2,X+H],
+ ignoring empty intervals, g is q-periodic when restricted
+to that interval: advancing t by q either adds/removes a
+complete period of e(-n theta), which sums to zero, or shifts
+the entire summation block by q. Moreover |g(t)|<=q since
+full periods vanish and at most q-1 terms remain.
+
+On each of these at most three intervals, group by t mod q.
+The residual arithmetic sum in any one residue class on any
+interval is bounded by 2 D_q(X), by subtraction of prefixes.
+Thus, without a factor H,
+ |F(theta)-X^(-1)sum_n Y_q(n)e(-n theta)|
+     <=6 q^2 D_q(X)/X.
+
+This is the key boundary improvement over a direct H-term
+triangle inequality. It is valid uniformly for all 1<=H<=X.
+No short-interval prime number theorem is needed.
+
+======================================================================
+4. VP04: UNCONDITIONAL MIXED FOURIER TRANSFER
+======================================================================
+
+The q-periodic reference Y_q has coefficient
+ (mu(q)/phi(q)) K_H(theta)
+ at theta=a/q, by VP01 and translation in n.
+
+As f_q has mean zero, the window sum over complete q periods
+vanishes; |Y_q(n)|<=2q from the absolute full-period sum.
+Averaging Y_q(n)e(-n theta) over 1<=n<=X instead of a full
+period therefore changes its mean by at most 4q^2/X:
+split into complete periods and a remainder of length <q.
+
+Combining with VP03,
+ |F(theta)-(mu(q)/phi(q))K_H(theta)|
+    <=6q^2 D_q(X)/X+4q^2/X.
+
+By VP02, for every fixed A,B>0,
+ F(a/q)=(mu(q)/phi(q))K_H(a/q)
+          +O_{A,B}(q^2/(log X)^A)
+ uniformly for q<=(log X)^B and 1<=H<=X.
+
+This includes fixed H, every power-size mesoscopic H=X^theta
+(0<theta<1), and macroscopic H of order X. It proves absolute
+mixed coefficient convergence, NOT a short-interval variance
+or pair-correlation theorem.
+
+======================================================================
+5. VP05: UNIFORM DISJOINT SHELL MIXED COEFFICIENTS
+======================================================================
+
+Let Q<= (log X)^B. Choose mutually disjoint finite denominator
+sets S_i subset {2,...,Q}. Put
+ U_i(n)=sum_{q in S_i} mu(q)c_q(n)/phi(q),
+ W_i(n)=sum_{h=1}^H U_i(n+h).
+
+Define prescribed full-period energies
+ E_i=sum_{q in S_i} mu(q)^2/phi(q)^2
+            sum_{a mod q,gcd(a,q)=1}|K_H(a/q)|^2.
+Discard zero-energy columns (identically zero functions).
+Let T have columns t_i=W_i/sqrt(E_i) sampled at n=1,...,X,
+with target mean-square norm (1/X)sum |.|^2. Let b_i=sqrt(E_i).
+
+For the distinct selected reduced frequencies theta, let C
+have columns equal to the Fourier coefficients of t_i.
+In the exact reference frequency metric C*C=I because the
+supports are disjoint and the columns were normalized by
+their full-period energy. Thus C^* is a contraction.
+
+VP04 bounds the error of each frequency coefficient of Y by
+O_{A,B}(Q^2/(log X)^A). There are at most Q^2 selected
+frequencies, hence the Euclidean vector error is at most
+O_{A,B}(Q^3/(log X)^A). Applying C^* gives
+
+ ||T*Y-b||_2 <= epsilon,
+ epsilon=O_{A,B}(Q^3/(log X)^A).
+
+The claim holds uniformly over all selected disjoint shells and
+positive energies, even when some energies approach zero: the
+normalization is taken in the exact reference frequency space.
+No lower bound on each individual positive E_i is needed.
+
+From Round 24,
+ G=T*T, ||G-I|| <= delta,
+ delta <= (Q^2/X)(1+log J),
+ J=number of selected reduced frequencies (J<=Q^2).
+When J=0 there are no selected positive-energy columns and
+the statement is interpreted as the empty compression.
+In particular delta=O(Q^2 log(2Q)/X) uniformly.
+
+======================================================================
+6. VP06: PRESCRIBED PROJECTION, NOT EMPIRICAL FITTING
+======================================================================
+
+Let W_ref=sum_i W_i=T b. Set the actual residual
+ Z=Y-W_ref.
+The prescribed-coefficient mismatch is exactly
+ T*Z=(T*Y-b)-(G-I)b.
+
+For q>=2 and primitive theta, |K_H(theta)|<=q (complete
+periods vanish). Hence
+ ||b||^2=sum_i E_i<=sum_{2<=q<=Q} q^2/phi(q)<=Q^3.
+Therefore
+ ||T*Z|| <= epsilon+delta Q^(3/2) ->0
+ for Q<=(log X)^B, uniformly for 1<=H<=X, upon choosing
+ A>3B (or any sufficiently large A).
+
+For delta<1, the empirical orthogonal projection onto ran T is
+ P_T=T G^(-1) T*.
+Then
+ ||P_T Y-W_ref|| <= sqrt(1+delta)/(1-delta)
+                       (epsilon+delta ||b||) ->0.
+The formula uses P_T only to compare against the preassigned
+W_ref. Orthogonalization is NOT used to redefine W_ref or the
+canonical innovation. This proves an unconditional approximation
+of the projected actual signal, not of its full residual.
+
+A direct consequence is mixed orthogonality of Z to every
+selected normalized periodic shell in this metric. If the
+project's innovation uses Z/s(X,H) for a prescribed positive
+scale s, its mixed coefficients satisfy the bound
+ (epsilon+delta ||b||)/s.
+For any scale uniformly bounded away from zero these vanish;
+for a vanishing scale the relative error must be checked.
+The project must separately identify its e_0 and its scale.
+
+======================================================================
+7. VP07: EXACT ENERGY SEPARATION AND OPEN VARIANCE
+======================================================================
+
+Expand the square using W_ref=T b:
+ ||Z||^2=||Y||^2-2 Re(b* T*Y)+b*G b.
+
+Consequently
+ | ||Z||^2-(||Y||^2-sum_i E_i) |
+     <=2||b|| epsilon+delta ||b||^2.
+
+For logarithmic Q choose A>(9/2)B. Then the right side is o(1)
+uniformly for 1<=H<=X. Thus the raw energy separation is
+
+ ||Y-sum_i W_i||^2 = ||Y||^2-sum_i E_i+o(1).
+
+In particular, ||Y||^2 >= sum_i E_i-o(1).
+This subtracts the prescribed periodic arithmetic energy from
+the true von Mangoldt window energy without an empirical fit.
+
+But the remaining energy is an actual prime correlation
+quantity:
+ ||Y||^2 = X^(-1)sum_{h,j=1}^H sum_{n=1}^X
+                  (Lambda(n+h)-1)(Lambda(n+j)-1).
+
+Its normalized asymptotic is NOT obtained from the one-point
+PNT in AP or VP04. The unresolved variance target for this
+particular residual would be
+ (||Y||^2-sum_i E_i)/s(X,H)^2 ->1,
+ with the VP07 error o(s(X,H)^2).
+Neither this variance nor the frozen receiver's normalization
+is asserted. If the canonical innovation subtracts different
+shells, has different anchors or normalization, or includes a
+different mean mode, a comparison estimate is necessary.
+
+======================================================================
+8. VP08: EXACT REFERENCE EXAMPLE AT 1080
+======================================================================
+
+For q|1080 with squarefree q>1, take H=7. Exact divisor sums
+from Round 24 give the unweighted window energies D_q and
+weighted E_q=D_q/phi(q)^2:
+
+ q       2   3   5   6   10   15   30
+ phi     1   2   4   2    4    8    8
+ D_q     1   2   6   2   14   48   88
+ E_q     1  1/2 3/8 1/2 7/8 3/4 11/8
+
+Sum E_q=43/8. Independent integer checks of all 30 residue
+values verified VP01 by scaling the signal by 8 (values 22
+on units, -8 otherwise). The sum of squares of the scaled
+H=7 window over 30 residues equals 10320. Divide by 64*30
+to recover 43/8. The same period repeats in the 1080 raster.
+For H divisible by 30, all these periodic channels have zero
+energy; normalization of zero columns is prohibited.
+
+These are finite exact reference spot checks, not observations
+of the asymptotic prime-window theorem.
+
+======================================================================
+9. VP09: ACTUAL LOG WEIGHTS, RATIONAL INTERVAL LOWERING
+======================================================================
+
+Lambda(p^j)=log p is not generally rational or cyclotomic.
+Retain the prime-exponent factorization and use a certified
+logarithm interval for real comparisons. One package-free
+rational construction is as follows.
+
+Choose integer k>=0 with 2^k<=p<2^(k+1), put
+ r=p/2^k and t=(r-1)/(r+1), so 0<=t<1/3.
+Then
+ log p=k log 2+2 sum_{m>=0} t^(2m+1)/(2m+1).
+Use the same series for log 2 with t=1/3. Truncating at
+m=0,...,J yields a nonnegative rational tail bounded by
+ 2 t^(2J+3)/((2J+3)(1-t^2)).
+This follows by integrating the geometric series or the
+power series for 2 atanh(t), and bounding all omitted
+denominators below by 2J+3.
+Multiply the log 2 tail by k and add the log r tail.
+
+For exact linear rational combinations of log primes, clearing
+denominators reduces equality to the prime-exponent vector:
+sum_p z_p log p=0 iff all integer z_p=0 by unique factorization.
+This is not a general decision oracle for quadratic polynomials
+in logarithms. For arbitrary signs and products retain rigorous
+rational interval bounds, allowing inconclusive results at ties.
+
+Actual window log-weight intervals follow by addition, subtract
+the exact integer H for the mean term, and form Gram/energy
+intervals with directed rational interval operations. Use a
+declared limb bound and reject overflow. Do not equate interval
+overlap with exact equality. No machine implementation or
+performance claim is made.
+
+======================================================================
+10. VP10: CONSEQUENCES FOR THE FROZEN MASTER
+======================================================================
+
+This text supplies the prescribed rational-frequency projections
+of actual von Mangoldt windows with consecutive integer anchors.
+For the explicit periodic shell model, T*T->I is known, and
+T*Z->0 is now proved. The normalizations of the actual master
+grade-2 channels must still be identified. If actual W uses
+these prescribed periodic columns and the innovation Z/s, then
+the first-stage Gram defect is controlled by:
+  (i) delta (periodic shell block),
+  (ii) (epsilon+delta||b||)/s (mixed block),
+  (iii) | ||Z||^2/s^2-1 | (innovation diagonal).
+The first is unconditional, the second is unconditional for
+the stated nonvanishing scales or other justified relative
+error conditions; the third remains an independent variance
+problem.
+
+In addition the frozen critical receiver defect on the actual
+range must be controlled, unless the total received Gram is
+proved by a different argument. A projected-signal approximation
+does not establish the full canonical W approximation from
+Round 25. Neither OZI nor Montgomery is claimed to follow.
+
+======================================================================
+11. INDEX
+======================================================================
+
+VP01 OZI_UPSF_LOCAL_VON_MANGOLDT_REFERENCE
+VP02 OZI_UPSF_UNIFORM_PREFIX_DISCREPANCY
+VP03 OZI_UPSF_PERIODIC_BOUNDARY_WINDOW_LEMMA
+VP04 OZI_UPSF_ACTUAL_MIXED_FOURIER_TRANSFER
+VP05 OZI_UPSF_UNIFORM_RAMANUJAN_SHELL_MIXED_PROJECTION
+VP06 OZI_UPSF_PRESCRIBED_SHELL_RESIDUAL_DECORRELATION
+VP07 OZI_UPSF_ACTUAL_WINDOW_ENERGY_SEPARATION
+VP08 OZI_UPSF_1080_VON_MANGOLDT_REFERENCE_REGRESSION
+VP09 OZI_UPSF_CERTIFIED_LOG_WEIGHT_LOWERING
+VP10 OZI_UPSF_CANONICAL_INNOVATION_TRANSFER_INTERFACE
+
+VP01-VP07: unconditional B-Tier identities and asymptotic results
+for the explicitly selected consecutive-integer-anchor model,
+using classical Siegel-Walfisz and the Round 24 sampling bound.
+VP08: finite exact integer checks.
+VP09: rational interval design, not implemented.
+VP10: conditional canonical identification and normalization.
+Canonical innovation variance and critical receiver: OPEN.
+END_DOCUMENT

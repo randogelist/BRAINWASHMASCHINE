@@ -1,0 +1,261 @@
+DOCUMENT:=OZI_UPSF_LOGARITHMIC_GAP_INTENSITY_B_TIER
+DATE:=2026-12-11
+STATUS:=B_TIER_UNCONDITIONAL_GAP_INTENSITY_COMPACTNESS_AND_STRICT_LOWER_BOUND
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_BOUNDARY_FREE_GEOMETRIC_INNOVATION_B_TIER.txt
+RELATED:=logic/OZI_UPSF_BOMBIERI_VINOGRADOV_SPECTRAL_LOWER_BOUND_B_TIER.txt
+RELATED:=logic/OZI_UPSF_SPECTRAL_HALF_MASS_RECOVERY_B_TIER.txt
+TRACK:=ACTUAL_LOGARITHMIC_TRANSITION
+SCOPE:=TRUE_DYADIC_WINDOWS; NOT_CANONICAL_RECEIVER_IDENTIFICATION
+
+1. PURPOSE AND CLAIM BOUNDARY
+The existing arithmetic gives the full local innovation asymptotic
+for H=o(log X), a half-variance lower bound for logarithmic-power
+windows by Bombieri-Vinogradov, and equivalent formulations of the
+open mesoscopic variance problem.
+This supplement makes an actual unconditional advance at the
+transition H comparable to log X. It proves compactness and explicit
+structure of all subsequential variance profiles, together with a
+strict positive improvement of the elementary lower bound from the
+Goldston-Pintz-Yildirim positive-density small-gap theorem.
+It does not prove that the local prime-pair intensity is constant
+one, the full variance law at H comparable to log X, or the
+polynomial-window variance law. No novelty over all the classical
+prime-gap literature is asserted.
+
+2. ACTUAL WINDOW AND POSITIVE PAIR MEASURE
+Let X>=3 range through positive integers, ell=log X, and use the
+dyadic anchor block I_X={X+1,...,2X}. Let
+ Y_h(n)=sum_(j=1)^h (Lambda(n+j)-1), h>=0,
+ V_X(h)=X^(-1)sum_(n in I_X) Y_h(n)^2,
+ v_X(s)=V_X(floor(s ell))/ell^2, s>=0.
+The true window includes prime data beyond 2X.
+
+Let P_X be the primes strictly greater than X and at most 2X.
+Define the positive locally finite gap measure on [0,infinity):
+ eta_X=(ell/X) sum_(p,p' in P_X, p<p') delta_((p'-p)/ell).
+This counts ALL prime pairs, not just consecutive prime gaps.
+For an integer d>=1 define T_d=#{p<p' in P_X:p'-p=d}.
+Then eta_X=(ell/X)sum_d T_d delta_(d/ell).
+
+3. CLASSICAL UPPER-BOUND SIEVE AND MEAN SINGULAR SERIES
+Use the standard uniform dimension-two upper-bound sieve
+for a fixed T>0, 1<=d<=T log X, and X sufficiently large:
+ T_d <= C X S(d)/(log X)^2,
+where C is an absolute upper-bound constant (it suffices that
+one common constant works on each fixed bounded d/log X range).
+For odd d the count is zero for this dyadic prime block.
+Here
+ S(d)=0 for odd d,
+ S(d)=2 C_2 prod_(p|d,p>2)(p-1)/(p-2) for even d,
+ C_2=prod_(p>2)(1-1/(p-1)^2).
+The needed sieve bound in von Mangoldt or prime-log weights is
+classical; see Goldston-Pintz-Yildirim, Primes in tuples IV:
+Density of small gaps between consecutive primes, Acta
+Arithmetica 160 (2013), 37-53, eq. (5.4) on p. 49, citing
+Halberstam-Richert, Sieve Methods, Theorem 5.7.
+DOI: https://doi.org/10.4064/aa160-1-3
+Official full text:
+https://www.impan.pl/shop/en/publication/transaction/download/product/82288
+Only an upper bound is used, not a prime-pair asymptotic.
+The exact sharp numerical sieve constant is not needed.
+
+For completeness the mean singular-series assertion follows
+by elementary nonnegative divisor expansion. Set b(1)=1 and
+b(m)=prod_(p|m)1/(p-2) for odd squarefree m, zero otherwise.
+Then
+ S(d)=2 C_2 1_(2|d) sum_(m|d) b(m),
+ sum_(1<=d<=D) S(d)
+   =2 C_2 sum_(m<=D) b(m) floor(D/(2m)).
+The sum sum_m b(m)/m converges and equals
+ prod_(p>2)(1+1/[p(p-2)])=C_2^(-1).
+Divide by D and use dominated convergence to obtain
+ sum_(d<=D) S(d)=D+o(D), and O(D) uniformly for D>=1.
+
+Consequently, for each fixed 0<=a<b<infinity,
+ limsup_(X->infinity) eta_X([a,b]) <= C (b-a).
+Integer rounding at the ends causes no issue: use the
+difference of the cumulative mean sums at b ell and a ell,
+with integer endpoints shifted by at most one. For a=0
+use the cumulative sum at b ell; no atom at zero occurs
+in the finite measures. The same bound with slightly
+enlarged endpoints holds for any compact subinterval.
+In particular the eta_X have bounded mass on each compact.
+Every sequence of X tending to infinity has a vaguely
+convergent subsequence (local weak compactness and a diagonal
+exhaustion). Each vague limit is absolutely continuous:
+ d eta(u)=g(u)du, 0<=g(u)<=C almost everywhere.
+Indeed test on compact intervals via continuous majorants
+or use the portmanteau inequality on open intervals and
+their enclosing fixed intervals. The interval upper bound
+then implies eta<=C du. In particular no limiting atom at
+zero is permitted.
+
+4. EXACT TRIANGULAR GAP ARITHMETIC
+For the prime indicator P(n)=1_(n in P_X), extended by zero
+outside this finite block, let M_h(n)=sum_(j=1)^h P(n+j).
+Counting window incidences gives the exact integer identities
+ sum_(n in Z) M_h(n)=h |P_X|,
+ A_h:=sum_(n in Z) M_h(n)^2
+    =h |P_X|+2 sum_(d=1)^(h-1)(h-d)T_d.
+The first identity counts each prime in exactly h windows.
+Two primes at distance d are in exactly max(h-d,0) common
+windows. This proves the second identity including the
+diagonal contribution. Define A_0=0.
+Its second difference is
+ A_(h+1)-2A_h+A_(h-1)=2T_h, h>=1.
+Thus the positive pair histogram is exactly the discrete
+second derivative of the uncentered count-square profile.
+This is finite arithmetic, not an asymptotic replacement
+of the von Mangoldt sequence by the prime indicator.
+
+For r=a/b rational in (0,1), and K>=1,
+ sum_(h=1)^K r^h A_h
+   =|P_X| sum_(h=1)^K h r^h
+      +2 sum_(d=1)^(K-1) T_d sum_(h=d+1)^K r^h(h-d).
+For d<K and m=K-d, the inner geometric triangle is
+ r^(d+1)[1-(m+1)r^m+m r^(m+1)]/(1-r)^2.
+All these coefficients are exact nonnegative rationals.
+One may clear b^K, retain the histogram and use integer
+prefix sums. The scalar algebra after the histogram is
+available is linear in K; no linear-time prime-pair
+enumeration or native performance claim is made.
+
+5. TRANSFER TO TRUE VON MANGOLDT WINDOWS AT THE LOG SCALE
+Fix T>0 and let 0<=h<=T ell. For n in I_X define the TRUE
+prime count N_h(n)=#{p prime:n<p<=n+h}, including p>2X.
+Uniformly in this range:
+  X^(-1)sum_(n in I_X)N_h(n)=h/ell+o(1),
+  X^(-1)sum_(n in I_X)N_h(n)^2
+       = A_h/X+o(1)=O_T(1).
+To see the first two equalities, compare to the padded
+indicator M_h over all n. The two definitions agree on
+the interior X+1<=n<=2X-h. The total discrepancies in
+the sums and squares are respectively O(h^2), O(h^3)
+from O(h) boundary anchors; divide by X. Use the ordinary
+PNT |P_X|=(1+o(1))X/ell. The second-moment upper bound
+follows from the triangular identity and the uniform
+pair-sieve sum in section 3: the off-diagonal part
+divided by X is O(h^2/ell^2).
+
+On prime entries in (X,3X], the relative log weight
+(log p)/ell differs from 1 by O(1/ell). The l2 mean
+difference between the prime-log window divided by ell
+and N_h is therefore O_T(1/ell). Proper prime powers
+in (X,3X] number O(sqrt(X) log X); at most
+O(h sqrt(X) log X) anchors contain one, and their total
+normalized weight at an anchor is O(h). Hence the
+squared l2 mean of the proper-power window divided by
+ell is O(h^3 log X/sqrt(X))=o(1).
+These estimates are uniform for h<=T ell. It follows
+from the l2 triangle inequality and bounded count norms
+that
+ V_X(h)/ell^2
+   = X^(-1)sum_(n in I_X)(N_h(n)-h/ell)^2+o(1)
+   = h/ell-(h/ell)^2
+       +2 int (h/ell-u)_+ d eta_X(u)+o(1).
+Use the local mass bounds to change h/ell to s when
+h=floor(s ell); the kernel is Lipschitz in s with
+constant one and supported in [0,T] for 0<=s<=T.
+Therefore the main profile identity is
+ v_X(s)=s-s^2+2 int_0^s(s-u)d eta_X(u)+o(1)
+ uniformly on each bounded s interval.
+The approximation by prime counts is justified ONLY at
+the stated logarithmic scale. No substitution of prime
+indicators for Lambda at polynomial windows is inferred.
+
+6. COMPLETE CLASS OF SUBSEQUENTIAL LOG-SCALE PROFILES
+On any vaguely convergent subsequence eta_X -> g du,
+the preceding identity gives, uniformly on every
+bounded interval of s>=0,
+ v_X(s) -> v(s)=s-s^2+2 int_0^s(s-u)g(u)du.
+Indeed the triangle kernels for bounded s form a uniformly
+bounded equicontinuous family of continuous compactly
+supported tests; approximate them by a finite uniform
+net, using the bounded local mass. The identities imply
+ v(0)=0, v'(0+)=1, and v''(s)=2(g(s)-1)
+ in distributions on (0,infinity) and almost everywhere.
+In particular v' is locally Lipschitz, v+s^2-s is convex
+and nonnegative, and
+ s-s^2 <= v(s) <= s+(C-1)s^2.
+The actual positivity v(s)>=0 is also retained.
+These constraints are unconditional and concern all
+possible subsequential profiles, not an asserted unique
+limit.
+
+The full logarithmic-scale variance law
+ v_X(s)->s for every fixed s>0
+is equivalent to eta_X -> Lebesgue measure vaguely on
+[0,infinity). Sufficiency follows from the profile
+identity. For necessity, each vague limit has a profile
+v(s)=s, and taking its distributional second derivative
+gives g=1 on (0,infinity). The absolute-continuity result
+rules out an atom at zero. Thus every subsequential
+limit is Lebesgue measure. Compactness also upgrades
+pointwise variance convergence to uniform convergence
+on bounded s intervals. This is a reduced open
+second-order pair-intensity condition. It is not the
+Poisson law for the full prime point process (which
+would require higher factorial moments).
+
+7. STRICT POSITIVE GAP CORRECTION FROM GPY
+Use the unconditional theorem of Goldston, Pintz and
+Yildirim, cited in section 3, Theorem 1 (1.3), p.37:
+for sufficiently small fixed eta>0 there is c_eta>0
+such that for all sufficiently large X,
+ #{X<p_j<=2X:p_(j+1)-p_j<=eta log X}
+       >= c_eta X/log X.
+For any larger fixed eta choose a smaller one and use
+monotonicity. The constant may be extremely small;
+no numerical effective value is assigned here.
+At most one of these consecutive gaps crosses 2X, and
+removing that gap does not change the normalized bound.
+These pairs are a subset of the all-pair measure, so
+ liminf_X eta_X([0,eta]) >= c_eta.
+The constant can be decreased if needed, independently
+of X. Every limiting density g satisfies int_0^eta g>=c_eta,
+by the closed interval portmanteau bound or local
+convergence at its null endpoints.
+
+For fixed s>eta the triangular profile gives
+ liminf_X v_X(s) >= s-s^2+2c_eta(s-eta).
+More generally for s>=0 the lower bound is
+ s-s^2+2c_eta(s-eta)_+.
+At s=1/2 choose a fixed sufficiently small eta<1/2.
+Then
+ liminf_X V_X(floor(ell/2))/[(ell/2)ell]
+   >= 1/2+2c_eta(1-2eta)>1/2.
+This is a strict, unconditional improvement of the
+half-variance lower constant at this logarithmic
+transition scale. It does not show convergence to 1,
+nor strict improvement for every logarithmic-power
+window. No claim that this elementary consequence of
+GPY is new in the literature is made.
+
+8. EXACT REGRESSION AND EVIDENCE BOUNDARY
+Independent exact integer arithmetic spot checks on
+bounded synthetic binary sequences (not prime data):
+N=1,...,32; seed=0,...,4;
+P_i=1_(((i^2+5i+3seed) mod 11)<4), i=0,...,N-1,
+K=min(N+4,24).
+Direct padded count squares matched the triangular
+histogram formula in 3050 comparisons. There were
+2890 exact second-difference comparisons. The
+geometric identity with r=(2+seed)/(3+seed), cleared
+by its denominator to the power K, matched in 160
+parameter cases. These checks are finite arithmetic
+regressions, not evidence for the actual prime limit.
+
+LG01 OZI_UPSF_LOG_GAP_INTENSITY_COMPACTNESS (derived)
+LG02 OZI_UPSF_GAP_HISTOGRAM_TRIANGLE_INVERSION (derived)
+LG03 OZI_UPSF_ACTUAL_LOG_VARIANCE_PROFILE (derived)
+LG04 OZI_UPSF_LOG_PAIR_INTENSITY_ONE (open limit;
+     equivalent to the full logarithmic profile law)
+LG05 OZI_UPSF_GPY_STRICT_HALF_VARIANCE (derived)
+
+No native compile, Lean/Lake/kernel run, CI request,
+hash calculation, provider pin adoption, renderer or
+theorem-binary admission. Preserve the frozen master.
+The selected positive pair measure is a local arithmetic
+construction, not the original canonical W or R.
+END_DOCUMENT

@@ -1,0 +1,591 @@
+DOCUMENT:=OZI_UPSF_ZERO_DENSITY_POISSON_TRANSFER_B_TIER
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_ZERO_DENSITY_TRANSFER_AND_UNCONDITIONAL_MOMENT_SAVING
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_POISSON_GROWTH_ZERO_GEOMETRY_B_TIER.txt
+RELATED:=logic/OZI_UPSF_ACTUAL_POISSON_MOMENTS_AND_ZETA_ZERO_OBSTRUCTION_B_TIER.txt
+RELATED:=logic/OZI_UPSF_POISSON_MOMENT_ISOMETRY_B_TIER.txt
+OBSERVED_BASE:=6a18d892c906f6f817bbd012505ac43b972efab4
+
+======================================================================
+0. LOCKED STATEMENT AND CLAIM BOUNDARY
+======================================================================
+
+Retain the frozen OZI_UPSF_MASTER_ISOMETRY, A* A -> I.
+The actual-prime moments are the exact rationally damped filter
+moments of PM01/AM01/ZG01, with no change of input or normalization.
+
+This supplement proves a quantitative upper-bound transfer from
+the nontrivial zeta zero distribution to those moments. The
+fixed-power exponent bounds now depend on zero density, not only
+on the rightmost zero abscissa. It also proves an unconditional
+subexponential saving over the trivial upper bound when the
+window exponent exceeds 2/15, using established zero-density
+theorems. This is an application of known analytic number theory
+to the selected filter; no improvement on Guth-Maynard's
+zero-density or short-interval theorems is claimed.
+
+The boundedness and precise arcsine moment limits at fixed
+positive power windows remain open here. Neither RH nor a new
+zero-free half-plane is proved. Canonical W/e_0/R identification
+and critical receiver transfer remain independent. No Lean,
+Lake, kernel audit, C/HIP build, CI request, hashing, provider
+pin adoption, renderer admission or final certification was
+performed. B-Tier source publication only.
+
+======================================================================
+1. ZD01: FROZEN AUXILIARY POISSON FILTER
+======================================================================
+
+For integers X>=3, H=floor(X^theta), fixed 0<theta<1, set
+ L=log(X/H), r_X=X/(X+1), r=H/(H+1), R=r/r_X,
+ N=16 X ceil(log_2(2X)).
+For n>=1 set f(n)=Lambda(n)-1, and for n<=0 set f(n)=0.
+Let g_n=r_X^n f(n) for 1<=n<=N, zero otherwise.
+Write U for the causal bilateral shift and
+ F_R=(1-R)(I-RU)^(-1).
+
+Exactly, as in PM06,
+ m_k(X,H)=H/(X L) ||F_R^(k+1)g||_2^2, k>=0.
+The multiplier has absolute value <=1, hence
+ 0<=m_(k+1)<=m_k<=m_0.
+
+Define
+ beta_* = sup_(rho nontrivial zero) Re rho,
+ G_k(theta)=limsup_X log(1+m_k(X,H))/log X.
+Zeros are counted with multiplicity throughout. The classical
+zero symmetries imply 1/2<=beta_*<=1, without assuming
+that the supremum is attained.
+
+By ZG01 and the PNT diagonal bound,
+ m_k=O_theta(H), so G_k(theta)<=theta.
+By AM02-AM05,
+ G_k(theta)>=(2 beta_*+theta-2)_+.
+
+The goal is to improve the upper bound using actual zero counts.
+
+======================================================================
+2. ZD02: SMOOTH LOCAL ZERO-FRAME UPPER BOUND
+======================================================================
+
+Write a_rho=1+|gamma| for rho=beta+i gamma.
+We use the classical Riemann-von Mangoldt formula in its
+unit-interval consequence:
+ the number of zeros with gamma in [t,t+1] is
+ O(log(2+|t|)).
+It follows from subtraction of the usual zero counting
+asymptotic with error O(log(2+|t|)), using conjugation
+for negative heights.
+
+Let Y>=2. For any finitely supported zero coefficient family
+c_rho, one has
+
+ (1/Y) int_Y^(2Y) |sum_rho c_rho (x/Y)^rho|^2 dx
+     << sum_rho |c_rho|^2 log(2+|gamma|).              (ZD1)
+
+Proof: put v=log(x/Y). Choose a fixed nonnegative smooth
+compactly supported function chi(v) majorizing 1 on
+[0,log 2]. The x/Y measure contributes the smooth factor e^v.
+On expanding the square in the larger integral, its kernel is
+
+ int_R chi(v) exp((1+beta+beta')v)
+                   exp(i(gamma-gamma')v) dv.
+
+Because 0<beta,beta'<1, two integrations by parts give,
+uniformly in the two zeros, the bound
+ C/(1+|gamma-gamma'|^2).
+For each fixed rho, sum this upper bound over rho'. Group
+gamma'-gamma into intervals of length one. The unit-interval
+zero count shows that the row sum is
+ O(sum_(j in Z) log(3+|gamma|+|j|)/(1+j^2))
+ = O(log(2+|gamma|)).
+Symmetry of the positive majorant and 2|c c'|<=|c|^2+|c'|^2
+give ZD1. No zero spacing beyond the classical unit-interval
+count is assumed, and repeated zeros are permitted.
+
+This is an upper frame estimate only, not a zero-side
+orthogonality or pair-correlation theorem.
+
+======================================================================
+3. ZD03: EXPLICIT-FORMULA LOCAL WINDOW ENERGY
+======================================================================
+
+Define E(x)=psi(x)-x for x>=0 (psi(x)=0 when 0<=x<1).
+The classical von Mangoldt explicit formula, with symmetric
+zero-height summation, gives for x>1 away from prime powers
+
+ E(x)=-sum_rho x^rho/rho -log(2 pi)
+                         -(1/2)log(1-x^(-2)).
+
+Sources: Davenport, Multiplicative Number Theory, 3rd ed.,
+chapter 17; or A. Strombergsson, Analytic Number Theory notes,
+Theorem 13.1 (explicit formula for psi):
+ https://www2.math.uu.se/~ast10761/analtalt08/www_notes.pdf
+The usual Riemann-von Mangoldt zero count is the other
+classical input to ZD02. Values at jump points are immaterial
+to the Lebesgue integrals below.
+
+For 0<delta<=1, subtract the formulas at x and (1+delta)x.
+The coefficient of x^rho in the difference is
+ -[(1+delta)^rho-1]/rho,
+whose absolute value is O(min(delta,a_rho^(-1))).
+Indeed integrate t^(rho-1) from 1 to 1+delta for the
+delta bound, and use |(1+delta)^rho|<=2 and the
+nontrivial zero ordinates for the second bound.
+The constant term cancels, and the difference of the
+trivial-zero logarithms is O(delta) for x>=2.
+
+Apply ZD1 to symmetric finite truncations with
+ c_rho=Y^rho [(1+delta)^rho-1]/rho.
+The positive coefficient sum is finite at infinite height:
+ the sum of log(2+|gamma|)/a_rho^2 converges by the
+ classical zero count. The explicit formula converges
+ almost everywhere; Fatou's lemma passes the bound to
+ the full difference (alternatively use L2 convergence
+ from the same estimate). We obtain unconditionally
+
+ (1/Y) int_Y^(2Y) |E((1+delta)x)-E(x)|^2 dx
+ << delta^2
+    +sum_rho Y^(2 beta) min(delta^2,a_rho^(-2))
+                               log(2+|gamma|).         (ZD2)
+
+Applying ZD1 to the unsubtracted explicit formula in
+the same way yields
+ (1/Y) int_Y^(2Y) |E(x)|^2 dx << Y^(2 beta_*).
+Consequently for any K>=1,
+ int_0^K |E(x)|^2 dx << K^(2 beta_*+1).                (ZD3)
+Here the small interval [0,2] is absorbed in the absolute
+constant and the remaining intervals are summed dyadically.
+No uniform strip beta_*<1 is required for ZD2-ZD3.
+
+======================================================================
+4. ZD04: ADDITIVE-WINDOW INTEGRATED ENERGY
+======================================================================
+
+For Y>=2 and 1<=K<=Y define
+ I(Y,K)=int_Y^(2Y) int_0^K |E(x+h)-E(x)|^2 dh dx.
+
+Substitute h=delta x. Then x<=2Y and delta<=K/Y,
+so by positivity and ZD2,
+
+ I(Y,K)
+ << K^3/Y
+    +Y K sum_rho Y^(2 beta)
+        min((K/Y)^2,a_rho^(-2)) log(2+|gamma|).          (ZD4)
+
+There is no claim of a pointwise-in-h bound from this
+integrated estimate. The integration over h is precisely
+what the geometric energy requires.
+
+For a zero write b_rho=max(beta,1/2), to make the
+large-anchor bound monotone. For fixed K and a_rho,
+
+ Y K Y^(2 b_rho) min((K/Y)^2,a_rho^(-2))
+ =K min(K^2 Y^(2 b_rho-1),
+                     Y^(2 b_rho+1)/a_rho^2)
+
+is nondecreasing in Y. Thus we can majorize a whole
+collection of dyadic anchor blocks by its largest Y,
+without changing the window-to-anchor ratio in the final
+zero sum.
+
+For small anchors the elementary inequality
+ |E(x+h)-E(x)|^2 <=2|E(x+h)|^2+2|E(x)|^2
+and ZD3 give
+ int_0^K int_0^K |E(x+h)-E(x)|^2 dh dx
+      << K int_0^(2K) |E(t)|^2 dt
+      << K^(2 beta_*+2).                               (ZD5)
+
+This accounts for small anchors rather than treating
+them as comparable to the main scale X.
+
+======================================================================
+5. ZD05: BOUNDARY-FREE WEIGHTED ZERO-SUM MAJORANT
+======================================================================
+
+Let
+ Z(X,T)=sum_rho X^(2 b_rho) log(2+|gamma|)
+                         min(1,T^2/a_rho^2), T=X/H.
+This positive sum converges by the zero count for each X,T.
+
+We prove the following quantitative upper bound for
+all fixed theta in (0,1), sufficiently large X, and k>=0:
+
+ m_k(X,H) << (log(2X))^12 [
+       H Z(X,X/H)/(X^2 L)
+        + H^(2 beta_*)/(X L) + 1/(H L)] + O(X^(-2)).
+                                                            (ZD6)
+
+The exponent 12 is an inessential safe logarithmic
+overestimate. No optimal implied constant or log power
+is claimed. We retain it to display an explicit
+non-power-loss transfer.
+
+Proof.
+
+(A) Infinite rationally damped data:
+ g_inf(n)=r_X^n f(n) on n>=1, zero otherwise.
+ Y_m(n)=sum_(j=1)^m f(n+j).
+ P(n)=sum_(h>=1) r^h f(n+h).
+
+Exactly
+ P(n)=(1-r)sum_(m>=1) r^m Y_m(n).
+Cauchy-Schwarz for these nonnegative coefficients gives
+ |P(n)|^2 <= r(1-r) sum_(m>=1) r^m |Y_m(n)|^2.
+The sums converge for each n.
+
+Let
+ T_all=sum_(n in Z,m>=1) r_X^(2n) r^m |Y_m(n)|^2.
+By the exact anticausal filter relation from ZG07,
+ [R^2/(H^2(1-R)^2)] m_0^inf
+   = (1/(XHL))sum_n r_X^(2n)|P(n)|^2,
+where m_0^inf=H/(XL)||F_R g_inf||^2.
+Since H=o(X) and H->infinity, the prefactor tends to one,
+and r(1-r)=O(1/H). Hence
+ m_0^inf << T_all/(X H^2 L).
+
+(B) Nonnegative anchors:
+ for n=-b, b>=0, Y_m(-b)=0 when m<=b,
+ and equals E(j) when m=b+j, j>=1.
+Therefore their exact total contribution is
+ T_-=[1-r r_X^(-2)]^(-1) sum_(j>=1) r^j E(j)^2.
+
+For H=o(X), the ratio r r_X^(-2)<1 for all large X,
+and the inverse denominator is O(H).
+On [j,j+1), E(x)=E(j)-(x-j) except at irrelevant
+endpoints, so ZD3 implies
+ sum_(j<=K) E(j)^2 << K^(2 beta_*+1).
+Exponential dyadic summation yields
+ T_- << H^(2 beta_*+2).
+
+(C) Positive anchors:
+ use r_X^(2n)<=exp(-n/X), r^m<=exp(-m/(2H)).
+On n>=1, m>=1 the elementary bound
+ |Y_m(n)|<=m(1+log(n+m))
+is sufficient to discard the region
+ n>X(log(2X))^2 or m>H(log(2X))^2
+with absolute error O_A(X^(-A)) for any fixed A.
+For example extract half the exponential decay in the
+large variable and bound the remaining weighted sum
+by a polynomial in X, since H<=X. The extracted factor
+exp(-c log^2(2X)) beats every fixed negative power.
+
+For integer n,m and x in [n,n+1), h in [m,m+1),
+ E(x+m)-E(x)=Y_m(n).
+The change from m to h modifies E(x+m) by
+O(1+log(2+n+m)), because an interval of length <=1
+contains at most one integer apart from endpoints of
+measure zero. Thus
+ |Y_m(n)|^2 <=2|E(x+h)-E(x)|^2
+                 +O(log^2(2+n+m)).
+
+Discarding the damping weights on the remaining
+finite positive-anchor rectangle only increases the
+bound. Enlarge it to
+ 0<=x<=X'=2X(log(2X))^2,
+ 0<=h<=K'=2H(log(2X))^2.
+The cell errors summed over the rectangle are
+ O(XH (log(2X))^6).
+Notice K'/X'=H/X<1, and K'>=2 eventually.
+
+For x<=K' use ZD5. For x>=K' split into the dyadic
+anchor blocks [Y,2Y] with Y=2^j K', retaining the
+last block even if it exceeds the upper endpoint X'.
+Apply ZD4 with K=K' on each full block and use
+nonnegativity to bound the restricted block integral.
+Every starting Y is <=X'. The contributions K'^3/Y
+sum to O(K'^2).
+For each zero use the monotonicity from ZD04 with
+Y replaced by X'. There are O(log(2X)) blocks, so
+
+ T_+ << K'^(2 beta_*+2) + XH (log(2X))^6
+       +log(2X) X' K' sum_rho (X')^(2 b_rho)
+          min((K'/X')^2,a_rho^(-2)) log(2+|gamma|)
+       + O_A(X^(-A)).
+
+Since K'/X'=H/X and 1/2<=b_rho<=1,
+ (X')^(2 b_rho)<=C X^(2 b_rho) (log(2X))^4.
+Also X'K'=4 XH (log(2X))^4 and
+ K'^(2 beta_*+2)<=C H^(2 beta_*+2) (log(2X))^8.
+After division by X H^2 L the zero sum term is at most
+ C(log(2X))^9 [H/(X^2 L)] Z(X,X/H).
+The other terms are bounded by the remaining terms
+of ZD6 (even with smaller log powers).
+This proves ZD6 for the infinite-input moment.
+
+(D) The finite-input correction:
+ N=16X ceil(log_2(2X)) ensures
+ ||g_inf-g||^2/X
+    << log^2(2X) exp(-N/(2X)),
+by r_X^(2n)<=exp(-n/X) and elementary exponential
+summation. The normalized energy of this error is
+ O(X^(-2)) (indeed a higher power saving) for
+ 1<=H<=X/2 and L bounded below.
+The contraction of F_R and
+ ||a+b||^2<=2||a||^2+2||b||^2
+transfer the upper bound to m_0 of the finite signal.
+All higher fixed moments satisfy m_k<=m_0.
+This completes the proof.
+
+The proof is for the rational filter itself and retains
+negative anchors, true endpoint data, truncation,
+and the actual Lambda weights. No cyclic boundary
+or unproved stationarity assumption is used.
+
+======================================================================
+6. ZD06: GENERAL ZERO-DENSITY EXPONENT TRANSFER
+======================================================================
+
+Suppose D(s) is a continuous nonnegative function on
+[1/2,1], with D(1/2)=1, D(s)<=1, and for each FIXED
+s in [1/2,1), each epsilon>0,
+ N(s,T) <<_(s,epsilon) T^(D(s)+epsilon), T>=2.
+The case s=1/2 can include all zeros instead, by
+the classical total count O(T log(2T)).
+
+For fixed s, sum by dyadic height blocks to obtain
+ sum_(beta>=s) log(2+|gamma|)
+                 min(1,T^2/a_rho^2)
+      <<_(s,epsilon) T^(D(s)+epsilon).                 (ZD7)
+
+Proof: below height T use the count at T and log T.
+Above height T use the bound at 2^(j+1)T multiplied
+by 2^(-2j) and the logarithmic factor. Choose a smaller
+epsilon in the count to absorb the logarithm; the
+resulting dyadic geometric series converges because
+D(s)<=1. At s=1/2 the same estimate with D=1 covers
+all b_rho=1/2 as well as right-half zeros.
+
+For a fixed small mesh eta>0, partition
+[1/2,beta_*] into finitely many intervals of length
+at most eta, left endpoints s. For b_rho in a bin,
+ X^(2 b_rho)<=X^(2(s+eta)).
+Use ZD7 for its left endpoint, with the initial bin
+using the total count. At fixed theta,
+ T=X/H=X^(1-theta+o(1)).
+Therefore
+ limsup_X log(1+ H Z(X,T)/(X^2 L))/log X
+ <=max(0, max_(1/2<=s<=beta_*)
+           [2s+theta-2+(1-theta)D(s)]).
+To justify the bound let the mesh eta and count epsilon
+decrease after taking the limsup. All meshes are fixed
+before X grows; no varying-s uniform density bound was
+assumed for this conclusion.
+
+The small-anchor term of ZD6 has exponent
+ 2 theta beta_*-1 <=2 beta_*+theta-2,
+because (1-theta)(2 beta_*-1)>=0.
+The latter exponent is at most the maximum above.
+The unit-cell error is harmless. The expression in
+brackets at s=1/2 is exactly zero.
+
+Combining ZD6 with ZG01 and AM02-AM05 yields
+
+ (2 beta_*+theta-2)_+ <= G_k(theta)
+ <= min(theta, max_(1/2<=s<=beta_*)
+           [2s+theta-2+(1-theta)D(s)]).               (ZD8)
+
+For beta_*=1 the lower and upper bounds give G_k=theta;
+this is compatible with subexponential savings that
+do not affect the power-growth exponent. Under RH
+the maximum is zero. No assertion that either
+extreme is the actual zero geometry is made here.
+
+======================================================================
+7. ZD07: INGHAM-HUXLEY-GUTH-MAYNARD SPECIALIZATION
+======================================================================
+
+Literature input:
+ L. Guth and J. Maynard, New large value estimates for
+ Dirichlet polynomials, Annals of Mathematics 203 (2026),
+ 623-675, DOI 10.4007/annals.2026.203.2.6,
+ https://annals.math.princeton.edu/2026/203-2/p06
+ https://arxiv.org/html/2405.20552v2 .
+Use their equations (1.2), (1.3) and Theorem 1.2.
+These give the following valid choice for ZD06:
+
+ D(s)=min(
+   3(1-s)/(2-s),
+   15(1-s)/(3+5s),
+   3(1-s)/(3s-1)).
+                                                          (ZD9)
+
+Here the first and third bounds are the classical
+Ingham and Huxley estimates. The middle bound is the
+Guth-Maynard theorem. Count conventions differing
+by a factor of two do not affect the exponents.
+For fixed s all required power-error versions follow
+from the stated o(1) exponents.
+
+D is continuous, D(1/2)=1, D(1)=0, D(s)<1 for
+1/2<s<=1. The minimum uses Ingham on [1/2,7/10],
+Guth-Maynard on [7/10,4/5], Huxley on [4/5,1]
+(with ties at the endpoints), by comparing the
+three positive rational factors for s<1.
+
+For hypothetical 1/2<beta_*<1, the continuous
+maximum in ZD8 is strictly smaller than 2 beta_*-1:
+ for s<beta_* use D(s)<=1, and at s=beta_* use
+ D(s)<1, since theta<1.
+Thus it is a strict improvement over the previous
+abscissa-only cap unless the elementary cap theta
+is already smaller or equal. No unconditional
+beta_*<1 is asserted.
+
+Example (hypothetical geometry, not an observed zero):
+ beta_*=3/4, theta=1/2.
+The expression in ZD8 is increasing up to 3/4,
+since the derivatives of the first and middle
+rational branches make 2+(1-theta)D'(s)>0 there.
+At s=3/4, D=5/9, and the expression is 5/18.
+The old upper bound min(theta,2 beta_*-1) was 1/2.
+The lower bound remains zero.
+
+As an additional exact conditional specialization,
+suppose N(s,T)=O_(s,epsilon)(T^epsilon) for every
+fixed s>1/2 and every epsilon>0 (a strong sparsity
+hypothesis, not a known unconditional theorem).
+Repeat the mesh proof, using the total zero count
+in the first bin and this stronger bound in all
+other bins. The first bin contributes at most
+2 eta+o(1) to the exponent; the other bins at most
+2 beta_*+theta-2+2 eta+o(1).
+Let eta->0 and use the lower bound. Then
+ G_k(theta)=(2 beta_*+theta-2)_+.
+This hypothesis would follow if there were only
+finitely many zeros strictly to the right of any
+fixed s>1/2. It is not assumed elsewhere in the text.
+
+======================================================================
+8. ZD08: UNCONDITIONAL SUBEXPONENTIAL SAVING
+======================================================================
+
+We can obtain a genuine upper-bound improvement even
+without knowing beta_*<1, using the zero-free region
+with the more uniform form of the density theorem.
+
+Use Guth-Maynard, section 13.2, equation (13.3), which
+combines their result with a stronger near-one
+logarithmic-loss estimate. In particular for each
+fixed A>30/13 (sufficiently close to 30/13 if desired)
+there are constants C_A,C'_A with
+ N(s,t) <= C'_A t^(A(1-s)) (log(2t))^(C_A)
+uniformly for 1/2<=s<=1 and t>=2.
+We also use the classical Vinogradov-Korobov zero-free
+region cited in the same section: for |gamma| large
+a zero satisfies
+ beta <= 1-c (log(2+|gamma|))^(-2/3)
+              (log log(3+|gamma|))^(-1/3)
+(with a smaller positive constant one may use
+convenient harmless shifted logs).
+On bounded heights the finitely many zeros and
+the classical nonvanishing on Re s=1 supply a
+positive margin. Consequently for all zeros with
+|gamma|<=X^4, and all large X,
+ b_rho<=1-d_X,
+ d_X=c_0 (log X)^(-2/3)(log log X)^(-1/3).
+Here c_0>0 is absolute, chosen sufficiently small.
+
+Now fix theta>2/15 and theta<1.
+Choose A with
+ 30/13<A<min(4,2/(1-theta)).
+This is possible because (30/13)(1-theta)<2.
+Set epsilon_theta=2-A(1-theta)>0.
+
+The weighted zero count in ZD7 now holds uniformly
+with the bound
+ sum_(beta>=s) log(2+|gamma|)
+            min(1,T^2/a_rho^2)
+ <<_A T^(A(1-s)) (log(2T))^(C_A+1).                  (ZD10)
+The dyadic proof is uniform because A(1-s)<=A/2<2,
+and summing the logarithmic factors costs only a
+fixed constant depending on A. At s=1/2 replace the
+count by the total O(t log(2t)); A/2>1 and increasing
+the log power if necessary includes that case.
+
+Split Z(X,T), T=X/H, at |gamma|=X^4.
+For the high part use X^(2 b_rho)<=X^2 and the
+classical zero count. Its size is
+ << X^2 T^2 (log X)^2/X^4
+ <= C(log X)^2,
+using T<=X. This step controls the infinite tail.
+
+For the low part partition [1/2,1-d_X] into bins
+of width at most 1/log X, with left endpoints s.
+For a bin use X^(2 b_rho)<=e^2 X^(2s), and ZD10.
+The bound for this bin is, up to fixed powers of
+log X,
+ X^(2s) T^(A(1-s))
+ =X^2 (T^A/X^2)^(1-s).
+Since H=floor(X^theta), for large X,
+ T^A/X^2 <= X^(-epsilon_theta/2).
+Also 1-s>=d_X. There are O(log X) bins. Absorb
+all fixed logarithmic factors into a smaller
+positive constant in the exponential to obtain
+
+ Z(X,X/H) <<_theta X^2
+   exp(-c_theta (log X)^(1/3)(log log X)^(-1/3)).
+                                                            (ZD11)
+
+Apply ZD6. The small-anchor error divided by H/L
+is at most H/X, since beta_*<=1; the unit-cell
+error divided by H/L is 1/H^2, up to powers of logs.
+Both decay polynomially at this fixed theta.
+Absorbing the remaining fixed log powers yields
+
+ m_k(X,floor(X^theta)) <<_theta
+ (H/log(X/H))
+   exp(-c'_theta (log X)^(1/3)(log log X)^(-1/3))
+ for every fixed 2/15<theta<1.                         (ZD12)
+
+The bound holds for every k>=0 by contraction;
+the proof reduces to k=0. In particular
+ m_k=o(H/log(X/H)) in this power range.
+This is an unconditional absolute saving over the
+trivial O(H) bound, expressed in the exact filter
+normalization. It is a standard type of consequence
+of the known zero-density and zero-free results,
+not a new record for primes in short intervals.
+
+Crucial limitation: the right side still grows
+for fixed theta>0. ZD12 does NOT establish
+ m_0=O(1), m_0=O_epsilon(X^epsilon),
+ or m_k->binom(2k,k)/4^(k+1).
+For beta_*=1 it is consistent with the earlier
+exact power-growth conclusion G_k(theta)=theta.
+
+======================================================================
+9. INDEX AND REMAINING SPINE
+======================================================================
+
+ZD01 OZI_UPSF_FROZEN_POISSON_DENSITY_INPUT
+ZD02 OZI_UPSF_SMOOTH_LOCAL_ZERO_FRAME_BOUND
+ZD03 OZI_UPSF_EXPLICIT_FORMULA_ZERO_WINDOW_ENERGY
+ZD04 OZI_UPSF_INTEGRATED_ADDITIVE_ZERO_WINDOW_BOUND
+ZD05 OZI_UPSF_BOUNDARY_FREE_POISSON_ZERO_SUM_MAJORANT
+ZD06 OZI_UPSF_ZERO_DENSITY_GROWTH_ENVELOPE
+ZD07 OZI_UPSF_INGHAM_HUXLEY_GUTH_MAYNARD_GROWTH_BOUND
+ZD08 OZI_UPSF_UNCONDITIONAL_POISSON_SUBEXPONENTIAL_SAVING
+
+DERIVED: exact analytic upper-bound transfer on the
+existing rational filter, refined zero-density growth
+envelope, and unconditional subexponential savings in
+the stated power range. The zero sum upper bound
+does not supply the cancellation or precise density
+needed for a limiting Poisson isometry.
+
+OPEN: polynomial-window boundedness, the full arcsine
+moment limit, and canonical W/e_0/R identification and
+receiver isometry. The exact near-linear RH equivalence
+in ZG04-ZG05 is retained without claiming its truth.
+The sparse-window unconditional closure of AM07-AM08
+is unchanged.
+
+Provider patch notes observed; consumer pin not
+established or adopted. No worker assigned for this
+on-paper derivation, no compiler or CI execution,
+no explicit hashing, no binary or evidence promotion.
+The project goal and primitive master are unchanged.
+
+END_DOCUMENT

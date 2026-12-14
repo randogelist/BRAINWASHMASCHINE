@@ -1,0 +1,243 @@
+DOCUMENT:=OZI_UPSF_ALGEBRA_ROUND_28_CERTIFIED_RASTER_DECISION_DAG
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_ALGEBRA_DEVELOPMENT
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT_ROUND:=OZI_UPSF_ALGEBRA_ROUND_27_SCHUR_LDU_BLOCK_POSITIVITY
+RENAMED_FROM:=OZI_UPSF_ALGEBRA_ROUND_24_CERTIFIED_RASTER_DECISION_DAG
+
+======================================================================
+0. AUTHORITY
+======================================================================
+
+The unique primitive umbrella identity remains
+
+\[
+\mathcal A_{X,H,T}^*\mathcal A_{X,H,T}\to I.
+\]
+
+This round freezes the exact boundary between authoritative finite arithmetic
+and a visual readout. It is numbered 28 after reconciliation with the
+actual-prime arithmetic Rounds 22-25.
+
+======================================================================
+1. FOUR-LAYER DISPLAY PIPELINE
+======================================================================
+
+The pipeline contains four distinct objects:
+
+1. mathematical operator state;
+2. authoritative exact machine state;
+3. certified observable record;
+4. pixel array.
+
+The mandatory direction is
+
+\[
+\text{operator}
+\to
+\text{machine state}
+\to
+\text{certified observable}
+\to
+\text{pixel}.
+\]
+
+No pixel value may modify the operator state or exact certificate.
+
+======================================================================
+2. EXACT DECISION DAG
+======================================================================
+
+A raster decision DAG is a finite acyclic program with exact inputs and exact
+branches. Permitted operations include
+
+```text
+LOAD_U32
+LOAD_U64
+ADD_CHECKED
+SUB_CHECKED
+MUL_CHECKED
+DIV_EUCLIDEAN
+REMAINDER
+COMPARE_UNSIGNED
+COMPARE_SIGNED_FIXED_LIMB
+SELECT
+EMIT_CLASS
+```
+
+The graph has no recursion, indirect branch, tolerance comparison, package
+object, or hidden allocation. It returns one exact class label or an explicit
+failure class.
+
+======================================================================
+3. EXACT 1080-SQUARE DESCRIPTOR ATLAS
+======================================================================
+
+Use row y for exact clock
+
+\[
+(s,r)=(y,y\bmod N)
+\]
+
+and column k for the frozen Fourier frequency. The exact descriptor is
+
+\[
+(a_{y,k},b_{y,k})
+=(y|\nu_k|,-y|\nu_k|\bmod N).
+\]
+
+One deterministic integer palette is
+
+\[
+R_{y,k}=\left\lfloor\frac{255b_{y,k}}{N-1}\right\rfloor,
+\]
+
+\[
+G_{y,k}=\left\lfloor\frac{255N}{N+a_{y,k}}\right\rfloor,
+\]
+
+\[
+B_{y,k}=\left\lfloor\frac{255|\nu_k|}{N/2}\right\rfloor.
+\]
+
+The channels represent exact phase exponent, a monotone integer presentation
+of the dyadic denominator exponent, and exact frequency magnitude.
+
+This is an exact descriptor atlas, not the analytic Poisson-density image.
+
+======================================================================
+4. INTERVAL-CERTIFIED REAL AMPLITUDES
+======================================================================
+
+When a real amplitude or strict threshold must be displayed, produce rational
+bounds
+
+\[
+L\le\alpha\le U.
+\]
+
+For threshold tau,
+
+\[
+U<\tau\Rightarrow\alpha<\tau,
+\qquad
+L>\tau\Rightarrow\alpha>\tau.
+\]
+
+If the interval overlaps tau, refine it or emit an explicit unresolved
+boundary class. A rounded midpoint never decides a strict inequality.
+
+For multiple palette thresholds, the certificate records the rational
+interval, selected band, and refinement count. Verification uses integer
+cross-products only.
+
+======================================================================
+5. EXACT PHASE AND GRAM-DEFECT VIEWS
+======================================================================
+
+A phase sector can be assigned directly from b in Z/NZ:
+
+\[
+q=\left\lfloor\frac{Qb}{N}\right\rfloor.
+\]
+
+No sine, cosine, or argument evaluation is required.
+
+For a finite exact Gram matrix G, the defect D=G-I may be rendered using exact
+categorical invariants:
+
+- coefficient support;
+- denominator exponent;
+- fixed-limb bit length;
+- zero/nonzero status;
+- split-character rank;
+- Schur admission status;
+- certificate type.
+
+A real magnitude heatmap requires an interval embedding; a zero-pattern or
+rank-pattern view does not.
+
+======================================================================
+6. CANONICAL MANIFEST AND OUTPUT
+======================================================================
+
+The manifest freezes
+
+```text
+format version
+operator revision
+N
+row-to-clock map
+column-to-frequency map
+channel formulas
+integer widths
+Euclidean division convention
+failure color
+pixel order
+row order
+output format
+```
+
+The package-free output is binary PPM P6. The standard library is used only
+for byte transport after exact pixel decisions.
+
+Three reversibility levels are distinguished:
+
+- nonreversible palette;
+- manifest-reproducible raster;
+- raster-injective encoding.
+
+The published raster is manifest-reproducible, not claimed raster-injective.
+
+======================================================================
+7. PUBLISHED RAW-C REGRESSION
+======================================================================
+
+Files:
+
+```text
+exact_descriptor_raster.c
+test_raster.c
+```
+
+The test verifies zero-time descriptors and real-time reflection. The producer
+writes
+
+```text
+ozi_upfs_exact_descriptor_1080.ppm
+```
+
+using no floating point or mathematical package.
+
+Observed results:
+
+```text
+PASS exact descriptor raster: reflection and zero-time descriptors
+COMPLETE exact descriptor raster ... 1080x1080
+```
+
+======================================================================
+8. STRUCTURAL ENDPOINTS
+======================================================================
+
+OZI_UPSF_CERTIFIED_RASTER_DECISION_DAG
+
+OZI_UPSF_EXACT_DESCRIPTOR_RASTER
+
+OZI_UPSF_EXACT_TO_DISPLAY_INTERVAL_CERTIFICATE
+
+OZI_UPSF_OPERATOR_DISPLAY_AUTHORITY_SEPARATION
+
+OZI_UPSF_CPU_HIP_PIXEL_DECISION_EQUIVALENCE
+
+======================================================================
+9. NON-CLAIMS
+======================================================================
+
+The descriptor raster is not the analytic Poisson-amplitude raster. A pixel
+array is not claimed to be an injective operator encoding. The actual
+OZI/UPSF arithmetic channels are not supplied by this display layer, and no
+asymptotic Gram closure follows from the raster.
+
+END_DOCUMENT

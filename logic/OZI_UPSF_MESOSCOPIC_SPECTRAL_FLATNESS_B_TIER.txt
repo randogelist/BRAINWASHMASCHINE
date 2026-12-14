@@ -1,0 +1,410 @@
+DOCUMENT:=OZI_UPSF_MESOSCOPIC_SPECTRAL_FLATNESS_B_TIER
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_SPECTRAL_EQUIVALENCE_AND_UNCONDITIONAL_REFERENCE_LAW
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_INNOVATION_VARIANCE_LAW_B_TIER.txt
+COMPANION:=logic/OZI_UPSF_MESOSCOPIC_INNOVATION_VARIANCE_B_TIER.txt
+RELATED:=logic/OZI_UPSF_ARITHMETIC_ROUND_29_UNIFORM_WINDOW_VARIANCE_REDUCTION.txt
+OBSERVED_BASE:=13b0bfbaa3a69e7fd69168d2ba8d94185438efa5
+
+======================================================================
+0. CLAIM BOUNDARY
+======================================================================
+
+Preserve the frozen master A* A -> I. This supplement recasts the
+actual centered prime-window variance in the cyclic arithmetic of
+Brainwashmaschine and gives a positive-measure Tauberian equivalence.
+It proves a separate unconditional spectral density law for the
+Ramanujan reference measure at polynomial denominator cutoffs.
+
+The actual-prime spectral flatness and weighted tail condition are
+not proved. Cyclic-to-actual transfer is established here only with
+a stated boundary restriction. The canonical W and critical receiver
+R still require identification. No OZI, RH, full Montgomery or
+canonical master closure is claimed. No compiler, CI request,
+hashing, provider pin adoption or renderer admission was performed.
+
+======================================================================
+1. SF01: FINITE ACTUAL-PRIME CYCLIC SPECTRAL MEASURE
+======================================================================
+
+Let X>=3 be integer. Write f(n)=Lambda(n)-1 for 1<=n<=X
+and f_cyc for its periodic extension of period X.
+Use the finite target metric X^(-1)sum_(1<=n<=X)|g(n)|^2.
+
+Put
+ F_X(k)=sum_(n=1)^X f(n) exp(-2 pi i kn/X), 0<=k<X,
+ mu_X = X^(-2) sum_(k=0)^(X-1) |F_X(k)|^2 delta_(k/X mod 1).
+
+This is a nonnegative finite measure on the circle. Its total
+mass is X^(-1)sum |f(n)|^2 by discrete Parseval, hence
+ log X-2+o(1) by IV01. Since f is real, mu_X is even.
+When selecting representatives in [-1/2,1/2], split any mass at
+the endpoint evenly between -1/2 and 1/2 to preserve evenness.
+
+For integer m>=1 define
+ K_m(alpha)=sum_(h=1)^m exp(2 pi i h alpha),
+ V_cyc(X,m)=X^(-1)sum_(n=1)^X |sum_(h=1)^m f_cyc(n+h)|^2.
+
+The discrete Fourier transform of the window is multiplication
+by K_m. Thus exactly
+ V_cyc(X,m)=integral_T |K_m(alpha)|^2 dmu_X(alpha).
+
+For alpha !=0 mod 1,
+ |K_m(alpha)|^2=sin^2(pi m alpha)/sin^2(pi alpha),
+and at alpha=0 it equals m^2. The equivalent autocorrelation
+identity is
+ V_cyc(X,m)=sum_(|d|<m)(m-|d|) C_cyc(d),
+ C_cyc(d)=X^(-1)sum_n f_cyc(n) f_cyc(n+d).
+No approximation or prime correlation theorem enters these
+finite identities.
+
+======================================================================
+2. SF02: CYCLIC-TO-ACTUAL WINDOW BOUNDARY
+======================================================================
+
+The actual window retains f(n)=Lambda(n)-1 beyond X:
+ V_act(X,m)=X^(-1)sum_(n=1)^X
+                         |sum_(h=1)^m f(n+h)|^2.
+For 1<=m<=X, cyclic and actual windows agree at n<=X-m.
+At the remaining m anchors both window magnitudes are at most
+ m(log(2X)+1). Therefore
+ |V_act(X,m)-V_cyc(X,m)|
+   <=2 m^3 (log(2X)+1)^2/X.
+
+For H=H(X)->infinity, H<=X^(1-eta), eta>0 fixed, put
+ L=log(X/H). If
+ H^2 log^2(2X)/(X L) ->0,
+then the boundary difference divided by H L tends to zero
+uniformly for m=floor(tH) and t in any compact subset of (0,infty).
+In particular H<=X^(1/2-eps), eps>0 fixed, suffices.
+
+This is a deterministic sufficient boundary condition. No
+extension to all power-size H follows from this estimate.
+For larger windows the cyclic result remains meaningful but
+requires an improved endpoint estimate or a different localization
+before it transfers to V_act.
+
+======================================================================
+3. SF03: MESOSCOPIC RESCALING AND KERNEL BOUNDS
+======================================================================
+
+For H->infinity with H<=X^(1-eta), use L=log(X/H).
+On the real line define nu_X as the pushforward of (H/L) mu_X
+under alpha->u=H alpha with the symmetric representatives of SF01.
+It is supported in [-H/2,H/2] and is even and positive.
+
+For t>0, m=floor(tH), define
+ k_(H,t)(u)=|K_m(u/H)|^2/H^2.
+The exact identity is
+ V_cyc(X,m)/(H L)=integral k_(H,t)(u) dnu_X(u).
+
+Uniformly on compact u,t sets as H->infinity,
+ k_(H,t)(u)->k_t(u)=[sin(pi t u)/(pi u)]^2,
+ with k_t(0)=t^2. The extension at u=0 is continuous.
+For 0<|u|<=H/2 the elementary sine bound gives
+ 0<=k_(H,t)(u)<=min((m/H)^2,1/(4u^2)).
+Also k_(H,t)(0)=(m/H)^2.
+The limiting kernel is the squared Fourier transform of
+1_[0,t] (up to an irrelevant phase), so by Plancherel
+ integral_R k_t(u) du=t.
+
+======================================================================
+4. SF04: SUFFICIENT LOCAL-FLATNESS AND TAIL CONDITIONS
+======================================================================
+
+Consider the following two assertions for a sequence X,H:
+ (LF) nu_X -> Lebesgue measure vaguely on R;
+ (WT) lim_(R->infty) limsup_(X->infty)
+              integral_(|u|>R) u^(-2) dnu_X(u)=0.
+
+Then uniformly on every compact t-interval in (0,infty),
+ V_cyc(X,floor(tH))/(H L) -> t.
+
+Proof: fix a continuous cutoff equal to one on [-R,R] and
+zero outside [-2R,2R]. On its support, vague convergence
+gives a uniform bound on the measure mass, so the uniform
+kernel convergence can be used. The family of limiting
+cutoff kernels for t in a compact interval is compact in
+the uniform norm. A finite uniform approximation net and
+vague convergence give uniform convergence of their integrals.
+The remainder outside [-R,R] is bounded by the weighted
+tail in WT times 1/4. The Lebesgue tail is O(1/R).
+Take X->infinity first, then R->infinity.
+
+Under SF02's boundary condition the same limit holds for
+V_act. Since m log(X/m)/(H L)->t uniformly on the same
+compact t-intervals, this is the multi-scale version of the
+innovation variance condition in IV06.
+
+======================================================================
+5. SF05: TAUBERIAN CONVERSE
+======================================================================
+
+Assume instead
+ (MV) V_cyc(X,floor(tH))/(H L)->t
+ uniformly on every compact t-interval in (0,infty).
+We prove LF and WT. No prime-specific input is needed.
+
+LOCAL BOUNDEDNESS.
+For fixed R, choose a>0 with a R<=1/8.
+With m=floor(aH), for large H, m/H>=a/2.
+For |u|<=R the sine bounds
+ |sin(pi m u/H)|>=2 m |u|/H and
+ |sin(pi u/H)|<=pi |u|/H
+ give k_(H,a)(u)>=c a^2, including u=0.
+By MV the integral is O(a); hence nu_X([-R,R]) is
+uniformly bounded for each R. Every sequence therefore admits
+vaguely convergent subsequences with positive Radon limits.
+
+WEIGHTED TAIL.
+Fix a>0 and average k_(H,m/H) over integers
+ ceil(aH)<=m<=floor(2aH). Denote their number by M.
+For large H, M>=aH/2. For 0<|u|<=H/2,
+ |sum_m exp(2 pi i m u/H)|<=1/|sin(pi u/H)|
+                          <=H/(2|u|).
+Thus the average of sin^2(pi m u/H) is at least
+ 1/2-H/(4 M |u|) >=1/4 when |u|>=2/a
+ (the larger threshold 4/a also suffices).
+Using sin^2(pi u/H)<=pi^2 u^2/H^2, the averaged kernel
+is at least 1/(4 pi^2 u^2) on |u|>=4/a.
+By positivity and MV,
+ limsup_X integral_(|u|>=4/a) u^(-2) dnu_X
+   <=4 pi^2 limsup_X M^(-1)sum_m V_cyc(X,m)/(H L)
+   <=8 pi^2 a.
+Let a->0 to establish WT.
+
+UNIQUENESS OF THE VAGUE LIMIT.
+Take any vague subsequential limit nu. Local boundedness,
+WT and positive-measure convergence show
+ integral (1+u^2)^(-1) dnu <infty.
+The same compact-cutoff argument as SF04, along the subsequence,
+gives
+ integral k_t(u) dnu(u)=t for every t>0.
+Extend both sides evenly in t; at t=0 both vanish.
+
+The measure nu is even and tempered by its weighted integrability.
+For smooth compactly supported test phi on R, Fubini is justified
+because k_t(u) is bounded by C_phi/(1+u^2) on the support of phi.
+Integrate the identity against phi''(t) dt. Since
+ k_t(u)=(1-cos(2 pi t u))/(2 pi^2 u^2) for u!=0,
+ and k_t(0)=t^2,
+ its second t derivative is 2 cos(2 pi t u) at all u.
+Two integrations by parts yield
+ integral_R [integral_R phi(t) cos(2 pi t u) dt] dnu(u)
+       =phi(0),
+using the distributional identity (|t|)''=2 delta_0.
+The inner Fourier transform decays faster than any power,
+so the resulting integral is well-defined.
+Evenness identifies the cosine transform with the distributional
+Fourier transform of nu. Hence Fourier(nu)=delta_0.
+Injectivity on tempered distributions implies nu=Lebesgue measure.
+
+Every vague subsequential limit is therefore the same; local
+boundedness gives LF for the entire sequence. This proves
+ MV iff (LF and WT).
+
+This equivalence uses multi-scale uniform variance convergence,
+not just a single tested window. A single sinc-squared readout
+does not determine the spectral measure. It is not the
+Goldston-Montgomery explicit-formula equivalence to zero
+pair correlation; that is a different transfer.
+
+======================================================================
+6. SF06: EXACT PERIODIC RAMANUJAN REFERENCE MEASURE
+======================================================================
+
+For integer Q>=2 define the positive reference measure
+ mu_ref,Q=sum_(2<=q<=Q) mu(q)^2/phi(q)^2
+                  sum_(a mod q,gcd(a,q)=1) delta_(a/q mod 1).
+
+Here mu(q) is the Mobius function, not the spectral measure.
+The frequency locations are exact rational descriptors. The
+weights are nonnegative rational numbers. The constant q=1
+channel is excluded.
+
+The exact energy identity from IV07 is equivalently
+ E_full(Q,m)=integral_T |K_m(alpha)|^2 dmu_ref,Q(alpha).
+Define nu_ref,Q as the rescaled (H/L) pushforward under
+alpha->H alpha, again with symmetric endpoint convention.
+
+For fixed exponents 0<theta<1 and 0<=beta<1, suppose
+ log H/log X ->theta,
+ log Q/log X ->beta.
+Then the following unconditional density law holds:
+ nu_ref,Q -> rho Lebesgue measure vaguely on R,
+ rho=max(beta-theta,0)/(1-theta).
+
+The proof occupies SF07. This is a theorem for the explicit
+reference atom weights, NOT the actual prime periodogram.
+No assertion of actual-prime spectral dominance by this
+measure is made.
+
+======================================================================
+7. SF07: PROOF OF REFERENCE FLATNESS COEFFICIENT
+======================================================================
+
+Use f_0(n)=(n/phi(n))^2. The divisor expansion in IV03 gives
+ sum_(n<=z) f_0(n)<<z,
+ sum_(u<n<=v) f_0(n)/n <<1+log(v/u) for v>=u>=1.
+The latter follows by partial summation or a dyadic split.
+
+A further elementary estimate is
+ sum_(n<=z) tau(n) f_0(n) << z log(2z).
+Indeed f_0=1*k with k nonnegative multiplicative,
+ k(p)=O(1/p), k(p^j)=0 for j>=2.
+Use tau(ab)<=tau(a)tau(b), and
+ sum_(m<=z/d) tau(m)<< (z/d)log(2z).
+Then sum_d k(d)tau(d)/d is bounded by its convergent
+Euler product since k(p)tau(p)/p=O(p^-2).
+Partial summation gives
+ sum_(q>u) tau(q)/phi(q)^2 << log(2u)/u.
+
+For fixed t>0 and large X so t/H<1/2, the number of positive
+primitive a/q in (0,t/H] is
+ N_q(t)=#{1<=a<=t q/H:gcd(a,q)=1}.
+By inclusion-exclusion,
+ N_q(t)=(t/H)phi(q)+O(tau(q)),
+ and N_q(t)<=t q/H; it is zero if q<H/t.
+
+Put A=(log X)^2, U=H A. Split at q=U.
+For q<=min(Q,U), the total reference mass of |alpha|<=t/H
+is bounded by
+ (2t/H)sum_(H/t<=q<=U) f_0(q)/q
+    <<_t (1+log A)/H.
+If the interval is empty its contribution is zero.
+After multiplication by H/L this is o(1).
+
+For q>U, use the inclusion-exclusion count:
+ (H/L) mu_ref,Q({|alpha|<=t/H}; q>U)
+ = (2t/L) sum_(U<q<=Q) mu(q)^2/phi(q)
+    + O(H log(2U)/(L U)).
+The error tends to zero. IV07 (or MV10) gives
+ sum_(q<=y) mu(q)^2/phi(q)=log y+O(1).
+Therefore the main term is
+ (2t/L) log^+(Q/U)+o(1)
+ -> 2t max(beta-theta,0)/(1-theta).
+
+This proves convergence of the cumulative symmetric masses
+at every fixed t>0. There is no atom at zero in any reference
+measure; evenness and the cumulative limit also imply no
+limiting atom at zero. Differences of cumulative masses give
+convergence on all bounded interval continuity sets, and
+compact step approximation proves vague convergence.
+
+======================================================================
+8. SF08: REFERENCE WEIGHTED TAIL AND ENERGY LAW
+======================================================================
+
+For all 0<u<=H/2, count primitive positive numerators by the
+upper bound u q/H. At u=H/2 use the same bound even if a
+Nyquist atom is counted twice; that only enlarges the estimate.
+It follows that
+ nu_ref,Q([-u,u])
+ <= (2u/L)sum_(2<=q<=Q) f_0(q)/q
+ << u log(2Q)/L.
+For u>H/2 the bound extends by monotonicity and support.
+In the fixed-exponent regime log(2Q)/L stays bounded. Thus
+ nu_ref,Q([-u,u])<<u uniformly in u>0 and large X.
+A dyadic annular sum gives
+ integral_(|u|>R) u^(-2) dnu_ref,Q(u) << 1/R.
+
+The reference therefore satisfies the same weighted tail
+condition as SF04. The proof of SF04, with the limiting
+measure rho du, yields the uniform compact-t limit
+ E_full(Q,floor(tH))/(H L) -> rho t.
+
+In particular for H=X^(theta+o(1)), Q=X^(beta+o(1)),
+ H->infty,
+ rho = 0 if beta<=theta,
+ rho = (beta-theta)/(1-theta) if beta>theta.
+This also agrees with the independently derived energy
+asymptotic MV7, E_full=H log^+(Q/H)+O(min(Q,H)).
+SF07 additionally resolves the reference measure locally,
+not just its integrated window energy.
+
+For example theta=1/4 and beta=1/2 give rho=1/3;
+the reference carries one third of the conjectural
+normalized total variance at this scale. This does not
+mean one third of the actual prime energy has been
+projected or recovered. VP's actual transfer was proved
+only for logarithmic Q; extending it to polynomial Q
+is an independent open input.
+
+======================================================================
+9. SF09: EXACT OPEN SPECTRAL DEFECT
+======================================================================
+
+The local target can be written using only symmetric masses,
+because nu_X is even:
+ for every t>0,
+   (H/L) mu_X({||alpha||_T<=t/H}) ->2t.
+This is equivalent to LF by the same interval argument as SF07.
+It concerns the actual finite prime Fourier sums, not merely
+their reference coefficients at isolated rational frequencies.
+
+Together with WT it is necessary and sufficient for MV.
+Under the deterministic boundary condition of SF02, MV is
+equivalent to uniform actual-window variance convergence on
+compact t-intervals.
+
+By IV06, for the explicit innovation-plus-periodic-shell model
+with logarithmic Q, the actual variance law is equivalent to
+pre-receiver Gram closure in the same multi-scale regime.
+Canonical UPSF identification and the critical receiver error
+remain separate. No claim is made that OZI supplies LF or WT.
+
+The classical Goldston-Montgomery result relates the appropriate
+uniform short-interval variance asymptotic to strong zero-pair
+correlation under RH; see O. Gorodetsky, The variance of integers
+without small prime factors in short intervals, Math. Z. 308,
+59 (2024), section 1.1, equation (1.2):
+ https://link.springer.com/article/10.1007/s00209-024-03601-w
+The present finite additive Fourier equivalence does not assume
+RH and does not prove that zero-side equivalence in the
+project's canonical receiver normalization.
+
+======================================================================
+10. SF10: EXACT MACHINE BOUNDARY
+======================================================================
+
+For a fixed X, the actual spectral coefficients F_X(k) are
+linear expressions in log primes with cyclotomic coefficients.
+Their squared moduli are finite quadratic expressions. Retain
+these expressions or rigorously enclose them using the rational
+log intervals of VP09 and a certified cyclotomic evaluation.
+The spectral mass of a finite rational-frequency bin is a sum
+of such nonnegative quantities divided by X^2.
+The 1/u^2 weighted tail at nonzero finite grid points has
+rational frequency multipliers before the final normalization L.
+Use the same prime support, data endpoints, and scale in
+all comparisons. Exact group-ring arithmetic cannot decide
+arbitrary quadratic log signs without a justified evaluation.
+
+The reference measure is simpler: each atom is a reduced fraction
+with rational weight mu(q)^2/phi(q)^2. Its bin masses can be
+computed by divisor inclusion-exclusion in SF07 without complex
+evaluations. Finite checks do not prove the asymptotic LF or WT.
+A 1080-display raster is a readout, not a fixed substitute for
+the X-point spectral measure or a cofinal refinement theorem.
+
+B-TIER INDEX
+ SF01 OZI_UPSF_ACTUAL_PRIME_CYCLIC_SPECTRAL_MEASURE
+ SF02 OZI_UPSF_CYCLIC_WINDOW_BOUNDARY_TRANSFER
+ SF03 OZI_UPSF_MESOSCOPIC_SINC_KERNEL_SCALING
+ SF04 OZI_UPSF_LOCAL_FLATNESS_WEIGHTED_TAIL_SUFFICIENCY
+ SF05 OZI_UPSF_MULTISCALE_SPECTRAL_TAUBERIAN_EQUIVALENCE
+ SF06 OZI_UPSF_RAMANUJAN_REFERENCE_SPECTRAL_MEASURE
+ SF07 OZI_UPSF_POLYNOMIAL_CUTOFF_REFERENCE_FLATNESS
+ SF08 OZI_UPSF_REFERENCE_SPECTRAL_WEIGHTED_TAIL
+ SF09 OZI_UPSF_ACTUAL_LOW_FREQUENCY_FLATNESS_INTERFACE
+ SF10 OZI_UPSF_SPECTRAL_CERTIFICATE_MACHINE_BOUNDARY
+
+DERIVED: finite spectral identities, stated boundary transfer,
+positive-measure equivalence, unconditional reference flatness
+and tail. SF09 remains an OPEN actual-prime input; SF10 is a
+design not a native implementation. No asymptotic prime spectral
+flatness, mesoscopic variance closure, or receiver certification.
+
+END_DOCUMENT

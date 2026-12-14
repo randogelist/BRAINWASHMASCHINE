@@ -1,0 +1,358 @@
+DOCUMENT:=OZI_UPSF_INNOVATION_VARIANCE_LAW_B_TIER
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_SPARSE_WINDOW_PRE_RECEIVER_ISOMETRY
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_VON_MANGOLDT_SHELL_PROJECTION_B_TIER.txt
+OBSERVED_BASE:=8f9efcde3352dab9f8ecf09a34dda1e83a0e99e2
+
+======================================================================
+0. CLAIM BOUNDARY
+======================================================================
+
+This is a continuation of VP01-VP10. It establishes an unconditional
+innovation-plus-periodic-shell Gram limit in the sparse window range
+1<=H=o(log X), with logarithmic denominator cutoffs. The variance
+normalization is prescribed, not fitted to the measured Gram.
+
+For larger windows it separates a classical explicit singular-series
+contribution from a single weighted actual-prime correlation error.
+The latter is NOT proved small in the mesoscopic power-size range.
+This is not a new unconditional proof of the classical Selberg
+integral conjecture or of Montgomery pair correlation.
+
+Use the consecutive integer anchors and actual Lambda weights
+of VP. The recovered master does not yet identify its canonical
+grade-2 W and R with this explicit model. No master target change,
+provider pin adoption, native compiler, CI request, hashing,
+renderer admission, or final certification is performed.
+
+======================================================================
+1. IV01: TRUE DIAGONAL ENERGY
+======================================================================
+
+Let X,H be positive integers, X>=3, and define the target metric
+ <f,g>_X=X^(-1)sum_{n=1}^X conjugate(f(n))g(n).
+Let Lambda_0(m)=Lambda(m)-1 and
+ Y(n)=sum_{h=1}^H Lambda_0(n+h).
+
+Write
+ d_X(h)=X^(-1)sum_{n<=X} Lambda_0(n+h)^2,
+ D_X,H=sum_{h=1}^H d_X(h).
+
+Fix eta in (0,1). Uniformly for 1<=H<=X^(1-eta),
+ d_X(h)=log X-2+o(1), 1<=h<=H,
+ D_X,H=H(log X-2)+o(H).
+
+Proof. By the classical quantitative PNT,
+ theta(t)=t+O(t/(log t)^2) for large t.
+Partial summation gives
+ sum_{p<=X} (log p)^2
+   =theta(X)log X-int_2^X theta(t)/t dt
+   =X log X-X+o(X).
+Prime powers p^j, j>=2, contribute O(sqrt(X) log^3 X)=o(X)
+to sum Lambda^2 (a crude count O(sqrt(X) log X) suffices).
+Also sum Lambda=X+o(X). Expanding Lambda_0^2 gives
+ X^(-1)sum_{n<=X} Lambda_0(n)^2=log X-2+o(1).
+Shifting an interval by h changes this mean by at most
+ O(H log^2(2X)/X)=o(1) throughout the stated range.
+All o(1) errors in the diagonal estimate are uniform.
+
+======================================================================
+2. IV02: SPARSE OFF-DIAGONAL ESTIMATE
+======================================================================
+
+Define the classical two-point singular series for d>=1:
+ S_2(d)=0 if d odd;
+ S_2(d)=2 C_2 prod_{p|d,p>2}(p-1)/(p-2) if d even,
+ C_2=prod_{p>2}(1-1/(p-1)^2).
+
+Literature input: P. X. Gallagher, On the distribution of primes
+in short intervals, Mathematika 23 (1976), 4-9, equation (4),
+p. 5, citing the Selberg-Klimov upper bound and Halberstam-Richert,
+Sieve Methods, Theorem 5.7.
+DOI: https://doi.org/10.1112/S0025579300016442
+Use only the upper bound for prime pairs, uniform in small cubes
+of shifts, in particular 1<=h<j<=log X. The Hardy-Littlewood
+asymptotic and Gallagher's conditional Poisson law are not inputs.
+
+For 1<=h<j<=H<=log X and d=j-h,
+ X^(-1)sum_{n<=X} Lambda(n+h)Lambda(n+j)
+       << S_2(d)+X^(-1/2)log^3(2X)+log^2(2X)/X.
+For admissible even d, apply the prime-pair upper-bound sieve
+and multiply by log^2(2X). For odd d, two distinct primes cannot
+both be odd, so there are at most two exceptional anchors.
+For either d, the number of anchors with either entry a proper
+prime power is O(sqrt(X) log X); bound each product by log^2(2X).
+This avoids asserting a zero von Mangoldt correlation for odd d.
+
+To average S_2, expand the nonnegative product:
+ prod_{p|d,p>2}(1+1/(p-2))=sum_{a|d} g(a),
+ g(a)=prod_{p|a}1/(p-2) for odd squarefree a, and zero otherwise
+ (g(1)=1).
+Then sum_{d<=H} S_2(d)
+ <= 2 C_2 H sum_{a>=1} g(a)/a
+ = 2 C_2 H prod_{p>2}(1+1/(p(p-2))) << H,
+since the Euler product converges.
+
+Let C_X(h,j)=<Lambda_0(.+h),Lambda_0(.+j)>_X.
+The two first moments of Lambda are uniformly bounded by the
+PNT, so |C_X(h,j)| << S_2(j-h)+1 throughout this range.
+Consequently
+ |2 sum_{1<=h<j<=H} C_X(h,j)| << H^2.
+The bound includes H=1 by the empty-sum convention.
+
+Expand the square and apply IV01:
+ ||Y||_X^2=H(log X-2)+o(H)+O(H^2).
+
+Thus, uniformly along every sequence 1<=H=o(log X),
+ ||Y||_X^2/(H log X) -> 1.
+No RH, OZI or Hardy-Littlewood assumption enters.
+
+======================================================================
+3. IV03: SHARP ELEMENTARY SHELL-ENERGY MAJORANT
+======================================================================
+
+Use VP's mutually disjoint sets S_i subset {2,...,Q}.
+Write K_H(theta)=sum_{h=1}^H exp(2 pi i h theta),
+ D_q(H)=sum_{a mod q,gcd(a,q)=1}|K_H(a/q)|^2,
+ E_i=sum_{q in S_i} mu(q)^2 D_q(H)/phi(q)^2,
+ E=sum_i E_i.
+Omit all zero-energy columns as in VP.
+
+For q>=2 and primitive a/q, complete q-periods of K_H vanish.
+Set r=H mod q. The sum over all q characters, including the
+trivial character, of |K_r|^2 is exactly qr by finite Fourier
+orthogonality (0<=r<q). Removing nonprimitive characters only
+decreases the sum. Therefore
+ 0<=D_q(H)<=qr<=q min(H,q).
+
+The function f(n)=(n/phi(n))^2 has the divisor expansion
+ f(n)=sum_{d|n} k(d), k(1)=1,
+ k(d)=prod_{p|d}[(p/(p-1))^2-1] for squarefree d,
+ and k(d)=0 otherwise.
+Here k>=0 and sum k(d)/d=prod_p(1+k(p)/p)<infinity
+because k(p)=O(1/p).
+Hence sum_{n<=Q} f(n)<<Q and, by partial summation,
+ sum_{n<=Q} f(n)/n << log(2Q).
+
+Since the shells are disjoint,
+ E <= sum_{2<=q<=Q} mu(q)^2 D_q(H)/phi(q)^2
+   << min(H log(2Q),Q).
+
+For any fixed B>0, Q<=(log X)^B, this gives uniformly
+ E/(H log X) ->0.
+More generally, for fixed eta in (0,1), H<=X^(1-eta),
+ E/[H log(X/H)] ->0.
+The bound does not require the least common period of the shells
+to be small. It applies to all choices of disjoint denominator
+sets, including parameter-dependent choices.
+
+======================================================================
+4. IV04: UNCONDITIONAL SPARSE INNOVATION-PLUS-SHELL GRAM
+======================================================================
+
+Let t_i=W_i/sqrt(E_i) be VP's normalized periodic windows,
+ T the analysis matrix with these columns, b_i=sqrt(E_i),
+ Z=Y-Tb. The reference coefficients b are prescribed.
+
+For Q<=(log X)^B, VP05-VP07 give uniformly in the chosen shells
+and 1<=H<=X,
+ ||T*T-I||<=delta=O(Q^2 log(2Q)/X),
+ ||T*Y-b||<=epsilon=O_{A,B}(Q^3/(log X)^A),
+ ||T*Z||<=epsilon+delta sqrt(E),
+ | ||Z||^2-(||Y||^2-E) |<=2sqrt(E)epsilon+delta E=o(1)
+by taking A sufficiently large.
+
+Define s^2=H log X in the sparse range and v_0=Z/s.
+By IV02 and IV03,
+ ||v_0||^2 ->1.
+The mixed block norm is bounded by
+ (epsilon+delta sqrt(E))/s ->0.
+Consequently, for the explicit W_sparse=[v_0,T],
+ W_sparse*W_sparse -> I in operator norm on its finite
+ coordinate space (even for parameter-dependent disjoint shells).
+
+The statement is a genuine pre-receiver isometry, without any
+empirical Gram inverse or empirical variance normalization.
+It does not identify W_sparse with the entire frozen H_2 analysis
+or assert a receiver norm. The domain dimension is the number of
+selected positive-energy shell columns plus one, and can vary.
+No infinite-dimensional operator-norm claim is made.
+
+======================================================================
+5. IV05: CENTERED TRIANGULAR CORRELATION DEFECT
+======================================================================
+
+For all integer 1<=H<=X^(1-eta), set the scalar
+ D_pair(X,H)=
+ 2 sum_{d=1}^{H-1} sum_{h=1}^{H-d}
+          [C_X(h,h+d)-(S_2(d)-1)].
+
+This retains the exact shifted-anchor windows. In particular it
+does not replace all correlations by a common unshifted interval
+without a quantitative boundary bound. It also retains exact
+mean-subtraction, rather than multiplying a one-point PNT error
+by H^2 and assuming that it is small.
+
+Use H. L. Montgomery and K. Soundararajan, Primes in Short
+Intervals, arXiv:math/0409258, equations (8), (16), p. 4:
+ R_2(H)=2 sum_{d=1}^{H-1}(H-d)(S_2(d)-1)
+       =-H log H+(2-gamma-log(2 pi))H+O_e(H^(1/2+e)).
+Here gamma is Euler's constant, and e>0 may be chosen <1/2.
+This singular-series summation is unconditional; their conjectural
+actual-prime moment asymptotics are NOT invoked. The estimate
+extends to H=1 by enlarging the O constant.
+
+Expanding the true variance, with the exact D_pair definition,
+gives the identity
+ ||Y||^2 = D_X,H + R_2(H) + D_pair(X,H).
+Combining IV01 with the known R_2 evaluation:
+ ||Y||^2 = H log(X/H) -(gamma+log(2 pi))H
+            + D_pair(X,H)+o(H)+O_e(H^(1/2+e)).
+The equality is not an estimate of D_pair.
+
+This is the classical logarithmic variance correction isolated
+as a known reference contribution and one unknown actual-prime
+correlation defect.
+
+======================================================================
+6. IV06: NECESSARY AND SUFFICIENT MESOSCOPIC INPUT
+======================================================================
+
+For fixed eta,B>0 with eta<1, take 1<=H<=X^(1-eta),
+Q<=(log X)^B, and use the analytic scale
+ s^2=H log(X/H)>0.
+
+With the same Z as VP, IV03 and IV05 give
+ ||Z||^2 =
+ s^2 -(gamma+log(2 pi))H - E + D_pair(X,H)
+     +o(H)+O_e(H^(1/2+e))+o(1).
+All terms other than s^2 and D_pair are o(s^2), since
+ log(X/H)>=eta log X, e<1/2 and E<<H log(2Q).
+
+Thus for this explicit pre-receiver model W=[Z/s,T],
+ ||W*W-I|| ->0
+ if and only if
+ D_pair(X,H)/[H log(X/H)] ->0.
+
+Proof: IV03 makes E negligible and VP makes the mixed and shell
+blocks small independently of D_pair; convergence of the
+innovation diagonal is necessary by compression and sufficient
+together with those other two blocks. More explicitly
+ ||W*W-I|| is between max(|a|,||b_mix||,||D_s||)
+ and max(|a|,||D_s||)+||b_mix||, where a is the innovation
+diagonal defect, b_mix the mixed vector and D_s=T*T-I.
+
+The displayed D_pair condition is the remaining scalar
+actual-prime endpoint for this model, NOT an established result
+at H=X^theta with fixed theta>0.
+The sparse sieve proof of IV02 proves the Gram limit only when
+H=o(log X). A large O(H^2) bound cannot supply the needed
+cancellation for mesoscopic power-size H.
+
+======================================================================
+7. IV07: EXACT REFERENCE DENOMINATOR ENERGY PROFILE
+======================================================================
+
+The following additional result concerns all denominators
+2<=q<=Q, not a selected incomplete union. It requires no
+actual-prime sampling approximation.
+
+Define A_Q=sum_{q<=Q}mu(q)^2/phi(q) and
+ S_Q(d)=sum_{q<=Q}mu(q)^2 c_q(d)/phi(q)^2.
+The exact window expansion is
+ E_full(Q,H)=H(A_Q-1)
+         +2 sum_{d=1}^{H-1}(H-d)(S_Q(d)-1).
+
+For fixed d>=1, the infinite series for S_Q converges absolutely
+to S_2(d). To see this, for squarefree q write q=ab with
+a|rad(d), (b,d)=1. Then |c_q(d)|=phi(a); the term's absolute
+value is 1/[phi(a)phi(b)^2].
+Absolute convergence follows from sum 1/phi(b)^2<infinity.
+The Euler factors 1+c_p(d)/(p-1)^2 give exactly S_2(d).
+
+By IV03's mean bound for (n/phi(n))^2 and dyadic summation,
+ sum_{b>u}1/phi(b)^2 << 1/u, u>0
+(for 0<u<1 enlarge the absolute constant).
+Therefore
+ |S_2(d)-S_Q(d)| << Q^(-1) sum_{a|rad(d)} a/phi(a).
+Average over d<H using floor(H/a)<=H/a and H-d<=H:
+ sum_{d<H}(H-d)|S_2(d)-S_Q(d)|
+   << H^2/Q sum_{a<=H}1/phi(a)
+   << H^2 log(2H)/Q.
+For the last bound, n/phi(n)<=(n/phi(n))^2 and IV03 apply.
+
+To evaluate A_Q, use the Dirichlet convolution
+ mu(n)^2/phi(n)=(1/n)*b(n),
+ where b is multiplicative,
+ b(1)=1,
+ b(p)=1/[p(p-1)], b(p^2)=-1/[p(p-1)], b(p^j)=0 for j>=3.
+Check at prime powers or multiply the two local series.
+We have
+ sum_n b(n)=1,
+ sum_n |b(n)|(1+log n)<infinity,
+ sum_n b(n)log n=-sum_p log p/[p(p-1)],
+by absolute convergence of the products and their logarithmic
+moments.
+The harmonic sum formula and convolution then give
+ A_Q=log Q+C_A+o(1),
+ C_A=gamma+sum_p log p/[p(p-1)].
+For detail, use sum_{m<=Q/d}1/m=log(Q/d)+gamma+O(d/Q)
+for d<=Q. The error tends to zero by dominated convergence
+of sum |b(d)|; the truncated log Q tails tend to zero by
+summability of |b(d)|log d.
+
+Using IV05's R_2 formula:
+ E_full(Q,H)= H log(Q/H)+C_R H+o_Q(H)
+             +O_e(H^(1/2+e)+H^2 log(2H)/Q),
+ C_R=1-log(2 pi)+sum_p log p/[p(p-1)].
+
+In particular if H->infinity and Q/[H log(2H)]->infinity,
+ E_full(Q,H)=H[log(Q/H)+C_R]+o(H).
+This is an unconditional asymptotic of the periodic reference
+energy, not of actual prime windows. VP's actual mixed
+projection theorem only controls logarithmic Q; this formula
+does not expand its valid range. When H is a power of X
+and Q is logarithmic, IV03 instead gives E_full<<Q, negligible
+relative to H log(X/H).
+
+======================================================================
+8. IV08: FROZEN RECEIVER INTERFACE AND MACHINE BOUNDARY
+======================================================================
+
+If a prescribed actual W agrees with this model on the chosen
+source compression in operator norm up to o(1), pre-receiver
+closure transfers by the usual Gram perturbation identity.
+This identification is not supplied by IV04 or IV06.
+The separate critical receiver must satisfy the range condition
+ ||W*(R*R-I)W|| ->0
+or another sufficient received-Gram theorem.
+
+The only finite numerical inputs here are the actual Lambda
+values and the rational periodic windows. The denominator
+energy can be evaluated exactly by Ramanujan divisor sums.
+For real logarithms and the infinite Euler products, use
+rigorous interval bounds; VP09 provides a rational interval
+scheme for the individual log weights. No rational proxy is
+silently substituted for Lambda, and no finite interval
+calculation certifies the asymptotic D_pair condition.
+
+B-TIER INDEX
+ IV01 OZI_UPSF_TRUE_DIAGONAL_ENERGY
+ IV02 OZI_UPSF_SPARSE_WINDOW_VARIANCE
+ IV03 OZI_UPSF_PERIODIC_SHELL_ENERGY_MAJORANT
+ IV04 OZI_UPSF_SPARSE_WINDOW_PRE_RECEIVER_ISOMETRY
+ IV05 OZI_UPSF_CENTERED_TRIANGULAR_CORRELATION_DEFECT
+ IV06 OZI_UPSF_MESOSCOPIC_INNOVATION_DEFECT_EQUIVALENCE
+ IV07 OZI_UPSF_REFERENCE_DENOMINATOR_ENERGY_PROFILE
+ IV08 OZI_UPSF_FROZEN_RECEIVER_INTERFACE
+
+UNCONDITIONAL: IV01-IV05 identities and estimates, IV06
+equivalence (not truth of the mesoscopic defect condition),
+IV07 periodic reference formula.
+OPEN: mesoscopic D_pair cancellation, identification with
+the frozen shell and innovation normalization, critical receiver
+near-isometry, and full OZI_UPSF_MASTER_ISOMETRY.
+
+END_DOCUMENT

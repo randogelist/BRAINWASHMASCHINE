@@ -1,0 +1,482 @@
+DOCUMENT:=OZI_UPSF_ACTUAL_PRIME_SHELL_TRANSFER_B_TIER
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_UNCONDITIONAL_LOCAL_TRANSFER_AND_EXPLICIT_OPEN_MASTER_IDENTIFICATION
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PROJECT:=BRAINWASHMASCHINE
+BRANCH:=work/ozi-upsf-common-clock-notebook
+REVIEWED_BASE:=a267cddbe2936a69a20fc3659b231ff26c91b4a4
+PARENT:=logic/OZI_UPSF_MASTER_INTEGER_ARITHMETIC_B_TIER.txt
+RELATED:=logic/OZI_UPSF_NATIVE_ARITHMETIC_REALIZATION_B_TIER.txt
+
+======================================================================
+0. LOCKED THEOREM AND SCOPE
+======================================================================
+
+The frozen master A* A -> I on C (+) H_1 (+) H_2 is unchanged.
+We construct an explicit actual-von-Mangoldt integer-anchor shell model,
+not a new primitive master and not a replacement of the frozen W or R.
+
+Theorem (local prime-shell transfer).
+For arbitrary fixed A>0, integer X>=2, 2<=Q<=log(X)^A, 1<=H<=X,
+consider all primitive additive frequencies of reduced denominator
+2<=q<=Q. The unweighted integer-anchor empirical Fourier Gram tends
+to the identity in operator norm uniformly in Q. The residual after
+subtracting the prescribed Ramanujan-window model is asymptotically
+orthogonal to this full frequency space, uniformly in H and Q.
+Moreover if H=o(log X), the residual has squared norm asymptotic to
+H log X; adjoining this normalized innovation to any orthonormal
+disjoint nonzero shell family yields an asymptotic isometry in operator
+norm. The cutoff may grow cofinally within a fixed power of log X.
+
+Inputs: PNT, PNT in arithmetic progressions, Siegel-Walfisz and
+the classical dimension-two upper-bound sieve. All are unconditional
+literature theorems; no RH, Hardy-Littlewood asymptotic, OZI hypothesis,
+or Montgomery hypothesis is used.
+
+The theorem concerns a specified local arithmetic analysis block.
+The required project-specific normalization, mesoscopic regime,
+and quadratic critical receiver identification remain open.
+
+======================================================================
+1. NOTATION AND EXACT PERIODIC SOURCE
+======================================================================
+
+Write e(t)=exp(2 pi i t). Integer anchors n=1,...,X and positive
+integer shifts h=1,...,H are used throughout. The empirical inner
+product is <f,g>_X=X^(-1) sum_n conj(f(n))g(n).
+The von Mangoldt function is Lambda. Set
+
+ Y_H(n)=sum_(h=1)^H (Lambda(n+h)-1),
+ W_q(n,H)=sum_(h=1)^H c_q(n+h),
+ F_(Q,H)(n)=sum_(2<=q<=Q) mu(q)/phi(q) W_q(n,H),
+ Z_(Q,H)=Y_H-F_(Q,H).
+
+The coefficients in F are fixed by arithmetic, NOT fitted to the
+sample. A finite set of primitive frequencies is
+
+ I_Q={a/q mod 1: 2<=q<=Q, 1<=a<q, gcd(a,q)=1}.
+ chi_alpha(n)=e(alpha n).
+ V_Q=span{chi_alpha: alpha in I_Q}.
+
+Reference norm on V_Q is the Euclidean norm of the coefficients in
+these distinct reduced frequencies, equivalently mean-square over
+any common full period. It is not the empirical norm, nor an
+empirically whitened metric. Denote by T_X the evaluation map from
+coefficient vectors to empirical samples and by G=T_X* T_X its Gram.
+
+For any q>=1 the exact periodic local model is
+
+ g_q(m)=q/phi(q) 1_{gcd(m,q)=1}
+       =sum_(d|q) mu(d)/phi(d) c_d(m).
+
+Proof: by the CRT and multiplicativity in d the sum factors over
+primes ell|q as prod(1-c_ell(m)/(ell-1)). Each factor is 0 for
+ell|m and ell/(ell-1) otherwise. Its period-average is 1.
+For alpha=a/q primitive,
+
+ (1/q) sum_(m mod q) g_q(m)e(-alpha m)=mu(q)/phi(q).
+
+This is the Fourier transform of the uniform mass on the unit
+residues. Thus the rational-frequency coefficient of the window
+of g_q-1 at alpha is exactly
+
+ a_alpha(H)=mu(q)/phi(q) D_H(alpha),
+ D_H(alpha)=sum_(h=1)^H e(alpha h).
+
+Collect these coefficients as a; then F_(Q,H)=T_X a on the sample.
+
+======================================================================
+2. EXACT ADJOINT WINDOW CANCELLATION
+======================================================================
+
+INDEX:=OZI_UPSF_PERIODIC_ADJOINT_WINDOW_CANCELLATION
+
+Let w be any mean-zero q-periodic test, with reference norm
+||w||_q^2=q^(-1) sum_(m mod q)|w(m)|^2=1.
+Its prefix S(j)=sum_(n=1)^j conj(w(n)), for j>=0, is q-periodic
+because the sum over a period is zero.
+
+For any sequence f and 1<=H<=X,
+
+ X <w, sum_(h=1)^H f(n+h)>_X
+   =sum_(m=2)^(X+H) f(m) A_(X,H,w)(m),
+
+ A_(X,H,w)(m)
+   =sum_(max(1,m-H)<=n<=min(X,m-1)) conj(w(n))
+   =S(min(X,m-1))-S(max(0,m-H-1)).
+
+Proof: exchange the finite sums and use m=n+h. The coefficient is
+q-periodic on each of at most three consecutive intervals:
+  [2,H+1], [H+2,X+1], [X+2,X+H],
+omitting empty intervals. On each interval the relevant arguments
+are either constant or translate linearly with m.
+
+Every contiguous sum of w reduces to at most q consecutive terms.
+Cauchy-Schwarz yields |A(m)|<=q. This is independent of H.
+
+Define the uniform residue-prefix discrepancy
+
+ E_q(Y)=max_(b mod q, 0<=t<=Y)
+       |sum_(1<=m<=t, m=b mod q) (Lambda(m)-g_q(m))|.
+
+Any interval difference of these residue-prefix sums has modulus
+at most 2 E_q(Y). Apply the three-piece decomposition, group by
+residue class, and use |A|<=q:
+
+ |<w,sum_(h=1)^H (Lambda(n+h)-g_q(n+h))>_X|
+       <= 6 q^2 E_q(2X)/X.                  (PT1)
+
+This is the central H-uniform estimate. It is an exact finite
+rearrangement followed by a one-point prime-distribution error;
+no two-prime asymptotic is required.
+
+For fixed q, PNT in arithmetic progressions gives E_q(Y)=o(Y).
+For all fixed A,B>0, Siegel-Walfisz gives
+
+ max_(q<=log(X)^A) E_q(2X) <<_(A,B) X log(X)^(-B).   (PT2)
+
+Details: on reduced residue classes the main term is t/phi(q);
+the difference between the count of g_q and this term is at most
+q/phi(q). For nonunit classes, any contributing prime power has
+base a prime divisor of q, so their total weight up to 2X is
+at most omega(q) log(2X). To make the prime-distribution estimate
+uniform in t<=2X, for t<=sqrt(X) use the trivial bound for the
+sum of Lambda and g_q; for t>=sqrt(X) use Siegel-Walfisz with a
+slightly enlarged logarithmic modulus exponent. The constants
+may be ineffective. No effective numerical threshold is asserted.
+
+======================================================================
+3. SEPARATED FREQUENCY GRAM
+======================================================================
+
+INDEX:=OZI_UPSF_LOGARITHMIC_SHELL_REFERENCE_ISOMETRY
+
+The exact entries of G are
+
+ G_(alpha,beta)=X^(-1) sum_(n=1)^X e((beta-alpha)n).
+ G_(alpha,alpha)=1.
+
+If alpha != beta are reduced fractions of denominator <=Q,
+their circular distance is >=Q^(-2), and
+ |G_(alpha,beta)|<=min(1,1/(2X ||beta-alpha||_T)).
+
+For a fixed alpha, sort the other frequencies on each side of
+alpha along the circle up to distance 1/2. Their j-th distance
+is at least j/Q^2. The number of frequencies is <=Q^2.
+Summing the harmonic bound over the two sides gives
+
+ ||G-I||_op <= max_alpha sum_(beta!=alpha)|G_(alpha,beta)|
+              << Q^2 log(2Q)/X.                     (PT3)
+
+Hermitian symmetry justifies the operator norm bound by the
+maximum absolute row sum. The same estimate holds after adjoining
+the zero frequency. This avoids the enormous lcm common period.
+In particular, for Q<=log(X)^A, T_X is an asymptotic isometry
+on the entire growing coefficient space.
+
+Any disjoint sets of denominators define disjoint frequency
+supports. Their nonzero prescribed shell vectors can be normalized
+using the reference metric, with no sample-dependent orthogonalization.
+A shell with zero reference energy must be omitted rather than
+divided by zero. The estimate applies uniformly to every orthonormal
+family in the coefficient space, including growing families.
+
+======================================================================
+4. ACTUAL LOG-WEIGHTED RESIDUAL TRANSFER
+======================================================================
+
+INDEX:=OZI_UPSF_LOGARITHMIC_ACTUAL_PRIME_SHELL_TRANSFER
+
+Let b=T_X* Y_H, so b_alpha=<chi_alpha,Y_H>_X.
+For q>=2 and primitive alpha=a/q, apply PT1 with w=chi_alpha.
+The periodic window of g_q-1 has absolute value at most 2q:
+its full q-periods vanish and a remainder is bounded by the
+sum of |g_q-1| over a period <=2q.
+Its product with conj(chi_alpha) has period-average a_alpha(H).
+A finite interval of length X differs from full-period averaging
+by at most 4q^2/X. Thus
+
+ |b_alpha-a_alpha| <= (6q^2 E_q(2X)+4q^2)/X.
+
+There are at most Q^2 frequencies, hence
+
+ ||b-a||_2 <= 6 Q^3 (max_(q<=Q) E_q(2X)+1)/X
+           = O_(A,B)(log(X)^(-B))
+
+for every fixed A,B, by enlarging the exponent in PT2.
+
+To control a, use the exact finite Fejer identity
+
+ K_q(H)=sum_(a mod q, gcd(a,q)=1)|D_H(a/q)|^2.
+ ||a||_2^2=sum_(2<=q<=Q) mu(q)^2 K_q(H)/phi(q)^2
+            =: E_(Q,H).
+
+For q>1, let r=H mod q. All complete periods vanish at a primitive
+nonzero frequency, so K_q(H)=K_q(r). Parseval over ALL q characters
+gives sum_(a mod q)|D_r(a/q)|^2=q r (r<q).
+Consequently
+
+ 0<=K_q(H)<=q min(H,q).                              (PT4)
+
+For a positive integer q, let f(q)=(q/phi(q))^2.
+Then f(q)=sum_(d|q) h(d), where h is supported on squarefree d,
+multiplicative, and
+ h(ell)=(ell/(ell-1))^2-1=(2ell-1)/(ell-1)^2 >=0.
+The product sum_d h(d)/d=prod_ell(1+h(ell)/ell) is finite since
+h(ell)/ell=O(ell^(-2)). Thus sum_(q<=u) f(q)<<u.
+Partial summation gives sum_(q<=Q) f(q)/q<<log(2Q).
+By PT4,
+
+ E_(Q,H) << min(Q,H log(2Q)).                        (PT5)
+
+The residual Z=Y_H-T_X a obeys the exact identity
+
+ T_X* Z = b-G a = (b-a)-(G-I)a.                     (PT6)
+
+Combining PT2, PT3, PT5 proves
+
+ sup_(1<=H<=X,2<=Q<=log(X)^A) ||T_X*Z||_2 ->0.
+
+Indeed the convergence is faster than every fixed negative power
+of log X for a fixed A. This is stronger than pointwise shell
+orthogonality; it bounds the dual norm against the whole growing
+coefficient space:
+
+ sup_(w in V_Q,||w||_ref=1) |<w,Z>_X| = ||T_X*Z||_2.
+
+No fit or whitening has occurred. These are actual log-weighted
+prime windows over integer anchors, not prime anchors or a prime-gap
+multiset. The parity obstruction of the native arithmetic supplement
+remains valid for that different sampling model.
+
+A second exact identity is
+
+ ||Z||_X^2
+  =||Y_H||_X^2-||a||_2^2
+    -2 Re <a,b-a> + <a,(G-I)a>.
+
+Here the coefficient inner product is conjugate-linear in its first
+argument. The bounds above give uniformly for H<=X, Q<=log(X)^A,
+
+ ||Z||_X^2 = ||Y_H||_X^2-E_(Q,H)+o(1).               (PT7)
+
+This transfers the structured sector and isolates the scalar variance
+as the remaining innovation normalization in this explicit model.
+
+======================================================================
+5. UNCONDITIONAL SUBLOGARITHMIC INNOVATION NORMALIZATION
+======================================================================
+
+INDEX:=OZI_UPSF_SUBLOG_PRIME_INNOVATION_ISOMETRY
+
+Assume 1<=H=H(X)=o(log X), with Q<=log(X)^A.
+Write S_H(n)=sum_(h=1)^H Lambda(n+h), so Y_H=S_H-H.
+
+The diagonal part of the mean square of S_H is
+
+ (1/X) sum_(n<=X) sum_(h<=H) Lambda(n+h)^2
+               = (1+o(1)) H log X.
+
+Reason: PNT plus partial summation gives
+sum_(m<=X) Lambda(m)^2 ~ X log X. Higher prime powers contribute
+O(sqrt(X) log(X)^3), and replacing the summation interval by a
+shift h<=log X costs at most O(H log(2X)^2) per sum. The relative
+error is uniform in this range.
+
+For the off-diagonal part use the classical dimension-two upper
+bound sieve (uniform distinct shifts <=log X). With d>0 define
+
+ S(d)=0 for odd d,
+ S(d)=2 C_2 prod_(ell|d,ell>2)(ell-1)/(ell-2) for even d,
+
+where C_2=prod_(ell>2)(1-1/(ell-1)^2).
+For prime pairs the count is << X S(d)/(log X)^2 + O(1)
+in the required range, including the odd-shift exception at 2.
+Replacing prime indicators by Lambda weights costs at most
+log(2X)^2 and the higher-prime-power exceptions contribute at most
+O(sqrt(X) log(X)^3) for each pair of shifts. Thus uniformly for
+1<=u<v<=H<=log X,
+
+ (1/X) sum_(n<=X) Lambda(n+u)Lambda(n+v)
+      << S(v-u)+X^(-1/2) log(X)^3.
+
+The bound for shifted n follows by extending to n+u<=2X.
+For d even the Euler-factor multiplier is bounded by a constant
+times prod_(ell|d,ell>2)(1+1/(ell-2)).
+Expanding over squarefree divisors and summing d<=H gives
+sum_(d<=H) S(d)<<H: the Euler product of
+1+1/(ell(ell-2)) converges.
+Consequently the off-diagonal part is nonnegative and O(H^2).
+
+Also (1/X)sum_n S_H(n)=O(H) by PNT. Expanding (S_H-H)^2 gives
+
+ ||Y_H||_X^2=(1+o(1)) H log X+O(H^2)
+            ~ H log X.
+
+By PT5, E_(Q,H)<<H log(2Q)=O_A(H log log X)=o(H log X).
+Use PT7:
+
+ ||Z_(Q,H)||_X^2/(H log X) ->1.                      (PT8)
+
+Define the local normalized innovation v_0=Z/sqrt(H log X).
+By PT6, ||T_X* v_0||_2->0.
+Its coefficient against the constant also tends to zero:
+PNT uniformly in h<=H gives mean(Y_H)=o(H), and the bound PT3
+with the zero frequency adjoined gives mean(F_(Q,H))=o(1).
+Divide by sqrt(H log X), noting H/log X->0.
+
+Let c_1,...,c_J be any orthonormal reference shell coefficient
+vectors, e.g. normalized disjoint nonzero W_j coefficients.
+Let C be the isometric embedding of their coefficient columns.
+Define the local arithmetic operator B_loc on C (+) C^J by
+
+ B_loc (z,c)= z v_0 + T_X C c.
+
+Then its Gram satisfies
+
+ ||B_loc* B_loc-I||_op
+ <= | ||v_0||_X^2-1 |
+    +2 ||T_X* v_0||_2 + ||G-I||_op ->0.
+
+The bound is independent of J. The local vacuum constant can be
+adjoined with the same conclusion, using PT3 and the mean estimate.
+Here v_0 is a nontrivial actual prime innovation normalized by
+a priori H log X, not by its observed norm.
+
+This establishes the announced local isometry. It does NOT prove
+the canonical e_0 Montgomery coefficient: the scale H=o(log X)
+is diagonal-dominated, the frozen W may use different windows,
+and the actual critical receiver has not been identified.
+
+======================================================================
+6. SYMBOLIC EXACT ARITHMETIC OF THE LOG-WEIGHTED BLOCK
+======================================================================
+
+INDEX:=OZI_UPSF_LOG_PRIME_WINDOW_SYMBOLIC_GRAM
+
+For finite X,H,Q, each Lambda(m) is either 0 or log p for a prime
+power m=p^j. Define integer window counts
+
+ C_(n,p)=#{h in [1,H]: n+h=p^j for some j>=1}.
+
+Retain the actual log weight as a formal named scalar L_p=log p.
+Then Y_H(n)=sum_p C_(n,p)L_p-H.
+Each F_(Q,H)(n) is rational by the divisor formula for c_q.
+After clearing a common positive rational denominator, Z and its
+Gram are polynomial expressions of degree <=1 and <=2 respectively
+in the L_p with integer coefficients (normalization X is retained
+separately). The same is true of mixed shell coefficients with
+a rational test; cyclotomic coefficients can be retained when
+using Fourier tests. The normalization sqrt(H log X) is a separate
+positive metric descriptor.
+
+This gives exact expression semantics, not an assertion that the
+logarithms are algebraically independent or that arbitrary symbolic
+polynomial equality/sign can be decided by the dyadic group ring.
+Keep B*B as the positivity certificate. Certified interval
+evaluation is a separate machine task for nontrivial comparisons.
+No binary64 substitution or prime-indicator approximation is used
+in the mathematical theorem. The native VM extension is proposed,
+not implemented.
+
+======================================================================
+7. OPEN TRANSFER TO THE FROZEN MASTER
+======================================================================
+
+The result closes the local one-point prime-shell projection and
+the sublogarithmic innovation Gram for the explicit B_loc.
+It does not replace the original ACTUAL_PRIME_SHELL_TRANSFER
+endpoint in the frozen project without identification of W.
+
+For larger H or larger Q, PT7 shows precisely which scalar remains:
+
+ ||Y_H||_X^2 - E_(Q,H) ~ prescribed innovation normalization.
+
+This depends on pair correlations of Lambda, not merely PNT in
+arithmetic progressions. A receiver must then preserve the Gram on
+the actual range. For a fixed finite source compression P,
+
+ P(W*R*R W-I)P
+   = P(W*W-I)P + P W*(R*R-I)W P.
+
+The existing project e_0 condition ||R W e_0||^2->1 and full
+mesoscopic Gram convergence remain open. No implication from
+the sublogarithmic result to Montgomery pair correlation is asserted.
+
+Further directions (not proved here):
+ (a) match the frozen log-shell denominator sets and normalized W;
+ (b) extend the arithmetic projection bound beyond logarithmic Q;
+ (c) obtain the actual prescribed innovation variance at the
+     mesoscopic H scale;
+ (d) identify and control the quadratic critical receiver R.
+These are not to be conflated.
+
+======================================================================
+8. INPUTS, CHECKS AND EVIDENCE BOUNDARY
+======================================================================
+
+Unconditional standard literature:
+ PNT and prime number theorem in arithmetic progressions.
+ Siegel-Walfisz, e.g. K. Kedlaya, Analytic Number Theory notes,
+ Error bounds for primes in arithmetic progressions, Theorem 10.11:
+ https://kskedlaya.org/ant/chap-errorbounds2.html
+ Use the usual logarithmic-modulus form, with no claim of effective
+ constants.
+ Dimension-two upper-bound sieve: J. B. Friedlander,
+ When Euler met Brun, Acta Arithmetica (2024), section 4, eq. (4.2),
+ citing Friedlander-Iwaniec, Opera de Cribro, Theorem 7.16.
+ https://doi.org/10.4064/AA230327-5-7
+ The source supplies a uniform upper bound and not an asymptotic
+ Hardy-Littlewood statement.
+
+Bibliographic clarification of the parent OZI equivalence:
+ the classical Rhin polynomial theorem is explicitly stated in
+ Bergelson-Kolesnik-Son, Uniform distribution of subpolynomial
+ functions along primes and applications, Remark 3.1 (p. 32),
+ https://arxiv.org/abs/1503.04960 .
+ This is not an input to the unconditional grade-2 local result.
+
+Quantization clarification: the parent occupancy document uses
+floor bins; the native arithmetic supplement uses circular half-up
+rounding for its raster. Their finite coordinates differ (e.g.
+2/7 at N=1080 gives 308 by floor and 309 by nearest rounding).
+The two representations must not be mixed in one finite certificate.
+
+Independent finite integer checks (not asymptotic proof or native
+compilation): the adjoint coefficient identity, periodic unit-model
+expansion, and finite Fejer bound were recomputed for the bounded
+test ranges recorded below.
+
+======================================================================
+9. INDEX
+======================================================================
+
+PT01 OZI_UPSF_PERIODIC_ADJOINT_WINDOW_CANCELLATION
+  DERIVED: exact finite identity, uniform-in-H PNT transfer bound.
+PT02 OZI_UPSF_LOGARITHMIC_SHELL_REFERENCE_ISOMETRY
+  DERIVED: separated-frequency empirical Gram estimate.
+PT03 OZI_UPSF_LOGARITHMIC_ACTUAL_PRIME_SHELL_TRANSFER
+  DERIVED: unconditional growing-shell residual orthogonality and
+  exact variance separation for the explicit integer-anchor model.
+PT04 OZI_UPSF_SUBLOG_PRIME_INNOVATION_ISOMETRY
+  DERIVED: unconditional local arithmetic Gram including innovation,
+  with prescribed normalization H log X, H=o(log X).
+PT05 OZI_UPSF_LOG_PRIME_WINDOW_SYMBOLIC_GRAM
+  DERIVED: finite exact log-expression representation; VM open.
+
+OZI_UPSF_ACTUAL_PRIME_SHELL_TRANSFER
+  PARTIAL LOCAL DERIVATION; frozen source identification and
+  mesoscopic variance open.
+OZI_UPSF_CRITICAL_RECEIVER_DEFECT_ZERO
+  OPEN.
+
+No C/HIP build, Lean/Lake/kernel run, CI request, explicit hashing,
+provider pin adoption, renderer change, binary/database admission
+or final certification. Source text publication only. The provider
+pin was not located in the inspected consumer; no workflow
+integration or pin claim is made.
+
+END_DOCUMENT
+
+FINITE_REGRESSION:=adjoint 89375 comparisons; local model 820 comparisons; Fejer bound 3540 comparisons.

@@ -1,0 +1,76 @@
+DOCUMENT:=OZI_UPSF_POISSON_INNOVATION_INDEX
+DATE:=2026-12-11
+STATUS:=B_TIER_POSITIVE_RESOLVENT_ARITHMETIC_AND_EQUIVALENCE
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_ARITHMETIC_ROUNDS_30_31_INDEX.txt
+RELATED:=logic/OZI_UPSF_LOCAL_SPECTRAL_MASS_TRANSFER_B_TIER.txt
+TRACK:=POISSON_INNOVATION; PRESERVE_EXISTING_NUMBERED_TRACKS
+
+PI01 EXACT_POSITIVE_POISSON_ARITHMETIC
+FILE:=logic/OZI_UPSF_POISSON_INNOVATION_ARITHMETIC_B_TIER.txt
+For f_j=Lambda(X+j)-1, gamma_X(d)=X^(-1)sum_j f_j f_(j+d),
+ P_X(r)=gamma_X(0)+2sum_(d>=1)r^d gamma_X(d)
+       =[(1-r^2)sum_(j=1)^(X-1)z_j^2+z_X^2]/X,
+ z_0=0, z_j=r z_(j-1)+f_j.
+Exact finite positive resolvent, linear-length arithmetic
+recurrence, and exact geometric window generating identity
+ sum_(h>=1)r^h V_X^0(h)=r/(1-r)^2 P_X(r).
+Reference P_ref(Q,r) is rational via the divisor sum
+ sum_(q=2)^Q mu(q)^2/phi(q)^2
+     sum_(d|q) mu(q/d)d(1+r^d)/(1-r^d).
+Using the companion unconditional reference arc law,
+ P_ref(Q,H/(H+a))/log(X/H)->(beta-theta)_+/(1-theta)
+for Q=floor(X^beta), H=floor(X^theta), beta in [0,1],
+theta in (0,1). At Q=X the reference limit is 1.
+The actual prime response limit is open in the mesoscopic
+range. Rational finite regression: 360 recurrence, 360
+geometric-window, 225 reference formula checks.
+
+PI02 POISSON_STIELTJES_EQUIVALENCE
+FILE:=logic/OZI_UPSF_POISSON_STIELTJES_EQUIVALENCE_B_TIER.txt
+Fix H->infinity, H<=X^(1-eps), L=log(X/H). Equivalence:
+ (A) V_X^0(floor(sH))/(HL)->s for every fixed s>0.
+ (B) P_X(H/(H+a))/L->1 for every a in {1+1/j:j>=1}.
+ (C) compactified weighted spectral measures converge
+     weakly to the corresponding weighted Lebesgue law.
+ (D) P_X(H/(H+a))/L->1 for every fixed a>0.
+The countable rational tests determine the measure by
+analytic Stieltjes uniqueness and moment density. This
+also gives the weighted spectral tail tightness, without
+an independent linear envelope. All fixed dilation
+variance limits conversely imply the exponential averages
+by a subadditive continuous interpolation, Baire
+category, and dominated convergence.
+For H<=X^(1/2-eps) the same equivalence holds for the
+true dyadic windows by the padded endpoint bound. Above
+this range the true-window localization remains open.
+If vague local mass convergence is already known, just
+the Poisson response at a=1 suffices for tail tightness.
+A finite set of Poisson scalars alone is not claimed
+to determine the full spectral law.
+
+REMAINING LOCAL ROOT
+ OZI_UPSF_POISSON_INNOVATION_RESPONSE_ONE
+Equivalent all-dilation mesoscopic variance condition
+in the stated actual-window range. No closure claimed.
+The previously proved sublogarithmic regime supplies
+an unconditional consistency case of the equivalence.
+
+REMAINING MASTER ROOTS
+ Universal OZI, canonical grade-2 W/e_0 realization,
+ critical receiver near-isometry and any stronger
+ common-clock/multiplicative identification.
+
+PUBLICATION BOUNDARY
+This is B-Tier mathematical source, not a native C/HIP
+or Lean compilation. The exact integer/rational spot
+checks are finite arithmetic checks only. The rational
+filter family, dyadic block and compactification are
+selected comparison constructions, not newly recovered
+definitions of the frozen R or W. Existing algebra
+and arithmetic tracks are preserved; use the separate
+POISSON_INNOVATION file names to avoid concurrent round
+number collisions. No provider pin, project goal, CI
+request, worker state, renderer, database or theorem-binary
+admission is changed. No explicit hash calculation.
+END_DOCUMENT

@@ -1,0 +1,224 @@
+DOCUMENT:=OZI_UPSF_LOG_COUNT_POLYNOMIAL_FRAME_B_TIER
+DATE:=2026-12-11
+STATUS:=B_TIER_UNCONDITIONAL_FIXED_DEGREE_FRAME
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_LOGARITHMIC_INNOVATION_COERCIVITY_B_TIER.txt
+RELATED:=logic/OZI_UPSF_LOGARITHMIC_GAP_INTENSITY_B_TIER.txt
+TRACK:=ACTUAL_LOGARITHMIC_COUNT_GRAM
+SCOPE:=FIXED_DEGREE_AND_COMPACT_POSITIVE_LOG_WINDOW_PARAMETERS
+
+1. PURPOSE
+Advance the local logarithmic-scale prime innovation from a scalar
+lower bound to a nondegenerate polynomial count analysis of every
+fixed finite degree. Use an a priori Poisson reference metric, not
+an empirically selected metric. This is a separate local higher-order
+construction; it does not identify those polynomial columns with
+the frozen irreducible grade-2 UPSF coordinates or the critical R.
+The existing stronger half-bound for the scalar innovation is
+preserved. Neither a unit Gram limit nor a Poisson limit is claimed.
+
+2. ACTUAL DYADIC PRIME COUNTS
+Let X tend to infinity through positive integers, ell=log X,
+I_X={X+1,...,2X}, and h_s=floor(s ell).
+Write
+ N_(X,s)(n)=pi(n+h_s)-pi(n), n in I_X.
+Expectation E_X is uniform average over the X anchors.
+Fix 0<s0<=s<=s1<infinity throughout. The ordinary PNT, and a
+comparison with complete prime-window incidence up to a boundary
+of O(h_s^2) terms, give
+ E_X N_(X,s)=s+o(1)
+uniformly in this interval. More explicitly, on the finite block
+P={X<p<=2X}, each prime belongs to h_s full integer windows.
+Replacing this padded count by the actual dyadic anchor windows
+changes the sum by O(h_s^2). Divide by X and use
+|P|~X/ell. Thus there is a uniform bounded first moment.
+
+3. POSITIVE TAILS OF EVERY FIXED COUNT ORDER: MAYNARD
+Literature input: J. Maynard, Dense clusters of primes in subsets,
+Compositio Mathematica 152 (2016), 1517-1554,
+DOI https://doi.org/10.1112/S0010437X16007296 .
+In arXiv:1405.2593v2 (16 December 2014),
+https://arxiv.org/abs/1405.2593 ,
+the relevant statement is Theorem 3.3 and, specifically for
+dyadic anchors, the proof's equation (6.26), PDF page 12.
+With fixed modulus q=1 and sufficiently large fixed tuple parameter,
+that estimate gives a positive proportion of n in [x,2x] whose
+interval [n,n+eta log x] contains at least a prescribed fixed
+number of consecutive primes, for a sufficiently small eta>0.
+The tuple parameter may depend on the prescribed number and eta
+may be made smaller to fit any fixed positive window length.
+The result is unconditional. No fixed-tuple Hardy-Littlewood
+asymptotic is used.
+
+Apply this estimate with eta<s0/2 and the tuple parameter chosen
+for each fixed m>=1. Passing to n in (X,2X] and to the half-open
+window (n,n+floor(s0 ell)] loses at most O(1)+pi(2X)=o(X)
+anchors (the left endpoint may itself be prime). Consequently
+for every fixed integer m>=1 there are rho_m>0 and X_m such that
+ inf_(s0<=s<=s1) P_X(N_(X,s)>=m) >= rho_m
+for all X>=X_m. Monotonicity in s gives the uniformity.
+This is a fixed-m assertion, not a simultaneous uniform bound
+for arbitrarily growing m or a statement that every exact count
+value has positive limiting mass.
+
+4. ALL FIXED MOMENTS ARE UNIFORMLY BOUNDED
+For each fixed integer k>=1, the usual upper-bound sieve for
+distinct shifted primes, uniformly for shifts bounded by O(log X),
+gives the following for k>=2:
+ # {n in I_X: n+u_i prime for all 1<=i<=k}
+ <= C_k X S(u_1,...,u_k)/ell^k
+where S is the usual nonnegative prime k-tuple singular series.
+An inadmissible tuple has zero solutions in this dyadic block for
+large X: at a covering prime p<=k one of the values would have
+to equal p. Constants can depend on fixed k and s1.
+Literature: P. X. Gallagher, On the distribution of primes in
+short intervals, Mathematika 23 (1976), 4-9, equation (4),
+https://doi.org/10.1112/S0025579300016442 .
+Use the unconditional sieve upper bound only; Gallagher's
+Poisson-limit theorem has an additional unproved hypothesis.
+
+Here is an elementary averaged singular-series bound sufficient
+for this use. For distinct u_i in [1,h],
+ S(u)=prod_p (1-nu_p(u)/p)(1-1/p)^(-k).
+The finitely many p<=2k give a bounded factor. For p>2k not
+dividing any difference u_i-u_j, the local factor is at most 1
+by Bernoulli's inequality. Otherwise it is at most 1+A_k/p
+for a suitable fixed A_k. Hence
+ S(u) <= C'_k prod_(i<j) F_k(|u_i-u_j|),
+ F_k(d)=prod_(p|d)(1+A_k/p), d>=1.
+For any fixed integer R>=1, F_k(d)^R is the divisor sum of a
+nonnegative squarefree-supported multiplicative function whose
+local value at p is O_(k,R)(1/p). Summing the divisor expansion
+gives sum_(d<=h) F_k(d)^R=O_(k,R)(h) because the corresponding
+Euler product of (1+O_(k,R)(1/p^2)) converges.
+Use Holder's inequality with R=k(k-1)/2 for the R pair factors
+in the sum over distinct ordered tuples. Each factor's Rth-power
+sum is bounded by
+ 2 h^(k-1) sum_(d<=h) F_k(d)^R=O_k(h^k).
+Thus sum_(u distinct) S(u)=O_k(h^k).
+For k=1 the required mean follows from PNT.
+
+Expanding the falling factorial (N)_k counts ordered distinct
+tuples of shifts. The sieve bound and the preceding mean imply
+ E_X (N_(X,s))_k = O_(k,s1)(1)
+uniformly in the compact s range. Express ordinary powers in the
+falling-factorial basis (Stirling coefficients) to obtain
+ sup_(X sufficiently large,s0<=s<=s1) E_X N_(X,s)^k < infinity
+for every fixed k. This bound is fixed order, not a bound for
+growing polynomial degrees.
+
+5. POISSON REFERENCE AND ACTUAL CHARRIER GRAM
+Let D>=1 be a fixed integer. Define the monic Charlier polynomials
+ C_j(x;s)=sum_(k=0)^j binom(j,k)(-s)^(j-k)(x)_k,
+ j=0,...,D,
+ and P_j(x;s)=C_j(x;s)/sqrt(j! s^j).
+The reference is the Poisson law of mean s, not the empirical
+count law. Under that reference the Gram of P_0,...,P_D is I.
+Indeed
+ sum_(j>=0) C_j(x;s)t^j/j! = exp(-s t)(1+t)^x.
+For a Poisson random variable Z of mean s the expected product
+of the generating functions at t,u is exp(s t u).
+Coefficient comparison gives E C_i(Z;s)C_j(Z;s)
+=delta_(i,j) j! s^j.
+These are finite polynomial coefficient identities; no
+assumption about actual prime counts is involved.
+
+Define actual analysis B_(X,s,D) by the columns
+ P_j(N_(X,s)(n);s) in the normalized anchor Hilbert space.
+Its Gram is G_(X,s,D)=[E_X P_i(N;s) P_j(N;s)]_(i,j=0)^D.
+
+THEOREM (unconditional fixed-degree frame):
+For every fixed D and 0<s0<=s1<infinity there are
+ 0<c_(D,s0,s1)<=C_(D,s0,s1)<infinity
+such that for all sufficiently large X, uniformly on
+s in [s0,s1],
+ c_(D,s0,s1) I_(D+1) <= G_(X,s,D) <= C_(D,s0,s1) I_(D+1).
+
+Upper bound: each normalized polynomial has coefficients
+bounded on the compact positive s interval; section 4 bounds
+moments up to 2D and hence the trace of the positive Gram.
+
+Lower bound: choose a common finite bound M1 for E_X N.
+Construct D+1 mutually disjoint finite integer bands as
+follows. Start with a_0=0, rho_0=1. Given a_i and positive
+tail lower rho_i from section 3 (or the trivial i=0 case),
+choose a finite integer b_i>=a_i so large that
+ M1/(b_i+1)<rho_i/2.
+Markov's inequality then gives P_X(a_i<=N<=b_i)>=rho_i/2.
+Put a_(i+1)=b_i+1 and apply the positive tail theorem again.
+Only finitely many fixed thresholds are used; choose X large
+enough for all. In each band one count k_i carries mass at
+least rho_i/[2(b_i-a_i+1)]. Their common minimum rho>0 is
+independent of X,s. The chosen values are distinct integers
+in a common finite set, even though their identities may vary.
+Let V have rows (P_j(k_i;s))_(j=0)^D. Then
+ G >= rho V*V.
+The determinant equals
+ det V = prod_(i<j)(k_j-k_i) / prod_(j=0)^D sqrt(j! s^j),
+because the C_j are monic. It never vanishes. For each of
+the finitely many choices of nodes and the compact positive
+s interval, continuity gives a positive minimum singular
+value of V. Their common minimum yields the claimed c.
+Alternatively det and a uniform trace bound give an explicit
+conditional arithmetic bound once the bands and masses are
+specified. No numeric values of the Maynard constants are
+asserted. This does not claim that c>=1/2 for all degrees.
+The previous stronger scalar half-bound remains available
+on its own stated scope.
+
+6. POLYNOMIAL INNOVATIONS AND SCHUR COMPLEMENTS
+For a fixed j<=D, the squared distance of the prescribed
+column P_j(N;s) to the span of the lower degree columns is
+ the Schur complement of their principal Gram in G_(X,s,j).
+The lower frame bound proves that this distance squared
+is at least c_(D,s0,s1): every difference has coefficient
+vector (-a_0,...,-a_(j-1),1) of squared norm >=1.
+The upper frame bound gives a finite upper bound by taking
+all a_i=0. Thus no fixed polynomial order can be eliminated
+by fitting lower orders. These are nondegenerate local
+polynomial innovations, not a proof of independence of
+higher arithmetic cumulants and not the original canonical
+UPSF grade identification. Empirical fitting is used only
+to define the distance; the source reference metric stays fixed.
+
+7. ACTUAL LOG-WEIGHTED WINDOWS
+Put M_(X,s)(n)=[psi(n+h_s)-psi(n)]/ell. For every fixed p>=1,
+ ||M_(X,s)-N_(X,s)||_(L^p(E_X)) ->0
+uniformly on the compact s range.
+On primes in (X,3X], |log p/ell-1|=O(1/ell), so the contribution
+from weighting prime counts is bounded by O(1/ell)||N||_p.
+There are O(sqrt(X) log X) proper prime powers in this region.
+At most O(h_s sqrt(X) log X) anchors contain one, and their
+total normalized weight at each anchor is O(h_s).
+The resulting pth-power mean error is O((log X)^(p+2)/sqrt X).
+Section 4 supplies all required count moment bounds.
+Since degree is fixed and coefficients are bounded, the
+polynomial difference inequality and Holder give
+ ||P_j(M_(X,s);s)-P_j(N_(X,s);s)||_2 ->0
+uniformly for 0<=j<=D. The same holds for
+ M'_X=Y_(h_s)/ell+s=M_X+s-h_s/ell
+where Y_h=psi(n+h)-psi(n)-h, as |s-h_s/ell|<=1/ell.
+Their finite Gram matrices differ by o(1) in operator norm.
+Consequently the frame theorem is also valid for the
+actual log-weighted polynomial construction.
+
+For j=1, P_1(M'_X;s)=Y_(h_s)/(ell sqrt(s)), which differs
+by o(1) in L2 from the prior normalized local innovation
+Y_(h_s)/sqrt(h_s log(X/h_s)). With the previous prescribed
+polylogarithmic Ramanujan shell subtraction, the difference
+at this FIRST order is o(1) in L2 by the prior reference
+energy and mixed estimates. Do not infer L^(2D) control of
+that subtraction merely from L2; the higher-order theorem
+here concerns the raw centered log-weighted window.
+
+8. BOUNDARY
+Derived: all fixed count moments bounded, positive count tails,
+uniform two-sided finite polynomial frame, positive lower
+polynomial innovation distances, log-weighted transfer at
+logarithmic windows. The actual Poisson Gram limit remains OPEN.
+The frozen master remains unchanged. No polynomial-window
+prime variance, canonical critical receiver, RH or Montgomery
+proof is asserted. No novel literature priority is claimed.
+No Lean/Lake/kernel run, C/HIP build, CI request, hashing,
+provider pin adoption or final certification was performed.
+END_DOCUMENT

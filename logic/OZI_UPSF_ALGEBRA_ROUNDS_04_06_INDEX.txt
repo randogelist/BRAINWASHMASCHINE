@@ -1,0 +1,382 @@
+DOCUMENT:=OZI_UPSF_ALGEBRA_ROUNDS_04_06_INDEX
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_ALGEBRA_CONTINUATION_INDEX
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PRIMARY_MASTER_FILE:=logic/OZI_UPSF_MASTER_ISOMETRY_B_TIER.txt
+EARLIER_ROUND_INDEX:=logic/OZI_UPSF_MASTER_ISOMETRY_ALGEBRA_ROUNDS.txt
+
+======================================================================
+0. AUTHORITY
+======================================================================
+
+The unique primitive umbrella identity remains
+
+\[
+\boxed{
+\mathcal A_{X,H,T}^*\mathcal A_{X,H,T}
+\longrightarrow
+I_{\mathbb C\oplus\mathscr H_1\oplus\mathscr H_2}.
+}
+\]
+
+Rounds 04-06 extend the algebra developed in Rounds 01-03. They do not replace
+or rename the primitive master identity.
+
+======================================================================
+1. ROUND 04 — MODULAR, KMS, AND PETZ STRUCTURE
+======================================================================
+
+REFERENCE:
+
+OZI_UPSF_ALGEBRA_ROUND_04_MODULAR_KMS_PETZ
+
+FILE:
+
+logic/OZI_UPSF_ALGEBRA_ROUND_04_MODULAR_KMS_PETZ.txt
+
+PUBLISHED COMMIT:
+
+53ac3f798937d487d9b92db8ff9487b54be4f9f2
+
+CORE DEVELOPMENT:
+
+- standard forms and Tomita-Takesaki data;
+- precise separation of positive common-clock time and modular time;
+- type-I Gibbs realization and modular Liouvillean;
+- KMS boundary condition;
+- state-preserving master pullback;
+- modular covariance of the GNS implementation;
+- Takesaki conditional expectations;
+- finite-compression Petz transpose and reversibility;
+- relative-entropy equality as a stronger recovery criterion;
+- KINGS modular cocycle and sector centralizers.
+
+CENTRAL IDENTITIES:
+
+\[
+S=J\Delta^{1/2},
+\qquad
+\sigma_t^\omega(A)=\Delta^{it}A\Delta^{-it},
+\]
+
+\[
+K_\beta=-\log\Delta_\beta
+=\beta(L_{\rm left}-L_{\rm right}),
+\]
+
+\[
+\Phi\sigma_t^{\rm out}
+=\sigma_t^{\rm src}\Phi,
+\]
+
+\[
+\Phi^\sharp(A)
+=\rho_N^{-1/2}
+\Phi^*(\rho_M^{1/2}A\rho_M^{1/2})
+\rho_N^{-1/2}.
+\]
+
+NEW OPEN ENDPOINTS:
+
+- OZI_UPSF_MASTER_MODULAR_COVARIANCE;
+- OZI_UPSF_MASTER_PETZ_REVERSIBILITY;
+- OZI_UPSF_MASTER_SECTOR_CENTRALIZER;
+- KINGS_MODULAR_COCYCLE_ZERO.
+
+======================================================================
+2. ROUND 05 — MARKOV, DIRICHLET, AND CARRE DU CHAMP
+======================================================================
+
+REFERENCE:
+
+OZI_UPSF_ALGEBRA_ROUND_05_MARKOV_DIRICHLET_CARRE_DU_CHAMP
+
+FILE:
+
+logic/OZI_UPSF_ALGEBRA_ROUND_05_MARKOV_DIRICHLET_CARRE_DU_CHAMP.txt
+
+PUBLISHED COMMIT:
+
+28fc0054788c40f650d8bb6807316c4b9c162191
+
+CORE DEVELOPMENT:
+
+- distinguish a vector contraction semigroup from a quantum Markov semigroup;
+- KMS-symmetric GNS implementation;
+- positive Dirichlet generator and closed energy form;
+- carré-du-champ and iterated carré-du-champ;
+- energy dissipation and Calderón unity;
+- source/receiver Markov intertwining;
+- Dirichlet-form isometry;
+- multiplicative requirements for carré-du-champ transport;
+- sector-preserving Markov dynamics;
+- fixed-point conditional expectation;
+- optional entropy-production inequalities;
+- Markov dilation and time martingales.
+
+CENTRAL IDENTITIES:
+
+\[
+S_t=e^{-t\mathscr L},
+\]
+
+\[
+\frac d{dt}\|S_t\xi\|_2^2
+=-2\mathcal E(S_t\xi),
+\]
+
+\[
+\Gamma(A,B)
+=\frac12\bigl(
+\mathscr L(A^*)B+A^*\mathscr L(B)-\mathscr L(A^*B)
+\bigr),
+\]
+
+\[
+P_0+\int_0^\infty2\mathscr Le^{-2t\mathscr L}\,dt=I.
+\]
+
+NEW OPEN ENDPOINTS:
+
+- OZI_UPSF_COMMON_CLOCK_MARKOV_LIFT;
+- OZI_UPSF_MASTER_QUANTUM_MARKOV_INTERTWINING;
+- OZI_UPSF_MASTER_DIRICHLET_ISOMETRY;
+- OZI_UPSF_MASTER_CARRE_DU_CHAMP_TRANSPORT;
+- OZI_UPSF_MASTER_MARKOV_DILATION.
+
+======================================================================
+3. ROUND 06 — SHELL FILTRATION AND MARTINGALE DIFFERENCES
+======================================================================
+
+REFERENCE:
+
+OZI_UPSF_ALGEBRA_ROUND_06_SHELL_FILTRATION_MARTINGALE
+
+FILE:
+
+logic/OZI_UPSF_ALGEBRA_ROUND_06_SHELL_FILTRATION_MARTINGALE.txt
+
+PUBLISHED COMMIT:
+
+adfd9f5ad89e76fe08d6d1837bc445be4d8b1643
+
+CORE DEVELOPMENT:
+
+- nested modularly invariant shell algebras;
+- state-preserving conditional expectations;
+- exact martingale difference projections;
+- innovation as the complement of the complete structured algebra;
+- nonduplicate shell decomposition of unity;
+- martingale Parseval identity;
+- row/column square functions;
+- predictable quadratic variation;
+- common-clock preservation of shell depth;
+- master filtration intertwining;
+- shell-time two-parameter filtrations;
+- cumulant-shell commuting squares;
+- second-order KINGS-shell compatibility.
+
+CENTRAL IDENTITIES:
+
+\[
+\mathbb E_i\mathbb E_j
+=\mathbb E_{\min(i,j)},
+\]
+
+\[
+D_j=\mathbb E_j-\mathbb E_{j-1},
+\qquad
+D_iD_j=\delta_{ij}D_j,
+\]
+
+\[
+I=P_{\rm inn}+\sum_jD_j,
+\]
+
+\[
+\|A\|_2^2
+=\|P_{\rm inn}A\|_2^2+
+\sum_j\|d_j(A)\|_2^2.
+\]
+
+NEW OPEN ENDPOINTS:
+
+- OZI_UPSF_ACTUAL_SHELL_CONDITIONAL_EXPECTATIONS;
+- OZI_UPSF_MASTER_SHELL_FILTRATION_INTERTWINING;
+- OZI_UPSF_SHELL_PREDICTABLE_VARIATION;
+- OZI_UPSF_CUMULANT_SHELL_COMMUTING_SQUARE;
+- KINGS_SECOND_CUMULANT_SHELL_INTERTWINING.
+
+======================================================================
+4. SIX-ROUND ALGEBRAIC STACK
+======================================================================
+
+The complete six-round hierarchy is now:
+
+ROUND 01 — STINESPRING / MULTIPLICATIVE DOMAIN
+
+What is required to transport multiplication rather than only norms?
+
+ROUND 02 — COMMON CLOCK / COVARIANCE
+
+What is required for every sector and receiver to carry one functional
+calculus in generalized time?
+
+ROUND 03 — CUMULANT FOCK / HOPF
+
+What is the nonduplicate algebra of all reducible and irreducible correlation
+orders?
+
+ROUND 04 — MODULAR / KMS / PETZ
+
+What equilibrium state, modular dynamics, conditional expectations, and
+recovery maps are compatible with the master pullback?
+
+ROUND 05 — MARKOV / DIRICHLET / CARRE DU CHAMP
+
+When does the common clock lift to a completely positive observable evolution
+with a local energy calculus?
+
+ROUND 06 — SHELL FILTRATION / MARTINGALE
+
+When do the logarithmic shells become exact conditional-expectation increments
+with innovation as their orthogonal complement?
+
+======================================================================
+5. ENLARGED STRUCTURAL OBJECT
+======================================================================
+
+The algebraic object after six rounds is
+
+\[
+\boxed{
+(\mathfrak D_{\rm src},
+ \mathfrak N_{\rm out},
+ \Phi,
+ \Phi^\sharp,
+ \mathfrak T,
+ \Delta,J,
+ \mathcal T_t,\mathscr L,\Gamma,
+ \mathscr F_{\rm cum},\mathsf E_{\rm cum},
+ \mathfrak M_j,\mathbb E_j,D_j,P_{\rm inn}).
+}
+\]
+
+Its layers are:
+
+STATIC GEOMETRY
+
+\[
+\mathcal A^*\mathcal A\to I.
+\]
+
+ALGEBRA TRANSPORT
+
+\[
+\Phi(BC)\approx\Phi(B)\Phi(C).
+\]
+
+CLOCK COVARIANCE
+
+\[
+\Phi\widehat{\mathcal T}_t
+=\mathcal T_t\Phi.
+\]
+
+EQUILIBRIUM / MODULAR COVARIANCE
+
+\[
+\Phi\widehat\sigma_t
+=\sigma_t\Phi.
+\]
+
+ENERGY TRANSPORT
+
+\[
+\widehat{\mathcal E}(V\xi,V\eta)
+=\mathcal E(\xi,\eta).
+\]
+
+CUMULANT IDENTIFICATION
+
+Actual n-point objects must land in the primitive c_n sectors.
+
+SHELL FILTRATION TRANSPORT
+
+\[
+\Phi\widehat D_j=D_j\Phi.
+\]
+
+RECOVERY
+
+\[
+\Phi\Phi^\sharp\approx I
+\quad\text{or}\quad
+\Phi^\sharp\Phi\approx I
+\]
+
+on a specified determining algebra.
+
+======================================================================
+6. CURRENT MINIMAL OPEN SPINE AFTER ROUND 06
+======================================================================
+
+The narrowest combined open spine is:
+
+1. SECOND-ORDER GRAM CLOSURE
+
+\[
+G_{X,H,T}^{(2)}\to I.
+\]
+
+2. BASE INNOVATION FEJER COEFFICIENT
+
+\[
+\langle e_0,G_{X,H,T}^{(2)}e_0\rangle\to1.
+\]
+
+3. MULTIPLICATIVE-DOMAIN CLOSURE
+
+Receiver range leakage must vanish on a determining algebra.
+
+4. COMMON-CLOCK / MARKOV INTERTWINING
+
+The source and receiver must carry the same positive functional calculus and
+observable semigroup.
+
+5. MODULAR STATE COMPATIBILITY
+
+A faithful state or weight must be preserved and its modular groups
+intertwined.
+
+6. ACTUAL SHELL CONDITIONAL EXPECTATIONS
+
+The arithmetic shell tower must lift from Hilbert-space projections to nested
+state-preserving algebra expectations.
+
+7. PRIMITIVE PAIR IDENTIFICATION
+
+The actual Montgomery/Ramanujan innovation law must lie in c_2 rather than in
+a reducible Sym^2(c_1) sector.
+
+======================================================================
+7. REFERENCE RULE
+======================================================================
+
+For the primitive umbrella cite:
+
+OZI_UPSF_MASTER_ISOMETRY
+logic/OZI_UPSF_MASTER_ISOMETRY_B_TIER.txt
+
+For Rounds 01-03 cite:
+
+logic/OZI_UPSF_MASTER_ISOMETRY_ALGEBRA_ROUNDS.txt
+
+For Rounds 04-06 cite:
+
+logic/OZI_UPSF_ALGEBRA_ROUNDS_04_06_INDEX.txt
+
+No round promotes an open arithmetic endpoint to a theorem.
+
+END_DOCUMENT

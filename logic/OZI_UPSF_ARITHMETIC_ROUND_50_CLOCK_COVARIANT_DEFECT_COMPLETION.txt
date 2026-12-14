@@ -1,0 +1,294 @@
+DOCUMENT:=OZI_UPSF_ARITHMETIC_ROUND_50_CLOCK_COVARIANT_DEFECT_COMPLETION
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_CLOCK_COVARIANT_DEFECT_ALGEBRA
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT:=logic/OZI_UPSF_ARITHMETIC_ROUND_49_NESTED_RECEIVER_DEFECT_FILTRATION.txt
+ENDPOINT:=OZI_UPSF_CLOCK_COVARIANT_DEFECT_COMPLETION
+
+======================================================================
+0. CLAIM BOUNDARY
+======================================================================
+
+The frozen master identity remains unchanged. This round shows that a positive
+receiver defect can be completed without destroying one common finite clock,
+provided the observed receiver already intertwines that clock. It gives an
+exact quotient construction and a square-root-free completion.
+
+It does not prove PLSI conservation, identify the actual critical receiver, or
+show positivity of an unbounded infinite-dimensional generator. The statements
+are finite algebraic identities, with an explicit additional condition for a
+positive dissipative clock.
+
+======================================================================
+1. METRIC SELF-ADJOINT CLOCK
+======================================================================
+
+Let V be a finite source space with positive metric G=G^*>0. Let L:V->V be a
+source clock satisfying
+
+  G L=L^* G.
+
+Thus L is self-adjoint in the G-inner product. Let T:V->Y be a receiver with
+output metric J=J^*>=0 and output clock M satisfying
+
+  J M=M^* J,
+  M T=T L.
+
+The receiver Gram is
+
+  H=T^* J T.
+
+Using the two intertwining identities,
+
+  H L=L^* H.
+
+If the positive receiver defect is
+
+  D=G-H>=0,
+
+then automatically
+
+  boxed(D L=L^* D).
+
+Therefore the unobserved receiver energy is invariant under the same algebraic
+clock. Clock covariance is inherited by the defect; it is not an independent
+choice.
+
+======================================================================
+2. INVARIANT KERNEL AND QUOTIENT OUTPUT
+======================================================================
+
+Because D L=L^*D, ker D is L-invariant. Indeed, if Dv=0 then
+
+  D(Lv)=L^*Dv=0.
+
+Define the defect output space
+
+  Y_D=V/ker D.
+
+For classes [v],[w], define
+
+  <[v],[w]>_(J_D)=v^*D w.
+
+This is well-defined and positive definite on the quotient. Let
+
+  F:V->Y_D,
+  Fv=[v].
+
+Then
+
+  boxed(F^* J_D F=D).
+
+The source clock descends to
+
+  M_D[v]=[Lv],
+
+and satisfies
+
+  M_D F=F L,
+  J_D M_D=M_D^* J_D.
+
+Thus the defect output is a genuine clock module. Its minimal dimension is
+
+  dim Y_D=rank D.
+
+======================================================================
+3. CLOCK-COVARIANT LOSSLESS COMPLETION
+======================================================================
+
+Define the augmented receiver, metric and clock by
+
+  T_tilde=(T,F)^T,
+  J_tilde=J direct_sum J_D,
+  M_tilde=M direct_sum M_D.
+
+Then
+
+  boxed(T_tilde^* J_tilde T_tilde=G),
+
+and
+
+  boxed(M_tilde T_tilde=T_tilde L).
+
+Therefore every finite positive contractive receiver that exactly intertwines
+the common clock has a minimal lossless clock-covariant completion.
+
+This completion is canonical up to a metric-unitary equivalence of the quotient
+Y_D. An arbitrary factorization D=F_0^*J_0F_0 is also valid, but it is
+clock-covariant only when an output clock M_0 exists with
+
+  M_0F_0=F_0L,
+  J_0M_0=M_0^*J_0.
+
+The quotient construction proves existence without choosing square roots.
+
+======================================================================
+4. UNITARY AND DISSIPATIVE GENERALIZED TIME
+======================================================================
+
+For polynomial or entire functional calculus in finite dimension,
+
+  f(M_tilde)T_tilde=T_tilde f(L).
+
+In particular, for generalized time z,
+
+  exp(-z M_tilde) T_tilde
+   =T_tilde exp(-z L).
+
+At imaginary time this is a metric-unitary covariance statement.
+
+For a positive dissipative clock on the defect quotient one needs the additional
+condition
+
+  D L>=0
+
+in the ordinary Hermitian order. Metric self-adjointness alone does not imply
+this positivity. Under this condition M_D is nonnegative in the J_D metric and
+
+  exp(-b M_D), b>=0,
+
+is the defect-side contraction semigroup.
+
+The project must therefore distinguish:
+
+  CLOCK_SELF_ADJOINTNESS: D L=L^*D,
+
+from
+
+  DEFECT_CLOCK_POSITIVITY: D L>=0.
+
+Only the second licenses a positive Poisson/PLSI time on the missing channel.
+
+======================================================================
+5. NESTED CLOCK-COVARIANT OUTPUT LAYERS
+======================================================================
+
+For the filtration of Round 49, assume every output layer obeys
+
+  M_j T_j=T_j L,
+  J_jM_j=M_j^*J_j.
+
+Then every partial observed Gram H_<=m and every tail D_m satisfy
+
+  H_<=m L=L^*H_<=m,
+  D_m L=L^*D_m.
+
+Hence each positive tail has its own minimal quotient clock. Adding one output
+layer corresponds to factoring out a clock-invariant positive part of the tail.
+
+If the layer difference
+
+  H_(m+1)=D_m-D_(m+1)
+
+is clock-covariant, its kernel and range quotient are clock invariant. Thus the
+nested positive receiver resolution can be made into a nested common-clock
+resolution without introducing an unrelated time at each layer.
+
+======================================================================
+6. FINITE INTEGER REGRESSION
+======================================================================
+
+Use the source metric and clock
+
+  G_c=diag(1,2,3),
+  L=diag(0,1,2).
+
+Use the observed receiver
+
+  T=[1 0 0;
+     0 1 0],
+
+with
+
+  J=diag(1,2),
+  M=diag(0,1).
+
+Then
+
+  G_c L=L^*G_c,
+  J M=M^*J,
+  M T=T L.
+
+The observed Gram is
+
+  H=T^*JT=diag(1,2,0),
+
+and the defect is
+
+  D=G_c-H=diag(0,0,3).
+
+It satisfies
+
+  D L=L^*D=diag(0,0,6).
+
+A minimal defect output is
+
+  F=[0 0 1],
+  J_D=(3),
+  M_D=(2).
+
+Then
+
+  F^*J_DF=D,
+  M_DF=FL,
+
+and the augmented receiver obeys
+
+  T_tilde^*J_tilde T_tilde=G_c,
+  M_tilde T_tilde=T_tilde L.
+
+Moreover D L=diag(0,0,6)>=0, so this example supports both unitary and positive
+dissipative generalized time.
+
+======================================================================
+7. RELATION TO THE FROZEN MASTER
+======================================================================
+
+Suppose a cofinal source compression carries clocks L_n, sample metrics G_n,
+actual receiver coordinates T_n and positive defects D_n. The finite dynamic
+master problem separates into three conditions:
+
+  SAMPLE_CLOCK:
+    G_n L_n=L_n^*G_n;
+
+  RECEIVER_CLOCK:
+    M_n T_n=T_nL_n and J_nM_n=M_n^*J_n;
+
+  DEFECT_EXTINCTION:
+    eta(G_n,D_n)->0.
+
+The first two guarantee a lossless clock-covariant completion at every finite
+stage. The third says that the auxiliary defect output disappears
+asymptotically, leaving the actual receiver alone.
+
+Thus clock covariance does not replace receiver near-isometry. It makes the
+positive missing channel compatible with the same generalized time while its
+relative size remains the independent arithmetic obstruction.
+
+======================================================================
+8. ENDPOINTS
+======================================================================
+
+OZI_UPSF_CLOCK_COVARIANT_DEFECT:
+  D L=L^*D inherited from sample and receiver covariance.
+
+OZI_UPSF_DEFECT_QUOTIENT_CLOCK:
+  the induced clock on V/ker D.
+
+OZI_UPSF_MINIMAL_CLOCK_COVARIANT_COMPLETION:
+  the rank(D)-dimensional lossless augmented receiver.
+
+OZI_UPSF_DEFECT_CLOCK_POSITIVITY:
+  D L>=0 for dissipative common time.
+
+OZI_UPSF_NESTED_CLOCK_COVARIANT_RECEIVER_FILTRATION:
+  all output layers and positive tails use one source clock.
+
+OZI_UPSF_CLOCK_COVARIANT_DEFECT_EXTINCTION:
+  common-clock finite completions together with eta_n->0.
+
+No endpoint constructs the actual critical receiver or proves the required
+cofinal extinction.
+
+END_DOCUMENT

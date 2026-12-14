@@ -1,0 +1,412 @@
+DOCUMENT:=OZI_UPSF_ALGEBRA_ROUND_20_FRACTION_FREE_SMITH_CERTIFICATES
+VERSION:=1.0
+DATE:=2026-12-11
+STATUS:=B_TIER_ALGEBRA_DEVELOPMENT
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+PARENT_ROUND:=OZI_UPSF_ALGEBRA_ROUND_19_SPLIT_FOURIER_WEDDERBURN_CERTIFICATE
+
+======================================================================
+0. AUTHORITY AND CLAIM BOUNDARY
+======================================================================
+
+The unique primitive umbrella identity remains
+
+\[
+\mathcal A_{X,H,T}^*\mathcal A_{X,H,T}\longrightarrow I.
+\]
+
+This round gives an exact package-free route from finite group-ring matrices
+to rank, determinant, kernel, cokernel, and canonical invariant-factor
+certificates.
+
+The preferred route remains factorization plus split-prime full-rank
+certification. Fraction-free and Smith arithmetic are the complete fallback
+when a canonical integral classification is required.
+
+======================================================================
+1. INTEGRAL REGULAR MATRIX
+======================================================================
+
+Let
+
+\[
+A\in M_{m,q}(\mathbb Z[1/2][C_N]).
+\]
+
+Choose one common dyadic denominator 2^E and write
+
+\[
+A=2^{-E}A_0,
+\qquad
+A_0\in M_{m,q}(\mathbb Z[C_N]).
+\]
+
+Apply the faithful regular representation coefficientwise:
+
+\[
+\boxed{
+\Lambda_N(A_0)
+\in M_{mN,qN}(\mathbb Z).
+}
+\]
+
+This integer matrix is authoritative for:
+
+- exact equality;
+- rational rank;
+- kernel and cokernel over Q;
+- determinant when square;
+- Smith invariant factors;
+- exact finite-module structure after a selected integral lattice is fixed.
+
+The scalar factor 2^{-E} changes metric normalization but not rational rank.
+
+======================================================================
+2. MODULAR PIVOT PREPASS
+======================================================================
+
+Before expensive fixed-limb elimination, use one or more split primes.
+
+For every admissible prime p, the all-character decomposition computes the
+rank of Lambda_N(A_0) modulo p from N small character blocks.
+
+A nonzero modular minor is a sound certificate that the corresponding integer
+minor is nonzero. Therefore a modular pivot profile may be used to select row
+and column permutations for the characteristic-zero elimination.
+
+If a prime gives unexpectedly low rank, the result is inconclusive; change
+prime or fall back to exact arithmetic.
+
+The prepass never authorizes division by an integer merely because its modular
+image is invertible. It only supplies a candidate pivot whose exact nonzero
+status is certified by the nonzero residue.
+
+======================================================================
+3. BAREISS FRACTION-FREE ELIMINATION
+======================================================================
+
+For a square integer matrix, fraction-free Bareiss elimination replaces
+rational Gaussian elimination.
+
+Let a_ij^(0) be the input entries, put d_(-1)=1, and after pivot permutations
+use
+
+\[
+\boxed{
+ a_{ij}^{(k+1)}
+ =
+ \frac{
+ a_{kk}^{(k)}a_{ij}^{(k)}
+ -a_{ik}^{(k)}a_{kj}^{(k)}
+ }{d_{k-1}},
+}
+\]
+
+for i,j>k, with
+
+\[
+d_k=a_{kk}^{(k)}.
+\]
+
+Under the standard nonzero-pivot hypotheses, every displayed division is
+exact in Z. The final pivot is the determinant up to the recorded row and
+column permutation sign.
+
+The verifier checks at every step:
+
+1. the two products;
+2. the exact signed subtraction;
+3. zero remainder on division by d_(k-1);
+4. the claimed quotient;
+5. the pivot and permutation ledger.
+
+No rational-number package is needed.
+
+======================================================================
+4. RECTANGULAR RANK PROFILE
+======================================================================
+
+For a rectangular matrix, the same fraction-free updates may be stopped after
+r certified pivots.
+
+A rank-r certificate consists of:
+
+- selected row indices;
+- selected column indices;
+- a nonzero r-by-r minor certificate;
+- vanishing or dependence certificates for the remaining columns when exact
+  rank, rather than a lower bound, is required.
+
+The cheapest full-column-rank certificate is still a nonzero maximal minor.
+For a factorized Gram matrix, this is sufficient for strict positivity.
+
+When rank deficiency is expected, an exact kernel vector v with
+
+\[
+\boxed{
+A_0v=0
+}
+\]
+
+is preferable to attempting to infer dependence from a zero modular minor.
+The product is checked coefficientwise with fixed-limb arithmetic.
+
+======================================================================
+5. SMITH NORMAL FORM
+======================================================================
+
+For an integer matrix M, the Smith normal form is
+
+\[
+\boxed{
+UMV
+=
+\operatorname{diag}(d_1,\ldots,d_r,0,\ldots,0),
+}
+\]
+
+where U and V are unimodular and
+
+\[
+d_1\mid d_2\mid\cdots\mid d_r,
+\qquad d_i>0.
+\]
+
+The Smith data canonically determine:
+
+- integer rank r;
+- torsion invariant factors;
+- cokernel;
+- determinant magnitude when square and full rank;
+- exact lattice obstruction to invertibility over Z.
+
+A proof-carrying Smith certificate contains U, V, and the diagonal D. The raw-C
+verifier checks:
+
+\[
+UMV=D,
+\]
+
+\[
+|\det U|=|\det V|=1,
+\]
+
+and
+
+\[
+d_i\mid d_{i+1}.
+\]
+
+The verifier may check unimodularity by an explicit inverse certificate rather
+than independently computing a large determinant.
+
+Producing Smith form efficiently is a separate engineering problem. Verifying
+a supplied form is substantially simpler and remains package-free.
+
+======================================================================
+6. HERMITE NORMAL FORM AND EXACT KERNELS
+======================================================================
+
+When only a canonical lattice basis or kernel is needed, Hermite normal form
+may be cheaper than Smith form.
+
+A column Hermite certificate gives
+
+\[
+AU=H
+\]
+
+with U unimodular and H in the selected canonical convention.
+
+Zero columns of H identify exact kernel directions after transport through U.
+The verifier checks the matrix product, triangular shape, pivot signs, residue
+ranges, and the inverse/unimodularity certificate.
+
+Thus the exact linear-algebra hierarchy is:
+
+```text
+nonzero modular minor
+    -> rank lower bound / strict Gram positivity
+exact kernel vector
+    -> dependence witness
+Bareiss determinant
+    -> exact determinant
+Hermite form
+    -> canonical image/kernel lattice
+Smith form
+    -> complete integral invariant factors
+```
+
+======================================================================
+7. CRT RECONSTRUCTION OF INTEGERS
+======================================================================
+
+Let z be an unknown signed integer satisfying
+
+\[
+|z|\le H.
+\]
+
+Suppose residues z mod p_i are known and
+
+\[
+P=\prod_i p_i>2H.
+\]
+
+Then centered CRT reconstruction recovers z uniquely.
+
+For determinants and minors, a sufficient H may be obtained from Hadamard:
+
+\[
+\boxed{
+|\det M|
+\le
+\prod_i\|\operatorname{row}_i(M)\|_2.
+}
+\]
+
+A coarser integer-only bound for an n-by-n matrix with |M_ij|<=B is
+
+\[
+|\det M|
+\le
+n^{n/2}B^n.
+\]
+
+The implementation need not evaluate n^(n/2) in floating point. It may use a
+proved power-of-two upper bound and compare the CRT product bit length against
+that bound.
+
+CRT is optional when a single nonzero residue already proves the required
+nonvanishing statement.
+
+======================================================================
+8. FIXED-LIMB RAW-C OPERATIONS
+======================================================================
+
+The required signed integer core consists of:
+
+```text
+canonical sign plus magnitude limbs
+magnitude comparison
+addition and subtraction with carry/borrow
+schoolbook multiplication
+exact division with remainder
+left and right shifts
+binary gcd / extended gcd
+finite loops and comparisons
+```
+
+For frozen maximum dimensions and coefficient bounds, every buffer length is a
+compile-time constant or a checked value derived from the manifest.
+
+Forbidden operations include:
+
+```text
+undefined signed overflow
+unchecked shifts
+implicit narrowing
+floating conversion used as authority
+external arbitrary-precision packages
+tolerance-based zero tests
+```
+
+======================================================================
+9. PERFECT MATRIX REPRESENTATION
+======================================================================
+
+A finite exact matrix is represented by:
+
+```text
+ring identifier
+N
+row count
+column count
+common dyadic denominator exponent
+coefficient-major signed fixed-limb numerators
+canonical row-major ordering
+```
+
+A complete proof-carrying linear-algebra object additionally stores one of:
+
+```text
+maximal-minor certificate
+kernel certificate
+Bareiss transcript
+Hermite certificate
+Smith certificate
+```
+
+The exact matrix and its certificate determine the finite algebraic result
+without access to a package, parser-dependent symbolic form, or approximate
+numeric routine.
+
+======================================================================
+10. RELATION TO THE MASTER GRAM
+======================================================================
+
+For a finite master compression, retain the exact analysis matrix B whenever
+possible.
+
+Then
+
+\[
+G=B^*B
+\]
+
+is verified symbolically in the group ring or after faithful regular
+expansion.
+
+The preferred decision tree is:
+
+1. verify B and the factorization G=B*B;
+2. run split-prime all-character rank;
+3. if full rank is certified, conclude strict finite positivity;
+4. if the modular result is singular, seek another prime;
+5. if dependence persists, verify an exact kernel or canonical normal form;
+6. use Bareiss/Smith only when the stronger invariant is actually required.
+
+This avoids constructing huge determinants merely to prove positivity already
+encoded by the analysis factorization.
+
+======================================================================
+11. NEW ENDPOINTS
+======================================================================
+
+OZI_UPSF_FRACTION_FREE_REGULAR_ELIMINATION
+
+The selected finite regular matrix admits a checked Bareiss transcript.
+
+OZI_UPSF_EXACT_KERNEL_CERTIFICATE
+
+Every claimed finite dependence has an exact group-ring or regular-matrix
+kernel witness.
+
+OZI_UPSF_REGULAR_SMITH_CERTIFICATE
+
+The selected finite operator admits a verified Smith invariant-factor record.
+
+OZI_UPSF_CRT_DETERMINANT_RECONSTRUCTION
+
+A published bound and prime product uniquely reconstruct the selected signed
+determinant or minor.
+
+OZI_UPSF_PROOF_CARRYING_EXACT_LINEAR_ALGEBRA
+
+Every finite rank, determinant, kernel, or cokernel statement is accompanied
+by a raw-C-verifiable certificate.
+
+======================================================================
+12. NON-CLAIMS
+======================================================================
+
+This round does not claim:
+
+- the full qN-by-qN regular matrices are computationally cheap;
+- a Smith producer has already been implemented;
+- modular singularity proves characteristic-zero singularity;
+- exact finite rank proves the asymptotic master limit;
+- the actual prime/zero receiver has already been lowered to this matrix
+  language.
+
+END_DOCUMENT

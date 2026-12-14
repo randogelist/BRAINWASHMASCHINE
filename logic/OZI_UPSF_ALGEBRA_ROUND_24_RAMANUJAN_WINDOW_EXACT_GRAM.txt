@@ -1,0 +1,104 @@
+DOCUMENT:=OZI_UPSF_ALGEBRA_ROUND_24_RAMANUJAN_WINDOW_EXACT_GRAM
+DATE:=2026-12-11
+STATUS:=B_TIER_PROVED_FINITE_PERIODIC_AND_INTERVAL_IDENTITIES
+ENDPOINT:=OZI_UPSF_RAMANUJAN_WINDOW_EXACT_GRAM
+CANONICAL_MASTER:=OZI_UPSF_MASTER_ISOMETRY
+
+1. EXACT RAMANUJAN ARITHMETIC
+For integers n and q>=1 write
+  c_q(n)=sum_{a mod q,gcd(a,q)=1} e(an/q)
+        =sum_{d|gcd(q,n)} d mu(q/d).
+The second formula follows by inclusion-exclusion for coprimality in
+the first. Thus c_q(n) is a real integer. For a finite denominator
+shell S subset {2,...,Q} define
+  U_S(n)=sum_{q in S} mu(q)c_q(n)/phi(q),
+  W_{S,H}(n)=sum_{h=1}^H U_S(n+h), H>=1.
+The coefficients are rational. Each Fourier frequency a/q in reduced
+form belongs to exactly one denominator shell. Put
+  K_H(theta)=sum_{h=1}^H e(h theta).
+The coefficient at a/q is mu(q)K_H(a/q)/phi(q).
+
+2. COMPLETE PERIOD ORTHOGONALITY
+Let L be any common multiple of the selected denominators. For distinct
+reduced rational frequencies theta,theta', the mean of e(n(theta-theta'))
+over one full period is zero; for equal frequencies it is one.
+Therefore for pairwise disjoint shells S_i,
+  (1/L) sum_{n=1}^L W_{S_i,H}(n) W_{S_j,H}(n)
+       = delta_ij E_i,
+  E_i=sum_{q in S_i} mu(q)^2/phi(q)^2 D_{q,H},
+  D_{q,H}=sum_{a mod q,gcd(a,q)=1}|K_H(a/q)|^2
+         =H phi(q)+2 sum_{d=1}^{H-1}(H-d)c_q(d).
+The last equality expands the squared finite sum and pairs shifts
+of difference d and -d. It is an exact integer identity. Zero-energy
+shells must be omitted or treated as zero columns; they cannot be
+normalized. For positive energies the normalized columns W_i/sqrt(E_i)
+have Gram I. Square roots need not enter the exact rational evaluator:
+retain the diagonal reference E and certify generalized Gram inequalities.
+
+3. EXAMPLE
+H=2, S_1={2,3}, S_2={5}, L=30. For q=2,3,5 the respective D_{q,H}
+are 0,2,6. Their weighted energies are 0,1/2,3/8.
+The raw Gram is diag(1/2,3/8), hence the normalized Gram is I_2.
+The q=2 frequency has a window zero, not a numerical rank defect.
+
+4. FINITE INTERVAL TRANSFER WITHOUT FULL PERIODS
+Let M>=1 and sample any M consecutive integers n=N+1,...,N+M with
+normalized counting measure. Let Theta be the finite set of distinct
+reduced frequencies that occur, with denominators <=Q; J=|Theta|.
+If J<=1 the Fourier Gram is exactly I on its frequency space.
+Otherwise distinct frequencies have circular separation >=1/Q^2
+because a/q-a'/q' is a nonzero rational modulo 1 with denominator
+dividing qq'<=Q^2.
+Let F_M(theta,theta') be the normalized empirical Fourier Gram.
+Its diagonal is 1. For theta != theta' the geometric-series formula
+and |sin(pi t)|>=2||t|| give
+  |F_M(theta,theta')| <= min(1,1/(2 M ||theta-theta'||)).
+Fix a frequency. On either circular half-arc, the j-th closest other
+frequency has distance >=j/Q^2. The sum of absolute off-diagonal
+entries in any row is therefore <=
+  delta(M,Q,J)=Q^2/M * H_J,
+where H_J=sum_{j=1}^J 1/j <=1+log J. Count the midpoint at most twice;
+this only enlarges the bound. The matrix is Hermitian; the maximum
+absolute row-sum bounds its spectral norm. Hence
+  ||F_M-I||_op <= delta(M,Q,J).
+This bound is independent of the interval starting point and H.
+It uses only finite Fourier geometry, not an asymptotic prime theorem.
+
+5. NORMALIZED SHELL COMPRESSION
+For each positive-energy shell the Fourier coefficient vector divided
+by sqrt(E_i) has Euclidean norm one. The disjoint supports make these
+vectors exactly orthonormal. Let C map the shell coordinate basis to
+these normalized coefficient vectors; C*C=I. If T_M is the interval
+sampling operator with these normalized window columns, then
+  T_M*T_M=C*F_M C,
+  ||T_M*T_M-I||_op <= delta(M,Q,J).
+Equivalently, for the unnormalized sampled Gram G_M and E=diag(E_i),
+  -delta E <= G_M-E <= delta E.
+The latter is an exact rational-matrix comparison whenever delta is
+taken to be the rational Q^2 H_J/M. The comparison is valid even for
+growing shell count, arbitrary positive-energy disjoint shells and
+arbitrary integer H, because C is an isometry at each parameter.
+Since J <= sum_{q<=Q} phi(q) <= Q(Q+1)/2, the sufficient regime
+  Q^2 log(2Q)=o(M)
+gives uniform normalized finite-shell Gram closure. This is stronger
+than requiring a complete common period of all denominators.
+
+6. PRIME SAMPLING IS NOT A FREE REPLACEMENT
+The integer-center measure is essential. For p prime >Q, c_q(p)=mu(q)
+for q<=Q. At H=1 each W_{S,1}(p-1)=U_S(p) is a constant on these
+prime centers shifted by -1. Thus two nonzero shells are collinear
+under that measure, despite full-period orthogonality.
+Equivalently one can use the unshifted shell functions U_S directly
+on prime centers. This exhibits the failure of an unconditional
+integer-to-prime-center sampling inference. Prime indicators in
+integer windows are a different question from restricting centers
+to primes; neither can silently substitute for the prescribed measure.
+
+7. CLAIM BOUNDARY
+Proved on paper: exact complete-period window energies and orthogonality;
+uniform consecutive-integer interval transfer in the stated Q regime.
+Not proved: actual Lambda innovation approximation, an overlapping-shell
+extension, transfer to zero receivers, or Montgomery. The estimates are
+on selected finite shell spaces; they do not prove global norm convergence
+on an infinite Hilbert space.
+END_DOCUMENT
