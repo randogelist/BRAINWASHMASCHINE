@@ -1,6 +1,7 @@
 MEROMORPHIC  /  One-parameter motion on a 1080 × 1080 × 16 modular space
 B-Tier  •  2026-12-14  •  randogelist/BRAINWASHMASCHINE  •  Meromorphic
 Cumulative source  logic/MEROMORPHIC_B-TIER.txt
+FROZEN NAME  /  The full modular universe  •  Part U, DU2  •  2026-12-14
 Revision 4.1  /  Meromorphic evolution and worked examples for BX08, BX26, BX35
 Part U  /  Unitary transport and the quadratic observable, BX-U01–13
 Part IT  /  Intrinsic transport, rotation and selective return, BX-IT01–12
@@ -47,6 +48,8 @@ the original function by (36). Equations (37)–(40) relate this action
 on ζ to the velocities of zeros and poles and their arithmetic content.
 
 How to read this file
+For “The full modular universe” see the derivation index in Part U, the
+formal definition in DU2 and the theorem in ROOT U.
 For the single-anchor group see Part V, (V.12)–(V.15). For direct
 evaluation on the real layers see (V.17)–(V.19).
 For the autonomous spin law, its relation to the clock, the linearized
@@ -216,6 +219,8 @@ The invariant probability measure in (p,s) coordinates is
 volume in these coordinates need not be invariant.
 
 D05  Finite addresses and observation
+DU2 uses these addresses for “The full modular universe”. Equation (5)
+uses the clock observation.
 Let D=1080 and G=(Z/DZ)² × (Z/16Z). Use i,j = 0,...,1079 and k = 0,...,15.
 A lift of an address is (p₀,r₀)=((i/D,j/D),k/16). This gives 18,662,400
 addresses. A frame at fixed k has 1,166,400 pixels with one cyclic 4-bit
@@ -1142,6 +1147,23 @@ Keep subsequent derivations in this same cumulative file on Meromorphic.
 PART U  /  A reversible walk on the spatial grid and the colour circle
 MEROMORPHIC_UNITARY_LIFT  •  2026-12-14  •  Meromorphic
 
+The full modular universe  /  Derivation index
+The frozen name refers to the address space G and its complex amplitude
+space ℋ in DU2. MEROMORPHIC_UNITARY_LIFT remains the theorem identifier.
+
+    Role                 Derivations
+    Spatial addresses    D01, BX01 and D05 give the quotient and grid G.
+    Sample values        D02, BX02 and BX17 give the spherical coordinates.
+    Input                DU1, BX-U01–02 give the frame and its derivative.
+    Named space          DU2 defines ℋ. BX-U03 embeds the samples into ℋ.
+    Reversible walk      DU3 and BX-U04–06 give U_η, S and S U_η = Q_η S.
+    Path structure       BX-U07–09 give the 16 paths, sectors and periods.
+    Observation          DU4 and BX-U10–12 give the quadratic readout.
+    Phase changes        BX-U13 classifies diagonal phases and gives a mixer.
+
+ROOT U assembles BX-U01–13. BX-IT01 uses the same real frame in a separate
+spin evolution. The name applies to the complex state space defined here.
+
 Question
 Can the 16 slots carry amplitudes between neighbouring pixels while a
 fixed readout reproduces the simpler two-dimensional evolution at every
@@ -1269,6 +1291,15 @@ fixed, while distances between different sphere points can change.
 The difference formula is exact on this support only.
 
 DU2  /  Transport state
+FROZEN NAME  /  The full modular universe
+
+    G = (ℤ/1080ℤ)² × (ℤ/16ℤ),       ℋ = ℓ²(G; ℂ),
+    dim_ℂ ℋ = |G| = 18,662,400,      ‖ψ‖² = Σ_{(p,k)∈G} |ψ(p,k)|².
+
+BX-U03 supplies the initial state ψ₀ = E(N). BX-U04–06 give its evolution
+ψ_n = U_η^n ψ₀ and preserve ‖ψ_n‖². Each address carries a complex
+amplitude before any projection or colour quantization.
+
 The walk acts on ℓ²(G;C) with counting measure. It has 18,662,400 complex
 coordinates. Write e_k for a unit vector in the 16 slots at a site. Let
 Sψ(p)=Σ_k ψ(p,k). The symbol S here is the channel sum, distinct from
@@ -1589,6 +1620,8 @@ One dense array using two 32-bit components per slot requires
 storage. No throughput or finite-precision stability claim is made.
 
 Assembly and evidence for ROOT U
+The following steps establish MEROMORPHIC_UNITARY_LIFT for the space
+defined in DU2 under the frozen name “The full modular universe”.
 BX-U01–03 turn the projective samples into a reversible seed. BX-U04–06
 construct the unitary propagator, its spatial factor and energy laws.
 BX-U07–09 prove the path count, sector decomposition and exact transport
