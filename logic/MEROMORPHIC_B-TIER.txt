@@ -1,0 +1,212 @@
+MEROMORPHIC  /  One-parameter motion on a 1080 × 1080 × 16 modular space
+B-Tier  •  2026-12-14  •  randogelist/BRAINWASHMASCHINE  •  Meromorphic
+Cumulative source  logic/MEROMORPHIC_B-TIER.txt
+Revision 1  /  Smooth representative and timing decoder
+
+Question
+How can one real parameter move an arbitrary meromorphic input through a
+periodic scene while preserving the meaning of its zeros and poles?
+
+Use the third circle as a clock. A value of f moves the boundaries between
+the 16 colours. Each point visits the colours in cyclic order. The times of
+the changes carry the information. Even a pole has an ordinary timing pattern.
+
+ROOT  MEROMORPHIC_TORUS_FLOW
+Fix all chart data in D01. For every meromorphic f on Ω the construction
+below gives an injective assignment f ↦ H_f of smooth diffeomorphisms of T³,
+a reversible one-parameter flow for each fixed velocity, and a 16-colour
+observation on the prescribed grid. Three transition times at a stationary
+spatial point recover its full projective value. No finite list of ordinary
+grid observations separates all such f.
+
+PROOF INDEX
+ID      Depends on             Result
+BX01    D01                    Periodic lift and exact Euclidean area transfer
+BX02    BX01, D02              Smooth spherical value, recovery and uniqueness
+BX03    BX02, D03              Smooth invertible change of clock
+BX04    BX03, D04              Single-parameter group and differentiated motion
+BX05    BX03, BX04, D05        Exact cyclic sampler, at most two comparisons
+BX06    BX02, BX05             Three-event inverse and finite ambiguity
+
+STATUS AND DEPENDENCIES
+All BX entries have paper derivations below. No Lean check or performance
+test is claimed. There are no conjectural inputs (CX) and no project axioms
+(AX) required. The argument uses real calculus, the inverse function theorem,
+standard meromorphic charts and the identity theorem on a connected domain.
+The use of ζ in the example needs only its ordinary meromorphic continuation,
+its pole at 1 and its trivial zero at −2. The rational example is independent
+of these facts. All observations refer to exact real arithmetic.
+
+D01  Domain and fixed window
+T = R/Z in turns. Write π_n for reduction modulo Z^n. Let Ω ⊂ C be open
+and connected. Fix c ∈ C and A,B > 0 such that the closed rectangle
+
+    K = c + [−A,A] + i[−B,B]  lies in Ω.
+    P(x,y) = c + A cos(2πx) + i B cos(2πy),     p = (x,y) ∈ T².
+
+Assume f is meromorphic on Ω, allowing constants and isolated poles. All
+comparisons of two inputs use the same Ω, K, P, phase origin and clock rate.
+This window and the clock below are design choices for this construction.
+
+BX01  The precise R^n ↔ T^n transfer
+For any smooth target M, pullback by π_n identifies smooth maps T^n → M
+with smooth Z^n-periodic maps R^n → M. A periodic map descends because
+changing a lift adds an integer vector. Smoothness in both directions
+follows from the local translation charts of π_n. There is no global
+diffeomorphism R^n ≅ T^n for n > 0, by compactness.
+
+P makes the nonperiodic input usable without gluing unmatched opposite edges.
+It covers K and is one-to-one onto its interior on each of four open sheets
+cut out by x,y ∈ (0,1/2) or (1/2,1). Its folds are part of the definition.
+For normalized area dp on T² and plane area dA, put
+
+    J(p) = 4π²AB |sin(2πx) sin(2πy)|,   W(p) = J(p)/(4 area(K)).
+
+Change variables on each sheet and add. The omitted lines have area zero.
+For any integrable h on K,
+
+    ∫_{T²} W(p) h(P(p)) dp = (1/area(K)) ∫_K h(z) dA(z).             (1)
+
+Here area(K) = 4AB, so ∫W = 1. Uniform torus sampling alone gives more
+weight near the folds. Equation (1) specifies the correction for area means.
+No claim of a holomorphic periodic extension of f is needed.
+
+D02  Projective representation
+Locally write f = a/b with holomorphic a,b having no simultaneous zero.
+At a pole one may use (a,b) = (1,1/f). Define on Ω
+
+    S_f = (2 Re(a conjugate(b)), 2 Im(a conjugate(b)), |a|²−|b|²)
+          / (|a|²+|b|²),
+    N_f(p) = S_f(P(p)) = (X,Y,Z).
+
+BX02  Poles, zeros and uniqueness
+Both numerator and denominator scale by |λ|² under (a,b) ↦ (λa,λb)
+for λ ≠ 0. The local formulas therefore agree. Their denominator is positive
+and 4|a|²|b|² + (|a|²−|b|²)² = (|a|²+|b|²)², so N_f is a smooth unit vector.
+The pair (0,0) is invalid. Cancel common factors before applying this formula.
+
+    f(P(p)) = (X+iY)/(1−Z)        if Z ≠ 1,
+    1/f(P(p)) = (X−iY)/(1+Z)      if Z ≠ −1.
+
+A zero gives (0,0,−1), a pole (0,0,1). No argument or logarithm is taken.
+Equality of N_f and N_g implies equality as sphere-valued functions on K.
+The identity theorem, applied off the isolated poles and then by continuation,
+gives f = g on Ω. This is uniqueness from a whole window. Stable numerical
+continuation outside K is a different question.
+
+D03  A smooth clock attached to the value
+For a real lift s of the third coordinate set
+
+    e(s) = (cos(2πs), sin(2πs), 1),
+    b_f(p,s) = s − e(s)·N_f(p)/32,
+    H_f(p,[s]) = (p,[b_f(p,s)]).
+
+BX03  The representative is a diffeomorphism
+b_f(p,s+1) = b_f(p,s)+1 and |b_f(p,s)−s| ≤ √2/32 < 1/16.
+Since |e'(s)| = 2π,
+
+    1−π/16 ≤ ∂_s b_f = 1−e'(s)·N_f(p)/32 ≤ 1+π/16.                 (2)
+
+The lower bound is positive. Each real lift is increasing and onto by its
+bounded displacement. The implicit function theorem gives a smooth inverse
+a_f(p,r) in both variables, with a_f(p,r+1)=a_f(p,r)+1. Thus H_f is a
+smooth diffeomorphism on T³. Its displacement has a unique lift in (−1/16,
+1/16), so equality of H_f and H_g implies equality of their real displacements.
+The vectors e(0), e(1/4), e(1/2) span R³. Hence N_f = N_g and BX02 gives
+f = g. This is an injective representation. No topology on the full class
+of meromorphic functions is being asserted.
+
+D04  Evolution
+Fix v=(u,ω) ∈ R² × R once per run. Define τ_t(p,r)=(p+tu,r+tω) modulo one.
+
+    Φ^f_t = H_f^{-1} ∘ τ_t ∘ H_f.                                   (3)
+
+BX04  Group law and differential equation
+Cancellation gives Φ^f_0 = id, Φ^f_{t+h} = Φ^f_t ∘ Φ^f_h and inverse Φ^f_{−t}.
+Start at H_f^{-1}(p₀,[r₀]). In local lifts,
+
+    p(t) = p₀ + tu,      b_f(p(t),s(t)) = r₀ + tω,
+    ds/dt = (ω + e(s)·DN_f(p)u/32) / (1 − e'(s)·N_f(p)/32).         (4)
+
+Differentiate the preceding identity to get (4). Equation (2) bounds the
+denominator uniformly, even at zeros, poles and folds. For a finite local
+chart, D(f∘P)u = f'(P) DP u. At a pole differentiate (1/f)∘P in the other
+chart. The flow is globally defined by (3). No integration step is needed.
+The invariant probability measure in (p,s) coordinates is
+(∂_s b_f) dp ds, by pullback of translation-invariant volume. Ordinary
+volume in these coordinates need not be invariant.
+
+D05  Finite addresses and observation
+Let D=1080 and G=(Z/DZ)² × (Z/16Z). Use i,j = 0,...,1079 and k = 0,...,15.
+A lift of an address is (p₀,r₀)=((i/D,j/D),k/16). This gives 18,662,400
+addresses. A frame at fixed k has 1,166,400 pixels with one cyclic 4-bit
+label each. The 16 layers are phase offsets of the same field.
+For the trajectory initialized as in BX04 read
+
+    C^f_ijk(t) = floor(16 a_f(p₀+tu, r₀+tω)) mod 16.                (5)
+
+Here mod always returns the least nonnegative residue. A boundary belongs
+to the new bin. The 4-bit labels are observations. Time is a single real
+parameter of the smooth state. Continuous maps from R to a finite discrete
+set are constant by connectedness, so changes of a label must be discrete.
+
+BX05  Direct evaluation without solving an inverse
+At p=p₀+tu define for every integer m
+
+    e_m = e(m/16),     B_m(p) = m/16 − e_m·N_f(p)/32.
+
+The B_m increase strictly and B_{m+16}=B_m+1. For r=r₀+tω define J_f(p,r)
+as the unique integer m for which B_m ≤ r < B_{m+1}. Monotonicity proves
+J_f = floor(16 a_f). With q=floor(16r) we have B_{q−1}<r<B_{q+2}
+from the displacement bound. Thus the complete scalar selection is
+
+    r < B_q         ⇒  J_f = q−1
+    r ≥ B_{q+1}     ⇒  J_f = q+1
+    otherwise       ⇒  J_f = q
+    emit J_f mod 16.
+
+Only two neighbouring thresholds can be needed after computing N_f.
+Tabulate e_m by m mod 16, retaining the lifted m/16 in B_m. A full turn
+adds 16 to J_f, which proves representative independence including negative
+phases. No time history, inverse iteration or 16-layer buffer is required.
+A comparison at insufficient numerical precision needs refinement or an
+explicit unresolved result. An approximate tie cannot certify equality.
+
+BX06  Inversion from transition times
+Set u=0, ω=1, r₀=0. During one turn at any fixed p, entry into colour m
+occurs at time t_m = B_m(p) modulo one. For m = 4,8,12 these times lie in
+(0,1) without unwrapping. Put d_m = m−16t_m. Then
+
+    2d₄ = Y+Z,     2d₈ = −X+Z,     2d₁₂ = −Y+Z,
+    Z = d₄+d₁₂,    Y = d₄−d₁₂,     X = Z−2d₈.                      (6)
+
+This recovers the unit vector and BX02 recovers f(P(p)) even at infinity.
+The datum here includes exact real times. Finitely many sampled labels
+have finite range and cannot separate even all constant functions.
+More strongly, given finitely many distinct plane probes z_l, the functions
+0 and ∏_l (z−z_l) agree there. Even perfect timing on a fixed finite grid
+cannot determine a general meromorphic input everywhere.
+
+CHECKS  A window shared by a rational function and ζ
+Take c=1, A=3, B=16. With i=j=270 one has P=1. With i=540, j=270
+one has P=−2. Both (z+2)/(z−1) and ζ(z) have a pole at 1 and a zero at −2.
+
+    value     N          32 t₄    32 t₈    32 t₁₂     C at r=0
+    ∞         (0,0, 1)      7       15       23           0
+    0         (0,0,−1)      9       17       25          15
+    1         (1,0, 0)      8       17       24           0
+    i         (0,1, 0)      7       16       25           0
+
+Substitution in (6) returns the displayed vectors. The last two rows are
+separate constant-input tests. At the pole J=floor(16r+1/2), at the zero
+J=floor(16r−1/2). Their circular separation is exactly one at every phase.
+
+EVIDENCE AND SCOPE
+The target is the mathematical representation and observation theorem.
+A native renderer, a speed guarantee, certified floating-point evaluations
+of arbitrary functions and continuation from noisy samples are outside
+this theorem. No such result is used. No submission or formal certification.
+Keep subsequent derivations in this same cumulative file on Meromorphic.
+
+Remaining WX endpoints: 0
+A-Tierability ready
