@@ -1,0 +1,239 @@
+MEROMORPHIC_B-TIER
+Revision: 1.0; 2026-12-14
+Repository: randogelist/BRAINWASHMASCHINE
+Branch: Meromorphic (existing case-sensitive branch)
+Mode: B-Tier; paper derivations only.
+Scope: meromorphic analytical dynamics -> continuous torus -> 1080 x 1080 x 16 modular display; fractal symbolic reconstruction and finite-resolution obstruction.
+This file is a standalone consolidation of the December 14 discussion. It does not replace the existing zeta-fractal-generators candidate or modify the active logic, native runner, seed records, or renderer.
+Provider observation (not adoption): randogelist/workflows-paradise main at 65bf1f1591988e0fb3b73260a2bee50ab815506d, v3.0.0, README/GPT/INDEX-WORTHY/PATCH-NOTES inspected; no consumer pin located in branch root. Native E-backed Leaner policy retained. CI contract inspected for scope only. No compiler request, no CI execution, no Lean verification, no native renderer admission, no theorem-binary publication. Text publication is not certification.
+CX: NONE. All assumptions below are explicit ordinary theorem hypotheses; no RH, GRH or zeta irrationality assumption.
+
+================================================================
+0. ENDPOINT INDEX / DEPENDENCY GRAPH
+================================================================
+BX01 Covering and modular quantization; definitions.
+BX02 Logarithmic meromorphic torus map, Jacobian and pullback metric; BX01.
+BX03 Regularized complete meromorphic flow and intrinsic clock; BX02.
+BX04 Equidistribution in intrinsic time under rational independence; BX03.
+BX05 Local divisor normal form and scale repetition; BX02-BX03.
+BX06 Smooth spherical control and nonconstant meromorphic generator; BX01.
+BX07 Three cyclic shears, exact volume preservation, linearization and finite permutation; BX06.
+BX08 Image-preserving skew product and time-dependent shear flow; BX06.
+BX09 Full nine-symbol shift and entropy by inverse contraction; BX08.
+BX10 Hausdorff dimension bounds and circle lift; BX09.
+BX11 Exact finite image permutation and unitary action, table memory; BX08.
+BX12 Finite and bi-infinite shadowing estimates; BX09-BX11.
+BX13 Exact A=32 lattice-collapse obstruction and nine nearest-pixel cells; BX09-BX12.
+BX14 Symbolic reconstruction at integer times, finite-window error and multiscale observation; BX09-BX13.
+
+WX01 ZETA_CALIBRATION: provide explicit sampling/observable parameters for F=zeta, certified nonzero local slope m, strength and interval bounds, and a specified zero/pole-sensitive observation. The generic existence result BX06 applies, but this concrete zeta instantiation and its quantitative bounds have not been supplied.
+WX02 FINITE_DISPLAY_PERSISTENCE: for a selected nontrivial strength or multiscale observation, certify which symbolic words/regions can be resolved at N=1080 and specify stable pixel and color quantization (or a reported ambiguous-cell policy). BX12 is one-way; BX13 disproves unconditional transfer. BX14 controls analytical error, not unconditional rounding agreement.
+
+ENGINEERING_PENDING (not WX mathematical closure): native scalar C evaluator, fixed numerical precision and rounding audit, CPU/HIP parity, full-resolution adversarial tests and synchronized 2.50 ms frame benchmark per AGENTS.md and candidates/README.md. No performance claim. No compatibility or admission claim for the existing zeta candidate.
+AX: no external project identities are needed. Ordinary standard mathematical theorems used: inverse function theorem, ODE existence/uniqueness, Weyl criterion, holomorphic local factorization, Banach contraction principle, compactness of the full shift, standard entropy of a full shift, mass-distribution/Frostman lemma and product with a smooth circle.
+All BX entries are paper-closed for their exact scoped statements, not Lean-verified. No WX -> BX promotion by naming alone.
+
+================================================================
+1. BX01-BX02: MEROMORPHIC_TORUS_EVOLUTION_IDENTITY
+================================================================
+N=1080, K=16. T=R/Z, G_N,K=(Z/NZ)^2 x Z/KZ.
+R^3 -> T^3 is the lattice quotient / covering, NOT a global diffeomorphism. The torus is continuous; the finite lattice has no intrinsic differential structure.
+N^2=1,166,400; N^2*K=18,662,400.
+For u in R, {u}=u-floor(u).
+Q_floor(u,v,w)=(floor(N{u}),floor(N{v}),floor(K{w})).
+Nearest-cell Q_near, used specifically in BX13, instead rounds each scaled coordinate and reduces modulo its size. Do not mix these conventions.
+
+Let F be nonconstant meromorphic on a connected open domain Omega in C, G a meromorphic auxiliary function not identically zero or infinity. On U={z: F and G finite and nonzero, F'(z) != 0}, define D_F=F'/F, D_G=G'/G.
+C*/2^Z is isomorphic as a Lie group to T^2 via (arg w/(2*pi), log_2|w|) mod Z^2. The map is surjective by w=2^v exp(2*pi*i*u), kernel 2^Z. Thus logarithmic scaling by a factor 2^integer is invisible.
+Phi(z,theta)=(arg F(z)/(2*pi), log|F(z)|/log 2, theta+arg G(z)/(2*pi)) mod Z^3.
+Angles are circle values, not globally selected real branches.
+For z=x+i*y,
+J=D Phi =
+[ Im D_F/(2*pi), Re D_F/(2*pi), 0;
+  Re D_F/log 2, -Im D_F/log 2, 0;
+  Im D_G/(2*pi), Re D_G/(2*pi), 1 ].
+Proof: locally d log F = D_F dz and similarly for G; take real and imaginary parts. Expand the determinant along column 3:
+det J = -|D_F|^2/(2*pi*log 2).
+Hence Phi is a local diffeomorphism on U x T by the inverse function theorem; no global injectivity or surjectivity is claimed.
+g=J^T diag(N^2,N^2,K^2) J is a positive definite pullback metric on U x T.
+For z(t),theta(t): u_dot=Im(D_F z_dot)/(2*pi), v_dot=Re(D_F z_dot)/log 2, w_dot=theta_dot+Im(D_G z_dot)/(2*pi).
+Given rates (a,b,c), the local inverse equations are z_dot=(b log 2+2*pi*i*a)/D_F, theta_dot=c-Im(D_G z_dot)/(2*pi).
+Example F=zeta(s), G=pi^(-s/2) Gamma(s/2) zeta(s), restricted to U. This is a candidate choice, not a certified zeta-specific calibration.
+
+A possible periodic sampling surface is Z_0(u,v)=z_0+r[sin(2*pi*u)+i sin(2*pi*v)]. Translation, rotation, scale and gauge can be driven by one t; this map need not be injective. For a smooth full-image sampling field Z_t away from the divisors, one candidate color is floor(K{u_F+v_F+w_G}). It is an observation rule, not an asserted dynamical conjugacy.
+
+================================================================
+2. BX03-BX05: MEROMORPHIC_DIFFERENTIAL_UNIVERSE
+================================================================
+For F nonconstant meromorphic on C, define lambda=b log 2+2*pi*i*a,
+V_F(z)=lambda conj(D_F)/(1+|D_F|^2), h_F=|D_F|^2/(1+|D_F|^2).
+At zeros/poles of F, D_F has a simple pole. Write W=1/D_F locally; V_F=lambda W/(1+|W|^2), h_F=1/(1+|W|^2). These formulas extend smoothly, V_F=0, h_F=1 there. At zeros of D_F away from divisors, V_F=h_F=0.
+The bound |V_F| <= |lambda|/2 follows from 2r<=1+r^2. Smoothness and bounded speed on all of C give a unique complete autonomous flow Psi_F^t: on finite time intervals solutions stay in a compact ball and extend by local ODE existence. On a proper open domain only local existence or a separate completeness hypothesis is justified.
+A solution beginning away from the divisor and critical equilibria cannot hit one in finite time, by uniqueness.
+Along such a solution set tau_F(t)=integral_0^t h_F(z(s)) ds. Direct differentiation gives
+d log F(z(t))/dt=lambda h_F(z(t));
+F(z(t))=F(z(0)) exp(lambda tau_F(t)).
+For G=F and theta_dot=(c-a) h_F, the torus identity is
+Phi_F(t)=Phi_F(0)+tau_F(t)(a,b,c) mod Z^3.
+This equality is for initial points with finite nonzero F; at divisor equilibria the logarithmic observation is undefined although V_F extends.
+If k dot (a,b,c) != 0 for every nonzero k in Z^3, Weyl's criterion gives equidistribution in intrinsic time: the mean of exp(2*pi*i*k dot Phi_F) over tau in [0,T] tends to 0 by explicitly integrating the nonzero frequency. (1,sqrt(2),sqrt(3)) is one choice; rational independence follows from the sign-changing automorphisms of Q(sqrt(2),sqrt(3)).
+Every one of N^2*K equal-volume cells is visited with intrinsic-time frequency 1/(N^2*K); their boundaries have zero Haar measure. Physical-time traversal requires tau_F(t) -> infinity, and physical-time equidistribution does NOT follow from that alone. The flow may stall asymptotically at critical equilibria.
+
+For a zero/pole z_* of order m in Z\{0}, F(z)=A_0(z-z_*)^m H(z) locally with A_0!=0, H holomorphic nonvanishing, H(z_*)=1. Choose a local holomorphic logarithm of H and q=(z-z_*) exp(log H/m); then q'(z_*)=1 and F=A_0 q^m exactly. While the orbit is in this chart, differentiating q^m or lifting the exponential continuously gives
+q(t)=q(0) exp(lambda tau_F(t)/m).
+Thus radius multiplies by 2^(b tau_F/m), angle changes by 2*pi*a tau_F/m. Exact logarithmic phase/magnitude coordinates in q repeat under q -> 2^(-1/|m|) q, since the change in log_2 |F| is an integer. In the original z coordinate the repetition is asymptotic. This statement concerns the two logarithmic coordinates, not arbitrary independently varying gauge. Repetition alone is not a fractal-dimension theorem.
+One possible full-image flow is Z_t=Psi_F^t o Z_0. Each pixel has its own tau; c(t)=c(0)+c_rate*tau mod 1 under the specified gauge. No forward quantization feedback is needed for analytical observation.
+
+================================================================
+3. BX06-BX07: MEROMORPHIC_MODULAR_ISOMETRY
+================================================================
+S_F(z)=(2 Re F,2 Im F,|F|^2-1)/(1+|F|^2) in S^2.
+Sum of squares in numerator is (1+|F|^2)^2. At F=0 the value is south pole; at F=infinity north pole. In the reciprocal coordinate 1/F the formula is smooth across poles. Thus a meromorphic map to the Riemann sphere has a smooth bounded real three-component representation.
+For a circle ell(u)=z_0+r exp(2*pi*i*u) in the domain, eta in S^2, set f(u)=eta dot [S_F(ell(u))-S_F(ell(0))].
+Then f periodic smooth, |f|<=2 and f(0)=0. For nonconstant F choose a regular point where F is finite and F'!=0, a sufficiently small circle through it, and eta parallel to the derivative of S_F along that circle at 0. Stereographic projection has injective differential there, so f'(0)>0. Continuity supplies an interval around zero with a positive lower bound m. Explicit parameter calibration for zeta is WX01.
+The spherical observable supplies bounded control, not the unbounded logarithmic detail; retain the two layers separately.
+
+Original cyclic three-coordinate model:
+X_alpha(x,y,c)=(x+alpha f(y),y,c);
+Y_beta(x,y,c)=(x,y+beta f(c),c);
+C_gamma(x,y,c)=(x,y,c+gamma f(x)).
+All mod 1. Each shear is inverted by subtracting the same increment, has triangular Jacobian determinant 1, and its defining vector field has divergence 0. M=C_gamma o Y_beta o X_alpha is volume-preserving and fixes 0.
+Write a=alpha f'(0), b=beta f'(0), c=gamma f'(0). Then
+DM(0)=[1,a,0; 0,1,b; c,ca,1].
+Expanding the determinant gives det(l I-DM(0))=(l-1)^3-abc*l.
+For a=b=c=1, the unique expanding real eigenvalue is 1+rho where rho^3=rho+1 (plastic constant). The depressed cubic has negative discriminant and one real root; the other two eigenvalues form a conjugate pair. det=1 implies their modulus (1+rho)^(-1/2)<1. This is local hyperbolicity, not global chaos.
+Each shear is the time-one map of its vector field; activate the three sequentially with smooth nonnegative periodic time pulses supported on disjoint subintervals, each with integral 1. Their combined time-one map is M and the time-dependent flow is volume-preserving at every time.
+
+Finite version: round N alpha f(Y/N), N beta f(C/K), K gamma f(X'/N) into integer increments and apply the same sequential shears modulo N,N,K. Each is invertible by subtraction so their composition is a permutation. Three 16-bit tables with N,K,N entries use 2(2N+K)=4352 bytes (when residues stored rather than unbounded raw increments). This is an analytical size calculation, not a measured cache hit rate.
+CORRECTION: this cyclic model allows color-dependent spatial transport and does not preserve the class of images with exactly one color per pixel. Use BX08 for that class.
+
+================================================================
+4. BX08: IMAGE-PRESERVING SKEW PRODUCT
+================================================================
+Let f be the bounded smooth periodic generator. Choose A and gamma real. Define
+x'=x+A f(y) mod 1;
+y'=y+A f(x') mod 1;
+c'=c+gamma f(x') mod 1.
+M_A(x,y)=(x',y'); Mtilde(x,y,c)=(M_A(x,y),c+g(x,y)), g=gamma f(x').
+Each spatial shear has inverse subtraction and determinant 1, hence M_A is an area-preserving diffeomorphism. The gauge update is a translation on each circle fiber. Thus det D Mtilde=1 and Mtilde is invertible.
+For a single-valued initial color field C_0 on T^2, the graph evolves into a graph, C_1(p)=C_0(M_A^{-1}p)+g(M_A^{-1}p) mod 1. Iterate to preserve one color per position.
+Smooth sequential time pulses as in BX07 realize this as a time-one map with a single external t. The coordinate c is a cyclic gauge rather than an independent spatial input.
+At 0, a=A f'(0), DM_A(0)=[1,a; a,1+a^2]. Trace=2+a^2, det=1, eigenvalues 1+a^2/2 +/- |a| sqrt(a^2+4)/2. For a!=0 one expands, one contracts.
+
+Example F(z)=z, ell(u)=exp(2*pi*i*u), eta=(0,1,0) gives f(u)=sin(2*pi*u) exactly.
+
+================================================================
+5. BX09: NINE-SYMBOL INVARIANT CANTOR SET
+================================================================
+Hypotheses: 0<delta<1/4, I=[-delta,delta]; f(0)=0, f'(u)>=m>0 on I; A>0; A f(I) contains [-1-2delta,1+2delta]; Am>2.
+Lift orbits inside I^2:
+A f(y_n)=x_(n+1)-x_n+k_n,
+A f(x_(n+1))=y_(n+1)-y_n+l_n.
+Restrict winding integers (k_n,l_n) to E={-1,0,1}^2. For omega in E^Z define T_omega on the complete sup-norm space (I^2)^Z by
+(T_omega p)_x,n=f_I^{-1}((y_n-y_(n-1)+l_(n-1))/A),
+(T_omega p)_y,n=f_I^{-1}((x_(n+1)-x_n+k_n)/A).
+The range assumption makes T well-defined and invariant on that space. The mean-value theorem bounds the inverse Lipschitz constant by 1/m. Each difference uses at most two sequence coordinates, so T is a contraction with q=2/(Am)<1.
+Banach gives a unique two-sided solution for every omega. Conversely it solves the original lifted orbit equations and hence the torus map. Define Pi(omega)=p_0. If two codes have identical p_0, invertibility forces all orbit points to coincide; I^2 provides unique coordinate lifts and the two equations uniquely recover every winding integer. Thus Pi is injective.
+If codes agree on [-r,r], r applications of T to a common zero sequence give the same zeroth coordinate (dependence propagates at most one time index per application). Fixed points differ there by at most 2delta q^r. Hence Pi is continuous in the product topology.
+E^Z compact, torus Hausdorff -> Pi is a homeomorphism onto its compact image Lambda_F. Shifting the code shifts the fixed orbit, hence M_A Pi=Pi sigma. Lambda_F is a Cantor invariant set; it need not exhaust all orbits trapped in I^2.
+The two-sided shift on 9 symbols has entropy log 9 and precisely 9^n fixed points of sigma^n. Therefore h_top(M_A|Lambda_F)=log 9, h_top(M_A)>=log 9, and M_A^n has exactly 9^n fixed points within Lambda_F (not necessarily exact period n).
+
+================================================================
+6. BX10: HAUSDORFF DIMENSION
+================================================================
+Cylinders of symbols on [-r,r] number 9^(2r+1) and have image diameter <=2delta q^r in sup metric by BX09. Covering gives dim_H Lambda_F <= 2 log 9 / log(Am/2).
+For the lower bound choose L=(1+A||f'||_infty)^2, a common torus sup-metric Lipschitz bound for M_A and inverse, by composing two shears. Distinct first-symbol cylinders have disjoint compact images, hence positive minimum separation d. If two image points are within d L^(-r) then all their iterates with |j|<=r lie at distances <d, so the first-symbol cylinders of these iterates agree. Their codes agree on [-r,r].
+Push forward uniform product Bernoulli measure on E^Z. A ball centered on Lambda_F of radius less than d L^(-r) has mass <=9^(-2r-1). Choosing r from the radius gives a uniform bound C radius^(2 log 9/log L) (with a constant absorbing strict inequalities). The mass-distribution principle implies
+2 log 9/log L <= dim_H Lambda_F <= 2 log 9/log(Am/2).
+The lower bound is positive. For f=sin(2*pi*u), delta=1/16, A=32, m=2*pi*cos(pi/8), all BX09 hypotheses hold: A sin(pi/8)>1+2delta and Am>2. Substitution gives
+0.413 < dim_H Lambda_F < 0.971.
+These conservative decimals follow from the displayed formulas; no numerical orbit test required.
+K_F=Lambda_F x T is invariant under Mtilde. Product with the smooth circle gives dim_H K_F=dim_H Lambda_F+1: upper bound by replacing each diameter-r set of a cover of Lambda_F by O(1/r) product pieces; lower bound from Frostman measures on Lambda_F for every exponent below its dimension, multiplied by normalized circle length. Thus 1.413<dim_H K_F<1.971.
+The fractal is in continuous analytical state space. Finite lattice permutations have zero asymptotic topological entropy and dimension zero as finite metric spaces. No claim of global ergodicity or chaos outside Lambda_F.
+
+================================================================
+7. BX11: EXACT FINITE SKEW PRODUCT / COMPILER ARITHMETIC
+================================================================
+Set S[j]=round(N A f(j/N)) mod N, Ktab[j]=round(K gamma f(j/N)) mod K.
+Specify deterministic nearest rounding (ties resolved by a fixed policy) and nonnegative modular residues. For proof of winding in BX12 use the raw integer R[j]=round(N A f(j/N)) before reduction, with periodic extension.
+Forward, sequential assignments:
+    X = (X + S[Y]) % 1080;
+    Y = (Y + S[X]) % 1080;
+    C = (C + Ktab[X]) & 15;
+Inverse, reversed assignments:
+    C = (C + 16 - Ktab[X]) & 15;
+    Y = (Y + 1080 - S[X]) % 1080;
+    X = (X + 1080 - S[Y]) % 1080;
+These are bounded integer operations for residue tables and valid unsigned or sufficiently wide signed types. Each inverse cancels its forward shear after restoring the needed coordinates. Spatial update independent of C implies one color per spatial position is preserved. Use inverse gather or safe permutation transport with separate buffers if parallel; in-place writes without a schedule may race.
+The shared spatial table uses 1080 uint16_t entries =2160 bytes; the color table uses 1080 uint8_t entries =1080 bytes. Total=3240 bytes (3.1640625 KiB), excluding alignment/metadata. Packed 4-bit N^2 image=583200 bytes, excluding padding. Fits a cache of at least the table footprint; no actual benchmark.
+P is a permutation of G_N,K. On H=ell^2(G_N,K) set (U A)(p)=A(P^{-1}p). Change variables in the finite sum gives <UA,UB>=<A,B>. Invertibility yields U*U=UU*=I.
+This is the exact finite modular isometry. It is not a commuting conjugacy with Q of the continuous map; quantization loses information.
+A fixed finite permutation eventually repeats every state; even a graph image has finite state space. No positive asymptotic entropy is claimed for it.
+
+================================================================
+8. BX12: ONE-WAY SHADOWING WITH QUANTIZATION
+================================================================
+Assume BX09. For the normalized lattice orbit staying in I^2 and using windings k_n,l_n in {-1,0,1}, define eps_n=A f(y_n)-R[Y_n]/N, eta_n=A f(x_(n+1))-R[X_(n+1)]/N, both absolute value <=1/(2N).
+The perturbed lifted equations are
+A f(y_n)=x_(n+1)-x_n+k_n+eps_n,
+A f(x_(n+1))=y_(n+1)-y_n+l_n+eta_n.
+Compare directly by the lower derivative bound with the exact orbit with the same code. For bi-infinite sup difference D, mA D <=2D+1/(2N); hence
+sup_n ||p_n^N-p_n^*||_infty <= 1/[2N(Am-2)].
+No inverse outside I is needed for this comparison.
+For a finite segment [-r,r] of points, extend its observed winding code arbitrarily outside the segment and compare with its exact orbit. On interior coordinates each inequality is at most q times the maximum neighboring error plus 1/(2NAm). Starting with <=2delta at the ends, iterate inward r times to get
+||p_0^N-p_0^*||_infty <=2delta q^r+1/[2N(Am-2)].
+This result is one-way: the discrete orbit must already be admissible. It does NOT prove existence of a lattice orbit for every continuous word.
+
+================================================================
+9. BX13: EXACT A=32 RESOLUTION OBSTRUCTION
+================================================================
+Take f=sin(2*pi*u), A=32, delta=1/16, N=1080. The integer lifts in I are -67,...,67, giving 135^2=18225 local lattice points.
+Let R(j)=round(34560 sin(2*pi*j/1080)).
+For an admissible one-step orbit (X,Y)->(X',Y') in that square, with both windings in {-1,0,1},
+|R(Y)-1080k|<=134 and |R(X')-1080l|<=134.
+Since R is nondecreasing on this interval, odd away from tie issues, and
+R(1)=201, R(4)=804, R(5)=1005, R(6)=1206, R(7)=1407,
+the only possible Y and X' lie in {0,+/-5,+/-6}. These integers are rigorously obtained using 3.14159<pi<3.14160 and x-x^3/6 <= sin x <= x-x^3/6+x^5/120 for 0<=x<=pi/8; all relevant bounds are strictly within their nearest-rounding cells. In particular no unspecified tie matters. Monotonicity then excludes every other integer even if some other entries have ties.
+For Y=5 or 6 the modular lifted increment X'-X equals respectively -75 or 126 (the sole admissible k is 1); for negatives the signs reverse. But |X'|<=6 and |X|<=67 imply |X'-X|<=73, contradiction. So Y=0, X'=X, and X' in the five-element set. Applying the same increments to Y'-Y=Y' now excludes X'!=0 since |Y'|<=67. Hence X=X'=Y=Y'=0. Origin satisfies both windings zero.
+Therefore the ONLY admissible one-step lattice point at A=32 is the origin. This is an exact analytical proof, replacing the earlier unretained enumeration claim.
+
+Continuous near-cell collapse: let R0=sup_n max(|x_n|,|y_n|) for a coded continuous orbit. Since f(0)=0 and slope>=m, Am R0<=2R0+1, so R0<=1/(Am-2). Write r_k=f_I^{-1}(k/A). Then
+|y_n-r_(k_n)|, |x_n-r_(l_(n-1))| <=2/[Am(Am-2)].
+For the explicit sine example N r_1=N asin(1/32)/(2*pi) is between 5.37 and 5.38, while 2N/[Am(Am-2)]<0.064. Thus every point falls in one of the nearest-grid cells with coordinates {-5,0,5}^2. All nine cells occur because l_(n-1) and k_n vary independently. With Q_near,
+Q_near(Lambda_F)={-5,0,5}^2 mod N.
+The next cell is determined by (l_n,k_(n+1)), independent of the current pair (l_(n-1),k_n). Every current cell can therefore lead to every next cell among continuous trajectories. No deterministic spatial map on those nine cell values realizes all of the continuous dynamics. A 16-state extra gauge does not give a lossless code of arbitrary infinite histories either; no finite deterministic model can be conjugate to the full shift.
+The previously discussed A=3,4,8,16 survivor counts are retained only as historical numerical hypotheses, not certified data; no independent enumeration receipt is present here. A=32 statement above needs no such receipt.
+
+================================================================
+10. BX14: SYMBOLIC RECONSTRUCTION AND MULTISCALE OBSERVATION
+================================================================
+Use Pi and T_omega from BX09. For integer n, M_A^n Pi(omega)=Pi(sigma^n omega). Define Pi^(r)(omega) as coordinate zero after r applications of T_omega to the zero sequence. Contraction yields
+||Pi^(r)(omega)-Pi(omega)||_infty<=delta q^r.
+Proof: exact solution has norm<=delta, and T^r contracts this difference by q^r. Only symbols in a radius-r window can affect this finite computation. A scalar external time selects n=floor(t), and the residual phase can use the explicit smooth sequential shears within the period.
+For sine A=32, N delta q^r is bounded by approximately 67.5, 0.727, 0.00783, 0.0000843 pixels for r=0,1,2,3 (conservative rounded descriptions, formula is authoritative). This is an analytical coordinate-error bound, NOT a guarantee that all nearest-cell labels agree near cell boundaries.
+For local lifted chart center p_*(t) and scale s(t)=exp(-kappa t)>0, define observation R_t(p)=(p-p_*(t))/s(t). It acts on the chosen chart and may require recentering; not a globally well-defined multiplication on T^2. One may sample a viewport and quantize using the fixed 1080 grid with a chosen gauge rule. Magnification increases reconstruction errors by 1/s(t), so to keep error <=epsilon pixels, require
+N delta q^r/s(t) <= epsilon,
+or r>=max(0,ceil(log(N delta/(epsilon s(t)))/log(1/q))).
+Exact stable quantization additionally requires the uncertainty interval to stay inside the selected cell (or declare it ambiguous). This unresolved display contract is WX02.
+A symbolic code is the analytical state; it need not be materialized as an infinite object to evaluate a finite local window if a code generator is supplied. A periodic seed generator only supplies its own subset of histories, not the entire full shift. No fixed finite-memory deterministic code realizes all infinite histories.
+Do not feed the rounded display back into the analytical state if the goal is fidelity to the continuous Cantor dynamics. The finite permutation and the analytical renderer are distinct execution modes.
+
+================================================================
+11. ROOT ASSEMBLY / PROPOSED MASTER NAMES
+================================================================
+MEROMORPHIC_TORUS_EVOLUTION_IDENTITY: BX01-BX02.
+MEROMORPHIC_DIFFERENTIAL_UNIVERSE: BX03-BX05.
+MEROMORPHIC_MODULAR_ISOMETRY: BX06-BX08,BX11.
+MEROMORPHIC_FRACTAL_UNIVERSE: BX08-BX11 with the explicit BX09 conditions and sine example BX10.
+MEROMORPHIC_MULTISCALE_EVOLUTION: BX09-BX14, with WX01-WX02 remaining for the concrete zeta renderer.
+
+Analytical chain:
+nonconstant meromorphic F -> smooth spherical generator f -> continuous volume-preserving skew product -> compact coded Cantor set (under explicit slope/strength hypotheses) -> noninteger dimension for the explicit sine example -> symbolic shift/reconstruction -> local time-dependent observation -> N x N x K display.
+Separate finite chain:
+same f -> integer shear tables -> reversible spatial permutation and cyclic gauge -> unitary permutation on ell^2(G_N,K).
+BX13 proves these chains cannot be identified through deterministic nearest-cell projection at the explicit A=32 setting.
+
+! Useful design reduction: one generator, one external time, two shared lookup tables (3240 bytes), and distinct analytical versus finite state semantics.
+! Substantial useful mathematical subresult: an explicit full nine-symbol shift with noninteger continuous Hausdorff dimension, together with a proof of complete one-step symbolic collapse at A=32 on the intended finite grid. This is a derivation using standard dynamical-systems techniques, not a claim of field novelty.
+No Lean or native work-check evidence; no final certification or A-Tierability signal.
+Remaining WX endpoints: 2
